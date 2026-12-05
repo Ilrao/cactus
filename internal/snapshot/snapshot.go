@@ -20,18 +20,23 @@ const Config = "root"
 // SetupScript configura snapper para la raíz si es btrfs y todavía no está
 // configurado. Es idempotente.
 //
-// Si /.snapshots ya es un subvolumen montado (como deja la instalación
-// limpia con @.snapshots), se desmonta, se deja que snapper cree su config
-// y se vuelve a montar el subvolumen propio, que es lo que recomienda la
-// wiki de Arch.
+// Si /.snapshots ya existe (la instalación limpia lo deja como el
+// subvolumen @.snapshots, montado), snapper create-config no sirve: quiere
+// crear ese subvolumen. Entonces se escribe la configuración desde la
+// plantilla de snapper y se la registra, sin desmontar ni volver a montar
+// nada (dentro del chroot de archinstall, /etc/fstab todavía no tiene esa
+// entrada y mount /.snapshots fallaba).
 const SetupScript = `if [ "$(findmnt -n -o FSTYPE /)" = btrfs ] && [ ! -f /etc/snapper/configs/root ]; then
-  if mountpoint -q /.snapshots; then
-    umount /.snapshots
-    rmdir /.snapshots
-    snapper --no-dbus --config root create-config /
-    btrfs subvolume delete /.snapshots
-    mkdir /.snapshots
-    mount /.snapshots
+  if [ -e /.snapshots ]; then
+    install -d -m 755 /etc/snapper/configs
+    install -m 640 /usr/share/snapper/config-templates/default /etc/snapper/configs/root
+    sed -i -E 's|^SUBVOLUME=.*|SUBVOLUME="/"|; s|^FSTYPE=.*|FSTYPE="btrfs"|' /etc/snapper/configs/root
+    if [ -f /etc/conf.d/snapper ] && grep -q '^SNAPPER_CONFIGS=' /etc/conf.d/snapper; then
+      sed -i -E 's/^SNAPPER_CONFIGS="([^"]*)"/SNAPPER_CONFIGS="\1 root"/; s/^SNAPPER_CONFIGS=" root"/SNAPPER_CONFIGS="root"/' /etc/conf.d/snapper
+    else
+      install -d -m 755 /etc/conf.d
+      echo 'SNAPPER_CONFIGS="root"' >> /etc/conf.d/snapper
+    fi
   else
     snapper --no-dbus --config root create-config /
   fi

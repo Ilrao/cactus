@@ -2,11 +2,13 @@ package tui
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
+	"github.com/mattn/go-runewidth"
 
 	"github.com/Ilrao/cactus/internal/progress"
 )
@@ -79,8 +81,12 @@ func (m Progress) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
 	case lineMsg:
-		if m.tracker.Feed(string(msg)) && strings.TrimSpace(string(msg)) != "" {
-			m.log = append(m.log, string(msg))
+		if m.tracker.Feed(string(msg)) {
+			line := clean(string(msg))
+			if strings.TrimSpace(line) == "" {
+				return m, m.waitLine()
+			}
+			m.log = append(m.log, line)
 			if len(m.log) > 400 {
 				m.log = m.log[len(m.log)-400:]
 			}
@@ -113,10 +119,10 @@ func (m Progress) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// renderFill dibuja el cactus grande (cada píxel, dos columnas por una
-// fila) con las filas de abajo coloreadas según el porcentaje. El suelo
-// tiene color siempre: lo que se llena es el cactus.
-func renderFill(t theme, percent float64) string {
+// fillColors decide el color de cada píxel del cactus para un porcentaje:
+// las filas de abajo con su color y las de arriba apagadas. El suelo tiene
+// color siempre: lo que se llena es el cactus. nil es un píxel vacío.
+func fillColors(t theme, percent float64) [][]*lipgloss.Color {
 	plant := 0 // filas con cactus (las de arriba del suelo)
 	for _, row := range logoPixels {
 		if !strings.ContainsRune(row, 'S') {
@@ -124,23 +130,80 @@ func renderFill(t theme, percent float64) string {
 		}
 	}
 	filled := int(float64(plant)*percent/100 + 0.5)
-	var lines []string
+	grid := make([][]*lipgloss.Color, len(logoPixels))
 	for y, row := range logoPixels {
-		var b strings.Builder
 		for _, px := range row {
 			c, ok := t.logoColors[px]
 			if !ok {
-				b.WriteString("  ")
+				grid[y] = append(grid[y], nil)
 				continue
 			}
 			if px != 'S' && y < plant-filled {
 				c = t.logoEmpty
 			}
-			b.WriteString(lipgloss.NewStyle().Foreground(c).Render("██"))
+			grid[y] = append(grid[y], &c)
+		}
+	}
+	return grid
+}
+
+// renderFill dibuja el cactus grande: cada píxel, dos columnas por una fila.
+func renderFill(t theme, percent float64) string {
+	var lines []string
+	for _, row := range fillColors(t, percent) {
+		var b strings.Builder
+		for _, c := range row {
+			if c == nil {
+				b.WriteString("  ")
+				continue
+			}
+			b.WriteString(lipgloss.NewStyle().Foreground(*c).Render("██"))
 		}
 		lines = append(lines, b.String())
 	}
 	return strings.Join(lines, "\n")
+}
+
+// renderFillSmall es el mismo cactus a la mitad de alto (medios bloques),
+// para terminales chicas.
+func renderFillSmall(t theme, percent float64) string {
+	grid := fillColors(t, percent)
+	var lines []string
+	for y := 0; y+1 < len(grid); y += 2 {
+		var b strings.Builder
+		for x := range grid[y] {
+			top, bottom := grid[y][x], grid[y+1][x]
+			switch {
+			case top != nil && bottom != nil && *top == *bottom:
+				b.WriteString(lipgloss.NewStyle().Foreground(*top).Render("█"))
+			case top != nil && bottom != nil:
+				b.WriteString(lipgloss.NewStyle().Foreground(*top).Background(*bottom).Render("▀"))
+			case top != nil:
+				b.WriteString(lipgloss.NewStyle().Foreground(*top).Render("▀"))
+			case bottom != nil:
+				b.WriteString(lipgloss.NewStyle().Foreground(*bottom).Render("▄"))
+			default:
+				b.WriteString(" ")
+			}
+		}
+		lines = append(lines, b.String())
+	}
+	return strings.Join(lines, "\n")
+}
+
+var ansiSeq = regexp.MustCompile(`\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(\x07|\x1b\\)|\x1b[@-Z\\-_]`)
+
+// clean saca de una línea los códigos de color y de control (archinstall y
+// pacman los mandan aunque la salida no sea una terminal).
+func clean(s string) string {
+	s = ansiSeq.ReplaceAllString(s, "")
+	s = strings.ReplaceAll(s, "\t", "    ")
+	return strings.Map(func(r rune) rune {
+		if r < 0x20 || r == 0x7f {
+			return -1
+		}
+		return r
+	}, s)
 }
 
 func (m Progress) View() string {
@@ -149,6 +212,7 @@ func (m Progress) View() string {
 	accent := lipgloss.NewStyle().Foreground(t.accent).Bold(true)
 	dim := lipgloss.NewStyle().Foreground(t.dim)
 	text := lipgloss.NewStyle().Foreground(t.text)
+	w := max(m.width-4, 20)
 
 	label := m.tracker.Label()
 	switch {
@@ -159,53 +223,78 @@ func (m Progress) View() string {
 	case label == "":
 		label = "Empezando…"
 	}
-	if w := m.width - 4; w > 10 && len([]rune(label)) > w {
-		label = string([]rune(label)[:w-1]) + "…"
-	}
+	label = runewidth.Truncate(label, w, "…")
 
-	parts := []string{
-		renderFill(t, pct),
-		"",
-		accent.Render(fmt.Sprintf("%d %%", int(pct))),
-		text.Render(label),
-	}
+	var head []string
 	if m.title != "" {
-		parts = append([]string{accent.Render(m.title), ""}, parts...)
+		head = append(head, accent.Render(m.title), "")
 	}
+	status := []string{"", accent.Render(fmt.Sprintf("%d %%", int(pct))), text.Render(label)}
 
+	var tail []string
+	boxWanted := 0 // líneas de detalle que se quieren mostrar
 	if m.err != nil {
-		errStyle := lipgloss.NewStyle().Foreground(t.accent2)
-		parts = append(parts, "", errStyle.Render(m.err.Error()))
-		parts = append(parts, "", m.logBox(12))
-		parts = append(parts, "", dim.Render("El registro completo está en "+m.logPath+" · Enter para salir"))
-	} else {
-		if m.showLog {
-			parts = append(parts, "", m.logBox(m.height-30))
-		}
-		hint := "d: ver el detalle"
-		if m.showLog {
-			hint = "d: ocultar el detalle"
-		}
-		parts = append(parts, "", dim.Render(hint))
+		errText := lipgloss.NewStyle().Foreground(t.accent2).Width(w).Align(lipgloss.Center).Render(m.err.Error())
+		tail = append(tail, "", errText, "")
+		boxWanted = 20
+	} else if m.showLog {
+		tail = append(tail, "")
+		boxWanted = 15
 	}
+	footer := "d: ver el detalle"
+	switch {
+	case m.err != nil:
+		footer = "El registro completo está en " + m.logPath + " · Enter para salir"
+	case m.showLog:
+		footer = "d: ocultar el detalle"
+	}
+	foot := []string{"", dim.Render(runewidth.Truncate(footer, w, "…"))}
+
+	// Todo tiene que entrar en la pantalla: si no hay lugar, el cactus se
+	// achica (o no se muestra) y el detalle usa lo que sobra.
+	fixed := len(head) + len(status) + lipgloss.Height(strings.Join(tail, "\n")) + len(foot)
+	if len(tail) == 0 {
+		fixed = len(head) + len(status) + len(foot)
+	}
+	minBox := 0
+	if boxWanted > 0 {
+		minBox = 3 + 2 // tres líneas y el borde
+	}
+	big, small := len(logoPixels), len(logoPixels)/2
+	var logo string
+	switch {
+	case m.err == nil && m.height >= fixed+big+minBox:
+		logo = renderFill(t, pct)
+	case m.height >= fixed+small+minBox:
+		logo = renderFillSmall(t, pct)
+	}
+	parts := append([]string{}, head...)
+	if logo != "" {
+		parts = append(parts, logo)
+	}
+	parts = append(parts, status...)
+	parts = append(parts, tail...)
+	if boxWanted > 0 {
+		room := m.height - fixed - lipgloss.Height(logo) - 2
+		parts = append(parts, m.logBox(min(boxWanted, room)))
+	}
+	parts = append(parts, foot...)
 	page := lipgloss.JoinVertical(lipgloss.Center, parts...)
 	return lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, page)
 }
 
 // logBox muestra las últimas líneas de la salida.
 func (m Progress) logBox(n int) string {
-	n = max(n, 5)
-	w := max(min(m.width-6, 100), 20)
+	n = max(n, 3)
+	w := max(min(m.width-6, 100), 20) // ancho del recuadro sin el borde
+	inner := w - 2                    // sin el margen de cada lado
 	lines := m.log
 	if len(lines) > n {
 		lines = lines[len(lines)-n:]
 	}
 	out := make([]string, len(lines))
 	for i, l := range lines {
-		if len([]rune(l)) > w {
-			l = string([]rune(l)[:w-1]) + "…"
-		}
-		out[i] = l
+		out[i] = runewidth.Truncate(l, inner, "…")
 	}
 	if len(out) == 0 {
 		out = []string{"(todavía nada)"}
