@@ -15,8 +15,20 @@ Tiene tres partes:
 
 ## Instalación
 
+Hay dos formas:
+
+**Sobre un Arch o CachyOS ya instalado:**
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Ilrao/cactus/main/install.sh | bash
+```
+
+**Instalación limpia desde el ISO de Arch:** el instalador pide idioma, teclado, zona horaria, disco, nombre del equipo, usuario y contraseña, y usa `archinstall` para instalar Arch con btrfs (con subvolúmenes listos para snapshots), systemd-boot y NetworkManager. Necesita una máquina UEFI. Antes de borrar el disco hay que escribir `borrar` para confirmar. Al reiniciar, `cactus-continuar` instala lo que falta (paquetes de AUR y la configuración).
+
+Para ver ese modo sin tocar nada:
+
+```bash
+go run ./cmd/cactus install --dry-run --limpia
 ```
 
 ## Después de instalar
@@ -63,6 +75,9 @@ go run ./cmd/cactus install --dry-run
 | `internal/catalog` | Opciones del instalador y sus paquetes |
 | `internal/plan` | Arma y ejecuta la lista de paquetes |
 | `internal/hardware` | Detección de la placa de video |
+| `internal/system` | Discos, UEFI, teclados, idiomas y zonas horarias |
+| `internal/archinstall` | Configuración para archinstall |
+| `internal/fresh` | Instalación limpia desde el ISO |
 | `internal/setup` | Configuración después de instalar: shell, Wayland y tema |
 | `shell` | cactushell |
 | `themes` | Estilos (`m3-expressive`, `pixel-art`) y paletas |

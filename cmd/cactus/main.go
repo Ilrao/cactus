@@ -11,9 +11,11 @@ import (
 	"strings"
 
 	"github.com/Ilrao/cactus/internal/distro"
+	"github.com/Ilrao/cactus/internal/fresh"
 	"github.com/Ilrao/cactus/internal/hardware"
 	"github.com/Ilrao/cactus/internal/plan"
 	"github.com/Ilrao/cactus/internal/setup"
+	"github.com/Ilrao/cactus/internal/system"
 	"github.com/Ilrao/cactus/internal/theme"
 	"github.com/Ilrao/cactus/internal/tui"
 	"github.com/Ilrao/cactus/internal/wayland"
@@ -27,6 +29,8 @@ const usage = `cactus: capa de escritorio para Arch y CachyOS
 Uso:
   cactus doctor               Revisa la distro, la sesión Wayland y las dependencias
   cactus install [--dry-run]  Abre el instalador; con --dry-run solo muestra qué instalaría
+                              Desde el ISO de Arch hace una instalación limpia (disco, usuario…);
+                              con --limpia se puede ver ese modo en cualquier lado junto a --dry-run
   cactus setup                Vuelve a aplicar la configuración (shell, Wayland, tema)
   cactus themes               Lista los estilos de tema disponibles
   cactus tuna                 Habla con Tuna (todavía no implementado)
@@ -86,8 +90,15 @@ func doctor() error {
 func install(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("install", flag.ContinueOnError)
 	dryRun := fs.Bool("dry-run", false, "mostrar qué se instalaría sin instalar nada")
+	forceFresh := fs.Bool("limpia", false, "mostrar la instalación limpia aunque no se esté en el ISO (solo con --dry-run)")
 	if err := fs.Parse(args); err != nil {
 		return err
+	}
+	if *forceFresh && !*dryRun {
+		return fmt.Errorf("--limpia solo se puede usar con --dry-run; la instalación limpia real se hace desde el ISO de Arch")
+	}
+	if system.LiveISO() || *forceFresh {
+		return installFresh(ctx, *dryRun)
 	}
 
 	info, err := distro.Detect()
@@ -104,14 +115,17 @@ func install(ctx context.Context, args []string) error {
 	gpus := hardware.GPUs()
 	build := func(s plan.Selection) plan.Plan { return plan.Build(s, info, gpus) }
 
-	final, err := tea.NewProgram(tui.New(info, plan.Defaults(), build), tea.WithAltScreen()).Run()
-	if err != nil {
-		return err
+	// Si viene de una instalación limpia, arranca con lo que se eligió ahí.
+	initial := plan.Defaults()
+	if path, err := selectionPath(); err == nil {
+		if saved, err := plan.Load(path); err == nil {
+			initial = saved
+		}
 	}
-	res := final.(tui.Model).Result()
-	if !res.Confirmed {
-		fmt.Println("Instalación cancelada. No se cambió nada.")
-		return nil
+
+	res, err := runTUI(tui.New(info, initial, build, tui.Options{}))
+	if err != nil || !res.Confirmed {
+		return err
 	}
 
 	p := build(res.Selection)
@@ -137,6 +151,80 @@ func install(ctx context.Context, args []string) error {
 		return err
 	}
 	fmt.Println("\nListo. Cerrá sesión y entrá a Niri para usar cactus.")
+	return nil
+}
+
+func runTUI(m tui.Model) (tui.Result, error) {
+	final, err := tea.NewProgram(m, tea.WithAltScreen()).Run()
+	if err != nil {
+		return tui.Result{}, err
+	}
+	res := final.(tui.Model).Result()
+	if !res.Confirmed {
+		fmt.Println("Instalación cancelada. No se cambió nada.")
+	}
+	return res, nil
+}
+
+// installFresh es la instalación limpia desde el ISO de Arch.
+func installFresh(ctx context.Context, dryRun bool) error {
+	if !dryRun {
+		if os.Geteuid() != 0 {
+			return fmt.Errorf("la instalación limpia corre como root desde el ISO de Arch")
+		}
+		if !system.UEFI() {
+			return fmt.Errorf("esta máquina arrancó en modo BIOS: cactus necesita UEFI")
+		}
+	}
+	disks, err := system.Disks(system.BootDevice())
+	if err != nil && !dryRun {
+		return err
+	}
+	if len(disks) == 0 && dryRun {
+		disks = []system.Disk{{Path: "/dev/ejemplo", Model: "Disco de ejemplo", SizeBytes: 512e9, SectorSize: 512, Transport: "nvme"}}
+	}
+	if len(disks) == 0 {
+		return fmt.Errorf("no se encontró ningún disco de al menos %d GB", system.MinDiskBytes/1_000_000_000)
+	}
+
+	info := distro.Info{ID: "arch", Name: "Arch Linux", Family: distro.FamilyArch, Supported: true}
+	gpus := hardware.GPUs()
+	build := func(s plan.Selection) plan.Plan {
+		p := plan.Build(s, info, gpus)
+		if len(p.AUR) > 0 {
+			p.Notes = append(p.Notes, "Los paquetes de AUR se instalan en el primer inicio con cactus-continuar.")
+		}
+		return p
+	}
+
+	res, err := runTUI(tui.New(info, plan.Defaults(), build, tui.Options{Fresh: true, Disks: disks, Timezones: system.Timezones()}))
+	if err != nil || !res.Confirmed {
+		return err
+	}
+
+	p := build(res.Selection)
+	in, err := fresh.Input(res.Selection, res.Password, p, disks)
+	if err != nil {
+		return err
+	}
+	cfgPath, credsPath, cleanup, err := fresh.Files(in)
+	if err != nil {
+		return err
+	}
+	defer cleanup()
+
+	if dryRun {
+		b, _ := os.ReadFile(cfgPath)
+		fmt.Printf("Configuración para archinstall:\n%s\n", b)
+		fmt.Println("\nLas credenciales van en un archivo aparte, con permisos 600, que se borra al terminar.")
+		fmt.Println("Modo de prueba: no se tocó ningún disco.")
+		return nil
+	}
+
+	if err := fresh.Run(ctx, cfgPath, credsPath); err != nil {
+		return fmt.Errorf("archinstall falló: %w", err)
+	}
+	fmt.Println("\nArch Linux quedó instalado. Reiniciá, entrá con tu usuario y ejecutá cactus-continuar para terminar.")
 	return nil
 }
 

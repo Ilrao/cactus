@@ -35,6 +35,8 @@ func (m Model) View() string {
 		body = m.viewMenu(t)
 	case screenPicker:
 		body = m.viewPicker(t)
+	case screenText:
+		body = m.viewText(t)
 	case screenConfirm:
 		body = m.viewConfirm(t)
 	}
@@ -45,19 +47,54 @@ func (m Model) View() string {
 		Padding(1, 2).
 		Width(w).
 		Render(body)
-	page := lipgloss.JoinVertical(lipgloss.Left, m.header(t), "", panel, "", m.footer(t))
+	footer := m.footer(t)
+	header := m.header(t, true)
+	// Si no entra en la pantalla, el logo se achica a una línea.
+	if lipgloss.Height(header)+lipgloss.Height(panel)+lipgloss.Height(footer)+2 > m.height {
+		header = m.header(t, false)
+	}
+	page := lipgloss.JoinVertical(lipgloss.Left, header, "", panel, "", footer)
 	return lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, page)
 }
 
-func (m Model) header(t theme) string {
+// listRows es cuántas filas de lista entran, descontando encabezado compacto,
+// bordes, títulos y pie.
+func (m Model) listRows(extra int) int {
+	n := m.height - 12 - extra
+	if n < 5 {
+		n = 5
+	}
+	return n
+}
+
+// window devuelve el rango [from, to) de una lista de n filas que deja
+// visible la fila cursor.
+func window(n, cursor, rows int) (int, int) {
+	if n <= rows {
+		return 0, n
+	}
+	from := cursor - rows/2
+	if from < 0 {
+		from = 0
+	}
+	if from+rows > n {
+		from = n - rows
+	}
+	return from, from + rows
+}
+
+func (m Model) header(t theme, withLogo bool) string {
 	logo := renderLogo(t)
+	if !withLogo {
+		logo = lipgloss.NewStyle().Foreground(t.accent).Render("▲")
+	}
 	name := m.distro.Name
 	if name == "" {
 		name = "tu sistema"
 	}
 	text := lipgloss.JoinVertical(lipgloss.Left,
 		lipgloss.NewStyle().Foreground(t.text).Bold(true).Render("cactus"),
-		lipgloss.NewStyle().Foreground(t.dim).Render("Instalador para "+name),
+		lipgloss.NewStyle().Foreground(t.dim).Render(m.subtitle(name)),
 	)
 	return lipgloss.JoinHorizontal(lipgloss.Center, logo, "   ", text)
 }
@@ -69,14 +106,25 @@ func (m Model) footer(t theme) string {
 	switch m.screen {
 	case screenMenu:
 		keys = [][2]string{{"↑↓", "moverse"}, {"enter", "cambiar"}, {"i", "instalar"}, {"q", "salir"}}
+	case screenText:
+		keys = [][2]string{{"enter", "aceptar"}, {"esc", "volver sin cambios"}}
 	case screenPicker:
-		if m.category().Multi {
+		if m.category().Filter {
+			keys = [][2]string{{"escribí", "buscar"}, {"↑↓", "moverse"}, {"enter", "elegir"}, {"esc", "volver"}}
+		} else if m.category().Multi {
 			keys = [][2]string{{"↑↓", "moverse"}, {"espacio", "marcar"}, {"enter", "listo"}, {"esc", "volver sin cambios"}}
 		} else {
 			keys = [][2]string{{"↑↓", "moverse"}, {"enter", "elegir"}, {"esc", "volver sin cambios"}}
 		}
 	case screenConfirm:
-		keys = [][2]string{{"enter", "instalar"}, {"esc", "volver"}}
+		switch {
+		case len(m.missing()) > 0:
+			keys = [][2]string{{"enter", "completar"}, {"esc", "volver"}}
+		case m.opts.Fresh:
+			keys = [][2]string{{"enter", "confirmar"}, {"esc", "volver"}}
+		default:
+			keys = [][2]string{{"enter", "instalar"}, {"esc", "volver"}}
+		}
 	}
 	parts := make([]string, len(keys))
 	for i, k := range keys {
@@ -130,20 +178,102 @@ func (m Model) valueLabel(c catalog.Category) string {
 	return strings.Join(labels, ", ")
 }
 
+func (m Model) subtitle(name string) string {
+	if m.opts.Fresh {
+		return "Instalación limpia de Arch Linux con cactus"
+	}
+	return "Instalador para " + name
+}
+
+func (m Model) itemValue(it item) string {
+	switch it.kind {
+	case itemCategory:
+		return m.valueLabel(m.cats[it.cat])
+	case itemText:
+		if it.field == fieldPassword {
+			if m.password == "" {
+				return "Sin definir"
+			}
+			return "••••••••"
+		}
+		if v := m.sel[it.field]; len(v) > 0 {
+			return v[0]
+		}
+		return "Sin definir"
+	}
+	return ""
+}
+
+func (m Model) itemTitle(it item) string {
+	if it.kind == itemCategory {
+		return m.cats[it.cat].Title
+	}
+	return it.title
+}
+
 func (m Model) viewMenu(t theme) string {
 	w := m.contentWidth()
-	title := lipgloss.NewStyle().Foreground(t.accent).Bold(true).Render("Elegí cómo querés tu escritorio")
-	sub := lipgloss.NewStyle().Foreground(t.dim).Render("Todo viene con una opción elegida: podés instalar directo o cambiar lo que quieras.")
-	lines := []string{title, lipgloss.NewStyle().Width(w).Render(sub), ""}
-	for i, c := range catalog.Categories {
-		lines = append(lines, row(t, m.cursor == i, w, c.Title, m.valueLabel(c)))
+	title := lipgloss.NewStyle().Foreground(t.accent).Bold(true).Render("Elegí cómo querés tu sistema")
+	sub := lipgloss.NewStyle().Foreground(t.dim).Width(w).Render("Todo viene con una opción elegida: podés instalar directo o cambiar lo que quieras.")
+	if m.opts.Fresh {
+		sub = lipgloss.NewStyle().Foreground(t.dim).Width(w).Render("Completá el disco y tu usuario; el resto viene elegido y lo podés cambiar.")
+	}
+	lines := []string{title, sub, ""}
+
+	rows := m.items[:len(m.items)-1] // "Instalar" va siempre abajo
+	from, to := window(len(rows), m.cursor, m.listRows(4))
+	if from > 0 {
+		lines = append(lines, lipgloss.NewStyle().Foreground(t.dim).Render("  ↑ más arriba"))
+	}
+	for i := from; i < to; i++ {
+		it := rows[i]
+		if it.kind == itemHeader {
+			if i > from {
+				lines = append(lines, "")
+			}
+			lines = append(lines, lipgloss.NewStyle().Foreground(t.accent2).Bold(true).Render(it.title))
+			continue
+		}
+		lines = append(lines, row(t, m.cursor == i, w, m.itemTitle(it), m.itemValue(it)))
+	}
+	if to < len(rows) {
+		lines = append(lines, lipgloss.NewStyle().Foreground(t.dim).Render("  ↓ más abajo"))
 	}
 	lines = append(lines, "")
 	install := "Instalar"
-	if m.cursor == m.installRow() {
+	if miss := m.missing(); len(miss) > 0 {
+		install = "Instalar (falta: " + strings.Join(miss, ", ") + ")"
+	}
+	if m.cursor == m.installIndex() {
 		lines = append(lines, row(t, true, w, install, "enter"))
 	} else {
 		lines = append(lines, row(t, false, w, lipgloss.NewStyle().Foreground(t.accent).Bold(true).Render(install), ""))
+	}
+	return strings.Join(lines, "\n")
+}
+
+func (m Model) viewText(t theme) string {
+	w := m.contentWidth()
+	it := m.item()
+	accent := lipgloss.NewStyle().Foreground(t.accent).Bold(true)
+	dim := lipgloss.NewStyle().Foreground(t.dim).Width(w)
+	lines := []string{accent.Render(it.title)}
+	switch it.field {
+	case fieldHostname:
+		lines = append(lines, dim.Render("Así se va a llamar tu computadora en la red."))
+	case fieldUsername:
+		lines = append(lines, dim.Render("Tu usuario para entrar. Va a poder administrar el sistema con pkexec."))
+	case fieldPassword:
+		if m.pwFirst == "" {
+			lines = append(lines, dim.Render("La vas a usar para entrar y cuando cactus pida permisos."))
+		} else {
+			lines = append(lines, dim.Render("Escribila otra vez para confirmarla."))
+		}
+	}
+	box := lipgloss.NewStyle().Border(lipgloss.NormalBorder()).BorderForeground(t.dim).Padding(0, 1).Width(w - 2)
+	lines = append(lines, "", box.Render(m.input.View()))
+	if m.inputErr != "" {
+		lines = append(lines, "", lipgloss.NewStyle().Foreground(t.accent2).Width(w).Render(m.inputErr))
 	}
 	return strings.Join(lines, "\n")
 }
@@ -158,8 +288,33 @@ func (m Model) viewPicker(t theme) string {
 	if c.Multi {
 		lines = append(lines, lipgloss.NewStyle().Foreground(t.dim).Render("Podés marcar varias."))
 	}
+	if c.Filter {
+		lines = append(lines, "", lipgloss.NewStyle().Foreground(t.text).Render("Buscar: ")+
+			lipgloss.NewStyle().Foreground(t.accent).Render(m.filter+"▏"))
+	}
 	lines = append(lines, "")
-	for i, o := range c.Options {
+
+	opts := m.visibleOptions()
+	if len(opts) == 0 {
+		lines = append(lines, lipgloss.NewStyle().Foreground(t.dim).Render("  Nada coincide con la búsqueda."))
+		if len(c.Options) == 0 {
+			lines[len(lines)-1] = lipgloss.NewStyle().Foreground(t.accent2).Width(w).Render("  No hay opciones disponibles.")
+		}
+		return strings.Join(lines, "\n")
+	}
+	perRow := 1
+	for _, o := range opts {
+		if o.Desc != "" {
+			perRow = 2
+			break
+		}
+	}
+	from, to := window(len(opts), m.pcursor, m.listRows(len(lines))/perRow)
+	if from > 0 {
+		lines = append(lines, lipgloss.NewStyle().Foreground(t.dim).Render("  ↑ más arriba"))
+	}
+	for i := from; i < to; i++ {
+		o := opts[i]
 		mark := t.radioOff
 		if c.Multi {
 			mark = t.checkOff
@@ -176,26 +331,78 @@ func (m Model) viewPicker(t theme) string {
 			lines = append(lines, pad+lipgloss.NewStyle().Foreground(t.dim).Render(truncate(o.Desc, w-len([]rune(pad)))))
 		}
 	}
+	if to < len(opts) {
+		lines = append(lines, lipgloss.NewStyle().Foreground(t.dim).Render("  ↓ más abajo"))
+	}
 	return strings.Join(lines, "\n")
 }
 
 func (m Model) viewConfirm(t theme) string {
 	w := m.contentWidth()
-	p := m.buildPlan(m.sel)
 	accent := lipgloss.NewStyle().Foreground(t.accent).Bold(true)
+	warn := lipgloss.NewStyle().Foreground(t.accent2).Width(w)
 	dim := lipgloss.NewStyle().Foreground(t.dim).Width(w)
 	text := lipgloss.NewStyle().Foreground(t.text).Width(w)
 
+	if miss := m.missing(); len(miss) > 0 {
+		return strings.Join([]string{
+			accent.Render("Todavía no se puede instalar"),
+			"",
+			warn.Render("Falta completar: " + strings.Join(miss, ", ") + "."),
+		}, "\n")
+	}
+
+	p := m.buildPlan(m.sel)
 	lines := []string{accent.Render("Listo para instalar"), ""}
-	lines = append(lines, text.Render(fmt.Sprintf("De los repos oficiales (%d): %s", len(p.Repo), strings.Join(p.Repo, ", "))))
+	if m.opts.Fresh {
+		user, host := first(m.sel[fieldUsername]), first(m.sel[fieldHostname])
+		lines = append(lines, text.Render(fmt.Sprintf("Sistema: Arch Linux para %s en el equipo %s, %s, %s.",
+			user, host, m.valueLabel(m.catByID("language")), strings.ReplaceAll(first(m.sel["timezone"]), "_", " "))))
+	}
+	lines = append(lines, "", text.Render(fmt.Sprintf("Paquetes de los repos oficiales: %d", len(p.Repo))))
 	if len(p.AUR) > 0 {
-		lines = append(lines, "", text.Render(fmt.Sprintf("De AUR (%d): %s", len(p.AUR), strings.Join(p.AUR, ", "))))
+		lines = append(lines, text.Render(fmt.Sprintf("Paquetes de AUR: %d (%s)", len(p.AUR), strings.Join(p.AUR, ", "))))
 	}
 	for _, n := range p.Notes {
-		lines = append(lines, "", lipgloss.NewStyle().Foreground(t.accent2).Width(w).Render(n))
+		lines = append(lines, "", warn.Render(n))
 	}
-	lines = append(lines, "", dim.Render("Para instalar se usa pkexec: te va a pedir tu contraseña. Nada se ejecuta con sudo."))
+	if !m.opts.Fresh {
+		lines = append(lines, "", dim.Render("Para instalar se usa pkexec: te va a pedir tu contraseña. Nada se ejecuta con sudo."))
+		return strings.Join(lines, "\n")
+	}
+
+	disk := first(m.sel["disk"])
+	label := disk
+	if d, ok := m.diskByPath(disk); ok {
+		label = d.Path
+		if d.Model != "" {
+			label += ", " + d.Model
+		}
+		label += " (" + d.SizeLabel() + ")"
+	}
+	box := lipgloss.NewStyle().Border(lipgloss.NormalBorder()).BorderForeground(t.accent2).Padding(0, 1).Width(w - 2)
+	lines = append(lines, "",
+		lipgloss.NewStyle().Foreground(t.accent2).Bold(true).Width(w).Render("Se va a borrar todo el disco "+label+"."),
+		dim.Render("No se puede deshacer. Escribí "+ConfirmWord+" y apretá enter para empezar."),
+		box.Render(m.input.View()),
+	)
 	return strings.Join(lines, "\n")
+}
+
+func (m Model) catByID(id string) catalog.Category {
+	for _, c := range m.cats {
+		if c.ID == id {
+			return c
+		}
+	}
+	return catalog.Category{}
+}
+
+func first(v []string) string {
+	if len(v) == 0 {
+		return ""
+	}
+	return v[0]
 }
 
 // renderLogo dibuja logoPixels con medios bloques: el píxel de arriba va

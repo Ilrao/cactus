@@ -5,15 +5,23 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Ilrao/cactus/internal/catalog"
 	"github.com/Ilrao/cactus/internal/distro"
 	"github.com/Ilrao/cactus/internal/plan"
+	"github.com/Ilrao/cactus/internal/system"
 	tea "github.com/charmbracelet/bubbletea"
 )
 
 func newModel() Model {
 	d := distro.Info{ID: "cachyos", Name: "CachyOS", Family: distro.FamilyArch, Supported: true}
-	return New(d, plan.Defaults(), func(s plan.Selection) plan.Plan { return plan.Build(s, d, nil) })
+	return New(d, plan.Defaults(), func(s plan.Selection) plan.Plan { return plan.Build(s, d, nil) }, Options{})
+}
+
+func freshModel() Model {
+	d := distro.Info{ID: "arch", Name: "Arch Linux", Family: distro.FamilyArch, Supported: true}
+	disks := []system.Disk{{Path: "/dev/nvme0n1", Model: "Samsung SSD 980", SizeBytes: 500e9, SectorSize: 512}}
+	zones := []string{"UTC", "America/Argentina/Buenos_Aires", "America/Mexico_City", "Europe/Madrid"}
+	return New(d, plan.Defaults(), func(s plan.Selection) plan.Plan { return plan.Build(s, d, nil) },
+		Options{Fresh: true, Disks: disks, Timezones: zones})
 }
 
 func press(m Model, keys ...string) Model {
@@ -26,6 +34,8 @@ func press(m Model, keys ...string) Model {
 			msg = tea.KeyMsg{Type: tea.KeyEsc}
 		case "up":
 			msg = tea.KeyMsg{Type: tea.KeyUp}
+		case "backspace":
+			msg = tea.KeyMsg{Type: tea.KeyBackspace}
 		case "down":
 			msg = tea.KeyMsg{Type: tea.KeyDown}
 		case " ":
@@ -39,20 +49,25 @@ func press(m Model, keys ...string) Model {
 	return m
 }
 
-func indexOf(id string) int {
-	for i, c := range catalog.Categories {
-		if c.ID == id {
-			return i
-		}
-	}
-	panic(id)
-}
-
-func moveTo(m Model, id string) Model {
-	for m.cursor != indexOf(id) {
-		m = press(m, "down")
+// typeText escribe texto en un campo, letra por letra.
+func typeText(m Model, s string) Model {
+	for _, r := range s {
+		next, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}})
+		m = next.(Model)
 	}
 	return m
+}
+
+// moveTo lleva el cursor a la fila de una categoría o de un campo de texto.
+func moveTo(m Model, id string) Model {
+	for range len(m.items) {
+		it := m.item()
+		if (it.kind == itemCategory && m.cats[it.cat].ID == id) || (it.kind == itemText && it.field == id) {
+			return m
+		}
+		m = press(m, "down")
+	}
+	panic("no está en el menú: " + id)
 }
 
 func TestSingleSelect(t *testing.T) {
@@ -120,12 +135,149 @@ func TestThemeFollowsStyle(t *testing.T) {
 
 func TestCursorWraps(t *testing.T) {
 	m := press(newModel(), "up")
-	if m.cursor != m.installRow() {
+	if m.cursor != m.installIndex() {
 		t.Fatalf("cursor = %d", m.cursor)
 	}
 	m = press(m, "down")
 	if m.cursor != 0 {
 		t.Fatalf("cursor = %d", m.cursor)
+	}
+}
+
+func TestFreshSkipsHeaders(t *testing.T) {
+	m := freshModel()
+	if m.item().kind == itemHeader {
+		t.Fatal("el cursor no puede arrancar en un encabezado")
+	}
+	for range len(m.items) * 2 {
+		m = press(m, "down")
+		if m.item().kind == itemHeader {
+			t.Fatal("el cursor no puede caer en un encabezado")
+		}
+	}
+}
+
+func TestFreshNeedsDiskUserAndPassword(t *testing.T) {
+	m := press(freshModel(), "i")
+	if got := m.missing(); len(got) != 3 {
+		t.Fatalf("falta = %v", got)
+	}
+	m = press(m, "enter")
+	if m.screen != screenMenu || m.Result().Confirmed {
+		t.Fatal("sin datos no se puede confirmar")
+	}
+}
+
+func TestPasswordFlow(t *testing.T) {
+	m := moveTo(freshModel(), fieldPassword)
+	m = press(m, "enter")
+	m = typeText(m, "123")
+	m = press(m, "enter")
+	if m.inputErr == "" || m.screen != screenText {
+		t.Fatal("una contraseña corta tiene que dar error")
+	}
+	m = press(m, "backspace", "backspace", "backspace")
+	m = typeText(m, "secreta1")
+	m = press(m, "enter")
+	m = typeText(m, "otra-cosa")
+	m = press(m, "enter")
+	if m.inputErr == "" || m.password != "" {
+		t.Fatal("si no coinciden no se guarda")
+	}
+	m = typeText(m, "secreta1")
+	m = press(m, "enter")
+	m = typeText(m, "secreta1")
+	m = press(m, "enter")
+	if m.password != "secreta1" || m.screen != screenMenu {
+		t.Fatalf("password=%q screen=%v err=%q", m.password, m.screen, m.inputErr)
+	}
+	if strings.Contains(m.View(), "secreta1") {
+		t.Fatal("la contraseña no puede verse en pantalla")
+	}
+}
+
+func TestUsernameValidation(t *testing.T) {
+	m := moveTo(freshModel(), fieldUsername)
+	m = press(m, "enter")
+	m = typeText(m, "Ana Pérez")
+	m = press(m, "enter")
+	if m.inputErr == "" {
+		t.Fatal("un usuario inválido tiene que dar error")
+	}
+}
+
+func TestLanguageSuggestsKeyboardAndTimezone(t *testing.T) {
+	m := moveTo(freshModel(), "language")
+	m = press(m, "enter")
+	for m.visibleOptions()[m.pcursor].ID != "es_ES" {
+		m = press(m, "down")
+	}
+	m = press(m, "enter")
+	if m.sel["keyboard"][0] != "es" || m.sel["timezone"][0] != "Europe/Madrid" {
+		t.Fatalf("teclado=%v zona=%v", m.sel["keyboard"], m.sel["timezone"])
+	}
+
+	// Si el teclado se eligió a mano, cambiar el idioma no lo pisa.
+	m = moveTo(m, "keyboard")
+	m = press(m, "enter")
+	for m.visibleOptions()[m.pcursor].ID != "us" {
+		m = press(m, "down")
+	}
+	m = press(m, "enter")
+	m = moveTo(m, "language")
+	m = press(m, "enter")
+	for m.visibleOptions()[m.pcursor].ID != "es_MX" {
+		m = press(m, "down")
+	}
+	m = press(m, "enter")
+	if m.sel["keyboard"][0] != "us" || m.sel["timezone"][0] != "America/Mexico_City" {
+		t.Fatalf("teclado=%v zona=%v", m.sel["keyboard"], m.sel["timezone"])
+	}
+}
+
+func TestTimezoneFilter(t *testing.T) {
+	m := moveTo(freshModel(), "timezone")
+	m = press(m, "enter")
+	m = typeText(m, "madr")
+	opts := m.visibleOptions()
+	if len(opts) != 1 || opts[0].ID != "Europe/Madrid" {
+		t.Fatalf("filtrado: %v", opts)
+	}
+	m = press(m, "enter")
+	if m.sel["timezone"][0] != "Europe/Madrid" {
+		t.Fatalf("zona = %v", m.sel["timezone"])
+	}
+}
+
+func TestFreshConfirmNeedsWord(t *testing.T) {
+	m := moveTo(freshModel(), "disk")
+	m = press(m, "enter", "enter")
+	m = moveTo(m, fieldUsername)
+	m = press(m, "enter")
+	m = typeText(m, "ana")
+	m = press(m, "enter")
+	m = moveTo(m, fieldPassword)
+	m = press(m, "enter")
+	m = typeText(m, "secreta1")
+	m = press(m, "enter")
+	m = typeText(m, "secreta1")
+	m = press(m, "enter")
+	if len(m.missing()) != 0 {
+		t.Fatalf("falta = %v", m.missing())
+	}
+	m = press(m, "i")
+	if !strings.Contains(m.View(), "/dev/nvme0n1") {
+		t.Fatal("la confirmación tiene que nombrar el disco que se borra")
+	}
+	m = press(m, "enter")
+	if m.Result().Confirmed {
+		t.Fatal("sin escribir la palabra no se confirma")
+	}
+	m = typeText(m, "borrar")
+	m = press(m, "enter")
+	res := m.Result()
+	if !res.Confirmed || res.Password != "secreta1" || res.Selection["username"][0] != "ana" {
+		t.Fatalf("resultado: %+v", res)
 	}
 }
 

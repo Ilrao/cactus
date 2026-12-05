@@ -49,6 +49,7 @@ type Category struct {
 	Title    string
 	Help     string
 	Multi    bool
+	Filter   bool // lista larga: se puede escribir para buscar
 	Options  []Option
 	Defaults []string // IDs elegidos de entrada
 }

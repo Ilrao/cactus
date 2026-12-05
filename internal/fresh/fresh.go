@@ -1,0 +1,130 @@
+// Package fresh hace la instalación limpia desde el ISO: arma la
+// configuración de archinstall, lo ejecuta y deja preparado el sistema nuevo
+// para terminar de instalar cactus en el primer inicio.
+package fresh
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+
+	"github.com/Ilrao/cactus/internal/archinstall"
+	"github.com/Ilrao/cactus/internal/plan"
+	"github.com/Ilrao/cactus/internal/system"
+)
+
+// BootstrapURL es el script que termina la instalación en el sistema nuevo.
+const BootstrapURL = "https://raw.githubusercontent.com/Ilrao/cactus/main/install.sh"
+
+// Input arma la entrada de archinstall a partir de la selección.
+func Input(sel plan.Selection, password string, p plan.Plan, disks []system.Disk) (archinstall.Input, error) {
+	get := func(k string) string {
+		if v := sel[k]; len(v) > 0 {
+			return v[0]
+		}
+		return ""
+	}
+	var disk system.Disk
+	for _, d := range disks {
+		if d.Path == get("disk") {
+			disk = d
+		}
+	}
+	if disk.Path == "" {
+		return archinstall.Input{}, fmt.Errorf("no se encontró el disco %q", get("disk"))
+	}
+	kb, ok := system.KeyboardByID(get("keyboard"))
+	if !ok {
+		return archinstall.Input{}, fmt.Errorf("teclado desconocido: %q", get("keyboard"))
+	}
+	user := get("username")
+	post, err := postInstall(user, sel)
+	if err != nil {
+		return archinstall.Input{}, err
+	}
+	return archinstall.Input{
+		Disk:        disk,
+		Hostname:    get("hostname"),
+		Username:    user,
+		Password:    password,
+		Locale:      get("language"),
+		Keyboard:    kb,
+		Timezone:    get("timezone"),
+		Packages:    p.Repo,
+		PostInstall: post,
+	}, nil
+}
+
+// postInstall deja la selección guardada en el home del usuario y un
+// comando, cactus-continuar, para instalar lo que falta (AUR y la
+// configuración) después de reiniciar.
+func postInstall(user string, sel plan.Selection) ([]string, error) {
+	if err := archinstall.ValidUsername(user); err != nil {
+		return nil, err
+	}
+	b, err := json.MarshalIndent(sel, "", "  ")
+	if err != nil {
+		return nil, err
+	}
+	home := "/home/" + user
+	script := strings.Join([]string{
+		"set -e",
+		"install -d -m 755 " + home + "/.config/cactus",
+		"cat > " + home + "/.config/cactus/seleccion.json <<'CACTUS_EOF'",
+		string(b),
+		"CACTUS_EOF",
+		"chown -R " + user + ":" + user + " " + home + "/.config",
+		"cat > /usr/local/bin/cactus-continuar <<'CACTUS_EOF'",
+		"#!/usr/bin/env bash",
+		"# Termina la instalación de cactus: paquetes de AUR y configuración.",
+		"curl -fsSL " + BootstrapURL + " | bash",
+		"CACTUS_EOF",
+		"chmod 755 /usr/local/bin/cactus-continuar",
+		"cat > /etc/profile.d/cactus.sh <<'CACTUS_EOF'",
+		`if [ ! -x "$HOME/.local/bin/cactus" ] && [ -t 1 ]; then`,
+		`  echo "Para terminar de instalar cactus, ejecutá: cactus-continuar"`,
+		"fi",
+		"CACTUS_EOF",
+	}, "\n")
+	return []string{script}, nil
+}
+
+// Files escribe la configuración y las credenciales en una carpeta nueva.
+// Las credenciales quedan con permisos 600. Hay que llamar a cleanup al
+// terminar para borrarlas.
+func Files(in archinstall.Input) (cfgPath, credsPath string, cleanup func(), err error) {
+	cfg, creds, err := archinstall.Build(in, archinstall.NewID)
+	if err != nil {
+		return "", "", nil, err
+	}
+	dir, err := os.MkdirTemp("", "cactus-archinstall-")
+	if err != nil {
+		return "", "", nil, err
+	}
+	cleanup = func() { os.RemoveAll(dir) }
+	cfgPath = filepath.Join(dir, "config.json")
+	credsPath = filepath.Join(dir, "creds.json")
+	if err := os.WriteFile(cfgPath, cfg, 0o600); err != nil {
+		cleanup()
+		return "", "", nil, err
+	}
+	if err := os.WriteFile(credsPath, creds, 0o600); err != nil {
+		cleanup()
+		return "", "", nil, err
+	}
+	return cfgPath, credsPath, cleanup, nil
+}
+
+// Run ejecuta archinstall en modo silencioso.
+func Run(ctx context.Context, cfgPath, credsPath string) error {
+	if _, err := exec.LookPath("archinstall"); err != nil {
+		return fmt.Errorf("no se encontró archinstall: usá el ISO oficial de Arch Linux")
+	}
+	cmd := exec.CommandContext(ctx, "archinstall", "--config", cfgPath, "--creds", credsPath, "--silent")
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+	return cmd.Run()
+}

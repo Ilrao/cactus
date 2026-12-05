@@ -6,7 +6,9 @@
 
 ## Alcance inicial
 - Distros base soportadas al arrancar: Arch Linux y CachyOS. Debian queda para más adelante.
-- Instalación pensada como `curl ... | bash` que detecta la distro y abre una TUI al estilo archinstall, con una interfaz más cercana a Omarchy.
+- Dos modos de instalación:
+  - Sobre un sistema existente: `curl ... | bash` detecta la distro y abre la TUI.
+  - Limpia desde el ISO de Arch: la TUI pide disco, usuario, idioma, etc. y genera la configuración de archinstall 4.0, que es quien particiona. Solo UEFI.
 
 ## Decisiones técnicas
 - **Compositor:** Niri (Wayland).
