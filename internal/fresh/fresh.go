@@ -17,8 +17,20 @@ import (
 	"github.com/Ilrao/cactus/internal/system"
 )
 
-// BootstrapURL es el script que termina la instalación en el sistema nuevo.
-const BootstrapURL = "https://raw.githubusercontent.com/Ilrao/cactus/main/install.sh"
+// Ref es la rama de cactus que se está instalando (CACTUS_REF, que pone
+// install.sh; por defecto main).
+func Ref() string {
+	if r := os.Getenv("CACTUS_REF"); r != "" {
+		return r
+	}
+	return "main"
+}
+
+// BootstrapURL es el script que termina la instalación en el sistema nuevo,
+// de la misma rama.
+func BootstrapURL(ref string) string {
+	return "https://raw.githubusercontent.com/Ilrao/cactus/" + ref + "/install.sh"
+}
 
 // Input arma la entrada de archinstall a partir de la selección.
 // rootScript son comandos extra que corren como root dentro del sistema
@@ -64,6 +76,26 @@ func Input(sel plan.Selection, password string, p plan.Plan, disks []system.Disk
 	}, nil
 }
 
+// firstTerminal es la terminal elegida, lista para recibir un comando.
+func firstTerminal(sel plan.Selection) string {
+	term := ""
+	if t := sel["terminal"]; len(t) > 0 {
+		term = t[0]
+	}
+	switch term {
+	case "ghostty", "alacritty":
+		return term + " -e"
+	case "kitty":
+		return "kitty"
+	}
+	return "foot"
+}
+
+// shellQuote pone un texto entre comillas simples para bash.
+func shellQuote(s string) string {
+	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
+}
+
 // postInstall deja la selección guardada en el home del usuario y un
 // comando, cactus-continue, para instalar lo que falta (AUR y la
 // configuración) después de reiniciar.
@@ -78,6 +110,14 @@ func postInstall(user string, sel plan.Selection) ([]string, error) {
 	home := "/home/" + user
 	script := strings.Join([]string{
 		"set -e",
+		// Primer inicio de Niri: todavía no hay configuración de cactus (ni
+		// atajos), así que abre la terminal con cactus-continue. cactus setup
+		// saca esta línea al terminar.
+		"install -d -m 755 " + home + "/.config/niri",
+		"cat > " + home + "/.config/niri/config.kdl <<'CACTUS_EOF'",
+		"// Tu configuración de Niri. cactus-continue la completa.",
+		`spawn-at-startup "sh" "-c" "test -x $HOME/.local/bin/cactus || exec ` + firstTerminal(sel) + ` cactus-continue"`,
+		"CACTUS_EOF",
 		"install -d -m 755 " + home + "/.config/cactus",
 		"cat > " + home + "/.config/cactus/selection.json <<'CACTUS_EOF'",
 		string(b),
@@ -86,7 +126,7 @@ func postInstall(user string, sel plan.Selection) ([]string, error) {
 		"cat > /usr/local/bin/cactus-continue <<'CACTUS_EOF'",
 		"#!/usr/bin/env bash",
 		"# Termina la instalación de cactus: paquetes de AUR y configuración.",
-		"curl -fsSL " + BootstrapURL + " | bash",
+		"curl -fsSL " + BootstrapURL(Ref()) + " | CACTUS_REF=" + shellQuote(Ref()) + " bash",
 		"CACTUS_EOF",
 		"chmod 755 /usr/local/bin/cactus-continue",
 		"cat > /etc/profile.d/cactus.sh <<'CACTUS_EOF'",

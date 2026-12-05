@@ -333,6 +333,18 @@ func niriStep(_ context.Context, e Env) ([]string, error) {
 	if created {
 		return append(out, "Creado "+e.rel(main)), nil
 	}
+	// La línea que abría cactus-continue en el primer inicio ya no hace falta.
+	if b, err := os.ReadFile(main); err == nil && strings.Contains(string(b), "cactus-continue") {
+		var keep []string
+		for _, l := range strings.Split(string(b), "\n") {
+			if !strings.Contains(l, "cactus-continue") {
+				keep = append(keep, l)
+			}
+		}
+		if err := os.WriteFile(main, []byte(strings.Join(keep, "\n")), 0o644); err != nil {
+			return out, err
+		}
+	}
 	added, err := ensureLine(main, niriInclude, false)
 	if err != nil {
 		return out, err

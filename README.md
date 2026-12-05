@@ -43,6 +43,10 @@ El instalador configura solo, sin root:
 
 Además, como root y con un solo pedido de contraseña, configura la pantalla de inicio: greetd con tuigreet, que entra directo a Niri.
 
+### Probar en una máquina virtual
+
+[docs/probar-en-vm.md](docs/probar-en-vm.md) explica cómo hacer la instalación limpia en una VM con `scripts/cactus-vm.sh` (QEMU con UEFI y aceleración 3D) y qué revisar. Para instalar otra rama, `install.sh` acepta `CACTUS_REF=<rama>`.
+
 ### cactushell
 
 La shell de escritorio, hecha con [Quickshell](https://quickshell.org) (QML). Por ahora tiene:

@@ -326,3 +326,16 @@ func TestTmuxConfigLoads(t *testing.T) {
 		}
 	}
 }
+
+func TestNiriRemovesFirstStartLine(t *testing.T) {
+	e, _ := testEnv(t, plan.Defaults())
+	main := filepath.Join(e.ConfigDir, "niri", "config.kdl")
+	write(t, main, "// Tu configuración de Niri. cactus-continue la completa.\nspawn-at-startup \"sh\" \"-c\" \"test -x $HOME/.local/bin/cactus || exec foot cactus-continue\"\nprefer-no-csd\n")
+	if _, err := niriStep(context.Background(), e); err != nil {
+		t.Fatal(err)
+	}
+	got := read(t, main)
+	if strings.Contains(got, "cactus-continue") || !strings.Contains(got, "prefer-no-csd") || !strings.Contains(got, niriInclude) {
+		t.Fatalf("config.kdl:\n%s", got)
+	}
+}

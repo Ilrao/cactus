@@ -11,7 +11,7 @@ test:
 
 lint:
 	go vet ./...
-	bash -n install.sh shell/preview/render.sh
+	bash -n install.sh shell/preview/render.sh scripts/cactus-vm.sh
 
 clean:
 	rm -rf bin dist

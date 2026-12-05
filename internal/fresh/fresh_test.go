@@ -66,3 +66,30 @@ func TestInputAddsRootScript(t *testing.T) {
 		t.Fatalf("post: %v", in.PostInstall)
 	}
 }
+
+func TestContinueUsesSameBranch(t *testing.T) {
+	t.Setenv("CACTUS_REF", "")
+	post, err := postInstall("ana", plan.Defaults())
+	if err != nil || !strings.Contains(post[0], "cactus/main/install.sh | CACTUS_REF='main' bash") {
+		t.Fatalf("%v\n%s", err, post[0])
+	}
+	t.Setenv("CACTUS_REF", "pruebas/vm")
+	post, _ = postInstall("ana", plan.Defaults())
+	if !strings.Contains(post[0], "cactus/pruebas/vm/install.sh | CACTUS_REF='pruebas/vm' bash") {
+		t.Fatalf("%s", post[0])
+	}
+}
+
+func TestFirstNiriStartOpensContinue(t *testing.T) {
+	sel := plan.Defaults()
+	sel["terminal"] = []string{"ghostty"}
+	post, _ := postInstall("ana", sel)
+	if !strings.Contains(post[0], `spawn-at-startup "sh" "-c" "test -x $HOME/.local/bin/cactus || exec ghostty -e cactus-continue"`) ||
+		!strings.Contains(post[0], "/home/ana/.config/niri/config.kdl") {
+		t.Fatalf("%s", post[0])
+	}
+	sel["terminal"] = []string{"foot"}
+	if post, _ := postInstall("ana", sel); !strings.Contains(post[0], "exec foot cactus-continue") {
+		t.Fatalf("%s", post[0])
+	}
+}

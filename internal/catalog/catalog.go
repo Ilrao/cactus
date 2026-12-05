@@ -186,8 +186,8 @@ var Categories = []Category{
 		Title: "Voz de Tuna",
 		Help:  "Reconocimiento y síntesis de voz, todo local. La palabra de activación deja el micrófono escuchando, pero el audio nunca sale de tu compu.",
 		Options: []Option{
-			{ID: "on", Label: "Con atajo", Desc: "Super+Shift+T para hablarle; Whisper escucha y Piper responde", Packages: aur("whisper.cpp", "piper-tts-bin")},
-			{ID: "wake", Label: "Con atajo y diciendo \"Tuna\"", Desc: "Además, se activa cuando decís su nombre", Packages: aur("whisper.cpp", "piper-tts-bin")},
+			{ID: "on", Label: "Con atajo", Desc: "Super+Shift+T para hablarle; Whisper escucha y Piper responde", Packages: append(repo("whisper-cpp"), aur("piper-tts-bin")...)},
+			{ID: "wake", Label: "Con atajo y diciendo \"Tuna\"", Desc: "Además, se activa cuando decís su nombre", Packages: append(repo("whisper-cpp"), aur("piper-tts-bin")...)},
 			{ID: "off", Label: "Desactivada", Desc: "Solo texto"},
 		},
 		Defaults: []string{"on"},
@@ -238,7 +238,7 @@ func DriverPackages(g GPU) []Package {
 	case GPUIntel:
 		return repo("mesa", "vulkan-intel", "intel-media-driver")
 	case GPUAMD:
-		return repo("mesa", "vulkan-radeon", "libva-mesa-driver")
+		return repo("mesa", "vulkan-radeon") // mesa ya trae la aceleración de video (VA-API)
 	case GPUNvidia:
 		return repo("nvidia-open", "nvidia-utils", "egl-wayland")
 	}

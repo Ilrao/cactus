@@ -39,6 +39,13 @@ func TestBuildConfig(t *testing.T) {
 	if strings.Contains(string(cfg), "secreta123") {
 		t.Fatal("la contraseña no puede ir en el archivo de configuración")
 	}
+	// Forma de app_config, que archinstall lee igual de la 4.0 a la 4.5.
+	if audio := c["app_config"].(map[string]any)["audio_config"].(map[string]any); audio["audio"] != "pipewire" {
+		t.Fatalf("audio: %v", audio)
+	}
+	if _, old := c["audio_config"]; old {
+		t.Fatal("audio_config suelto es la forma vieja")
+	}
 	loc := c["locale_config"].(map[string]any)
 	if loc["kb_layout"] != "la-latin1" || loc["sys_lang"] != "es_AR" {
 		t.Fatalf("locale: %v", loc)

@@ -13,12 +13,12 @@ var cachy = distro.Info{ID: "cachyos", Family: distro.FamilyArch, Supported: tru
 
 func TestBuildDefaults(t *testing.T) {
 	p := Build(Defaults(), arch, []catalog.GPU{catalog.GPUAMD})
-	for _, want := range []string{"niri", "zsh", "ghostty", "nautilus", "neovim", "ollama", "vulkan-radeon"} {
+	for _, want := range []string{"niri", "zsh", "ghostty", "nautilus", "neovim", "ollama", "vulkan-radeon", "whisper-cpp"} {
 		if !slices.Contains(p.Repo, want) {
 			t.Errorf("falta %s en %v", want, p.Repo)
 		}
 	}
-	for _, want := range []string{"zen-browser-bin", "whisper.cpp", "piper-tts-bin"} {
+	for _, want := range []string{"zen-browser-bin", "piper-tts-bin"} {
 		if !slices.Contains(p.AUR, want) {
 			t.Errorf("falta %s en AUR %v", want, p.AUR)
 		}

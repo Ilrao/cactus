@@ -1,5 +1,6 @@
 // Package archinstall arma la configuración para instalar Arch Linux con
-// archinstall (formato de la versión 4.0) en modo silencioso.
+// archinstall en modo silencioso. El formato sirve de la 4.0 a la 4.5
+// (revisado contra el código de las dos).
 //
 // cactus no particiona ni formatea por su cuenta: archinstall lo hace.
 package archinstall
@@ -110,7 +111,7 @@ func Build(in Input, newID func() string) (config, creds []byte, err error) {
 
 	cfg := map[string]any{
 		"archinstall-language": "English",
-		"audio_config":         map[string]any{"audio": "pipewire"},
+		"app_config":           map[string]any{"audio_config": map[string]any{"audio": "pipewire"}},
 		"bootloader_config":    map[string]any{"bootloader": "Systemd-boot", "uki": false, "removable": false},
 		"disk_config": map[string]any{
 			"config_type": "default_layout",
