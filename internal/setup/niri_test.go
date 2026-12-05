@@ -195,9 +195,30 @@ func TestTunaStepKeepsUserConfig(t *testing.T) {
 	if !strings.Contains(read(t, p), `provider = "ollama"`) {
 		t.Fatal("local tiene que ser ollama")
 	}
+	if tunaProvider("claude") != "claude-code" || tunaProvider("both") != "auto" {
+		t.Fatal("claude usa Claude Code; both es auto")
+	}
 	write(t, p, "provider = \"claude\"\n")
 	tunaStep(context.Background(), e)
 	if read(t, p) != "provider = \"claude\"\n" {
 		t.Fatal("no hay que pisar tuna.toml")
 	}
+}
+
+func TestTunaInstallsClaudeCode(t *testing.T) {
+	e, _ := testEnv(t, plan.Selection{"tuna": {"both"}})
+	installed := 0
+	e.LookPath = func(string) (string, error) { return "", os.ErrNotExist }
+	e.InstallClaudeCode = func(context.Context) error { installed++; return nil }
+	acts, err := tunaStep(context.Background(), e)
+	if err != nil || installed != 1 {
+		t.Fatalf("installed=%d err=%v", installed, err)
+	}
+	if !strings.Contains(strings.Join(acts, " "), "iniciá sesión") {
+		t.Fatalf("hay que avisar que falta el login: %v", acts)
+	}
+	// Con modelo local solamente no se instala.
+	e2, _ := testEnv(t, plan.Selection{"tuna": {"local"}})
+	e2.InstallClaudeCode = func(context.Context) error { t.Fatal("no hace falta Claude Code"); return nil }
+	tunaStep(context.Background(), e2)
 }

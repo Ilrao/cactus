@@ -163,12 +163,12 @@ var Categories = []Category{
 	{
 		ID:    "tuna",
 		Title: "Tuna (agente de IA)",
-		Help:  "La clave de un proveedor externo se carga después, nunca en el instalador.",
+		Help:  "Claude se usa con tu suscripción (Pro o Max) a través de Claude Code: el inicio de sesión lo hacés vos con claude, cactus no ve tus credenciales.",
 		Options: []Option{
-			{ID: "local", Label: "Modelo local", Desc: "Corre en tu máquina con Ollama", Packages: repo("ollama")},
-			{ID: "claude", Label: "Claude", Desc: "Proveedor externo, necesita una API key"},
-			{ID: "both", Label: "Los dos", Desc: "Local para lo simple, Claude para lo complejo", Packages: repo("ollama")},
-			{ID: "none", Label: "Más tarde", Desc: "Se configura con cactus tuna"},
+			{ID: "both", Label: "Claude y modelo local", Desc: "Claude con tu suscripción; el modelo local si no hay conexión o se terminó el límite", Packages: repo("ollama")},
+			{ID: "claude", Label: "Claude", Desc: "Con tu suscripción, a través de Claude Code"},
+			{ID: "local", Label: "Modelo local", Desc: "Corre en tu máquina con Ollama, sin conexión", Packages: repo("ollama")},
+			{ID: "none", Label: "Más tarde", Desc: "Se configura en ~/.config/cactus/tuna.toml"},
 		},
 		Defaults: []string{"both"},
 	},

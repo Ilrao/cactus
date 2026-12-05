@@ -118,6 +118,11 @@ func SystemEnv(home string) Env {
 		SystemApps: "/usr/share/applications",
 		LookPath:   exec.LookPath,
 		CactusBin:  cactusBin(),
+		InstallClaudeCode: func(ctx context.Context) error {
+			cmd := exec.CommandContext(ctx, "bash", "-c", "curl -fsSL https://claude.ai/install.sh | bash")
+			cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+			return cmd.Run()
+		},
 		CurrentShell: func() (string, error) {
 			u, err := user.Current()
 			if err != nil {

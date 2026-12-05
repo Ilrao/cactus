@@ -54,8 +54,8 @@ cactus tuna            # conversación
 
 También se abre con `Super+T` en una ventana flotante.
 
-- Usa Claude o un modelo local con Ollama, según `~/.config/cactus/tuna.toml` (`provider = "claude" | "ollama" | "auto"`). En `auto` usa Claude y, si no hay credenciales o conexión, pasa al modelo local.
-- Para Claude: `ant auth login` (o definí `ANTHROPIC_API_KEY`).
+- Usa **Claude con tu suscripción** (Pro o Max) a través de Claude Code, o un **modelo local** con Ollama, según `~/.config/cactus/tuna.toml` (`provider = "claude-code" | "ollama" | "auto"`). En `auto` usa Claude y, si no está disponible (sin sesión, sin conexión o sin límite del plan), pasa al modelo local. No usa la API de Claude.
+- Para Claude: `cactus setup` instala Claude Code; la primera vez ejecutá `claude` e iniciá sesión con tu cuenta. cactus no ve tus credenciales.
 - Para el modelo local: `ollama pull qwen3:8b` la primera vez.
 - Lo que necesita root lo pide con pkexec. Todo lo que ejecuta queda registrado en `~/.local/state/cactus/tuna.log`.
 
@@ -132,7 +132,7 @@ go run ./cmd/cactus install --dry-run
 | `internal/privilege` | Ejecución con `pkexec` |
 | `internal/wayland` | Chequeo de sesión y flags para forzar Wayland |
 | `internal/theme` | Modelo de temas: estilo más paleta |
-| `internal/tuna` | Tuna: herramientas, prompt y proveedores (Claude y Ollama) |
+| `internal/tuna` | Tuna: herramientas, servidor MCP, prompt y backends (Claude Code y Ollama) |
 | `internal/tui` | Instalador interactivo (Bubble Tea) |
 | `internal/catalog` | Opciones del instalador y sus paquetes |
 | `internal/plan` | Arma y ejecuta la lista de paquetes |

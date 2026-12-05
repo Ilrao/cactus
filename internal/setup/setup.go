@@ -32,6 +32,9 @@ type Env struct {
 	ChangeShell func(ctx context.Context, path string) error
 	// LookPath busca un programa en el PATH.
 	LookPath func(name string) (string, error)
+	// InstallClaudeCode instala Claude Code para el usuario (instalador
+	// oficial de Anthropic, sin root).
+	InstallClaudeCode func(ctx context.Context) error
 }
 
 // Step es un paso de configuración. Devuelve qué hizo, para mostrarlo.

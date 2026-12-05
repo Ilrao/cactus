@@ -1,0 +1,172 @@
+package tuna
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"strings"
+)
+
+// ClaudeCodeSession usa el binario oficial de Claude Code en modo sin
+// interfaz (claude -p) con la suscripción del usuario (Pro, Max…). El login
+// lo hace el usuario con `claude`; cactus nunca toca sus credenciales.
+//
+// Las herramientas propias de Claude Code se apagan (--tools ""): Tuna solo
+// puede actuar con las de cactus, que llegan por MCP.
+type ClaudeCodeSession struct {
+	agent     *Agent
+	bin       string // ruta de claude
+	cactusBin string // ruta de cactus, para el servidor MCP
+	model     string // "" usa el modelo por defecto de la cuenta
+	sessionID string
+	// OnTool se llama con cada herramienta que usa Claude, para mostrarla.
+	OnTool func(name string, input json.RawMessage)
+}
+
+// ErrUnavailable indica que el backend no se puede usar ahora (no está
+// instalado, falta iniciar sesión, se terminó el límite del plan o no hay
+// conexión). Con provider = "auto" se pasa al modelo local.
+var ErrUnavailable = errors.New("backend no disponible")
+
+func NewClaudeCodeSession(agent *Agent, bin, cactusBin, model string) *ClaudeCodeSession {
+	if bin == "" {
+		bin = "claude"
+	}
+	return &ClaudeCodeSession{agent: agent, bin: bin, cactusBin: cactusBin, model: model, OnTool: agent.OnTool}
+}
+
+func (s *ClaudeCodeSession) Provider() string { return "Claude Code (tu suscripción)" }
+
+// mcpTools son los nombres que Claude Code les da a las herramientas de cactus.
+func (s *ClaudeCodeSession) mcpTools() []string {
+	var out []string
+	for _, t := range s.agent.Tools {
+		out = append(out, "mcp__cactus__"+t.Name)
+	}
+	return out
+}
+
+// args arma la línea de comandos de claude para un pedido.
+func (s *ClaudeCodeSession) args(text string) []string {
+	mcp, _ := json.Marshal(map[string]any{"mcpServers": map[string]any{
+		"cactus": map[string]any{"command": s.cactusBin, "args": []string{"tuna", "mcp"}},
+	}})
+	args := []string{
+		"-p", text,
+		"--output-format", "stream-json", "--verbose",
+		"--tools", "",
+		"--mcp-config", string(mcp), "--strict-mcp-config",
+		"--allowedTools", strings.Join(s.mcpTools(), ","),
+		"--system-prompt", s.agent.System,
+	}
+	if s.model != "" {
+		args = append(args, "--model", s.model)
+	}
+	if s.sessionID != "" {
+		args = append(args, "--resume", s.sessionID)
+	}
+	return args
+}
+
+// unavailableHints son textos de Claude Code que significan que no se puede
+// usar ahora y conviene pasar al modelo local.
+var unavailableHints = []string{"not logged in", "please run /login", "/login", "usage limit", "limit reached", "rate limit", "credit balance", "invalid api key", "connection error", "unable to connect", "network"}
+
+func isUnavailableText(s string) bool {
+	s = strings.ToLower(s)
+	for _, h := range unavailableHints {
+		if strings.Contains(s, h) {
+			return true
+		}
+	}
+	return false
+}
+
+func (s *ClaudeCodeSession) Send(ctx context.Context, text string) (string, error) {
+	path, err := exec.LookPath(s.bin)
+	if err != nil {
+		return "", fmt.Errorf("%w: Claude Code no está instalado", ErrUnavailable)
+	}
+	cmd := exec.CommandContext(ctx, path, s.args(text)...)
+	if home, err := os.UserHomeDir(); err == nil {
+		cmd.Dir = home
+	}
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		return "", err
+	}
+	if err := cmd.Start(); err != nil {
+		return "", err
+	}
+
+	var result struct {
+		Subtype   string `json:"subtype"`
+		IsError   bool   `json:"is_error"`
+		Result    string `json:"result"`
+		SessionID string `json:"session_id"`
+	}
+	gotResult := false
+	sc := bufio.NewScanner(stdout)
+	sc.Buffer(make([]byte, 1<<20), 16<<20)
+	for sc.Scan() {
+		var ev struct {
+			Type      string `json:"type"`
+			SessionID string `json:"session_id"`
+			Message   struct {
+				Content []struct {
+					Type  string          `json:"type"`
+					Name  string          `json:"name"`
+					Input json.RawMessage `json:"input"`
+				} `json:"content"`
+			} `json:"message"`
+		}
+		line := sc.Bytes()
+		if json.Unmarshal(line, &ev) != nil {
+			continue
+		}
+		if ev.SessionID != "" {
+			s.sessionID = ev.SessionID
+		}
+		switch ev.Type {
+		case "assistant":
+			for _, c := range ev.Message.Content {
+				if c.Type == "tool_use" && s.OnTool != nil {
+					s.OnTool(strings.TrimPrefix(c.Name, "mcp__cactus__"), c.Input)
+				}
+			}
+		case "result":
+			if json.Unmarshal(line, &result) == nil {
+				gotResult = true
+			}
+		}
+	}
+	waitErr := cmd.Wait()
+
+	if !gotResult {
+		msg := strings.TrimSpace(stderr.String())
+		if msg == "" && waitErr != nil {
+			msg = waitErr.Error()
+		}
+		if isUnavailableText(msg) {
+			return "", fmt.Errorf("%w: %s", ErrUnavailable, msg)
+		}
+		return "", fmt.Errorf("Claude Code falló: %s", msg)
+	}
+	if result.SessionID != "" {
+		s.sessionID = result.SessionID
+	}
+	if result.IsError {
+		if isUnavailableText(result.Result) {
+			return "", fmt.Errorf("%w: %s", ErrUnavailable, result.Result)
+		}
+		return "", fmt.Errorf("Claude Code: %s", result.Result)
+	}
+	return strings.TrimSpace(result.Result), nil
+}

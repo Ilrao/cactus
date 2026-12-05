@@ -11,8 +11,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/anthropics/anthropic-sdk-go/v2/option"
 )
 
 func writeDesktop(t *testing.T, dir, id, body string) {
@@ -197,62 +195,11 @@ func TestOllamaLoop(t *testing.T) {
 	}
 }
 
-// Claude: verifica el pedido (modelo, fallbacks, herramientas) y el ida y
-// vuelta del tool_use.
-func TestClaudeLoop(t *testing.T) {
-	calls := 0
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		calls++
-		body, _ := io.ReadAll(r.Body)
-		var req map[string]any
-		json.Unmarshal(body, &req)
-		if calls == 1 {
-			if req["model"] != DefaultClaudeModel || req["fallbacks"] != "default" {
-				t.Errorf("pedido: model=%v fallbacks=%v", req["model"], req["fallbacks"])
-			}
-			if !strings.Contains(r.Header.Get("anthropic-beta"), "server-side-fallback-2026-07-01") {
-				t.Errorf("falta el beta de fallbacks: %q", r.Header.Get("anthropic-beta"))
-			}
-			if oc, _ := req["output_config"].(map[string]any); oc["effort"] != "low" {
-				t.Errorf("effort: %v", req["output_config"])
-			}
-			w.Header().Set("Content-Type", "application/json")
-			io.WriteString(w, `{"id":"msg_1","type":"message","role":"assistant","model":"claude-opus-5-5","stop_reason":"tool_use",
-				"content":[{"type":"tool_use","id":"tu_1","name":"run_command","input":{"command":"wpctl set-volume @DEFAULT_AUDIO_SINK@ 30%"}}],
-				"usage":{"input_tokens":10,"output_tokens":5}}`)
-			return
-		}
-		msgs := req["messages"].([]any)
-		last := msgs[len(msgs)-1].(map[string]any)
-		content := last["content"].([]any)[0].(map[string]any)
-		if content["type"] != "tool_result" || content["tool_use_id"] != "tu_1" {
-			t.Errorf("resultado: %v", content)
-		}
-		if len(msgs) != 3 {
-			t.Errorf("el historial tiene que tener 3 mensajes, tiene %d", len(msgs))
-		}
-		w.Header().Set("Content-Type", "application/json")
-		io.WriteString(w, `{"id":"msg_2","type":"message","role":"assistant","model":"claude-opus-5-5","stop_reason":"end_turn",
-			"content":[{"type":"text","text":"Listo, bajé el volumen al 30%."}],"usage":{"input_tokens":10,"output_tokens":5}}`)
-	}))
-	defer srv.Close()
-
-	f := &fakeSys{}
-	s := NewClaudeSession(testAgent(t, f), "", "low", option.WithBaseURL(srv.URL), option.WithAPIKey("test"))
-	reply, err := s.Send(context.Background(), "bajá el volumen al 30")
-	if err != nil || reply != "Listo, bajé el volumen al 30%." {
-		t.Fatalf("%q %v", reply, err)
-	}
-	if len(f.shells) != 1 || !strings.Contains(f.shells[0], "wpctl") {
-		t.Fatalf("comandos: %v", f.shells)
-	}
-}
-
 func TestConfig(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "tuna.toml")
-	os.WriteFile(p, []byte(DefaultConfigFile("ollama")), 0o644)
+	os.WriteFile(p, []byte(DefaultConfigFile("claude-code")), 0o644)
 	c := LoadConfig(p)
-	if c.Provider != "ollama" || c.ClaudeModel != DefaultClaudeModel || c.Effort != "low" || c.OllamaModel != DefaultOllamaModel {
+	if c.Provider != "claude-code" || c.ClaudeModel != "" || c.OllamaModel != DefaultOllamaModel {
 		t.Fatalf("%+v", c)
 	}
 	if LoadConfig(filepath.Join(t.TempDir(), "no")).Provider != "auto" {
