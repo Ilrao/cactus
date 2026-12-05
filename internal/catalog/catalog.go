@@ -117,9 +117,12 @@ var Categories = []Category{
 		Title: "Shell",
 		Help:  "La shell de la terminal.",
 		Options: []Option{
-			{ID: "zsh", Label: "zsh", Desc: "Compatible con bash, con muchos plugins", Packages: repo("zsh")},
-			{ID: "fish", Label: "fish", Desc: "Autocompletado y colores sin configurar nada", Packages: repo("fish")},
-			{ID: "bash", Label: "bash", Desc: "La que ya viene con el sistema"},
+			// Cada una con su "oh my", autocompletado y el prompt de cactus
+			// (setup.shellConfigStep). oh-my-fish se baja en el home: ver
+			// setup.OhMyFishURL.
+			{ID: "zsh", Label: "zsh", Desc: "Con oh-my-zsh, sugerencias mientras escribís y colores", Packages: append(repo("zsh", "zsh-autosuggestions", "zsh-syntax-highlighting", "zsh-completions"), aur("oh-my-zsh-git")...)},
+			{ID: "fish", Label: "fish", Desc: "Con oh-my-fish; autocompletado y colores de fábrica", Packages: repo("fish")},
+			{ID: "bash", Label: "bash", Desc: "Con oh-my-bash, ble.sh (sugerencias) y bash-completion", Packages: append(repo("bash-completion"), aur("oh-my-bash-git", "blesh")...)},
 		},
 		Defaults: []string{"zsh"},
 	},

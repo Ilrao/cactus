@@ -43,6 +43,8 @@ type Env struct {
 	RefreshFonts func(ctx context.Context) error
 	// Download baja un archivo (nil = HTTP real).
 	Download func(ctx context.Context, url, dst string) error
+	// Clone baja un repositorio de git (nil = git clone --depth 1).
+	Clone func(ctx context.Context, url, dst string) error
 	// CoolerControl es el daemon de los coolers (nil = el local).
 	CoolerControl *fans.CoolerControl
 	// Gsettings cambia preferencias de GNOME (modo oscuro, acento); nil si no hay.
@@ -65,6 +67,7 @@ type Step struct {
 // Steps son los pasos, en orden.
 var Steps = []Step{
 	{Name: "Shell predeterminada", Run: shellStep},
+	{Name: "Configuración de la shell", Run: shellConfigStep},
 	{Name: "Variables de Wayland", Run: waylandEnvStep},
 	{Name: "Flags de Wayland para apps Electron", Run: electronStep},
 	{Name: "Modo Wayland de Android Studio", Run: androidStudioStep},

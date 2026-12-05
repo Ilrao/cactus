@@ -29,6 +29,14 @@ La rama va dos veces: en la URL (el script que se baja) y en `CACTUS_REF` (el c�
 
 **Mientras instala**, en vez de la salida de cada comando se ve el cactus que se va coloreando de abajo hacia arriba con el porcentaje y lo que está haciendo, como en Omarchy. La tecla `d` muestra u oculta el detalle; todo queda en `~/.local/state/cactus/install.log`, y si algo falla se ven las últimas líneas. La contraseña se pide una sola vez: primero se compilan como usuario los paquetes de AUR (con makepkg) y después se instala todo junto con un solo `pkexec`; en ese momento la pantalla deja ver el pedido de contraseña. Con `cactus install --verbose` se ve la salida completa como antes.
 
+**Shells:** la que elijas queda como tu shell, con su "oh my", autocompletado y el prompt de cactus:
+
+- **zsh** (la que viene por defecto): [oh-my-zsh](https://ohmyz.sh) (paquete `oh-my-zsh-git`), sugerencias mientras escribís (zsh-autosuggestions; flecha derecha para aceptarlas), colores en lo que escribís (zsh-syntax-highlighting), más completados (zsh-completions) y Tab con menú.
+- **fish:** [oh-my-fish](https://github.com/oh-my-fish/oh-my-fish), en `~/.local/share/omf` como lo deja su instalador; el autocompletado y las sugerencias ya vienen con fish.
+- **bash:** [oh-my-bash](https://ohmybash.github.io) (paquete `oh-my-bash-git`), [ble.sh](https://github.com/akinomyoga/ble.sh) (sugerencias y colores como en fish) y bash-completion.
+
+El prompt es como el tema "ys" de oh-my-zsh, pero en una sola línea: `# ana at cactus in ~/Proyectos/web on git:main o [17:26:39] $`. Una "o" verde quiere decir que no hay cambios sin guardar en git; una "x" roja, que sí; `C:1` en rojo, que el último comando falló. Los colores son los de la paleta del tema. Tu `~/.zshrc` o `~/.bashrc` queda como estaba, con una línea más al final que carga lo de cactus (`~/.config/cactus/shell`); si ponés otro `ZSH_THEME` o tus `plugins` antes de esa línea, se respetan. En fish, `omf theme <nombre>` cambia el tema.
+
 **Gestores de archivos:** [Ski](https://github.com/ilyamiro/Ski) (de ilyamiro, hecho en Rust; el que viene por defecto), Nautilus, Thunar o Yazi. El elegido abre las carpetas (`mimeapps.list`) y, si es Ski, también los diálogos de Abrir y Guardar de las apps (por su portal, en `~/.config/xdg-desktop-portal/niri-portals.conf`). Ski no está en AUR: cactus trae su PKGBUILD (`packaging/ski-bin`), que baja el binario oficial del release, verifica su suma SHA-256 y lo instala con pacman. En Wayland solo usa las bibliotecas de Wayland.
 
 Para ver ese modo sin tocar nada:
