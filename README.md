@@ -2,6 +2,8 @@
 
 Capa de escritorio para Linux que se instala sobre una distro existente. Por ahora soporta Arch Linux y CachyOS.
 
+**Documentación con capturas de todo:** https://oarrrr.github.io/cactus/
+
 Tiene tres partes:
 
 - **cactos**: el instalador. Detecta la distro, te deja elegir shell, navegador, gestor de archivos y extras, e instala todo.
@@ -243,6 +245,8 @@ Para ver cómo queda cactushell sin Quickshell ni Wayland:
 ```bash
 make preview
 ```
+
+`make docs` además saca las del instalador (`scripts/docs-shots.sh`: la TUI de verdad con sus colores, pasada a PNG con Playwright). El sitio de documentación es `docs/index.html` (GitHub Pages, desde `main` y la carpeta `docs`).
 
 Renderiza la barra, el dock, el launcher, las notificaciones, la pantalla de bloqueo y el panel de control reales con Qt 6, con las partes de Quickshell simuladas (`shell/preview/mocks`), y guarda las capturas de los dos estilos en `docs/capturas/`. Necesita el runtime de QML de Qt 6 con QtQuick y el plugin de SVG (en Arch: `qt6-declarative qt6-svg`).
 
