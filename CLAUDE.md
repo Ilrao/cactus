@@ -21,3 +21,4 @@
 - **Pantalla de inicio:** greetd con tuigreet (modo texto) que abre `niri-session`.
 - **Niri:** cactus escribe `~/.config/niri/cactus.kdl` y agrega `include "cactus.kdl"` al final del `config.kdl` del usuario (requiere Niri 25.11+). La sintaxis sale de `resources/default-config.kdl` del repo de Niri.
 - **Pasos como root:** se agrupan en un solo `pkexec bash -c` para pedir la contraseña una vez.
+- **Tuna:** loop propio sobre la API de mensajes de Claude (beta, con `fallbacks: "default"`), o Ollama con las mismas herramientas (`open_app`, `run_command`). Modelo por defecto `claude-opus-5-5` con effort `low`. Config en `~/.config/cactus/tuna.toml`; registro en `~/.local/state/cactus/tuna.log`.

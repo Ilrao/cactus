@@ -49,6 +49,7 @@ var Steps = []Step{
 	{Name: "Tema", Run: themeStep},
 	{Name: "Niri", Run: niriStep},
 	{Name: "tmux", Run: tmuxStep},
+	{Name: "Tuna", Run: tunaStep},
 }
 
 // Report es el resultado de un paso.

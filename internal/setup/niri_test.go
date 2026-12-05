@@ -41,6 +41,9 @@ func TestNiriDefaults(t *testing.T) {
 		`Mod+W hotkey-overlay-title="Elegir fondo de pantalla" { spawn "/usr/bin/cactus" "wallpaper" "pick"; }`,
 		`spawn-at-startup "/usr/bin/cactus" "wallpaper" "restore"`,
 		`Mod+M { maximize-column; }`,
+		`Mod+T hotkey-overlay-title="Hablar con Tuna" { spawn "ghostty" "--class=dev.cactus.tuna" "-e" "/usr/bin/cactus" "tuna"; }`,
+		`match app-id=r#"^dev\.cactus\.tuna$"#`,
+		`open-floating true`,
 		`geometry-corner-radius 16`,
 		`active-color "#9DD59A"`,
 		`polkit-kde-authentication-agent-1`,
@@ -76,6 +79,9 @@ func TestNiriPixelVariantAndYazi(t *testing.T) {
 
 func TestNiriFootYazi(t *testing.T) {
 	cfg := niriFor(t, plan.Selection{"terminal": {"foot"}, "files": {"yazi"}})
+	if !strings.Contains(cfg, `spawn "foot" "--app-id=dev.cactus.tuna" "/usr/bin/cactus" "tuna"`) {
+		t.Fatal("foot usa --app-id y sin -e")
+	}
 	if !strings.Contains(cfg, `spawn "foot" "yazi"`) || !strings.Contains(cfg, `spawn "foot" "tmux" "new-session" "-A" "-s" "main"`) {
 		t.Fatal("foot abre programas sin -e")
 	}
@@ -167,5 +173,31 @@ func TestTmuxUsesLegacyConfig(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(e.ConfigDir, "tmux", "tmux.conf")); err == nil {
 		t.Fatal("con ~/.tmux.conf no hay que crear otro archivo, tmux no lo leería")
+	}
+}
+
+func TestRootScriptOllama(t *testing.T) {
+	s, _ := RootScript(plan.Selection{"tuna": {"both"}, "login": {"none"}}, "")
+	if !strings.Contains(s, "systemctl enable --now ollama.service") {
+		t.Fatalf("script:\n%s", s)
+	}
+	if s, _ := RootScript(plan.Selection{"tuna": {"claude"}, "login": {"none"}}, ""); s != "" {
+		t.Fatal("sin modelo local no hace falta Ollama")
+	}
+}
+
+func TestTunaStepKeepsUserConfig(t *testing.T) {
+	e, _ := testEnv(t, plan.Selection{"tuna": {"local"}})
+	if _, err := tunaStep(context.Background(), e); err != nil {
+		t.Fatal(err)
+	}
+	p := filepath.Join(e.ConfigDir, "cactus", "tuna.toml")
+	if !strings.Contains(read(t, p), `provider = "ollama"`) {
+		t.Fatal("local tiene que ser ollama")
+	}
+	write(t, p, "provider = \"claude\"\n")
+	tunaStep(context.Background(), e)
+	if read(t, p) != "provider = \"claude\"\n" {
+		t.Fatal("no hay que pisar tuna.toml")
 	}
 }

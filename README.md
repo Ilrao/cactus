@@ -43,6 +43,22 @@ El instalador configura solo, sin root:
 
 Además, como root y con un solo pedido de contraseña, configura la pantalla de inicio: greetd con tuigreet, que entra directo a Niri.
 
+### Tuna
+
+Tuna es la asistente de cactus: le pedís cosas en español y las hace en tu compu (abrir apps, cambiar el volumen, mover ventanas, instalar paquetes…).
+
+```bash
+cactus tuna "che, abrime android studio"
+cactus tuna            # conversación
+```
+
+También se abre con `Super+T` en una ventana flotante.
+
+- Usa Claude o un modelo local con Ollama, según `~/.config/cactus/tuna.toml` (`provider = "claude" | "ollama" | "auto"`). En `auto` usa Claude y, si no hay credenciales o conexión, pasa al modelo local.
+- Para Claude: `ant auth login` (o definí `ANTHROPIC_API_KEY`).
+- Para el modelo local: `ollama pull qwen3:8b` la primera vez.
+- Lo que necesita root lo pide con pkexec. Todo lo que ejecuta queda registrado en `~/.local/state/cactus/tuna.log`.
+
 ### Atajos de tmux
 
 Son los de [Omarchy](https://github.com/basecamp/omarchy) (licencia MIT), con los colores de cactus. El prefijo es `Ctrl+Espacio` (`Ctrl+B` también funciona).
@@ -67,6 +83,7 @@ Son los de [Omarchy](https://github.com/basecamp/omarchy) (licencia MIT), con lo
 |---|---|
 | `Super+Enter` | Terminal con tmux (siempre vuelve a la sesión `main`) |
 | `Super+Espacio` | Buscar apps |
+| `Super+T` | Hablar con Tuna |
 | `Super+B` | Navegador |
 | `Super+F` | Archivos |
 | `Super+Esc` | Menú de energía (bloquear, suspender, cerrar sesión, reiniciar, apagar) |
@@ -115,7 +132,7 @@ go run ./cmd/cactus install --dry-run
 | `internal/privilege` | Ejecución con `pkexec` |
 | `internal/wayland` | Chequeo de sesión y flags para forzar Wayland |
 | `internal/theme` | Modelo de temas: estilo más paleta |
-| `internal/tuna` | Agente de IA |
+| `internal/tuna` | Tuna: herramientas, prompt y proveedores (Claude y Ollama) |
 | `internal/tui` | Instalador interactivo (Bubble Tea) |
 | `internal/catalog` | Opciones del instalador y sus paquetes |
 | `internal/plan` | Arma y ejecuta la lista de paquetes |

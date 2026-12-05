@@ -39,7 +39,7 @@ Uso:
   cactus wallpaper pick       Elige el fondo de pantalla (Mod+W)
   cactus wallpaper restore    Vuelve a poner el último fondo elegido
   cactus wallpaper set <img>  Pone una imagen de fondo
-  cactus tuna                 Habla con Tuna (todavía no implementado)
+  cactus tuna [pedido]        Habla con Tuna; sin pedido abre una conversación (Mod+T)
   cactus version              Muestra la versión
 `
 
@@ -68,7 +68,7 @@ func main() {
 			fmt.Println(s)
 		}
 	case "tuna":
-		err = fmt.Errorf("Tuna todavía no está implementado")
+		err = runTuna(context.Background(), os.Args[2:])
 	case "version", "--version", "-v":
 		fmt.Println(version)
 	case "help", "--help", "-h":

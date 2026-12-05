@@ -26,7 +26,8 @@ type niriData struct {
 	Gaps, Ring, Radius   int
 	Accent, Inactive     string
 	Terminal, Browser    []string
-	CactusBin            string // ruta absoluta de cactus: Niri no siempre tiene ~/.local/bin en el PATH
+	Tuna                 []string // terminal flotante con cactus tuna
+	CactusBin            string   // ruta absoluta de cactus: Niri no siempre tiene ~/.local/bin en el PATH
 	Files                []string
 	HasFiles, HasBrowser bool
 }
@@ -96,11 +97,20 @@ window-rule {
     clip-to-geometry true
 }
 
+// Tuna se abre en una ventana flotante.
+window-rule {
+    match app-id=r#"^dev\.cactus\.tuna$"#
+    open-floating true
+    default-column-width { fixed 760; }
+    default-window-height { fixed 520; }
+}
+
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
     Mod+Return hotkey-overlay-title="Abrir la terminal con tmux" { spawn {{args .Terminal}}; }
     Mod+Space hotkey-overlay-title="Buscar apps" { spawn "fuzzel"; }
+    Mod+T hotkey-overlay-title="Hablar con Tuna" { spawn {{args .Tuna}}; }
     Mod+Escape hotkey-overlay-title="Menú de energía" { spawn "{{.CactusBin}}" "power-menu"; }
     Mod+L hotkey-overlay-title="Bloquear la pantalla" { spawn "{{.CactusBin}}" "lock"; }
     Mod+W hotkey-overlay-title="Elegir fondo de pantalla" { spawn "{{.CactusBin}}" "wallpaper" "pick"; }
@@ -183,17 +193,29 @@ var browserCmd = map[string][]string{
 
 var guiFilesCmd = map[string]string{"nautilus": "nautilus", "thunar": "thunar"}
 
+// TunaAppID identifica la ventana de Tuna para la regla de ventana flotante.
+const TunaAppID = "dev.cactus.tuna"
+
 // inTerminal arma el comando para abrir un programa de consola en la
 // terminal elegida.
 func inTerminal(term string, prog ...string) []string {
-	switch term {
-	case "foot":
-		return append([]string{"foot"}, prog...)
-	case "kitty":
-		return append([]string{"kitty"}, prog...)
-	default: // ghostty y alacritty usan -e
-		return append([]string{term, "-e"}, prog...)
+	return inTerminalApp(term, "", prog...)
+}
+
+// inTerminalApp es como inTerminal pero le pone un app-id a la ventana.
+func inTerminalApp(term, appID string, prog ...string) []string {
+	cmd := []string{term}
+	if appID != "" {
+		if term == "foot" {
+			cmd = append(cmd, "--app-id="+appID)
+		} else { // ghostty, kitty y alacritty
+			cmd = append(cmd, "--class="+appID)
+		}
 	}
+	if term == "ghostty" || term == "alacritty" {
+		cmd = append(cmd, "-e")
+	}
+	return append(cmd, prog...)
 }
 
 // NiriConfig genera cactus.kdl para la selección.
@@ -210,7 +232,11 @@ func NiriConfig(e Env) (string, error) {
 	if bin == "" {
 		bin = "cactus"
 	}
-	d := niriData{XKB: kb.XKB, Variant: kb.Variant, Terminal: inTerminal(term, "tmux", "new-session", "-A", "-s", TmuxSession), CactusBin: bin}
+	d := niriData{
+		XKB: kb.XKB, Variant: kb.Variant, CactusBin: bin,
+		Terminal: inTerminal(term, "tmux", "new-session", "-A", "-s", TmuxSession),
+		Tuna:     inTerminalApp(term, TunaAppID, bin, "tuna"),
+	}
 
 	if theme.Style(first(e.chosen("style"))) == theme.PixelArt {
 		p := theme.Palettes["cactus-pixel"]
