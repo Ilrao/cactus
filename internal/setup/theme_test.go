@@ -31,6 +31,14 @@ func TestThemeStepFlow(t *testing.T) {
 		cactus = append(cactus, strings.Join(args, " "))
 		return nil
 	}
+	var reloads int
+	e.Tmux = func(_ context.Context, args ...string) error {
+		if strings.Join(args, " ") != "source-file "+tmuxColorsPath(e) {
+			t.Errorf("tmux %v", args)
+		}
+		reloads++
+		return nil
+	}
 	ctx := context.Background()
 
 	// Primera vez: el estilo del instalador y su paleta, con un fondo propio.
@@ -54,6 +62,9 @@ func TestThemeStepFlow(t *testing.T) {
 	if strings.Join(cactus, ",") != "rgb restore" {
 		t.Fatalf("cactus: %v", cactus)
 	}
+	if !strings.Contains(read(t, tmuxColorsPath(e)), "fg=#14121E,bg=#A6E36F") || reloads != 1 {
+		t.Fatalf("tmux: %d recargas\n%s", reloads, read(t, tmuxColorsPath(e)))
+	}
 
 	// Cambio de paleta desde el panel: el fondo propio la sigue, y Niri
 	// usa el acento nuevo.
@@ -70,6 +81,26 @@ func TestThemeStepFlow(t *testing.T) {
 	if gs[0] != "set org.gnome.desktop.interface color-scheme prefer-light" || len(cactus) != 0 {
 		t.Fatalf("gsettings %v, cactus %v", gs, cactus)
 	}
+	if !strings.Contains(read(t, tmuxColorsPath(e)), "Cactus día") || reloads != 2 {
+		t.Fatalf("tmux con la paleta nueva: %d recargas", reloads)
+	}
+	// Sin cambios no recarga.
+	themeStep(ctx, e)
+	if reloads != 2 {
+		t.Fatal("recargó sin cambios")
+	}
+
+	// Con "Terminal" desmarcado, tmux queda como estaba.
+	s.ApplyTerminal = false
+	s.Palette = "oasis"
+	s.Save(e.themePath())
+	themeStep(ctx, e)
+	if !strings.Contains(read(t, tmuxColorsPath(e)), "Cactus día") {
+		t.Fatal("tmux no tenía que cambiar")
+	}
+	s.ApplyTerminal = true
+	s.Palette = "cactus-dia"
+	s.Save(e.themePath())
 	cfg, err := NiriConfig(e)
 	if err != nil || !strings.Contains(cfg, `active-color "#3B6939"`) {
 		t.Fatalf("Niri: %v", err)

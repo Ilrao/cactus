@@ -91,6 +91,16 @@ func themeStep(ctx context.Context, e Env) ([]string, error) {
 			return out, err
 		}
 	}
+	// tmux va con la terminal: sigue el tema si "Terminal" está marcado.
+	if s.ApplyTerminal {
+		changed, err := writeTmuxColors(ctx, e, pal)
+		if err != nil {
+			return out, err
+		}
+		if changed {
+			out = append(out, "Colores de tmux en "+e.rel(tmuxColorsPath(e)))
+		}
+	}
 	if s.ApplyApps && e.Gsettings != nil {
 		scheme := "prefer-dark"
 		if pal.Light {

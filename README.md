@@ -132,7 +132,7 @@ cactus snapshot undo 42
 
 ### Atajos de tmux
 
-Son los de [Omarchy](https://github.com/basecamp/omarchy) (licencia MIT), con los colores de cactus. El prefijo es `Ctrl+Espacio` (`Ctrl+B` también funciona).
+Son los de [Omarchy](https://github.com/basecamp/omarchy) (licencia MIT). Los colores de la barra, los bordes y la selección siguen al tema: están en `~/.config/tmux/cactus-colors.conf` y, al aplicar un tema con "Terminal" marcado, se recargan en el tmux abierto sin cerrar nada. El prefijo es `Ctrl+Espacio` (`Ctrl+B` también funciona).
 
 | Atajo | Acción |
 |---|---|

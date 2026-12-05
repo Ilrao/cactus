@@ -5,6 +5,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/Ilrao/cactus/internal/theme"
 )
 
 // TmuxSession es la sesión a la que vuelve siempre Mod+Enter.
@@ -12,8 +14,7 @@ const TmuxSession = "main"
 
 // tmuxConfig son los atajos de la configuración de tmux de Omarchy
 // (github.com/basecamp/omarchy, licencia MIT, Copyright (c) David Heinemeier
-// Hansson). cactus cambia el azul de la barra por el verde de la paleta de la
-// terminal, que sigue al tema elegido.
+// Hansson). La barra usa los colores del tema en vez del azul de Omarchy.
 const tmuxConfig = `# Generado por cactus. No lo edites: se regenera con cactus setup.
 # Atajos basados en la configuración de tmux de Omarchy (MIT,
 # Copyright (c) David Heinemeier Hansson).
@@ -109,19 +110,48 @@ set -gw automatic-rename-format '#{b:pane_current_path}'
 set -g set-titles on
 set -g set-titles-string '#h:#W'
 
-# Colores: usa la paleta de la terminal, que cactus pone según el tema
-set -g status-style "bg=default,fg=default"
-set -g status-left "#[fg=black,bg=green,bold] #S #[bg=default] "
-set -g status-right "#[fg=green]#{?pane_in_mode,COPY ,}#{?client_prefix,PREFIX ,}#{?window_zoomed_flag,ZOOM ,}#[fg=brightblack]#h "
-set -g window-status-format "#[fg=brightblack] #I:#W "
-set -g window-status-current-format "#[fg=green,bold] #I:#W "
-set -g pane-border-style "fg=brightblack"
-set -g pane-active-border-style "fg=green"
-set -g message-style "bg=default,fg=green"
-set -g message-command-style "bg=default,fg=green"
-set -g mode-style "bg=green,fg=black"
-setw -g clock-mode-colour green
+# Colores del tema: los escribe cactus en otro archivo y los recarga en el
+# tmux abierto cuando cambiás el tema.
+source-file {{COLORS}}
 `
+
+func tmuxColorsPath(e Env) string { return filepath.Join(e.ConfigDir, "tmux", "cactus-colors.conf") }
+
+// tmuxColors arma la barra, los bordes y los mensajes con los colores de la
+// paleta (en hex, así no depende de los colores de la terminal).
+func tmuxColors(p theme.Palette) string {
+	r := p.Shell
+	return strings.NewReplacer(
+		"ACCENT", r.Accent, "ONACC", r.OnAccent, "DIM", r.TextDim, "OUTLINE", r.Outline,
+		"CONTAINER", r.AccentContainer, "ONCONT", r.OnAccentContainer, "PALETTE", p.Label,
+	).Replace(`# Colores de tmux con la paleta PALETTE. Los genera cactus al cambiar el tema.
+set -g status-style "bg=default,fg=default"
+set -g status-left "#[fg=ONACC,bg=ACCENT,bold] #S #[bg=default,nobold] "
+set -g status-right "#[fg=ACCENT]#{?pane_in_mode,COPY ,}#{?client_prefix,PREFIX ,}#{?window_zoomed_flag,ZOOM ,}#[fg=DIM]#h "
+set -g window-status-format "#[fg=DIM] #I:#W "
+set -g window-status-current-format "#[fg=ACCENT,bold] #I:#W "
+set -g pane-border-style "fg=OUTLINE"
+set -g pane-active-border-style "fg=ACCENT"
+set -g message-style "bg=default,fg=ACCENT"
+set -g message-command-style "bg=default,fg=ACCENT"
+set -g mode-style "bg=CONTAINER,fg=ONCONT"
+setw -g clock-mode-colour "ACCENT"
+`)
+}
+
+// writeTmuxColors escribe los colores y, si cambiaron, los recarga en el
+// tmux que esté corriendo (si no hay ninguno, no pasa nada).
+func writeTmuxColors(ctx context.Context, e Env, p theme.Palette) (bool, error) {
+	path := tmuxColorsPath(e)
+	changed, err := writeFile(path, tmuxColors(p))
+	if err != nil || !changed {
+		return false, err
+	}
+	if e.Tmux != nil {
+		_ = e.Tmux(ctx, "source-file", path)
+	}
+	return true, nil
+}
 
 // tmuxMainConfig devuelve el archivo que tmux lee: si existe ~/.tmux.conf
 // tiene prioridad; si no, ~/.config/tmux/tmux.conf.
@@ -136,14 +166,23 @@ func tmuxMainConfig(e Env) string {
 // tmuxStep escribe la configuración de cactus y la carga desde la del
 // usuario. La línea source-file va al final, así lo de cactus pisa lo
 // anterior y lo que el usuario agregue después pisa a cactus.
-func tmuxStep(_ context.Context, e Env) ([]string, error) {
+func tmuxStep(ctx context.Context, e Env) ([]string, error) {
 	main := tmuxMainConfig(e)
 	path := filepath.Join(e.ConfigDir, "tmux", "cactus.conf")
-	changed, err := writeFile(path, strings.ReplaceAll(tmuxConfig, "{{MAIN}}", main))
+	colors := tmuxColorsPath(e)
+	conf := strings.NewReplacer("{{MAIN}}", main, "{{COLORS}}", colors).Replace(tmuxConfig)
+	changed, err := writeFile(path, conf)
 	if err != nil {
 		return nil, err
 	}
 	out := done(changed, "Atajos de Omarchy en "+e.rel(path), e.rel(path)+" ya estaba al día")
+	// Sin colores todavía (o con la terminal fuera del tema), los del tema actual.
+	if _, err := os.Stat(colors); err != nil {
+		_, pal := theme.Current(e.themePath())
+		if _, err := writeTmuxColors(ctx, e, pal); err != nil {
+			return out, err
+		}
+	}
 	added, err := ensureLine(main, "source-file "+path, false)
 	if err != nil {
 		return out, err

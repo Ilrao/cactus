@@ -483,7 +483,7 @@ Page {
                 model: [
                     {
                         id: "terminal",
-                        label: "Terminal"
+                        label: "Terminal y tmux"
                     },
                     {
                         id: "apps",
@@ -548,7 +548,7 @@ Page {
 
         Text {
             width: parent.width
-            text: "La shell y Niri cambian siempre. Las terminales abiertas toman los colores nuevos al abrirlas de nuevo."
+            text: "La shell y Niri cambian siempre, y tmux en el momento. Las terminales ya abiertas toman los colores nuevos al abrirlas de nuevo."
             color: Theme.c.textDim
             font.family: Theme.fontBody
             font.pixelSize: Theme.pixel ? 19 : 13

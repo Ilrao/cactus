@@ -3,11 +3,13 @@ package setup
 import (
 	"context"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/Ilrao/cactus/internal/plan"
+	"github.com/Ilrao/cactus/internal/theme"
 	kdl "github.com/sblinch/kdl-go"
 )
 
@@ -157,7 +159,11 @@ func TestTmuxConfig(t *testing.T) {
 			t.Errorf("falta %q", want)
 		}
 	}
-	if strings.Contains(cfg, "{{MAIN}}") || strings.Contains(cfg, "blue") {
+	colors := filepath.Join(e.ConfigDir, "tmux", "cactus-colors.conf")
+	if !strings.Contains(cfg, "source-file "+colors) || !strings.Contains(read(t, colors), "bg=#9DD59A") {
+		t.Error("los colores tienen que salir del tema (Cactus noche por defecto)")
+	}
+	if strings.Contains(cfg, "{{") || strings.Contains(cfg, "blue") || strings.Contains(cfg, "fg=green") {
 		t.Error("quedó un marcador o el azul de Omarchy")
 	}
 	if !strings.Contains(read(t, main), "source-file "+filepath.Join(e.ConfigDir, "tmux", "cactus.conf")) {
@@ -288,5 +294,35 @@ func TestWakeWordService(t *testing.T) {
 	voiceStep(context.Background(), e)
 	if strings.Join(calls, "|") != "disable --now "+WakeUnitName {
 		t.Fatalf("systemctl: %v", calls)
+	}
+}
+
+// Carga la configuración de tmux (con los colores) en un servidor aparte,
+// si tmux está instalado.
+func TestTmuxConfigLoads(t *testing.T) {
+	if _, err := exec.LookPath("tmux"); err != nil {
+		t.Skip("tmux no está instalado")
+	}
+	e, _ := testEnv(t, plan.Defaults())
+	for _, pal := range []string{"cactus-noche", "cactus-dia"} {
+		if _, err := writeTmuxColors(context.Background(), e, theme.Palettes[pal]); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := tmuxStep(context.Background(), e); err != nil {
+			t.Fatal(err)
+		}
+		socket := filepath.Join(t.TempDir(), "tmux.sock")
+		run := func(args ...string) (string, error) {
+			out, err := exec.Command("tmux", append([]string{"-S", socket, "-f", "/dev/null"}, args...)...).CombinedOutput()
+			return string(out), err
+		}
+		if out, err := run("new-session", "-d", "-s", "prueba"); err != nil {
+			t.Fatalf("%v: %s", err, out)
+		}
+		out, err := run("source-file", filepath.Join(e.ConfigDir, "tmux", "cactus.conf"))
+		run("kill-server")
+		if err != nil || strings.TrimSpace(out) != "" {
+			t.Fatalf("%s: tmux rechazó la configuración: %v\n%s", pal, err, out)
+		}
 	}
 }

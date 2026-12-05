@@ -139,6 +139,9 @@ func SystemEnv(home string) Env {
 			}
 			return exec.CommandContext(ctx, "gsettings", args...).Run()
 		},
+		Tmux: func(ctx context.Context, args ...string) error {
+			return exec.CommandContext(ctx, "tmux", args...).Run()
+		},
 		Cactus: func(ctx context.Context, args ...string) error {
 			out, err := exec.CommandContext(ctx, cactusBin(), args...).CombinedOutput()
 			if err != nil {
