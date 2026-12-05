@@ -7,3 +7,9 @@
 ## Alcance inicial
 - Distros base soportadas al arrancar: Arch Linux y CachyOS. Debian queda para más adelante.
 - Instalación pensada como `curl ... | bash` que detecta la distro y abre una TUI al estilo archinstall, con una interfaz más cercana a Omarchy.
+
+## Decisiones técnicas
+- **Compositor:** Niri (Wayland).
+- **CLI `cactus`:** escrito en Go. El instalador inicial puede ser bash con `gum`.
+- **Agente de IA:** tiene autonomía total sobre el sistema. Funciona con modelos locales o con proveedores externos, y soporta voz de entrada y salida.
+- **Privilegios:** nada de `sudo`. Todo lo que necesite root se pide con `pkexec`, y el usuario nunca tiene que ejecutar `sudo` a mano.
