@@ -1,6 +1,7 @@
 package setup
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"io/fs"
@@ -9,6 +10,7 @@ import (
 	"slices"
 
 	"github.com/Ilrao/cactus/shell"
+	"golang.org/x/sys/unix"
 )
 
 // pinnedApp es una app fijada en el dock: el id de su .desktop y su nombre
@@ -139,23 +141,7 @@ var ShellFonts = [][2]string{
 // baja las tipografías que falten.
 func cactushellStep(ctx context.Context, e Env) ([]string, error) {
 	dir := filepath.Join(e.ConfigDir, "quickshell", "cactus")
-	// La carpeta es de cactus: se rehace entera para no dejar archivos viejos.
-	if err := os.RemoveAll(dir); err != nil {
-		return nil, err
-	}
-	err := fs.WalkDir(shell.Files, "cactus", func(path string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() || filepath.Ext(path) == ".go" {
-			return err
-		}
-		b, err := shell.Files.ReadFile(path)
-		if err != nil {
-			return err
-		}
-		rel, _ := filepath.Rel("cactus", path)
-		_, err = writeFile(filepath.Join(dir, rel), string(b))
-		return err
-	})
-	if err != nil {
+	if err := installShellFiles(dir); err != nil {
 		return nil, err
 	}
 	out := []string{"cactushell en " + e.rel(dir)}
@@ -195,4 +181,100 @@ func cactushellStep(ctx context.Context, e Env) ([]string, error) {
 		out = append(out, "Tipografías de cactushell en "+e.rel(fontDir))
 	}
 	return out, nil
+}
+
+// installShellFiles deja en dir los archivos de cactushell de una sola vez.
+// Quickshell vigila la carpeta y se recarga con el primer cambio: si se
+// borrara y se copiara archivo por archivo, podría cargar una carpeta a
+// medias (por ejemplo AuthDialog.qml sin PolkitState.qml) y quedarse con
+// esa. Por eso se arma al lado y se intercambia con la vieja en un solo
+// paso. Si ya estaba igual, no se toca (y la shell no se recarga).
+func installShellFiles(dir string) error {
+	parent := filepath.Dir(dir)
+	if err := os.MkdirAll(parent, 0o755); err != nil {
+		return err
+	}
+	tmp, err := os.MkdirTemp(parent, ".cactus-new-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(tmp)
+	if err := os.Chmod(tmp, 0o755); err != nil {
+		return err
+	}
+	err = fs.WalkDir(shell.Files, "cactus", func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() || filepath.Ext(path) == ".go" {
+			return err
+		}
+		b, err := shell.Files.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel("cactus", path)
+		_, err = writeFile(filepath.Join(tmp, rel), string(b))
+		return err
+	})
+	if err != nil {
+		return err
+	}
+	if sameTree(tmp, dir) {
+		return nil
+	}
+	return swapDir(tmp, dir)
+}
+
+// swapDir pone la carpeta tmp en lugar de dir. Con RENAME_EXCHANGE las dos
+// se intercambian a la vez (la vieja queda en tmp, que después se borra);
+// si el sistema de archivos no lo permite, se aparta la vieja y se mueve
+// la nueva.
+func swapDir(tmp, dir string) error {
+	if _, err := os.Lstat(dir); os.IsNotExist(err) {
+		return os.Rename(tmp, dir)
+	}
+	if err := unix.Renameat2(unix.AT_FDCWD, tmp, unix.AT_FDCWD, dir, unix.RENAME_EXCHANGE); err == nil {
+		return nil
+	}
+	old := tmp + ".old"
+	if err := os.Rename(dir, old); err != nil {
+		return err
+	}
+	if err := os.Rename(tmp, dir); err != nil {
+		os.Rename(old, dir)
+		return err
+	}
+	return os.RemoveAll(old)
+}
+
+// sameTree dice si las dos carpetas tienen los mismos archivos con el mismo
+// contenido.
+func sameTree(a, b string) bool {
+	read := func(root string) map[string][]byte {
+		files := map[string][]byte{}
+		err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+			if err != nil || d.IsDir() {
+				return err
+			}
+			data, err := os.ReadFile(path)
+			if err != nil {
+				return err
+			}
+			rel, _ := filepath.Rel(root, path)
+			files[rel] = data
+			return nil
+		})
+		if err != nil {
+			return nil
+		}
+		return files
+	}
+	fa, fb := read(a), read(b)
+	if fa == nil || fb == nil || len(fa) != len(fb) {
+		return false
+	}
+	for k, v := range fa {
+		if w, ok := fb[k]; !ok || !bytes.Equal(v, w) {
+			return false
+		}
+	}
+	return true
 }

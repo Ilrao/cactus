@@ -176,3 +176,47 @@ func TestNiriStartsCactushell(t *testing.T) {
 		t.Fatal("Niri tiene que arrancar cactushell (con cactus shell, que guarda el registro)")
 	}
 }
+
+// La shell se instala de una vez: si ya estaba igual no se toca, los
+// archivos viejos desaparecen y no quedan carpetas temporales.
+func TestInstallShellFilesSwaps(t *testing.T) {
+	parent := t.TempDir()
+	dir := filepath.Join(parent, "cactus")
+	if err := installShellFiles(dir); err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range []string{"shell.qml", "polkit/PolkitState.qml", "polkit/AuthDialog.qml"} {
+		if _, err := os.Stat(filepath.Join(dir, f)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	before, _ := os.Stat(dir)
+
+	// Igual que antes: la carpeta es la misma (Quickshell no se recarga).
+	if err := installShellFiles(dir); err != nil {
+		t.Fatal(err)
+	}
+	same, _ := os.Stat(dir)
+	if !os.SameFile(before, same) {
+		t.Fatal("se rehízo la carpeta aunque no cambió nada")
+	}
+
+	// Con un archivo de más y uno cambiado, se reemplaza entera.
+	os.WriteFile(filepath.Join(dir, "viejo.qml"), []byte("x"), 0o644)
+	os.WriteFile(filepath.Join(dir, "shell.qml"), []byte("x"), 0o644)
+	if err := installShellFiles(dir); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "viejo.qml")); !os.IsNotExist(err) {
+		t.Fatal("quedó un archivo viejo")
+	}
+	b, _ := os.ReadFile(filepath.Join(dir, "shell.qml"))
+	want, _ := shell.Files.ReadFile("cactus/shell.qml")
+	if string(b) != string(want) {
+		t.Fatal("shell.qml no se actualizó")
+	}
+	entries, _ := os.ReadDir(parent)
+	if len(entries) != 1 {
+		t.Fatalf("quedaron carpetas de más: %v", entries)
+	}
+}
