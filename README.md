@@ -15,13 +15,17 @@ Tiene tres partes:
 
 ## Instalación
 
-Por ahora cactus está en la rama `trusting-wright-iwl2jq`, todavía no en `main`. El comando es el mismo para las dos formas de instalar; `install.sh` se da cuenta solo de si está en el ISO o en un sistema instalado:
+El comando es el mismo para las dos formas de instalar; `install.sh` se da cuenta solo de si está en el ISO o en un sistema instalado:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Oarrrr/cactus/trusting-wright-iwl2jq/install.sh | CACTUS_REF=trusting-wright-iwl2jq bash
+curl -fsSL https://raw.githubusercontent.com/Oarrrr/cactus/main/install.sh | bash
 ```
 
-La rama va dos veces: en la URL (el script que se baja) y en `CACTUS_REF` (el código que el script clona y compila, y el que después usa `cactus-continue`).
+Para probar otra rama, la rama va dos veces: en la URL (el script que se baja) y en `CACTUS_REF` (el código que el script clona y compila, y el que después usa `cactus-continue`):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Oarrrr/cactus/<rama>/install.sh | CACTUS_REF=<rama> bash
+```
 
 **Sobre un Arch o CachyOS ya instalado:** correlo con tu usuario, no como root ni con `sudo`. Lo que necesita root lo pide con `pkexec`.
 
