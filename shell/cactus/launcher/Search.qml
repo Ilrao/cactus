@@ -88,6 +88,13 @@ Singleton {
             command: panel("rgb")
         },
         {
+            title: "Barra y sus módulos",
+            subtitle: "Ajustes",
+            symbol: "toolbar",
+            extra: "barra modulos agregar quitar mover reloj bateria bandeja multimedia musica posicion arriba abajo",
+            command: panel("barmodules")
+        },
+        {
             title: "Dock y animaciones",
             subtitle: "Ajustes",
             symbol: "dock_to_bottom",

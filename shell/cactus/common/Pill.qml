@@ -10,12 +10,15 @@ Item {
     property int padding: 16
     property int spacing: 12
     property color color: Theme.c.surface
+    // Sin fondo ni sombra (la barra entera ya tiene fondo).
+    property bool flat: false
+    readonly property real contentWidth: row.implicitWidth
 
     implicitWidth: row.implicitWidth + padding * 2
     implicitHeight: Math.max(row.implicitHeight + padding, 44)
 
     Rectangle {
-        visible: Theme.pixel
+        visible: Theme.pixel && !root.flat
         x: Theme.shadowOffset
         y: Theme.shadowOffset
         width: parent.width
@@ -24,6 +27,7 @@ Item {
     }
 
     Rectangle {
+        visible: !root.flat
         anchors.fill: parent
         radius: Theme.radius(height / 2)
         color: root.color

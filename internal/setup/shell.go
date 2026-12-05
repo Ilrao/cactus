@@ -54,6 +54,9 @@ type shellConfig struct {
 	DockSize string `json:"dockSize"`
 	// Animations: transiciones de la shell.
 	Animations bool `json:"animations"`
+	// Bar es lo elegido en Ajustes → Barra (posición, estilo, módulos y sus
+	// opciones). Lo arma y lo valida la shell; setup solo lo conserva.
+	Bar json.RawMessage `json:"bar,omitempty"`
 }
 
 // defaultLockAfterMinutes es el bloqueo por inactividad si el usuario no eligió otro.
@@ -88,17 +91,19 @@ func shellConfigFor(e Env) shellConfig {
 }
 
 // keepUserSettings conserva lo que el usuario eligió en Ajustes y quedó en
-// shell.json: los minutos hasta el bloqueo, el dock y las animaciones.
+// shell.json: los minutos hasta el bloqueo, el dock, las animaciones y la
+// barra.
 func keepUserSettings(path string, cfg *shellConfig) {
 	b, err := os.ReadFile(path)
 	if err != nil {
 		return
 	}
 	var old struct {
-		LockAfterMinutes *int   `json:"lockAfterMinutes"`
-		DockMode         string `json:"dockMode"`
-		DockSize         string `json:"dockSize"`
-		Animations       *bool  `json:"animations"`
+		LockAfterMinutes *int            `json:"lockAfterMinutes"`
+		DockMode         string          `json:"dockMode"`
+		DockSize         string          `json:"dockSize"`
+		Animations       *bool           `json:"animations"`
+		Bar              json.RawMessage `json:"bar"`
 	}
 	if json.Unmarshal(b, &old) != nil {
 		return
@@ -114,6 +119,9 @@ func keepUserSettings(path string, cfg *shellConfig) {
 	}
 	if old.Animations != nil {
 		cfg.Animations = *old.Animations
+	}
+	if len(old.Bar) > 0 && old.Bar[0] == '{' {
+		cfg.Bar = old.Bar
 	}
 }
 

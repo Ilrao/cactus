@@ -96,12 +96,19 @@ func TestCactushellStep(t *testing.T) {
 	}
 	// Lo elegido en Ajustes para el dock y las animaciones también se respeta;
 	// un valor que no existe vuelve al de siempre.
-	os.WriteFile(cfgPath, []byte(`{"dockMode": "auto", "dockSize": "enorme", "animations": false}`), 0o644)
+	os.WriteFile(cfgPath, []byte(`{"dockMode": "auto", "dockSize": "enorme", "animations": false, "bar": {"position": "bottom", "layout": {"left": [["clock"]]}}}`), 0o644)
 	cactushellStep(context.Background(), e)
 	cfg = shellConfig{}
 	json.Unmarshal([]byte(read(t, cfgPath)), &cfg)
 	if cfg.DockMode != "auto" || cfg.DockSize != "medium" || cfg.Animations {
 		t.Fatalf("dock: %q %q, animaciones: %v", cfg.DockMode, cfg.DockSize, cfg.Animations)
+	}
+	var bar struct {
+		Position string                `json:"position"`
+		Layout   map[string][][]string `json:"layout"`
+	}
+	if json.Unmarshal(cfg.Bar, &bar) != nil || bar.Position != "bottom" || bar.Layout["left"][0][0] != "clock" {
+		t.Fatalf("la barra elegida tiene que quedar: %s", cfg.Bar)
 	}
 }
 

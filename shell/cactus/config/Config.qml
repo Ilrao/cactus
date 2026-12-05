@@ -27,6 +27,10 @@ Singleton {
     property string dockSize: "medium"
     // Con false, las ventanas de la shell aparecen y se van sin animación.
     property bool animations: true
+    // La barra: position ("top" o "bottom"), style ("pills" o "solid"),
+    // autohide, layout (zonas con grupos de módulos) y options (las de cada
+    // módulo). Lo arma y lo lee BarCatalog.
+    property var bar: ({})
 
     // Busca una app por el id de su .desktop, por su StartupWMClass o, si
     // no, por el nombre visible.
@@ -64,6 +68,15 @@ Singleton {
         save("dockSize", size);
     }
 
+    // Cambia una clave de la barra (position, style, autohide, layout u
+    // options) sin tocar las demás.
+    function setBar(key, value) {
+        const b = Object.assign({}, root.bar);
+        b[key] = value;
+        root.bar = b;
+        save("bar", b);
+    }
+
     function setAnimations(on) {
         root.animations = on;
         save("animations", on);
@@ -89,6 +102,7 @@ Singleton {
                 root.dockMode = ["always", "auto", "hidden"].includes(cfg.dockMode) ? cfg.dockMode : "always";
                 root.dockSize = ["small", "medium", "large"].includes(cfg.dockSize) ? cfg.dockSize : "medium";
                 root.animations = cfg.animations ?? true;
+                root.bar = (cfg.bar && typeof cfg.bar === "object") ? cfg.bar : {};
             } catch (e) {
                 console.warn("cactushell: shell.json inválido:", e);
             }

@@ -474,6 +474,10 @@ PanelWindow {
                     return "ThemesPage.qml";
                 case "dock":
                     return "DockPage.qml";
+                case "bar":
+                    return "BarGeneralPage.qml";
+                case "barmodules":
+                    return "BarModulesPage.qml";
                 default:
                     return "DisplayPage.qml";
                 }

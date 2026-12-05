@@ -10,6 +10,7 @@ QtObject {
     signal exited(int exitCode)
     function fixture() {
         const c = (command ?? []).join(" ");
+        if (c.includes("/proc/stat")) return "proc.txt";
         if (c.includes("brightnessctl")) return "brightness.txt";
         if (c.includes("display")) return "display.json";
         if (c.includes("theme")) return "themes-@STYLE@.json";

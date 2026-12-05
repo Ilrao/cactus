@@ -69,6 +69,25 @@ Singleton {
             ]
         },
         {
+            id: "barGroup",
+            label: "Barra",
+            icon: "toolbar",
+            children: [
+                {
+                    id: "bar",
+                    label: "General",
+                    icon: "tune",
+                    keywords: "barra posicion arriba abajo estilo pildoras fondo ocultar"
+                },
+                {
+                    id: "barmodules",
+                    label: "Módulos",
+                    icon: "widgets",
+                    keywords: "barra modulos agregar quitar mover orden reloj bateria red volumen bandeja multimedia musica bluetooth microfono sistema cpu memoria"
+                }
+            ]
+        },
+        {
             id: "dock",
             label: "Dock",
             icon: "dock_to_bottom",
@@ -226,7 +245,7 @@ Singleton {
         }
 
         // display, sound, network, bluetooth, power, themes, wallpapers,
-        // dock, fans o rgb.
+        // bar, barmodules, dock, fans o rgb.
         function open(section: string): void {
             root.show(section);
         }

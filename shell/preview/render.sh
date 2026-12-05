@@ -74,6 +74,7 @@ JSON
     rm -rf "$work/mocks"
     cp -r "$here/mocks" "$work/mocks"
     sed -i "s|@CONFIG@|$cfg|; s|@ICONS@|$here/icons|; s|@NOTIFS@|$notifs|" "$work/mocks/Quickshell/QuickshellGlobal.qml"
+    sed -i "s|@ICONS@|$here/icons|g" "$work/mocks/Quickshell/Services/SystemTray/SystemTray.qml"
     sed -i "s|@DATA@|$here/data|g; s|@STYLE@|$style|g" "$work/mocks/Quickshell/Io/Process.qml"
     png="$out/cactushell-$style.png"
     [[ -n $name ]] && png="$out/cactushell-$name-$style.png"
@@ -107,6 +108,10 @@ panel-wallpapers||PanelState.showWallpapers();
 panel-dock||PanelState.show("dock");
 panel-search||PanelState.show("display"); root.later = () => { panel.startSearch("fon"); };
 dock-large||Config.dockSize = "large";
+panel-bar||PanelState.show("bar");
+panel-barmodules||PanelState.show("barmodules"); root.later = () => { const p = root.findPage(); p.selected = "network"; };
+bar-modules||Config.bar = { layout: { left: [["launcher"], ["workspaces"], ["media"]], center: [["clock"]], right: [["system"], ["bluetooth", "microphone", "network", "volume", "battery"], ["settings", "power"], ["tuna"]] }, options: { clock: { seconds: true }, workspaces: { numbers: true }, media: { artist: false }, bluetooth: { name: false }, network: { name: false } } };
+bar-solid||Config.bar = { style: "solid", layout: { left: [["workspaces"], ["media"]], center: [["clock"]], right: [["tray", "network", "volume", "battery", "notifications"], ["tuna"]] } };
 lock-error|1|root.lockPreview = true; LockState.message = "Contraseña incorrecta."; LockState.messageIsError = true;
 VARIANTS
 done
