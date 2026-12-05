@@ -11,5 +11,7 @@
 ## Decisiones técnicas
 - **Compositor:** Niri (Wayland).
 - **CLI `cactus`:** escrito en Go. El instalador inicial puede ser bash con `gum`.
-- **Agente de IA:** tiene autonomía total sobre el sistema. Funciona con modelos locales o con proveedores externos, y soporta voz de entrada y salida.
+- **Agente de IA:** se llama **Tuna**. Tiene autonomía total sobre el sistema. Funciona con modelos locales o con proveedores externos, y soporta voz de entrada y salida.
 - **Privilegios:** nada de `sudo`. Todo lo que necesite root se pide con `pkexec`, y el usuario nunca tiene que ejecutar `sudo` a mano.
+- **Temas:** un tema es un estilo más una paleta. Estilos iniciales: Material 3 Expressive y Pixel Art.
+- **Hardware:** RGB con OpenRGB y ventiladores con CoolerControl, integrados en el panel de cactushell.

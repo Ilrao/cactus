@@ -1,0 +1,20 @@
+# Paquetes base de cactus para Arch y CachyOS.
+# Solo Wayland: no agregar nada de X11 ni xwayland.
+
+# Compositor y portales
+niri
+xdg-desktop-portal-gnome
+
+# Permisos
+polkit
+polkit-kde-agent
+
+# Audio
+pipewire
+wireplumber
+
+# Herramientas del instalador
+gum
+git
+
+# Pendiente: quickshell (cactushell), coolercontrol, openrgb, whisper.cpp y piper

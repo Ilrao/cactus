@@ -1,0 +1,38 @@
+// Package privilege ejecuta acciones que necesitan root.
+//
+// Regla del proyecto: nunca se usa sudo. Todo pasa por pkexec, que muestra
+// el diálogo de polkit (o pkttyagent en una terminal sin sesión gráfica).
+package privilege
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+)
+
+// HelperPath es el binario privilegiado que declara la política
+// data/polkit/org.cactus.policy. Las acciones comunes pasan por él para que
+// el diálogo de polkit diga qué se va a hacer.
+const HelperPath = "/usr/lib/cactus/cactus-helper"
+
+// ErrNoPkexec indica que pkexec no está instalado.
+var ErrNoPkexec = errors.New("pkexec no está instalado: hace falta el paquete polkit")
+
+// Run ejecuta name con args como root a través de pkexec.
+// pkexec necesita la ruta absoluta del programa y limpia el entorno, así que
+// no sirve para lanzar apps gráficas: solo para comandos de consola.
+func Run(ctx context.Context, name string, args ...string) error {
+	pk, err := exec.LookPath("pkexec")
+	if err != nil {
+		return ErrNoPkexec
+	}
+	abs, err := exec.LookPath(name)
+	if err != nil {
+		return fmt.Errorf("no se encontró %s: %w", name, err)
+	}
+	cmd := exec.CommandContext(ctx, pk, append([]string{abs}, args...)...)
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+	return cmd.Run()
+}

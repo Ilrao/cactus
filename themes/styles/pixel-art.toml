@@ -1,0 +1,15 @@
+# Estilo Pixel Art
+name = "Pixel Art"
+font_display = "Press Start 2P"
+font_body = "VT323"
+
+[shape]
+radius = 0
+pixel_size = 4            # grosor de bordes y escalones de esquina
+hard_shadow = [6, 6]      # sombra sin difuminar
+
+[icons]
+set = "pixel-12"          # íconos dibujados en una grilla de 12x12
+
+[motion]
+preset = "por-pasos"      # animaciones en cuadros, sin interpolación suave

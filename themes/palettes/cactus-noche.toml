@@ -1,0 +1,18 @@
+# Paleta de ejemplo usada en los diseños
+name = "Cactus noche"
+
+[m3]
+surface = "#0F1510"
+surface_container = "#1B211B"
+primary = "#9DD59A"
+on_primary = "#0A3817"
+primary_container = "#2B5B35"
+tertiary = "#FFB1C8"
+
+[pixel]
+background = "#1F1D36"
+panel = "#2E2B4F"
+ink = "#14121E"
+cactus = "#A6E36F"
+flower = "#FF6F91"
+sun = "#FFB347"

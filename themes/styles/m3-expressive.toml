@@ -1,0 +1,17 @@
+# Estilo Material 3 Expressive
+name = "Material 3 Expressive"
+font = "Roboto Flex"
+
+[shape]
+radius_small = 12
+radius_medium = 20
+radius_large = 32
+radius_full = 999
+morph_on_active = true   # los elementos activos pasan de cuadrado redondeado a círculo
+
+[color]
+dynamic_from_wallpaper = true
+
+[motion]
+preset = "fluido"         # sobrio | fluido | off
+spring_damping = 0.6
