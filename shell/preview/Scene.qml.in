@@ -13,6 +13,9 @@ import qs.panel
 import qs.power
 import qs.polkit
 import qs.greeter
+import qs.notch
+import qs.osd
+import qs.common
 
 Rectangle {
     id: root
@@ -59,7 +62,16 @@ Rectangle {
         height: implicitHeight
     }
 
-    Center {
+    Osd {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 84
+        width: implicitWidth
+        height: implicitHeight
+    }
+
+    NotchWindow {
+        modelData: null
         anchors.fill: parent
     }
 

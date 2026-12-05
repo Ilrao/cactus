@@ -3,7 +3,10 @@ import Quickshell
 import qs.theme
 import qs.common
 
-// Una notificación: ícono, app, hace cuánto, título, texto y acciones.
+// Una notificación: ícono (o la inicial de la app), app y hace cuánto,
+// título, texto, barra de avance (si la app la manda) y acciones a la
+// derecha. Como aviso emergente es una tarjeta grande; en el centro (dentro
+// del notch) va más compacta y con los colores del notch.
 Item {
     id: root
 
@@ -13,16 +16,24 @@ Item {
 
     readonly property bool critical: Notifs.isCritical(notification)
     readonly property var actions: (notification.actions ?? []).filter(a => a.identifier !== "default")
+    // Avance que mandan las descargas y copias (hint "value", de 0 a 100).
+    readonly property int progress: {
+        const v = notification.hints ? notification.hints.value : undefined;
+        return typeof v === "number" ? Math.max(0, Math.min(100, v)) : -1;
+    }
+    readonly property color fg: popup ? Theme.c.text : Theme.notchFg
+    readonly property color fgDim: popup ? Theme.c.textDim : Theme.notchFgDim
+    readonly property int pad: popup ? 14 : 12
 
     width: 380
-    height: content.implicitHeight + 32
+    height: content.implicitHeight + pad * 2
 
     // Un aviso nuevo entra desde la derecha (una sola vez: la lista se
     // rearma cada vez que llega otro).
     property real enter: 1
     opacity: Theme.pixel ? 1 : Math.min(1, enter * 1.4)
     transform: Translate {
-        x: (1 - Theme.frames(root.enter)) * 48
+        x: (1 - Theme.frames(root.enter)) * 24
     }
 
     NumberAnimation {
@@ -32,7 +43,7 @@ Item {
         from: 0
         to: 1
         duration: Theme.enterMs
-        easing.type: Theme.pixel ? Easing.Linear : Easing.OutBack
+        easing.type: Theme.pixel ? Easing.Linear : Easing.OutCubic
     }
 
     Component.onCompleted: if (root.popup && Notifs.firstShow(root.notification.id))
@@ -47,7 +58,7 @@ Item {
     }
 
     Rectangle {
-        visible: Theme.pixel
+        visible: Theme.pixel && root.popup
         x: Theme.shadowOffset
         y: Theme.shadowOffset
         width: parent.width
@@ -57,9 +68,9 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: Theme.radius(28)
-        color: Theme.c.surfaceHigh
-        border.width: Theme.border
+        radius: Theme.radius(root.popup ? 24 : 16)
+        color: root.popup ? Theme.c.surfaceHigh : Theme.notchRaised
+        border.width: root.popup ? Theme.border : 0
         border.color: root.critical && Theme.pixel ? Theme.c.accent2 : Theme.c.outline
     }
 
@@ -78,29 +89,39 @@ Item {
     Column {
         id: content
 
-        x: 16
-        y: 16
-        width: parent.width - 32
-        spacing: 8
+        x: root.pad
+        y: root.pad
+        width: parent.width - root.pad * 2
+        spacing: 10
 
-        Row {
+        Item {
             width: parent.width
-            spacing: 12
+            height: Math.max(tile.height, texts.implicitHeight)
 
             Rectangle {
                 id: tile
-                width: 40
-                height: 40
-                radius: Theme.radius(14)
-                // En Pixel Art el contenedor de acento es igual a la tarjeta:
-                // se usa la tinta oscura para que el recuadro se vea.
-                color: root.critical ? Theme.c.accent2 : (Theme.pixel ? Theme.c.outline : Theme.c.accentContainer)
+
+                // Sin ícono, la inicial de la app sobre un color que sale de su
+                // nombre (cada app queda siempre con el mismo).
+                readonly property var tints: [[Theme.c.accentContainer, Theme.c.onAccentContainer], [Theme.mix(Theme.c.surfaceHighest, Theme.c.accent2, 0.45), Theme.c.text], [Theme.mix(Theme.c.surfaceHighest, Theme.c.accent, 0.35), Theme.c.text]]
+                readonly property var tint: {
+                    const name = root.notification.appName || "?";
+                    let h = 0;
+                    for (let i = 0; i < name.length; i++)
+                        h = (h * 31 + name.charCodeAt(i)) % 997;
+                    return tints[h % tints.length];
+                }
+
+                width: root.popup ? 40 : 36
+                height: width
+                radius: Theme.radius(root.popup ? 14 : 12)
+                color: root.critical ? Theme.c.accent2 : tint[0]
 
                 Image {
                     id: icon
                     anchors.centerIn: parent
-                    width: 26
-                    height: 26
+                    width: parent.width - 14
+                    height: width
                     sourceSize: Qt.size(64, 64)
                     smooth: !Theme.pixel
                     source: {
@@ -111,85 +132,132 @@ Item {
                     }
                 }
 
-                // Sin ícono de la app: una campanita (o un aviso, si es urgente).
-                Icon {
-                    visible: icon.status !== Image.Ready
+                Text {
+                    visible: icon.status !== Image.Ready && !root.critical
                     anchors.centerIn: parent
-                    name: root.critical ? "warning" : "notifications"
+                    text: (root.notification.appName || "?").charAt(0).toUpperCase()
+                    color: tile.tint[1]
+                    font.family: Theme.fontBody
+                    font.pixelSize: Theme.pixel ? 22 : (root.popup ? 16 : 15)
+                    font.weight: Font.DemiBold
+                }
+
+                Icon {
+                    visible: icon.status !== Image.Ready && root.critical
+                    anchors.centerIn: parent
+                    name: "warning"
                     size: 22
                     filled: true
-                    color: root.critical ? Theme.c.onAccent : (Theme.pixel ? Theme.c.accent : Theme.c.onAccentContainer)
+                    color: Theme.c.onAccent
                 }
             }
 
-            Text {
-                anchors.verticalCenter: tile.verticalCenter
-                width: parent.width - tile.width - when.implicitWidth - close.width - 36
-                elide: Text.ElideRight
-                text: root.notification.appName || "Notificación"
-                color: Theme.c.textDim
-                font.family: Theme.fontBody
-                font.pixelSize: Theme.pixel ? 18 : 13
-            }
+            Column {
+                id: texts
 
-            Text {
-                id: when
-                anchors.verticalCenter: tile.verticalCenter
-                text: Notifs.ago(root.notification)
-                color: Theme.c.textDim
-                font.family: Theme.fontBody
-                font.pixelSize: Theme.pixel ? 18 : 12
+                anchors.left: tile.right
+                anchors.leftMargin: 12
+                anchors.right: close.left
+                anchors.rightMargin: 6
+                spacing: 2
+
+                Item {
+                    width: parent.width
+                    height: app.implicitHeight
+
+                    Text {
+                        id: app
+                        width: parent.width - when.implicitWidth - 8
+                        elide: Text.ElideRight
+                        text: root.notification.appName || "Notificación"
+                        color: root.fgDim
+                        font.family: Theme.fontBody
+                        font.pixelSize: Theme.pixel ? 17 : 12
+                    }
+
+                    Text {
+                        id: when
+                        anchors.right: parent.right
+                        text: Notifs.ago(root.notification)
+                        color: root.fgDim
+                        font.family: Theme.fontBody
+                        font.pixelSize: Theme.pixel ? 17 : 12
+                    }
+                }
+
+                Text {
+                    width: parent.width
+                    visible: text !== ""
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 2
+                    elide: Text.ElideRight
+                    text: root.notification.summary
+                    color: root.fg
+                    font.family: Theme.fontBody
+                    font.pixelSize: Theme.pixel ? 21 : (root.popup ? 15 : 14)
+                    font.weight: Font.Medium
+                }
+
+                Text {
+                    width: parent.width
+                    visible: text !== ""
+                    wrapMode: Text.Wrap
+                    maximumLineCount: root.popup ? 4 : 2
+                    elide: Text.ElideRight
+                    textFormat: Text.PlainText
+                    lineHeight: Theme.pixel ? 1 : 1.15
+                    text: root.notification.body
+                    color: root.fgDim
+                    font.family: Theme.fontBody
+                    font.pixelSize: Theme.pixel ? 18 : 13
+                }
             }
 
             // Cerrar.
-            Text {
+            Rectangle {
                 id: close
-                anchors.verticalCenter: tile.verticalCenter
-                width: 20
-                horizontalAlignment: Text.AlignHCenter
-                text: "×"
-                color: Theme.c.textDim
-                font.pixelSize: 20
+                anchors.right: parent.right
+                width: 28
+                height: 28
+                radius: Theme.radius(14)
+                color: closeArea.containsMouse ? (root.popup ? Theme.c.surfaceHighest : Theme.notchTrack) : "transparent"
+
+                Icon {
+                    anchors.centerIn: parent
+                    name: "close"
+                    size: 18
+                    color: root.fgDim
+                }
 
                 MouseArea {
+                    id: closeArea
                     anchors.fill: parent
-                    anchors.margins: -8
+                    hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: root.notification.dismiss()
                 }
             }
         }
 
-        Text {
+        Rectangle {
+            visible: root.progress >= 0
             width: parent.width
-            visible: text !== ""
-            wrapMode: Text.Wrap
-            maximumLineCount: 2
-            elide: Text.ElideRight
-            text: root.notification.summary
-            color: Theme.c.text
-            font.family: Theme.fontBody
-            font.pixelSize: Theme.pixel ? 22 : 15
-            font.weight: Font.DemiBold
-        }
+            height: 6
+            radius: Theme.radius(3)
+            color: root.popup ? Theme.c.surfaceHighest : Theme.notchTrack
 
-        Text {
-            width: parent.width
-            visible: text !== ""
-            wrapMode: Text.Wrap
-            maximumLineCount: 4
-            elide: Text.ElideRight
-            textFormat: Text.PlainText
-            text: root.notification.body
-            color: Theme.c.textDim
-            font.family: Theme.fontBody
-            font.pixelSize: Theme.pixel ? 19 : 14
+            Rectangle {
+                width: parent.width * root.progress / 100
+                height: parent.height
+                radius: parent.radius
+                color: Theme.c.accent
+            }
         }
 
         Row {
             visible: root.actions.length > 0
+            anchors.right: parent.right
             spacing: 8
-            topPadding: 2
 
             Repeater {
                 model: root.actions
@@ -210,8 +278,8 @@ Item {
                         text: parent.modelData.text
                         color: parent.primary ? Theme.c.onAccent : Theme.c.accent
                         font.family: Theme.fontBody
-                        font.pixelSize: Theme.pixel ? 19 : 14
-                        font.weight: Font.DemiBold
+                        font.pixelSize: Theme.pixel ? 19 : 13
+                        font.weight: Font.Medium
                     }
 
                     MouseArea {

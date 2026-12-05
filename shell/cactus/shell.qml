@@ -7,6 +7,8 @@ import qs.dock
 import qs.launcher
 import qs.lock
 import qs.notifications
+import qs.notch
+import qs.osd
 import qs.panel
 import qs.polkit
 import qs.power
@@ -24,11 +26,18 @@ ShellRoot {
         Dock {}
     }
 
+    // Lo que se despliega desde el notch (notificaciones, calendario…).
+    Variants {
+        model: Quickshell.screens
+
+        NotchWindow {}
+    }
+
     // Una sola ventana de cada una: el compositor las abre en la pantalla
     // enfocada.
     Launcher {}
     Toasts {}
-    Center {}
+    Osd {}
     Panel {}
 
     // El menú de energía y el pedido de contraseña (agente de polkit). Van
@@ -45,4 +54,5 @@ ShellRoot {
     readonly property var lock: LockState
     readonly property var power: PowerState
     readonly property var polkit: PolkitState
+    readonly property var osd: OsdState
 }

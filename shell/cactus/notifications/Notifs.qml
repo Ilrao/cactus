@@ -4,15 +4,17 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Notifications
+import qs.common
 
 // Servidor de notificaciones de cactushell. Las notificaciones quedan en el
-// centro hasta que se cierran; además, las nuevas se muestran un rato como
+// centro (un panel del notch) hasta que se cierran; además, las nuevas se muestran un rato como
 // avisos emergentes, salvo con "No molestar" (los críticos se muestran igual).
 Singleton {
     id: root
 
     property bool dnd: false
-    property bool centerOpen: false
+    // El centro es un panel del notch (NotchState).
+    readonly property bool centerOpen: NotchState.panel === "notifications"
     // ids de las notificaciones que se están mostrando como aviso emergente.
     property var popupIds: []
     // Hora de llegada de cada notificación, para mostrar "hace 3 min".
@@ -88,15 +90,16 @@ Singleton {
         target: "notifications"
 
         function toggle(): void {
-            root.centerOpen = !root.centerOpen;
+            NotchState.toggle("notifications", null);
         }
 
         function show(): void {
-            root.centerOpen = true;
+            NotchState.open("notifications", null);
         }
 
         function hide(): void {
-            root.centerOpen = false;
+            if (root.centerOpen)
+                NotchState.close();
         }
 
         function dnd(): void {

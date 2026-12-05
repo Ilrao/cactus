@@ -75,6 +75,8 @@ Uso:
   cactus rgb set <efecto> [c] Efecto static, breathing, spectrum u off, con color RRGGBB
   cactus rgb theme            Las luces siguen el color del tema
   cactus rgb restore          Vuelve a aplicar lo elegido (al iniciar la sesión)
+  cactus osd brightness up|down  Cambia el brillo y lo muestra en la shell (teclas de brillo)
+  cactus osd watch-capslock   Avisa cada vez que cambia Bloq Mayús (lo usa la shell)
   cactus version              Muestra la versión
 `
 
@@ -116,6 +118,8 @@ func main() {
 		err = fansCmd(context.Background(), os.Args[2:])
 	case "rgb":
 		err = rgbCmd(context.Background(), os.Args[2:])
+	case "osd":
+		err = osdCmd(context.Background(), os.Args[2:])
 	case "tuna":
 		err = runTuna(context.Background(), os.Args[2:])
 	case "version", "--version", "-v":

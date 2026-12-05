@@ -85,6 +85,24 @@ Singleton {
     // Íconos de Material Symbols: Rounded en Material; Sharp (rectos) en Pixel Art.
     readonly property string fontIcon: pixel ? "Material Symbols Sharp" : "Material Symbols Rounded"
 
+    // Mezcla dos colores: t = 0 es a, t = 1 es b.
+    function mix(a, b, t) {
+        // Qt.lighter(x, 1) convierte "#rrggbb" en color (Qt.color no está en Qt 6.4).
+        const x = Qt.lighter(a, 1), y = Qt.lighter(b, 1);
+        return Qt.rgba(x.r + (y.r - x.r) * t, x.g + (y.g - x.g) * t, x.b + (y.b - x.b) * t, 1);
+    }
+
+    // El notch: la franja oscura del centro de la barra y los paneles que se
+    // despliegan desde ahí (notificaciones, calendario, red…). Es oscuro
+    // también en las paletas claras, como un recorte de la pantalla.
+    readonly property color notch: light ? mix(c.text, "#000000", 0.25) : mix(c.bg, "#000000", 0.45)
+    readonly property color notchFg: light ? c.bg : c.text
+    readonly property color notchFgDim: mix(notchFg, notch, 0.3)
+    // Tarjetas y botones dentro del notch, y el elemento elegido.
+    readonly property color notchRaised: mix(notch, notchFg, 0.08)
+    readonly property color notchTrack: mix(notch, notchFg, 0.16)
+    readonly property color notchActive: mix(notch, c.accent, 0.22)
+
     // Pixel Art: bordes de 4 px y sombra dura; Material: esquinas redondeadas.
     readonly property int border: pixel ? 4 : 0
     readonly property int shadowOffset: pixel ? 6 : 0

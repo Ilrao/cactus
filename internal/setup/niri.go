@@ -228,8 +228,8 @@ binds {
     XF86AudioPlay        allow-when-locked=true { spawn-sh "playerctl play-pause"; }
     XF86AudioPrev        allow-when-locked=true { spawn-sh "playerctl previous"; }
     XF86AudioNext        allow-when-locked=true { spawn-sh "playerctl next"; }
-    XF86MonBrightnessUp   allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "+5%"; }
-    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "5%-"; }
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "{{.CactusBin}}" "osd" "brightness" "up"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "{{.CactusBin}}" "osd" "brightness" "down"; }
 
     Mod+Shift+E { quit; }
     Mod+Shift+P { power-off-monitors; }

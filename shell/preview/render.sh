@@ -69,7 +69,10 @@ packages||LauncherState.mode = "packages"; LauncherState.query = "zen browser"; 
 packages-auth||LauncherState.mode = "packages"; LauncherState.query = "zen browser"; LauncherState.open = true; Packages.job = "zen-browser-bin"; Packages.phase = "running"; Quickshell.previewPolkit = "ask";
 packages-progress||LauncherState.mode = "packages"; LauncherState.query = "zen browser"; LauncherState.open = true; Packages.job = "zen-browser-bin"; Packages.phase = "running"; Packages.percent = 46; Packages.label = "Bajando zen-browser-bin"; Packages.log = ["resolving dependencies...", "Packages (1) zen-browser-bin-1.2.1-1", "zen-browser-bin-1.2.1-1-x86_64 downloading..."];
 notifications|1|
-notifications-center|1|Notifs.centerOpen = true;
+notifications-center|1|NotchState.open("notifications", null);
+osd-volume||OsdState.ready = true; OsdState.show("volume", 45, "45%");
+osd-brightness||OsdState.ready = true; OsdState.show("brightness", 80, "80%");
+osd-layout||OsdState.ready = true; OsdState.show("layout", 0, "Teclado: Inglés (US)");
 lock|1|root.lockPreview = true; LockState.input = "cactus26";
 panel-display||PanelState.show("display");
 panel-display-monitor||PanelState.show("display"); root.later = () => { const p = root.findPage(); p.contentY = Math.max(0, p.contentHeight - p.height); };
