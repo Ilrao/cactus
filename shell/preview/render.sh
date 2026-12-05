@@ -2,7 +2,7 @@
 # Vista previa de cactushell sin Quickshell ni Wayland.
 #
 # Renderiza los QML reales de la barra, el dock, el launcher (también
-# buscando paquetes), las notificaciones y el bloqueo con Qt 6 en modo sin
+# buscando paquetes), las notificaciones, el bloqueo y el panel de control con Qt 6 en modo sin
 # pantalla, con las partes de Quickshell reemplazadas por simulaciones
 # (mocks/) que traen datos de ejemplo: 4 escritorios, 3 ventanas abiertas,
 # volumen al 42 % y batería al 82 %. Los íconos son genéricos.
@@ -89,6 +89,13 @@ packages||LauncherState.mode = "packages"; LauncherState.query = "zen browser"; 
 notifications|1|
 notifications-center|1|Notifs.centerOpen = true;
 lock|1|root.lockPreview = true; LockState.input = "cactus26";
+panel-display||PanelState.show("display");
+panel-sound||PanelState.show("sound");
+panel-network||PanelState.show("network");
+panel-bluetooth||PanelState.show("bluetooth");
+panel-power||PanelState.show("power");
+panel-fans||PanelState.show("fans");
+panel-rgb||PanelState.show("rgb");
 lock-error|1|root.lockPreview = true; LockState.message = "Contraseña incorrecta."; LockState.messageIsError = true;
 VARIANTS
 done

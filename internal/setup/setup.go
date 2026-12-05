@@ -9,6 +9,7 @@ package setup
 
 import (
 	"context"
+	"github.com/Ilrao/cactus/internal/fans"
 	"os"
 	"path/filepath"
 	"strings"
@@ -41,6 +42,8 @@ type Env struct {
 	RefreshFonts func(ctx context.Context) error
 	// Download baja un archivo (nil = HTTP real).
 	Download func(ctx context.Context, url, dst string) error
+	// CoolerControl es el daemon de los coolers (nil = el local).
+	CoolerControl *fans.CoolerControl
 }
 
 // Step es un paso de configuración. Devuelve qué hizo, para mostrarlo.
@@ -61,6 +64,7 @@ var Steps = []Step{
 	{Name: "tmux", Run: tmuxStep},
 	{Name: "Tuna", Run: tunaStep},
 	{Name: "Voz de Tuna", Run: voiceStep},
+	{Name: "Coolers", Run: hardwareStep},
 }
 
 // Report es el resultado de un paso.

@@ -64,17 +64,22 @@ func pkgCmd(ctx context.Context, args []string) error {
 		if err == nil {
 			fmt.Printf("\n%s quedó instalado.\n", name)
 		}
-		// La ventana del launcher se cierra al terminar: se espera un Enter
-		// para que se pueda leer el resultado.
-		if fi, _ := os.Stdin.Stat(); fi != nil && fi.Mode()&os.ModeCharDevice != 0 {
-			if err != nil {
-				fmt.Fprintln(os.Stderr, "\ncactus:", err)
-			}
-			fmt.Print("\nApretá Enter para cerrar.")
-			fmt.Scanln()
-			return nil
-		}
-		return err
+		return waitBeforeClosing(err)
 	}
 	return fmt.Errorf("uso: cactus pkg search [--json] <búsqueda> | install [--x11] <paquete>")
+}
+
+// waitBeforeClosing: las ventanas flotantes de cactus se cierran al
+// terminar, así que en una terminal se espera un Enter para que se pueda
+// leer el resultado.
+func waitBeforeClosing(err error) error {
+	if fi, _ := os.Stdin.Stat(); fi != nil && fi.Mode()&os.ModeCharDevice != 0 {
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "\ncactus:", err)
+		}
+		fmt.Print("\nApretá Enter para cerrar.")
+		fmt.Scanln()
+		return nil
+	}
+	return err
 }

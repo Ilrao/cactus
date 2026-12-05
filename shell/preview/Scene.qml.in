@@ -8,6 +8,7 @@ import qs.dock
 import qs.launcher
 import qs.notifications
 import qs.lock
+import qs.panel
 
 Rectangle {
     id: root
@@ -53,6 +54,10 @@ Rectangle {
     }
 
     Center {
+        anchors.fill: parent
+    }
+
+    Panel {
         anchors.fill: parent
     }
 

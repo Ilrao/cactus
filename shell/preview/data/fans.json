@@ -1,0 +1,5 @@
+{"source":"coolercontrol","daemon":true,"needsToken":false,
+ "temps":[{"device":"AMD Ryzen 7 7800X3D","label":"Tctl","kind":"cpu","c":54.2},{"device":"AMD Radeon RX 7800 XT","label":"Edge","kind":"gpu","c":61.0},{"device":"Kraken","label":"Líquido","kind":"liquid","c":33.4},{"device":"Samsung 990 Pro","label":"Composite","kind":"disk","c":41.9}],
+ "fans":[{"device":"Placa madre","label":"CPU","rpm":1240,"duty":42},{"device":"Placa madre","label":"Frontal","rpm":980,"duty":40},{"device":"Kraken","label":"Bomba AIO","rpm":2800,"duty":70}],
+ "modes":[{"uid":"m1","name":"Silencioso"},{"uid":"m2","name":"Equilibrado"},{"uid":"m3","name":"Rendimiento"}],
+ "activeMode":"m2"}

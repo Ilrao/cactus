@@ -1,16 +1,35 @@
 import QtQml
 // Simulación: en vez de ejecutar el comando, devuelve una respuesta guardada
-// (shell/preview/data/packages.json, una búsqueda real en AUR).
+// en shell/preview/data según el comando (búsqueda de paquetes real de AUR,
+// brillo, monitores de Niri, coolers y RGB).
 QtObject {
     property var command
     property bool running
     property QtObject stdout
-    onRunningChanged: if (running) {
+    property QtObject stderr
+    signal exited(int exitCode)
+    function fixture() {
+        const c = (command ?? []).join(" ");
+        if (c.includes("brightnessctl")) return "brightness.txt";
+        if (c.includes("niri")) return "outputs.json";
+        if (c.includes("fans")) return "fans.json";
+        if (c.includes("rgb")) return "rgb.json";
+        return "packages.json";
+    }
+    // running: true puede llegar antes que command: se espera a que el
+    // objeto esté completo.
+    property bool ready: false
+    Component.onCompleted: { ready = true; if (running) run(); }
+    onRunningChanged: if (running && ready) run();
+    function run() {
         const x = new XMLHttpRequest();
-        x.open("GET", "file://@DATA@/packages.json", false);
+        x.open("GET", "file://@DATA@/" + fixture(), false);
         x.send();
-        stdout.text = x.responseText;
-        stdout.streamFinished();
+        if (stdout) {
+            stdout.text = x.responseText;
+            stdout.streamFinished();
+        }
         running = false;
+        exited(0);
     }
 }

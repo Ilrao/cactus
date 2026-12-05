@@ -51,6 +51,13 @@ Uso:
   cactus tuna say <texto>     Lee un texto con la voz de Tuna
   cactus tuna wake on|off     Prende o apaga la palabra de activación "Tuna"
   cactus tuna listen          Escucha "Tuna" (lo corre el servicio cactus-tuna-listen)
+  cactus fans [status]        Temperaturas y ventiladores (CoolerControl o sensores del kernel)
+  cactus fans mode <nombre>   Activa un modo de ventilación de CoolerControl
+  cactus fans connect         Le da acceso a cactus a CoolerControl
+  cactus rgb [status]         Luces RGB (OpenRGB) y lo elegido
+  cactus rgb set <efecto> [c] Efecto static, breathing, spectrum u off, con color RRGGBB
+  cactus rgb theme            Las luces siguen el color del tema
+  cactus rgb restore          Vuelve a aplicar lo elegido (al iniciar la sesión)
   cactus version              Muestra la versión
 `
 
@@ -82,6 +89,10 @@ func main() {
 		for _, s := range theme.Styles {
 			fmt.Println(s)
 		}
+	case "fans":
+		err = fansCmd(context.Background(), os.Args[2:])
+	case "rgb":
+		err = rgbCmd(context.Background(), os.Args[2:])
 	case "tuna":
 		err = runTuna(context.Background(), os.Args[2:])
 	case "version", "--version", "-v":

@@ -7,6 +7,7 @@ QtObject {
     signal fileChanged()
     function text() { return _text; }
     function reload() { _load(); }
+    function setText(t) { _text = t; }
     function _load() {
         const x = new XMLHttpRequest();
         x.open("GET", "file://" + path, false);

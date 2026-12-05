@@ -26,7 +26,67 @@ Singleton {
         return normalize(fields.extra).includes(q) ? 1 : 0;
     }
 
+    function panel(section) {
+        return ["qs", "-c", "cactus", "ipc", "call", "panel", "open", section];
+    }
+
     readonly property var actions: [
+        {
+            title: "Panel de control",
+            subtitle: "Mod+S",
+            glyph: "P",
+            extra: "panel control ajustes configuracion settings",
+            command: panel("display")
+        },
+        {
+            title: "Wi-Fi y red",
+            subtitle: "Panel de control",
+            glyph: "R",
+            extra: "wifi red internet conexion network cable",
+            command: panel("network")
+        },
+        {
+            title: "Bluetooth",
+            subtitle: "Panel de control",
+            glyph: "B",
+            extra: "bluetooth auriculares vincular",
+            command: panel("bluetooth")
+        },
+        {
+            title: "Sonido",
+            subtitle: "Panel de control",
+            glyph: "S",
+            extra: "sonido volumen audio parlantes microfono",
+            command: panel("sound")
+        },
+        {
+            title: "Pantalla y brillo",
+            subtitle: "Panel de control",
+            glyph: "P",
+            extra: "pantalla brillo monitor escala display",
+            command: panel("display")
+        },
+        {
+            title: "Perfil de energía y batería",
+            subtitle: "Panel de control",
+            glyph: "E",
+            extra: "energia bateria perfil ahorro rendimiento",
+            command: panel("power")
+        },
+        {
+            title: "Coolers y temperaturas",
+            subtitle: "Panel de control",
+            glyph: "C",
+            extra: "coolers ventiladores temperatura fans",
+            command: panel("fans")
+        },
+        {
+            title: "Luces RGB",
+            subtitle: "Panel de control",
+            glyph: "L",
+            extra: "rgb luces leds colores openrgb",
+            command: panel("rgb")
+        },
         {
             title: "Bloquear la pantalla",
             subtitle: "Mod+L",

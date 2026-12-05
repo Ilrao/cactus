@@ -16,6 +16,8 @@ Singleton {
     property var tunaChat: ["cactus", "tuna", "chat"]
     property var tunaVoice: ["cactus", "tuna", "voice"]
     property var pkgInstall: ["cactus", "pkg", "install"]
+    // cactus en una terminal flotante, para lo que pide escribir algo.
+    property var tool: ["foot", "--app-id=dev.cactus.tool", "cactus"]
     property int lockAfterMinutes: 10
 
     // Busca una app por el id de su .desktop, por su StartupWMClass o, si
@@ -28,7 +30,21 @@ Singleton {
         return DesktopEntries.applications.values.find(e => e.name.toLowerCase() === wanted) ?? null;
     }
 
+    // Cambia los minutos del bloqueo y los guarda en shell.json, sin tocar
+    // lo demás (cactus setup respeta este valor).
+    function setLockAfterMinutes(minutes) {
+        root.lockAfterMinutes = minutes;
+        let cfg = {};
+        try {
+            cfg = JSON.parse(file.text());
+        } catch (e) {}
+        cfg.lockAfterMinutes = minutes;
+        file.setText(JSON.stringify(cfg, null, 2) + "\n");
+    }
+
     FileView {
+        id: file
+
         path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/cactus/shell.json"
         watchChanges: true
         onFileChanged: reload()
@@ -41,6 +57,7 @@ Singleton {
                 root.tunaChat = cfg.tunaChat ?? root.tunaChat;
                 root.tunaVoice = cfg.tunaVoice ?? root.tunaVoice;
                 root.pkgInstall = cfg.pkgInstall ?? root.pkgInstall;
+                root.tool = cfg.tool ?? root.tool;
                 root.lockAfterMinutes = cfg.lockAfterMinutes ?? root.lockAfterMinutes;
             } catch (e) {
                 console.warn("cactushell: shell.json inválido:", e);

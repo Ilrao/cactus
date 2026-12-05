@@ -7,6 +7,7 @@ import qs.dock
 import qs.launcher
 import qs.lock
 import qs.notifications
+import qs.panel
 
 ShellRoot {
     Variants {
@@ -26,6 +27,7 @@ ShellRoot {
     Launcher {}
     Toasts {}
     Center {}
+    Panel {}
 
     // Los singletons se crean al usarlos por primera vez: esta referencia
     // carga el bloqueo al iniciar, para que responda al IPC y a la inactividad.

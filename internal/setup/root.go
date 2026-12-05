@@ -34,6 +34,7 @@ func RootScript(sel plan.Selection, currentDM string) (script string, notes []st
 		// con dejarlo habilitado para el próximo arranque.
 		lines = append(lines, "systemctl enable --now ollama.service 2>/dev/null || systemctl enable ollama.service")
 	}
+	lines = append(lines, hardwareServices(sel)...)
 	if !has(sel["login"], "tuigreet") {
 		return strings.Join(lines, "\n"), nil
 	}
@@ -49,6 +50,32 @@ func RootScript(sel plan.Selection, currentDM string) (script string, notes []st
 		notes = append(notes, "Se reemplaza la pantalla de inicio "+currentDM+" por tuigreet.")
 	}
 	return strings.Join(lines, "\n"), notes
+}
+
+// enableService habilita un servicio y lo arranca si se puede (dentro del
+// chroot de la instalación limpia no se puede: queda para el próximo arranque).
+func enableService(unit string) string {
+	return "systemctl enable --now " + unit + " 2>/dev/null || systemctl enable " + unit
+}
+
+// hardwareServices prende lo que usa el panel de control: Bluetooth,
+// perfiles de energía y, si se eligieron, CoolerControl y OpenRGB.
+func hardwareServices(sel plan.Selection) []string {
+	lines := []string{
+		enableService("bluetooth.service"),
+		// power-profiles-daemon choca con TLP y con tuned: si alguno está
+		// activo, se deja como está.
+		"if ! systemctl is-enabled --quiet tlp.service 2>/dev/null && ! systemctl is-enabled --quiet tuned.service 2>/dev/null; then " + enableService("power-profiles-daemon.service") + "; fi",
+	}
+	if has(sel["hardware"], "fans") {
+		lines = append(lines, enableService("coolercontrold.service"))
+	}
+	if has(sel["hardware"], "rgb") {
+		// El paquete trae las reglas de udev y carga i2c-dev al arrancar; el
+		// servicio deja a OpenRGB detectando los dispositivos una sola vez.
+		lines = append(lines, "modprobe i2c-dev 2>/dev/null || true", enableService("openrgb.service"))
+	}
+	return lines
 }
 
 // CurrentDisplayManager devuelve el nombre de la pantalla de inicio activa,

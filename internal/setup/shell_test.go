@@ -61,6 +61,9 @@ func TestCactushellStep(t *testing.T) {
 	if strings.Join(cfg.TunaChat, " ") != "ghostty --class=dev.cactus.tuna -e /usr/bin/cactus tuna chat" || cfg.Cactus != "/usr/bin/cactus" {
 		t.Fatalf("tunaChat: %v, cactus: %q", cfg.TunaChat, cfg.Cactus)
 	}
+	if strings.Join(cfg.Tool, " ") != "ghostty --class=dev.cactus.tool -e /usr/bin/cactus" {
+		t.Fatalf("tool: %v", cfg.Tool)
+	}
 	if cfg.LockAfterMinutes != 10 {
 		t.Fatalf("lockAfterMinutes: %d", cfg.LockAfterMinutes)
 	}

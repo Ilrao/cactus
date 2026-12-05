@@ -2,13 +2,15 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
+import Quickshell.Networking
 import qs.theme
 import qs.config
 import qs.common
 import qs.notifications
+import qs.panel
 
-// Volumen (rueda para cambiarlo, clic para silenciar), batería y el botón
-// de Tuna.
+// Red y batería (clic: panel de control), volumen (rueda para cambiarlo,
+// clic para silenciar), notificaciones y el botón de Tuna.
 Row {
     id: root
 
@@ -16,12 +18,40 @@ Row {
 
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var battery: UPower.displayDevice
+    readonly property var devices: Networking.devices.values
+    readonly property string network: {
+        const wired = root.devices.find(d => d.type === DeviceType.Wired && d.connected);
+        if (wired)
+            return "Cable";
+        const wifi = root.devices.find(d => d.type === DeviceType.Wifi);
+        const net = wifi?.networks.values.find(n => n.connected);
+        if (net)
+            return net.name;
+        return wifi && !Networking.wifiEnabled ? "Wi-Fi apagado" : "Sin red";
+    }
 
     PwObjectTracker {
         objects: [root.sink]
     }
 
     Pill {
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.network
+            color: root.network === "Sin red" ? Theme.c.accent2 : Theme.c.text
+            font.family: Theme.fontBody
+            font.pixelSize: Theme.fontSize
+            width: Math.min(implicitWidth, 140)
+            elide: Text.ElideRight
+
+            MouseArea {
+                anchors.fill: parent
+                anchors.margins: -8
+                cursorShape: Qt.PointingHandCursor
+                onClicked: PanelState.show("network")
+            }
+        }
+
         Text {
             id: volume
             anchors.verticalCenter: parent.verticalCenter
@@ -63,6 +93,13 @@ Row {
             color: (root.battery?.percentage ?? 1) < 0.15 ? Theme.c.accent2 : Theme.c.text
             font.family: Theme.fontBody
             font.pixelSize: Theme.fontSize
+
+            MouseArea {
+                anchors.fill: parent
+                anchors.margins: -8
+                cursorShape: Qt.PointingHandCursor
+                onClicked: PanelState.show("power")
+            }
         }
     }
 

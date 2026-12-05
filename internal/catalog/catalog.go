@@ -84,6 +84,10 @@ var Base = repo(
 	"swaybg",        // fondo de pantalla
 	"snapper",       // snapshots de btrfs antes de cambios grandes
 	"snap-pac",      // snapshot automático antes y después de cada instalación de paquetes
+	// Panel de control de cactushell.
+	"bluez",                 // Bluetooth
+	"bluez-utils",           // bluetoothctl, por si hace falta a mano
+	"power-profiles-daemon", // perfiles Ahorro, Equilibrado y Rendimiento
 )
 
 // Categories es el catálogo completo, en el orden en que se muestra.
@@ -197,6 +201,16 @@ var Categories = []Category{
 			{ID: "none", Label: "Ninguna", Desc: "Entrás por la consola y abrís Niri con niri-session"},
 		},
 		Defaults: []string{"tuigreet"},
+	},
+	{
+		ID:    "hardware",
+		Title: "Coolers y RGB",
+		Help:  "Se manejan desde el panel de control de cactushell (Super+S). Las temperaturas se ven igual sin elegir nada.",
+		Multi: true,
+		Options: []Option{
+			{ID: "fans", Label: "Coolers con CoolerControl", Desc: "Curvas y modos de ventilación, también de AIOs", Packages: repo("coolercontrold", "coolercontrol", "liquidctl")},
+			{ID: "rgb", Label: "Luces RGB con OpenRGB", Desc: "Placa madre, memorias, coolers y periféricos; pueden seguir el color del tema", Packages: repo("openrgb", "i2c-tools")},
+		},
 	},
 	{
 		ID:    "drivers",

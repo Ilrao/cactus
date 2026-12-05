@@ -96,6 +96,9 @@ spawn-at-startup "qs" "-c" "cactus"
 // Fondo de pantalla elegido con Mod+W.
 spawn-at-startup "{{.CactusBin}}" "wallpaper" "restore"
 
+// Luces RGB como quedaron en el panel (sin OpenRGB no hace nada).
+spawn-at-startup "{{.CactusBin}}" "rgb" "restore"
+
 window-rule {
     geometry-corner-radius {{.Radius}}
     clip-to-geometry true
@@ -118,6 +121,7 @@ binds {
     Mod+T hotkey-overlay-title="Escribirle a Tuna" { spawn {{args .Tuna}}; }
     Mod+Shift+T hotkey-overlay-title="Hablarle a Tuna" { spawn {{args .TunaVoice}}; }
     Mod+N hotkey-overlay-title="Notificaciones" { spawn "qs" "-c" "cactus" "ipc" "call" "notifications" "toggle"; }
+    Mod+S hotkey-overlay-title="Panel de control" { spawn "qs" "-c" "cactus" "ipc" "call" "panel" "toggle"; }
     Mod+Escape hotkey-overlay-title="Menú de energía" { spawn "{{.CactusBin}}" "power-menu"; }
     Mod+L hotkey-overlay-title="Bloquear la pantalla" { spawn "{{.CactusBin}}" "lock"; }
     Mod+W hotkey-overlay-title="Elegir fondo de pantalla" { spawn "{{.CactusBin}}" "wallpaper" "pick"; }
