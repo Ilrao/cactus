@@ -48,6 +48,12 @@ func shellCmd(ctx context.Context, args []string) error {
 		}
 		return c.Process.Release()
 	}
+	// Una sola cactushell: dos a la vez se pelean el bloqueo, el agente de
+	// polkit y las notificaciones (y el registro).
+	if shellRunning(ctx) {
+		fmt.Println("cactushell ya está corriendo.")
+		return nil
+	}
 	path := shellLogPath()
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
@@ -58,7 +64,8 @@ func shellCmd(ctx context.Context, args []string) error {
 	}
 	defer log.Close()
 	return superviseShell(ctx, log, func(out io.Writer) error {
-		c := exec.CommandContext(ctx, "qs", "-c", "cactus")
+		// --no-duplicate: si otra arrancó mientras tanto, esta no.
+		c := exec.CommandContext(ctx, "qs", "-c", "cactus", "--no-duplicate")
 		c.Stdout, c.Stderr = out, out
 		return c.Run()
 	}, time.Sleep)
