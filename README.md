@@ -55,7 +55,9 @@ El instalador configura solo, sin root:
 - El tema elegido y sus colores en la terminal.
 - Niri: teclado, atajos, colores y bordes según el estilo (en `~/.config/niri/cactus.kdl`, incluido al final de tu `config.kdl`). Necesita Niri 25.11 o más nuevo.
 
-Además, como root y con un solo pedido de contraseña, configura la pantalla de inicio: greetd con tuigreet, que entra directo a Niri.
+Además, como root y con un solo pedido de contraseña, configura la pantalla de inicio.
+
+**Pantalla de inicio:** la de cactus (la que viene por defecto) tiene el diseño de la pantalla de bloqueo, en tu estilo y tu paleta: la hora, tu usuario con su foto (`~/.face`), la contraseña y los botones de suspender, reiniciar y apagar. Si en la compu hay más de un usuario, se cambia con las flechas (o arriba y abajo en el teclado), y recuerda el último que entró. Al entrar abre Niri. Por dentro es greetd que abre un Niri mínimo con la pantalla de cactushell (`cactus greeter install` la deja en `/usr/share/cactus/greeter` y `/etc/cactus/greeter`). Si la pantalla gráfica no llega a arrancar, greetd abre tuigreet en modo texto, así nunca te quedás sin poder entrar. La pantalla de inicio es del sistema, así que no cambia sola con el tema: en Ajustes → Tema marcá "Pantalla de inicio" al aplicar (pide la contraseña), o corré `cactus greeter update`. También se puede elegir tuigreet o ninguna.
 
 ### Probar en una máquina virtual
 

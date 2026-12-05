@@ -7,6 +7,10 @@ import qs.theme
 Item {
     id: root
 
+    // El bloqueo (LockState) o la pantalla de inicio (GreeterState).
+    property var auth: LockState
+    property bool greeter: false
+
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
@@ -30,19 +34,24 @@ Item {
         focus: true
         echoMode: TextInput.Password
         maximumLength: 256
-        readOnly: LockState.busy
+        readOnly: root.auth.busy
 
-        onTextChanged: if (LockState.input !== text)
-            LockState.input = text
-        onAccepted: LockState.submit()
-        Keys.onEscapePressed: LockState.input = ""
+        onTextChanged: if (root.auth.input !== text)
+            root.auth.input = text
+        onAccepted: root.auth.submit()
+        Keys.onEscapePressed: root.auth.input = ""
+        // Pantalla de inicio: flechas arriba y abajo cambian de usuario.
+        Keys.onUpPressed: if (root.greeter)
+            root.auth.switchUser(-1)
+        Keys.onDownPressed: if (root.greeter)
+            root.auth.switchUser(1)
 
         Connections {
-            target: LockState
+            target: root.auth
 
             function onInputChanged() {
-                if (field.text !== LockState.input)
-                    field.text = LockState.input;
+                if (field.text !== root.auth.input)
+                    field.text = root.auth.input;
             }
         }
     }
@@ -62,6 +71,8 @@ Item {
         id: m3Look
 
         LockM3 {
+            auth: root.auth
+            greeter: root.greeter
             hours: root.hours
             minutes: root.minutes
             day: root.day
@@ -73,6 +84,8 @@ Item {
         id: pixelLook
 
         LockPixel {
+            auth: root.auth
+            greeter: root.greeter
             hours: root.hours
             minutes: root.minutes
             day: root.day

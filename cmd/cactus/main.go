@@ -46,6 +46,7 @@ Uso:
   cactus snapshot list        Muestra los snapshots del sistema
   cactus snapshot create [d]  Saca un snapshot ahora, con una descripción opcional
   cactus snapshot undo <n>    Deshace los cambios del snapshot n
+  cactus greeter update       Pasa tu tema a la pantalla de inicio (pide la contraseña)
   cactus power-menu           Menú de energía (Mod+Esc)
   cactus lock                 Bloquea la pantalla (Mod+L)
   cactus wallpaper pick       Elige el fondo de pantalla (Mod+W)
@@ -89,6 +90,8 @@ func main() {
 		err = install(context.Background(), os.Args[2:])
 	case "setup":
 		err = runSetup(context.Background())
+	case "greeter":
+		err = greeterCmd(context.Background(), os.Args[2:])
 	case "power-menu":
 		err = desktop.PowerMenu(context.Background(), currentPalette())
 	case "lock":
@@ -204,6 +207,11 @@ func install(ctx context.Context, args []string) error {
 	if u, err := user.Current(); err == nil {
 		if sh := setup.ShellScript(res.Selection, u.Username); sh != "" {
 			rootScript += "\n" + sh
+		}
+		if exe, err := os.Executable(); err == nil {
+			if gs := setup.GreeterScript(res.Selection, exe, u.Username); gs != "" {
+				rootScript += "\n" + gs
+			}
 		}
 	}
 	var reports []setup.Report

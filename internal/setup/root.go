@@ -35,7 +35,10 @@ func RootScript(sel plan.Selection, currentDM string) (script string, notes []st
 		lines = append(lines, "systemctl enable --now ollama.service 2>/dev/null || systemctl enable ollama.service")
 	}
 	lines = append(lines, hardwareServices(sel)...)
-	if !has(sel["login"], "tuigreet") {
+	// La pantalla de cactus arranca con tuigreet: sus archivos los pone
+	// GreeterScript (en la instalación limpia, cactus-continue en el primer
+	// inicio), y tuigreet queda de respaldo.
+	if !has(sel["login"], "tuigreet") && !has(sel["login"], "cactus") {
 		return strings.Join(lines, "\n"), nil
 	}
 	lines = append(lines,
@@ -47,7 +50,11 @@ func RootScript(sel plan.Selection, currentDM string) (script string, notes []st
 		"systemctl enable --force greetd.service",
 	)
 	if currentDM != "" && currentDM != "greetd" {
-		notes = append(notes, "Se reemplaza la pantalla de inicio "+currentDM+" por tuigreet.")
+		name := "tuigreet"
+		if has(sel["login"], "cactus") {
+			name = "la de cactus"
+		}
+		notes = append(notes, "Se reemplaza la pantalla de inicio "+currentDM+" por "+name+".")
 	}
 	return strings.Join(lines, "\n"), notes
 }
@@ -110,4 +117,24 @@ func ShellScript(sel plan.Selection, user string) string {
 	}
 	q := "'" + strings.ReplaceAll(user, "'", `'\''`) + "'"
 	return `if sh=$(command -v ` + sh + `); then usermod --shell "$sh" ` + q + `; fi`
+}
+
+// GreeterScript instala la pantalla de inicio de cactus con el binario de
+// cactus (como root, dentro del script de root), si se eligió. bin es la
+// ruta absoluta de cactus y user, el usuario del que se copian el tema y
+// las tipografías. "" si no corresponde.
+func GreeterScript(sel plan.Selection, bin, user string) string {
+	if !has(sel["login"], "cactus") || bin == "" || user == "" {
+		return ""
+	}
+	args := []string{shellQuote(bin), "greeter", "install", "--user", shellQuote(user)}
+	if kb := first(sel["keyboard"]); kb != "" {
+		args = append(args, "--keyboard", shellQuote(kb))
+	}
+	return strings.Join(args, " ")
+}
+
+// shellQuote pone un texto entre comillas simples para bash.
+func shellQuote(s string) string {
+	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }

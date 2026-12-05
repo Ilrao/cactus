@@ -86,6 +86,8 @@ dock-large||Config.dockSize = "large";
 panel-bar||PanelState.show("bar");
 power||PowerState.show(); PowerState.selected = 1;
 polkit||Quickshell.previewPolkit = "ask";
+greeter||root.greeterPreview = true; GreeterState.users = [{ name: "ana", display: "Ana" }, { name: "rao", display: "Rao" }]; GreeterState.userIndex = 0; GreeterState.input = "cactus";
+greeter-error||root.greeterPreview = true; GreeterState.users = [{ name: "ana", display: "Ana" }]; GreeterState.input = "mal"; GreeterState.submit();
 polkit-error||Quickshell.previewPolkit = "wrong";
 power-confirm||PowerState.show(); PowerState.choose(4);
 panel-barmodules||PanelState.show("barmodules"); root.later = () => { const p = root.findPage(); p.selected = "network"; };

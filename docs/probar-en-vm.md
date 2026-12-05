@@ -62,7 +62,7 @@ scripts/cactus-vm.sh save recien-instalado
 scripts/cactus-vm.sh run
 ```
 
-1. En la pantalla de inicio (tuigreet) entrá con tu usuario.
+1. En la primera pantalla de inicio (tuigreet, en modo texto) entrá con tu usuario. Después de `cactus-continue`, la pantalla de inicio pasa a ser la de cactus.
 2. Niri abre solo una terminal con `cactus-continue`. Pide tu contraseña una vez (pkexec), muestra el instalador con lo que elegiste y, al confirmar, instala lo de AUR (Zen Browser tarda un rato) y configura todo.
 3. Cuando diga "Listo", cerrá la sesión con `Super+Shift+E` y volvé a entrar: ahí ya arranca cactushell.
 
@@ -76,6 +76,7 @@ scripts/cactus-vm.sh key ctrl-alt-f2
 
 - [ ] **Instalador:** idioma, teclado, zona horaria con búsqueda, disco, usuario y contraseña; la confirmación con `erase`.
 - [ ] **Primer inicio:** tuigreet, la terminal con `cactus-continue`, una sola contraseña.
+- [ ] **Pantalla de inicio de cactus:** cerrá sesión (`Super+Shift+E`): tiene que aparecer la de cactus. Probá una contraseña mal y una bien, y Reiniciar.
 - [ ] **Barra y dock:** escritorios de Niri, reloj, red ("Cable"), volumen con la rueda, apps fijadas y abiertas.
 - [ ] **Launcher** (`Super+Espacio`): apps, acciones, "Preguntarle a Tuna" y el filtro Paquetes (buscá "zen browser" y probá instalar algo chico).
 - [ ] **Notificaciones** (`Super+N`): mandá una con `notify-send "Hola" "Prueba"`; probá No molestar y Limpiar todo.

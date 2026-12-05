@@ -7,6 +7,11 @@ import qs.notifications
 Item {
     id: root
 
+    // De dónde sale lo que se muestra y qué hace Entrar: el bloqueo
+    // (LockState) o la pantalla de inicio (GreeterState, con greeter: true).
+    property var auth: LockState
+    property bool greeter: false
+
     required property string hours
     required property string minutes
     required property string day
@@ -99,7 +104,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 x: 14
                 // Press Start 2P no tiene mayúsculas acentuadas.
-                text: "PANTALLA BLOQUEADA"
+                text: root.greeter ? "INICIAR SESION" : "PANTALLA BLOQUEADA"
                 color: Theme.c.onAccent
                 font.family: Theme.fontDisplay
                 font.pixelSize: 12
@@ -146,7 +151,7 @@ Item {
                     Text {
                         visible: face.status !== Image.Ready
                         anchors.centerIn: parent
-                        text: LockState.user.charAt(0).toUpperCase()
+                        text: root.auth.user.charAt(0).toUpperCase()
                         color: Theme.c.accent
                         font.family: Theme.fontDisplay
                         font.pixelSize: 28
@@ -156,7 +161,7 @@ Item {
                         id: face
                         anchors.fill: parent
                         anchors.margins: Theme.border
-                        source: LockState.face
+                        source: root.auth.face
                         fillMode: Image.PreserveAspectCrop
                         smooth: false
                         visible: status === Image.Ready
@@ -168,14 +173,14 @@ Item {
                     spacing: 4
 
                     Text {
-                        text: LockState.user
+                        text: root.auth.user
                         color: Theme.c.text
                         font.family: Theme.fontBody
                         font.pixelSize: 34
                     }
 
                     Text {
-                        text: LockState.busy ? "Verificando..." : "Escribí tu contraseña"
+                        text: root.auth.busy ? "Verificando..." : "Escribí tu contraseña"
                         color: Theme.c.textDim
                         font.family: Theme.fontBody
                         font.pixelSize: 22
@@ -189,7 +194,7 @@ Item {
                 height: 52
                 color: Theme.c.bg
                 border.width: Theme.border
-                border.color: LockState.messageIsError && LockState.message !== "" ? Theme.c.accent2 : Theme.c.outline
+                border.color: root.auth.messageIsError && root.auth.message !== "" ? Theme.c.accent2 : Theme.c.outline
 
                 Row {
                     anchors.verticalCenter: parent.verticalCenter
@@ -198,7 +203,7 @@ Item {
 
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "*".repeat(Math.min(LockState.input.length, 30))
+                        text: "*".repeat(Math.min(root.auth.input.length, 30))
                         color: Theme.c.text
                         font.family: Theme.fontBody
                         font.pixelSize: 30
@@ -233,8 +238,8 @@ Item {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - enter.width - 16
-                    text: LockState.message
-                    color: LockState.messageIsError ? Theme.c.accent2 : Theme.c.textDim
+                    text: root.auth.message
+                    color: root.auth.messageIsError ? Theme.c.accent2 : Theme.c.textDim
                     font.family: Theme.fontBody
                     font.pixelSize: 22
                     elide: Text.ElideRight
@@ -275,7 +280,7 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             root.focusField();
-                            LockState.submit();
+                            root.auth.submit();
                         }
                     }
                 }
@@ -289,13 +294,23 @@ Item {
         y: win.y + win.height + 30
         spacing: 6
 
+        // Pantalla de inicio: elegir con qué usuario entrar.
+        UserSwitcher {
+            visible: root.greeter && root.auth.canSwitch
+            anchors.horizontalCenter: parent.horizontalCenter
+            auth: root.auth
+        }
+
         Text {
+            visible: !root.greeter || root.auth.batteryText !== ""
             anchors.horizontalCenter: parent.horizontalCenter
             text: {
+                if (root.greeter)
+                    return root.auth.batteryText;
                 const n = Notifs.all.length;
                 const parts = [n === 1 ? "1 notificación" : n + " notificaciones"];
-                if (LockState.batteryText !== "")
-                    parts.push(LockState.batteryText);
+                if (root.auth.batteryText !== "")
+                    parts.push(root.auth.batteryText);
                 return parts.join("  ·  ");
             }
             color: Theme.c.text
@@ -304,6 +319,7 @@ Item {
         }
 
         Text {
+            visible: !root.greeter
             anchors.horizontalCenter: parent.horizontalCenter
             text: "Tuna solo responde preguntas y maneja la música."
             color: Theme.c.textDim
@@ -313,6 +329,7 @@ Item {
     }
 
     PowerRow {
+        auth: root.auth
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 36

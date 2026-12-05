@@ -127,7 +127,7 @@ func keepUserSettings(path string, cfg *shellConfig) {
 
 // Tipografías del diseño (Google Fonts, licencia OFL) y los íconos
 // (Material Symbols de Google, licencia Apache 2.0).
-var shellFonts = [][2]string{
+var ShellFonts = [][2]string{
 	{"https://raw.githubusercontent.com/google/fonts/main/ofl/robotoflex/RobotoFlex%5BGRAD%2Copsz%2Cslnt%2Cwdth%2Cwght%5D.ttf", "RobotoFlex.ttf"},
 	{"https://raw.githubusercontent.com/google/fonts/main/ofl/vt323/VT323-Regular.ttf", "VT323-Regular.ttf"},
 	{"https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/PressStart2P-Regular.ttf", "PressStart2P-Regular.ttf"},
@@ -178,7 +178,7 @@ func cactushellStep(ctx context.Context, e Env) ([]string, error) {
 	}
 	fontDir := filepath.Join(e.DataDir, "fonts", "cactus")
 	added := 0
-	for _, f := range shellFonts {
+	for _, f := range ShellFonts {
 		dst := filepath.Join(fontDir, f[1])
 		if _, err := os.Stat(dst); err == nil {
 			continue

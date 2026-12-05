@@ -6,12 +6,13 @@ import qs.common
 Item {
     id: root
 
+    property var auth: LockState
     required property string action
     required property string label
     required property string confirmLabel
     required property string icon
 
-    readonly property bool armed: LockState.armed === action
+    readonly property bool armed: root.auth.armed === action
 
     implicitWidth: content.implicitWidth + (Theme.pixel ? 32 : 40)
     implicitHeight: Theme.pixel ? 44 : 48
@@ -58,6 +59,6 @@ Item {
     MouseArea {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
-        onClicked: LockState.power(root.action)
+        onClicked: root.auth.power(root.action)
     }
 }

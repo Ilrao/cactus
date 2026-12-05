@@ -7,6 +7,11 @@ import qs.notifications
 Item {
     id: root
 
+    // De dónde sale lo que se muestra y qué hace Entrar: el bloqueo
+    // (LockState) o la pantalla de inicio (GreeterState, con greeter: true).
+    property var auth: LockState
+    property bool greeter: false
+
     required property string hours
     required property string minutes
     required property string day
@@ -108,7 +113,7 @@ Item {
                     Text {
                         visible: face.status !== Image.Ready
                         anchors.centerIn: parent
-                        text: LockState.user.charAt(0).toUpperCase()
+                        text: root.auth.user.charAt(0).toUpperCase()
                         color: Theme.c.onAccentContainer
                         font.family: Theme.fontDisplay
                         font.pixelSize: 44
@@ -119,7 +124,7 @@ Item {
                         id: face
                         anchors.fill: parent
                         anchors.margins: 10
-                        source: LockState.face
+                        source: root.auth.face
                         fillMode: Image.PreserveAspectCrop
                         visible: status === Image.Ready
                     }
@@ -127,7 +132,7 @@ Item {
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: LockState.user
+                    text: root.auth.user
                     color: Theme.c.text
                     font.family: Theme.fontDisplay
                     font.pixelSize: 28
@@ -140,14 +145,14 @@ Item {
                     height: 64
                     radius: 32
                     color: Theme.c.surfaceHighest
-                    border.width: LockState.messageIsError && LockState.message !== "" ? 2 : 0
+                    border.width: root.auth.messageIsError && root.auth.message !== "" ? 2 : 0
                     border.color: Theme.c.accent2
 
                     Text {
-                        visible: LockState.input === ""
+                        visible: root.auth.input === ""
                         anchors.verticalCenter: parent.verticalCenter
                         x: 26
-                        text: LockState.busy ? "Verificando…" : "Contraseña"
+                        text: root.auth.busy ? "Verificando…" : "Contraseña"
                         color: Theme.c.textDim
                         font.family: Theme.fontBody
                         font.pixelSize: 17
@@ -161,7 +166,7 @@ Item {
                         spacing: 8
 
                         Repeater {
-                            model: LockState.input.length
+                            model: root.auth.input.length
 
                             Rectangle {
                                 width: 12
@@ -179,12 +184,12 @@ Item {
                         width: 48
                         height: 48
                         radius: 24
-                        color: LockState.input === "" ? Theme.c.surfaceHigh : Theme.c.accent
+                        color: root.auth.input === "" ? Theme.c.surfaceHigh : Theme.c.accent
 
                         Text {
                             anchors.centerIn: parent
                             text: "→"
-                            color: LockState.input === "" ? Theme.c.textDim : Theme.c.onAccent
+                            color: root.auth.input === "" ? Theme.c.textDim : Theme.c.onAccent
                             font.family: Theme.fontBody
                             font.pixelSize: 24
                             font.weight: Font.Bold
@@ -195,7 +200,7 @@ Item {
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
                                 root.focusField();
-                                LockState.submit();
+                                root.auth.submit();
                             }
                         }
                     }
@@ -211,8 +216,8 @@ Item {
                     visible: text !== ""
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: LockState.message
-                    color: LockState.messageIsError ? Theme.c.accent2 : Theme.c.textDim
+                    text: root.auth.message
+                    color: root.auth.messageIsError ? Theme.c.accent2 : Theme.c.textDim
                     font.family: Theme.fontBody
                     font.pixelSize: 15
                     elide: Text.ElideRight
@@ -220,8 +225,16 @@ Item {
             }
         }
 
+        // Pantalla de inicio: elegir con qué usuario entrar.
+        UserSwitcher {
+            visible: root.greeter && root.auth.canSwitch
+            anchors.horizontalCenter: parent.horizontalCenter
+            auth: root.auth
+        }
+
         // Resumen sin contenido: solo cuántas notificaciones hay.
         Rectangle {
+            visible: !root.greeter
             width: parent.width
             height: 72
             radius: 36
@@ -279,13 +292,14 @@ Item {
         anchors.leftMargin: root.width * 0.1
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 44
-        text: LockState.batteryText
+        text: root.auth.batteryText
         color: Theme.c.textDim
         font.family: Theme.fontBody
         font.pixelSize: 16
     }
 
     PowerRow {
+        auth: root.auth
         anchors.right: parent.right
         anchors.rightMargin: root.width * 0.1
         anchors.bottom: parent.bottom
