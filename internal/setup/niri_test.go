@@ -46,6 +46,7 @@ func TestNiriDefaults(t *testing.T) {
 		`Mod+N hotkey-overlay-title="Notificaciones" { spawn "qs" "-c" "cactus" "ipc" "call" "notifications" "toggle"; }`,
 		`Mod+T hotkey-overlay-title="Escribirle a Tuna" { spawn "ghostty" "--class=dev.cactus.tuna" "-e" "/usr/bin/cactus" "tuna"; }`,
 		`Mod+Shift+T hotkey-overlay-title="Hablarle a Tuna" { spawn "ghostty" "--class=dev.cactus.tuna" "-e" "/usr/bin/cactus" "tuna" "voice"; }`,
+		`Ctrl+Space repeat=false hotkey-overlay-title="Hablarle a Tuna" { spawn "ghostty" "--class=dev.cactus.tuna" "-e" "/usr/bin/cactus" "tuna" "voice"; }`,
 		`match app-id=r#"^dev\.cactus\.(tuna|tool)$"#`,
 		`open-floating true`,
 		`geometry-corner-radius 16`,
@@ -157,7 +158,7 @@ func TestTmuxConfig(t *testing.T) {
 	}
 	main := filepath.Join(e.ConfigDir, "tmux", "tmux.conf")
 	cfg := read(t, filepath.Join(e.ConfigDir, "tmux", "cactus.conf"))
-	for _, want := range []string{"set -g prefix C-Space", "bind -n M-Enter split-window", "bind q source-file " + main, "Omarchy"} {
+	for _, want := range []string{"set -g prefix C-b", "bind -n M-Enter split-window", "bind q source-file " + main, "Omarchy"} {
 		if !strings.Contains(cfg, want) {
 			t.Errorf("falta %q", want)
 		}

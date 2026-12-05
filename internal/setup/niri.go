@@ -143,6 +143,10 @@ binds {
     Mod+Space hotkey-overlay-title="Launcher" { spawn "qs" "-c" "cactus" "ipc" "call" "launcher" "toggle"; }
     Mod+T hotkey-overlay-title="Escribirle a Tuna" { spawn {{args .Tuna}}; }
     Mod+Shift+T hotkey-overlay-title="Hablarle a Tuna" { spawn {{args .TunaVoice}}; }
+    // Lo mismo con Ctrl+Espacio. Niri se queda con la tecla en todas las apps
+    // (por eso tmux usa Ctrl+B de prefijo); repeat=false para que dejarla
+    // apretada no abra varias escuchas.
+    Ctrl+Space repeat=false hotkey-overlay-title="Hablarle a Tuna" { spawn {{args .TunaVoice}}; }
     Mod+N hotkey-overlay-title="Notificaciones" { spawn "qs" "-c" "cactus" "ipc" "call" "notifications" "toggle"; }
     Mod+D hotkey-overlay-title="Mostrar u ocultar el dock" { spawn "qs" "-c" "cactus" "ipc" "call" "dock" "toggle"; }
     Mod+S hotkey-overlay-title="Ajustes" { spawn "qs" "-c" "cactus" "ipc" "call" "panel" "toggle"; }

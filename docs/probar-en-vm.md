@@ -85,7 +85,7 @@ scripts/cactus-vm.sh key ctrl-alt-f2
 - [ ] **Temas** (`Super+W` o en el panel): probá Cactus día y Pixel Art; aplicá uno con una terminal y tmux abiertos y mirá que cambien en el momento; elegí un fondo.
 - [ ] **Terminal con tmux** (`Super+Enter`): vuelve siempre a la sesión `main`; atajos de Omarchy.
 - [ ] **Tuna** (`Super+T`): con Claude hace falta iniciar sesión con `claude`; el modelo local (Ollama) anda, pero lento sin GPU.
-- [ ] **Voz** (`Super+Shift+T`): el micrófono de tu máquina llega a la VM con el audio por PulseAudio (`CACTUS_VM_AUDIO=pa`, el valor por defecto).
+- [ ] **Voz** (`Ctrl+Espacio` o `Super+Shift+T`): el micrófono de tu máquina llega a la VM con el audio por PulseAudio (`CACTUS_VM_AUDIO=pa`, el valor por defecto).
 - [ ] **Snapshots:** `cactus snapshot list` después de instalar un paquete.
 - [ ] **Capturas** (`Super+Shift+S`).
 
