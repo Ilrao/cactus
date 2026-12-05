@@ -44,9 +44,13 @@ if $live_iso; then
   # El ISO guarda los cambios en memoria con poco lugar (256 MB): se agranda
   # para que entren Go y la compilación.
   mount -o remount,size=75% /run/archiso/cowspace 2>/dev/null || true
+  # El llavero al día: cactus le pide a archinstall que no espere la
+  # sincronización por WKD (en el ISO de CachyOS no arranca nunca).
+  echo "Actualizando el llavero de Arch…"
+  pacman -Sy --noconfirm archlinux-keyring
   if ((${#need[@]})); then
     echo "Instalando ${need[*]}…"
-    pacman -Sy --needed --noconfirm archlinux-keyring "${need[@]}"
+    pacman -S --needed --noconfirm "${need[@]}"
   fi
 else
   command -v pkexec >/dev/null || die "falta pkexec (paquete polkit). Instalalo y volvé a correr este script"

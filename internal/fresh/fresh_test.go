@@ -93,3 +93,10 @@ func TestFirstNiriStartOpensContinue(t *testing.T) {
 		t.Fatalf("%s", post[0])
 	}
 }
+
+func TestArchinstallSkipsWKDWait(t *testing.T) {
+	args := strings.Join(Args("/tmp/c.json", "/tmp/k.json"), " ")
+	if args != "--config /tmp/c.json --creds /tmp/k.json --silent --skip-wkd" {
+		t.Fatal(args)
+	}
+}

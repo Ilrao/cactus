@@ -164,12 +164,20 @@ func Files(in archinstall.Input) (cfgPath, credsPath string, cleanup func(), err
 	return cfgPath, credsPath, cleanup, nil
 }
 
+// Args son los argumentos de archinstall. --skip-wkd: archinstall espera a
+// que arranque archlinux-keyring-wkd-sync.timer, que el ISO de CachyOS no
+// activa, y se quedaba esperando para siempre. install.sh ya actualiza el
+// llavero antes, así que no hace falta.
+func Args(cfgPath, credsPath string) []string {
+	return []string{"--config", cfgPath, "--creds", credsPath, "--silent", "--skip-wkd"}
+}
+
 // Run ejecuta archinstall en modo silencioso.
 func Run(ctx context.Context, cfgPath, credsPath string) error {
 	if _, err := exec.LookPath("archinstall"); err != nil {
-		return fmt.Errorf("no se encontró archinstall: usá el ISO oficial de Arch Linux")
+		return fmt.Errorf("no se encontró archinstall: usá el ISO de Arch Linux o de CachyOS")
 	}
-	cmd := exec.CommandContext(ctx, "archinstall", "--config", cfgPath, "--creds", credsPath, "--silent")
+	cmd := exec.CommandContext(ctx, "archinstall", Args(cfgPath, credsPath)...)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
 	return cmd.Run()
 }
