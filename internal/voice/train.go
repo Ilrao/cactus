@@ -263,7 +263,7 @@ func (t *Trainer) Export(ctx context.Context) (string, error) {
 		return "", err
 	}
 	tmp := onnx + ".part"
-	if err := t.Exec(ctx, t.RunDir(), t.python(), "-m", "piper.train.export_onnx", "--checkpoint", ckpt, "--output-file", tmp); err != nil {
+	if err := t.Exec(ctx, t.RunDir(), t.python(), "-c", exportScript, "--checkpoint", ckpt, "--output-file", tmp); err != nil {
 		os.Remove(tmp)
 		return "", fmt.Errorf("export_onnx: %w", err)
 	}
@@ -279,6 +279,16 @@ func (t *Trainer) Export(ctx context.Context) (string, error) {
 	}
 	return onnx, os.Rename(tmp, onnx)
 }
+
+// exportScript corre piper.train.export_onnx con el exportador de ONNX de
+// TorchScript. Piper llama a torch.onnx.export sin decir cuál: desde
+// PyTorch 2.9 el de por defecto es el nuevo (dynamo), que pide onnxscript
+// y no es con el que Piper exporta sus voces (opset 15 y dynamic_axes).
+const exportScript = `import functools, inspect, runpy, torch
+if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+    torch.onnx.export = functools.partial(torch.onnx.export, dynamo=False)
+runpy.run_module("piper.train.export_onnx", run_name="__main__", alter_sys=True)
+`
 
 // Runs lista las voces con una corrida de entrenamiento empezada.
 func Runs(home string) []string {

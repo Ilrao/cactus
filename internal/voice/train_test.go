@@ -178,6 +178,10 @@ func TestTrainerExport(t *testing.T) {
 	if onnx != VoicePath(tr.Home, "mi-voz") || argValue((*calls)[0].argv, "--checkpoint") != last {
 		t.Fatalf("export: %s %v", onnx, *calls)
 	}
+	// Con el exportador de TorchScript (el nuevo pide onnxscript).
+	if script := argValue((*calls)[0].argv, "-c"); !strings.Contains(script, "dynamo=False") || !strings.Contains(script, `"piper.train.export_onnx"`) {
+		t.Fatalf("script de exportación: %q", script)
+	}
 	if !slices.Contains(Installed(tr.Home), "mi-voz") {
 		t.Fatal("la voz exportada tiene que quedar instalada")
 	}
