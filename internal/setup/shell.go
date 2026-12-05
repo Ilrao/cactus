@@ -40,6 +40,8 @@ type shellConfig struct {
 	Tuna      []string    `json:"tuna"`
 	TunaChat  []string    `json:"tunaChat"`
 	TunaVoice []string    `json:"tunaVoice"`
+	// PkgInstall abre la ventana flotante que instala un paquete.
+	PkgInstall []string `json:"pkgInstall"`
 }
 
 func shellConfigFor(e Env) shellConfig {
@@ -63,6 +65,7 @@ func shellConfigFor(e Env) shellConfig {
 	cfg.Tuna = inTerminalApp(term, TunaAppID, bin, "tuna")
 	cfg.TunaChat = inTerminalApp(term, TunaAppID, bin, "tuna", "chat")
 	cfg.TunaVoice = inTerminalApp(term, TunaAppID, bin, "tuna", "voice")
+	cfg.PkgInstall = inTerminalApp(term, ToolAppID, bin, "pkg", "install")
 	return cfg
 }
 

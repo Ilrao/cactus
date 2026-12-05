@@ -14,6 +14,7 @@ Singleton {
     property var tuna: ["cactus", "tuna"]
     property var tunaChat: ["cactus", "tuna", "chat"]
     property var tunaVoice: ["cactus", "tuna", "voice"]
+    property var pkgInstall: ["cactus", "pkg", "install"]
 
     // Busca una app por el id de su .desktop, por su StartupWMClass o, si
     // no, por el nombre visible.
@@ -37,6 +38,7 @@ Singleton {
                 root.tuna = cfg.tuna ?? root.tuna;
                 root.tunaChat = cfg.tunaChat ?? root.tunaChat;
                 root.tunaVoice = cfg.tunaVoice ?? root.tunaVoice;
+                root.pkgInstall = cfg.pkgInstall ?? root.pkgInstall;
             } catch (e) {
                 console.warn("cactushell: shell.json inválido:", e);
             }

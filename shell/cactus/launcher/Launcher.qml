@@ -38,6 +38,10 @@ PanelWindow {
             label: "Acciones"
         },
         {
+            id: "packages",
+            label: "Paquetes"
+        },
+        {
             id: "tuna",
             label: "Tuna"
         }
@@ -53,9 +57,10 @@ PanelWindow {
 
     function run(i) {
         const r = results[i];
-        if (!r)
+        if (!r || !r.run)
             return;
-        LauncherState.hide();
+        if (!r.keepOpen)
+            LauncherState.hide();
         r.run();
     }
 
@@ -370,7 +375,8 @@ PanelWindow {
 
                             Text {
                                 visible: text !== ""
-                                width: list.width - 160
+                                // Deja lugar para la etiqueta de la derecha (AUR, instalado, Enter).
+                                width: list.width - 150 - (hint.visible ? hint.implicitWidth + 24 : 0)
                                 elide: Text.ElideRight
                                 text: row.modelData.subtitle
                                 color: row.current ? (Theme.pixel ? Theme.c.onAccent : Theme.c.onAccentContainer) : Theme.c.textDim
@@ -381,11 +387,12 @@ PanelWindow {
                     }
 
                     Text {
-                        visible: row.current
+                        id: hint
+                        visible: row.current || (row.modelData.badge ?? "") !== ""
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.right: parent.right
                         anchors.rightMargin: 18
-                        text: "Enter"
+                        text: [row.modelData.badge ?? "", row.current && row.modelData.run ? "Enter" : ""].filter(s => s !== "").join("    ")
                         color: Theme.pixel ? Theme.c.onAccent : Theme.c.onAccentContainer
                         font.family: Theme.fontBody
                         font.pixelSize: Theme.pixel ? 18 : 13
@@ -402,10 +409,21 @@ PanelWindow {
             }
 
             Text {
-                visible: win.results.length === 0
+                visible: LauncherState.mode === "packages" && (Packages.loading || Packages.error !== "")
                 width: parent.width
                 leftPadding: 12
-                text: LauncherState.query.trim() === "" ? "Escribí para buscar." : "No encontré nada. Probá en Todo para preguntarle a Tuna."
+                wrapMode: Text.Wrap
+                text: Packages.loading ? "Buscando paquetes…" : Packages.error
+                color: Packages.loading ? Theme.c.textDim : Theme.c.accent2
+                font.family: Theme.fontBody
+                font.pixelSize: Theme.pixel ? 20 : 14
+            }
+
+            Text {
+                visible: win.results.length === 0 && !(LauncherState.mode === "packages" && Packages.loading)
+                width: parent.width
+                leftPadding: 12
+                text: LauncherState.query.trim().length < (LauncherState.mode === "packages" ? 2 : 1) ? "Escribí para buscar." : "No encontré nada. Probá en Todo para preguntarle a Tuna."
                 color: Theme.c.textDim
                 font.family: Theme.fontBody
                 font.pixelSize: Theme.pixel ? 20 : 14

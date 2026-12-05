@@ -101,9 +101,10 @@ window-rule {
     clip-to-geometry true
 }
 
-// Tuna se abre en una ventana flotante.
+// Tuna y las herramientas de cactus (instalar paquetes…) se abren en una
+// ventana flotante.
 window-rule {
-    match app-id=r#"^dev\.cactus\.tuna$"#
+    match app-id=r#"^dev\.cactus\.(tuna|tool)$"#
     open-floating true
     default-column-width { fixed 760; }
     default-window-height { fixed 520; }
@@ -200,6 +201,10 @@ var guiFilesCmd = map[string]string{"nautilus": "nautilus", "thunar": "thunar"}
 
 // TunaAppID identifica la ventana de Tuna para la regla de ventana flotante.
 const TunaAppID = "dev.cactus.tuna"
+
+// ToolAppID identifica las ventanas de herramientas de cactus (por ejemplo,
+// instalar un paquete desde el launcher), que también flotan.
+const ToolAppID = "dev.cactus.tool"
 
 // inTerminal arma el comando para abrir un programa de consola en la
 // terminal elegida.

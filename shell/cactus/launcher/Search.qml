@@ -111,6 +111,38 @@ Singleton {
             }
         }
 
+        if (mode === "packages") {
+            for (const p of Packages.results) {
+                const tags = [p.source === "aur" ? "AUR" : p.repo];
+                if (p.installed)
+                    tags.push("instalado");
+                if (p.x11)
+                    tags.push("X11");
+                out.push({
+                    section: "Paquetes",
+                    title: p.name,
+                    subtitle: p.x11 ? "Es de X11: cactus no lo instala" : (p.installed ? "Ya está instalado" : p.description),
+                    icon: "",
+                    glyph: p.source === "aur" ? "A" : "P",
+                    badge: tags.join(", "),
+                    // Los instalados y los de X11 no hacen nada al elegirlos.
+                    run: p.installed || p.x11 ? null : () => Quickshell.execDetached(Config.pkgInstall.concat([p.name]))
+                });
+            }
+        } else if (mode === "all" && q.length >= 2) {
+            out.push({
+                section: "Paquetes",
+                title: "Buscar “" + query.trim() + "” en paquetes",
+                subtitle: "Repos oficiales y AUR",
+                icon: "",
+                glyph: "P",
+                keepOpen: true,
+                run: () => {
+                    LauncherState.mode = "packages";
+                }
+            });
+        }
+
         if ((mode === "all" || mode === "tuna") && q !== "")
             out.push({
                 section: "Tuna",

@@ -1,0 +1,68 @@
+{
+ "packages": [
+  {
+   "name": "zen-browser",
+   "version": "1.25b-1",
+   "description": "Firefox-based web browser built from upstream release source snapshot",
+   "source": "aur",
+   "repo": "aur",
+   "installed": false,
+   "x11": false
+  },
+  {
+   "name": "zen-browser-bin",
+   "version": "1.25b-1",
+   "description": "Official package for Zen, a privacy-focused, feature packed Firefox-based web browser",
+   "source": "aur",
+   "repo": "aur",
+   "installed": true,
+   "x11": false
+  },
+  {
+   "name": "zen-browser-i18n-ar",
+   "version": "1.25b-1",
+   "description": "Arabic language pack for Zen Browser",
+   "source": "aur",
+   "repo": "aur",
+   "installed": false,
+   "x11": false
+  },
+  {
+   "name": "zen-browser-i18n-bg",
+   "version": "1.25b-1",
+   "description": "Bulgarian language pack for Zen Browser",
+   "source": "aur",
+   "repo": "aur",
+   "installed": false,
+   "x11": false
+  },
+  {
+   "name": "zen-browser-i18n-bs",
+   "version": "1.25b-1",
+   "description": "Bosnian language pack for Zen Browser",
+   "source": "aur",
+   "repo": "aur",
+   "installed": false,
+   "x11": false
+  },
+  {
+   "name": "zen-browser-i18n-ca",
+   "version": "1.25b-1",
+   "description": "Catalan language pack for Zen Browser",
+   "source": "aur",
+   "repo": "aur",
+   "installed": false,
+   "x11": false
+  },
+  {
+   "name": "zen-browser-i18n-cs",
+   "version": "1.25b-1",
+   "description": "Czech language pack for Zen Browser",
+   "source": "aur",
+   "repo": "aur",
+   "installed": false,
+   "x11": false
+  }
+ ],
+ "query": "zen browser"
+}

@@ -49,7 +49,7 @@ La shell de escritorio, hecha con [Quickshell](https://quickshell.org) (QML). Po
 
 - **Barra superior:** escritorios de Niri (el activo es una píldora ancha; clic para ir), reloj, volumen (rueda para cambiarlo, clic para silenciar), batería si hay, y el botón de Tuna.
 - **Dock:** las apps que elegiste en el instalador más las que están abiertas, con un punto en las que corren. Clic abre la app o trae su ventana; el último botón abre el launcher.
-- **Launcher** (`Super+Espacio`): busca apps (sin importar tildes), acciones de cactus (bloquear, fondo, energía, voz de Tuna, snapshot) y ofrece preguntarle a Tuna lo que escribiste. Filtros con Tab, flechas para moverse, Enter para abrir, Esc o clic afuera para cerrar. El botón del micrófono le habla a Tuna.
+- **Launcher** (`Super+Espacio`): busca apps (sin importar tildes), acciones de cactus (bloquear, fondo, energía, voz de Tuna, snapshot) y ofrece preguntarle a Tuna lo que escribiste. El filtro **Paquetes** busca mientras escribís en los repos oficiales y en AUR, como Omarchy, y Enter instala el elegido (con pkexec; los de AUR con paru o yay). Los paquetes de X11 se muestran pero no se instalan. Filtros con Tab, flechas para moverse, Enter para abrir, Esc o clic afuera para cerrar. El botón del micrófono le habla a Tuna.
 
 Sigue el tema de `~/.config/cactus/theme.toml` (Material 3 Expressive o Pixel Art) y cambia en el momento si el archivo cambia. `cactus setup` la instala en `~/.config/quickshell/cactus` (esa carpeta se rehace en cada `setup`), guarda las apps del dock en `~/.config/cactus/shell.json` y baja sus tipografías (Roboto Flex, VT323 y Press Start 2P, licencia OFL). Niri la arranca con `qs -c cactus`.
 
@@ -173,6 +173,7 @@ go run ./cmd/cactus install --dry-run
 | `internal/privilege` | Ejecución con `pkexec` |
 | `internal/wayland` | Chequeo de sesión y flags para forzar Wayland |
 | `internal/theme` | Modelo de temas: estilo más paleta |
+| `internal/pkgsearch` | Búsqueda e instalación de paquetes (repos oficiales y AUR) |
 | `internal/snapshot` | Snapshots con snapper: configuración, pre/post y deshacer |
 | `internal/voice` | Voz de Tuna: grabación con detección de silencio, whisper.cpp y Piper |
 | `internal/tuna` | Tuna: herramientas, servidor MCP, prompt y backends (Claude Code y Ollama) |

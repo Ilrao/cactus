@@ -40,9 +40,10 @@ Rectangle {
         anchors.fill: parent
     }
 
-    // Variante con el launcher abierto buscando "android".
-    Component.onCompleted: if (@LAUNCHER@) {
-        LauncherState.query = "android";
+    // Variantes con el launcher abierto: modo y búsqueda los pone render.sh.
+    Component.onCompleted: if ("@MODE@" !== "") {
+        LauncherState.mode = "@MODE@";
+        LauncherState.query = "@QUERY@";
         LauncherState.open = true;
     }
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Vista previa de cactushell sin Quickshell ni Wayland.
 #
-# Renderiza los QML reales de la barra, el dock y el launcher con Qt 6 en modo sin
+# Renderiza los QML reales de la barra, el dock y el launcher (también
+# buscando paquetes) con Qt 6 en modo sin
 # pantalla, con las partes de Quickshell reemplazadas por simulaciones
 # (mocks/) que traen datos de ejemplo: 4 escritorios, 3 ventanas abiertas,
 # volumen al 42 % y batería al 82 %. Los íconos son genéricos.
@@ -63,17 +64,19 @@ for pair in m3-expressive:cactus-noche pixel-art:cactus-pixel; do
   mkdir -p "$cfg/cactus"
   printf 'style = "%s"\npalette = "%s"\n' "$style" "$palette" > "$cfg/cactus/theme.toml"
   cat > "$cfg/cactus/shell.json" <<'JSON'
-{"pinned":[{"id":"com.mitchellh.ghostty","name":"Ghostty"},{"id":"zen","name":"Zen Browser"},{"id":"org.gnome.Nautilus","name":"Archivos"},{"id":"code-oss","name":"Code - OSS"}],"cactus":"cactus","tuna":["cactus","tuna"],"tunaChat":["cactus","tuna","chat"],"tunaVoice":["cactus","tuna","voice"]}
+{"pinned":[{"id":"com.mitchellh.ghostty","name":"Ghostty"},{"id":"zen","name":"Zen Browser"},{"id":"org.gnome.Nautilus","name":"Archivos"},{"id":"code-oss","name":"Code - OSS"}],"cactus":"cactus","tuna":["cactus","tuna"],"tunaChat":["cactus","tuna","chat"],"tunaVoice":["cactus","tuna","voice"],"pkgInstall":["cactus","pkg","install"]}
 JSON
 
   rm -rf "$work/mocks"
   cp -r "$here/mocks" "$work/mocks"
   sed -i "s|@CONFIG@|$cfg|; s|@ICONS@|$here/icons|" "$work/mocks/Quickshell/QuickshellGlobal.qml"
-  for variant in desktop:false launcher:true; do
-    name=${variant%%:*} launcher=${variant#*:}
+  sed -i "s|@DATA@|$here/data|" "$work/mocks/Quickshell/Io/Process.qml"
+  # escena|modo del launcher|búsqueda (sin modo: launcher cerrado)
+  for variant in "||" "launcher|all|android" "packages|packages|zen browser"; do
+    IFS='|' read -r name mode query <<<"$variant"
     png="$out/cactushell-$style.png"
-    [[ $name == launcher ]] && png="$out/cactushell-launcher-$style.png"
-    sed "s|@OUT@|$png|; s|@FONTS@|$fonts|g; s|@LAUNCHER@|$launcher|" "$here/Scene.qml.in" > "$work/scene.qml"
+    [[ -n $name ]] && png="$out/cactushell-$name-$style.png"
+    sed "s|@OUT@|$png|; s|@FONTS@|$fonts|g; s|@MODE@|$mode|; s|@QUERY@|$query|" "$here/Scene.qml.in" > "$work/scene.qml"
 
     LANG=es_AR.UTF-8 QT_SCALE_FACTOR=2 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software \
       QML_XHR_ALLOW_FILE_READ=1 XDG_RUNTIME_DIR="$work" \

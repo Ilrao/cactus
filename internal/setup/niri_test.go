@@ -43,7 +43,7 @@ func TestNiriDefaults(t *testing.T) {
 		`Mod+M { maximize-column; }`,
 		`Mod+T hotkey-overlay-title="Escribirle a Tuna" { spawn "ghostty" "--class=dev.cactus.tuna" "-e" "/usr/bin/cactus" "tuna"; }`,
 		`Mod+Shift+T hotkey-overlay-title="Hablarle a Tuna" { spawn "ghostty" "--class=dev.cactus.tuna" "-e" "/usr/bin/cactus" "tuna" "voice"; }`,
-		`match app-id=r#"^dev\.cactus\.tuna$"#`,
+		`match app-id=r#"^dev\.cactus\.(tuna|tool)$"#`,
 		`open-floating true`,
 		`geometry-corner-radius 16`,
 		`active-color "#9DD59A"`,

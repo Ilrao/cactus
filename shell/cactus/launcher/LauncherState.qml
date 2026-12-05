@@ -11,8 +11,14 @@ Singleton {
 
     property bool open: false
     property string query: ""
-    // all | apps | actions | tuna
+    // all | apps | actions | packages | tuna
     property string mode: "all"
+
+    // En el filtro de paquetes, cada cambio de búsqueda consulta los repos.
+    onQueryChanged: if (mode === "packages")
+        Packages.search(query)
+    onModeChanged: if (mode === "packages")
+        Packages.search(query)
 
     function show() {
         root.query = "";

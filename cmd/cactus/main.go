@@ -35,6 +35,8 @@ Uso:
                               con --fresh se puede ver ese modo en cualquier lado junto a --dry-run
   cactus setup                Vuelve a aplicar la configuración (shell, Wayland, tema)
   cactus themes               Lista los estilos de tema disponibles
+  cactus pkg search <texto>   Busca paquetes en los repos oficiales y en AUR
+  cactus pkg install <paq>    Instala un paquete (con pkexec; los de AUR con paru o yay)
   cactus snapshot list        Muestra los snapshots del sistema
   cactus snapshot create [d]  Saca un snapshot ahora, con una descripción opcional
   cactus snapshot undo <n>    Deshace los cambios del snapshot n
@@ -72,6 +74,8 @@ func main() {
 		err = desktop.Lock(context.Background(), currentPalette())
 	case "wallpaper":
 		err = wallpaper(context.Background(), os.Args[2:])
+	case "pkg":
+		err = pkgCmd(context.Background(), os.Args[2:])
 	case "snapshot":
 		err = snapshotCmd(context.Background(), os.Args[2:])
 	case "themes":
