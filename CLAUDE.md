@@ -1,0 +1,9 @@
+# Cactus: reglas del proyecto
+
+## Reglas duras
+- **Solo Wayland.** Todo lo que se instale, configure o ejecute tiene que funcionar sobre Wayland. No se agrega nada de X11. La única excepción es que el dueño del proyecto lo pida en MAYÚSCULAS ("X11").
+- **Los commits no mencionan IA.** Ningún mensaje de commit, PR ni changelog lleva referencias a IA, asistentes ni coautoría (nada de `Co-Authored-By` de ningún modelo ni enlaces de sesión).
+
+## Alcance inicial
+- Distros base soportadas al arrancar: Arch Linux y CachyOS. Debian queda para más adelante.
+- Instalación pensada como `curl ... | bash` que detecta la distro y abre una TUI al estilo archinstall, con una interfaz más cercana a Omarchy.
