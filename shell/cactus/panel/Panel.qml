@@ -22,6 +22,9 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
     WlrLayershell.namespace: "cactus-panel"
 
+    // La página abierta (la usa la vista previa).
+    readonly property var currentPage: page.item
+
     Rectangle {
         anchors.fill: parent
         color: Theme.c.shadow

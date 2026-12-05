@@ -53,7 +53,7 @@ La shell de escritorio, hecha con [Quickshell](https://quickshell.org) (QML). Po
 
 - **Notificaciones:** cactushell es el servidor de notificaciones (no hace falta mako ni dunst). Las nuevas aparecen arriba a la derecha y se van solas a los 6 segundos (o cuando diga la app; con el mouse encima se quedan; las críticas no se van solas). Quedan en el **centro de notificaciones** (`Super+N` o el contador de la barra), con **No molestar**, que silencia los avisos salvo los críticos, y **Limpiar todo**.
 - **Panel de control** (`Super+S`, el nombre de la red o la batería en la barra, o el launcher):
-  - **Pantalla:** brillo (`brightnessctl`, si el monitor lo permite) y la escala de cada monitor (con `niri msg output`; vuelve a la de la configuración al reiniciar Niri).
+  - **Pantalla:** brillo (`brightnessctl`, si el monitor lo permite) y, por monitor: resolución, tasa de refresco, escala, rotación, ubicación respecto del otro monitor, VRR (apagado, siempre o solo en juegos), bits de color (cuando tu versión de Niri lo permita), si es compatible con HDR (lo lee del EDID; Niri todavía no usa HDR) y prenderlo o apagarlo. Los cambios se guardan en `~/.config/niri/cactus-outputs.kdl` y quedan al reiniciar; los que pueden dejar la pantalla en negro (resolución, tasa, escala, rotación, ubicación, apagar) se deshacen solos a los 15 segundos si no tocás "Mantener". Si tu `config.kdl` ya configura ese monitor, avisa: ahí gana lo tuyo.
   - **Sonido:** volumen, silencio y qué parlantes y micrófono usar (PipeWire).
   - **Red:** Wi-Fi prendido o apagado, redes cercanas, conectar (pide la contraseña si hace falta), desconectar y olvidar; estado del cable (NetworkManager).
   - **Bluetooth:** prender, buscar, vincular, conectar y olvidar, con la batería de los dispositivos que la informan (BlueZ).
@@ -63,6 +63,10 @@ La shell de escritorio, hecha con [Quickshell](https://quickshell.org) (QML). Po
 - **Pantalla de bloqueo** (`Super+L` o `cactus lock`): usa el protocolo de bloqueo de Wayland (el mismo que swaylock), así que si la shell se cierra la sesión sigue bloqueada. Muestra la hora, la fecha, tu usuario (y tu foto si tenés `~/.face`), cuántas notificaciones hay sin mostrar su contenido, la batería y botones para suspender, reiniciar y apagar (reiniciar y apagar piden un segundo clic). La contraseña la verifica PAM (`lock/pam/password.conf`, solo `pam_unix`: por ahora sin huella). Se bloquea sola después de 10 minutos sin uso, salvo que algo lo impida (un video, por ejemplo); se cambia en el panel de control (Energía) o con `lockAfterMinutes` en `~/.config/cactus/shell.json` (0 lo apaga; `setup` respeta tu valor). "Suspender" del menú de energía bloquea antes de suspender. Si cactushell no está corriendo, `cactus lock` usa swaylock.
 
 Sigue el tema de `~/.config/cactus/theme.toml` (Material 3 Expressive o Pixel Art) y cambia en el momento si el archivo cambia. `cactus setup` la instala en `~/.config/quickshell/cactus` (esa carpeta se rehace en cada `setup`), guarda las apps del dock en `~/.config/cactus/shell.json` y baja sus tipografías (Roboto Flex, VT323 y Press Start 2P, licencia OFL). Niri la arranca con `qs -c cactus`.
+
+### Monitores
+
+`cactus display` muestra los monitores; `cactus display set DP-1 mode 2560x1440@143.998` (y `scale`, `transform`, `vrr on|on-demand|off`, `bpc`, `position X,Y|auto`, `power on|off`) los cambia y guarda, y `cactus display reset DP-1` deja que Niri vuelva a decidir. No deja apagar el único monitor prendido. "Solo en juegos" activa VRR con los juegos de Steam y gamescope a la vista.
 
 ### Coolers y RGB
 

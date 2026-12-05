@@ -10,7 +10,7 @@ import (
 
 func TestArgs(t *testing.T) {
 	cases := map[Settings]string{
-		{Effect: Static, Color: "#9dd59a"}:  "--mode static --color 9DD59A",
+		{Effect: Static, Color: "#9dd59a"}:   "--mode static --color 9DD59A",
 		{Effect: Breathing, Color: "FF6F91"}: "--mode breathing --color FF6F91",
 		{Effect: Spectrum}:                   "--mode spectrum cycle",
 		{Effect: Off, Color: "nada"}:         "--mode static --color 000000",

@@ -11,6 +11,7 @@ import (
 
 	"github.com/charmbracelet/x/term"
 
+	"github.com/Ilrao/cactus/internal/display"
 	"github.com/Ilrao/cactus/internal/fans"
 	"github.com/Ilrao/cactus/internal/rgb"
 	"github.com/Ilrao/cactus/internal/theme"
@@ -191,4 +192,54 @@ func rgbCmd(ctx context.Context, args []string) error {
 		return apply(s)
 	}
 	return fmt.Errorf("uso: cactus rgb [status [--json] | set <efecto> [color] | theme | restore]")
+}
+
+// displayCmd: cactus display [status [--json]] | set <monitor> <opción> <valor> | reset <monitor>.
+func displayCmd(ctx context.Context, args []string) error {
+	sub := "status"
+	if len(args) > 0 {
+		sub, args = args[0], args[1:]
+	}
+	m := display.New(configDir())
+	switch sub {
+	case "status":
+		outs, err := m.Status(ctx)
+		if err != nil {
+			return err
+		}
+		if len(args) > 0 && args[0] == "--json" {
+			return printJSON(outs)
+		}
+		for _, o := range outs {
+			state := "apagado"
+			if o.Current >= 0 {
+				state = o.CurrentMode + " Hz"
+				if o.Logical != nil {
+					state += fmt.Sprintf(", escala %g, en %d,%d", o.Logical.Scale, o.Logical.X, o.Logical.Y)
+				}
+			}
+			fmt.Printf("%s (%s): %s\n", o.Name, o.Title, state)
+			if o.VRRSupported {
+				fmt.Printf("  VRR: %t\n", o.VRREnabled)
+			}
+			if o.HDR.Supported {
+				fmt.Printf("  HDR: %s (Niri todavía no lo usa)\n", strings.Join(o.HDR.Formats, ", "))
+			}
+			if o.Overridden {
+				fmt.Println("  config.kdl ya configura este monitor y tiene prioridad")
+			}
+		}
+		return nil
+	case "set":
+		if len(args) != 3 {
+			return fmt.Errorf("uso: cactus display set <monitor> mode|scale|transform|vrr|bpc|position|power <valor>")
+		}
+		return m.Set(ctx, args[0], args[1], args[2])
+	case "reset":
+		if len(args) != 1 {
+			return fmt.Errorf("uso: cactus display reset <monitor>")
+		}
+		return m.Reset(args[0])
+	}
+	return fmt.Errorf("uso: cactus display [status [--json] | set <monitor> <opción> <valor> | reset <monitor>]")
 }

@@ -1,7 +1,7 @@
 import QtQml
 // Simulación: en vez de ejecutar el comando, devuelve una respuesta guardada
 // en shell/preview/data según el comando (búsqueda de paquetes real de AUR,
-// brillo, monitores de Niri, coolers y RGB).
+// brillo, monitores, coolers y RGB).
 QtObject {
     property var command
     property bool running
@@ -11,6 +11,7 @@ QtObject {
     function fixture() {
         const c = (command ?? []).join(" ");
         if (c.includes("brightnessctl")) return "brightness.txt";
+        if (c.includes("display")) return "display.json";
         if (c.includes("niri")) return "outputs.json";
         if (c.includes("fans")) return "fans.json";
         if (c.includes("rgb")) return "rgb.json";

@@ -7,6 +7,7 @@ import (
 	"strings"
 	"text/template"
 
+	"github.com/Ilrao/cactus/internal/display"
 	"github.com/Ilrao/cactus/internal/system"
 	"github.com/Ilrao/cactus/internal/theme"
 )
@@ -113,6 +114,13 @@ window-rule {
     default-window-height { fixed 520; }
 }
 
+// Juegos: con VRR en "Solo en juegos", se activa mientras uno está a la vista.
+window-rule {
+    match app-id=r#"^steam_app_"#
+    match app-id="gamescope"
+    variable-refresh-rate true
+}
+
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
@@ -193,6 +201,10 @@ binds {
     Mod+Shift+E { quit; }
     Mod+Shift+P { power-off-monitors; }
 }
+
+// Monitores elegidos en el panel de control (Pantalla): resolución, tasa de
+// refresco, escala, rotación, posición y VRR. Lo escribe cactus.
+include "cactus-outputs.kdl"
 `))
 
 // browserCmd y filesCmd traducen la elección del instalador al comando.
@@ -290,6 +302,15 @@ func niriStep(_ context.Context, e Env) ([]string, error) {
 		return nil, err
 	}
 	out := done(changed, "Atajos, teclado y colores en "+e.rel(path), e.rel(path)+" ya estaba al día")
+
+	// Los monitores del panel: cactus.kdl incluye este archivo, así que
+	// tiene que existir aunque no haya nada guardado.
+	mon := display.New(e.ConfigDir)
+	if _, err := os.Stat(mon.KDLPath); os.IsNotExist(err) {
+		if err := mon.WriteKDL(mon.Load()); err != nil {
+			return out, err
+		}
+	}
 
 	// Carpeta donde Mod+W busca los fondos de pantalla.
 	walls := filepath.Join(e.Home, "Pictures", "Wallpapers")

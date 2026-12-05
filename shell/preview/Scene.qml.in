@@ -57,7 +57,21 @@ Rectangle {
         anchors.fill: parent
     }
 
+    // Para pasos que necesitan el contenido ya armado (desplazar una página).
+    property var later: null
+    Timer {
+        interval: 700
+        running: true
+        onTriggered: if (root.later)
+            root.later()
+    }
+
+    function findPage() {
+        return panel.currentPage;
+    }
+
     Panel {
+        id: panel
         anchors.fill: parent
     }
 

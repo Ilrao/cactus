@@ -56,19 +56,20 @@ Row {
                 readonly property real rightRadius: button.active || button.last ? height / 2 : 8
                 readonly property bool same: leftRadius === rightRadius
 
+                // Base con el radio más grande y, si los lados difieren, un
+                // rectángulo con el radio chico tapando la mitad de ese lado.
                 Rectangle {
-                    width: parent.same ? parent.width : parent.width * 0.6
-                    height: parent.height
-                    radius: parent.leftRadius
+                    anchors.fill: parent
+                    radius: Math.max(parent.leftRadius, parent.rightRadius)
                     color: button.active ? Theme.c.accent : Theme.c.surfaceHighest
                 }
 
                 Rectangle {
                     visible: !parent.same
-                    x: parent.width * 0.4
-                    width: parent.width * 0.6
+                    x: parent.leftRadius < parent.rightRadius ? 0 : parent.width / 2
+                    width: parent.width / 2
                     height: parent.height
-                    radius: parent.rightRadius
+                    radius: Math.min(parent.leftRadius, parent.rightRadius)
                     color: button.active ? Theme.c.accent : Theme.c.surfaceHighest
                 }
             }

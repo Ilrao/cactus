@@ -90,6 +90,8 @@ notifications|1|
 notifications-center|1|Notifs.centerOpen = true;
 lock|1|root.lockPreview = true; LockState.input = "cactus26";
 panel-display||PanelState.show("display");
+panel-display-monitor||PanelState.show("display"); root.later = () => { const p = root.findPage(); p.contentY = Math.max(0, p.contentHeight - p.height); };
+panel-display-confirm||PanelState.show("display"); Qt.callLater(() => { const p = root.findPage(); p.selected = "DP-1"; p.revert = { name: "DP-1", key: "mode", value: "2560x1440@143.998" }; p.countdown = 12; });
 panel-sound||PanelState.show("sound");
 panel-network||PanelState.show("network");
 panel-bluetooth||PanelState.show("bluetooth");

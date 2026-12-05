@@ -111,6 +111,9 @@ func TestNiriCreatesConfig(t *testing.T) {
 	if !strings.Contains(got, niriInclude) {
 		t.Fatal("falta el include")
 	}
+	if _, err := os.Stat(filepath.Join(e.ConfigDir, "niri", "cactus-outputs.kdl")); err != nil {
+		t.Error("cactus.kdl incluye cactus-outputs.kdl: tiene que existir")
+	}
 	if _, err := os.Stat(filepath.Join(e.ConfigDir, "niri", "cactus.kdl")); err != nil {
 		t.Fatal(err)
 	}

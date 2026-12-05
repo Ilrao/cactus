@@ -51,6 +51,10 @@ Uso:
   cactus tuna say <texto>     Lee un texto con la voz de Tuna
   cactus tuna wake on|off     Prende o apaga la palabra de activación "Tuna"
   cactus tuna listen          Escucha "Tuna" (lo corre el servicio cactus-tuna-listen)
+  cactus display [status]     Monitores: modo, escala, VRR, HDR
+  cactus display set <m> <o> <v>  Cambia y guarda mode (2560x1440@143.998), scale, transform,
+                              vrr (on, on-demand, off), bpc, position (X,Y o auto) o power (on/off)
+  cactus display reset <m>    Deja que Niri vuelva a decidir para ese monitor
   cactus fans [status]        Temperaturas y ventiladores (CoolerControl o sensores del kernel)
   cactus fans mode <nombre>   Activa un modo de ventilación de CoolerControl
   cactus fans connect         Le da acceso a cactus a CoolerControl
@@ -89,6 +93,8 @@ func main() {
 		for _, s := range theme.Styles {
 			fmt.Println(s)
 		}
+	case "display":
+		err = displayCmd(context.Background(), os.Args[2:])
 	case "fans":
 		err = fansCmd(context.Background(), os.Args[2:])
 	case "rgb":
