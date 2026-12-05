@@ -19,6 +19,21 @@ Tiene tres partes:
 curl -fsSL https://raw.githubusercontent.com/Ilrao/cactus/main/install.sh | bash
 ```
 
+## Después de instalar
+
+El instalador configura solo, sin root:
+
+- La shell elegida como predeterminada (con `chsh`).
+- Variables para que las apps usen Wayland (`~/.config/environment.d`).
+- Flags de Wayland para VS Code y Brave, y un acceso directo de Android Studio con su modo Wayland nativo.
+- El tema elegido y sus colores en la terminal.
+
+cactus no pisa tu configuración: escribe sus propios archivos y los incluye desde la tuya. Para volver a aplicarla:
+
+```bash
+cactus setup
+```
+
 ## Desarrollo
 
 ```bash
@@ -48,6 +63,7 @@ go run ./cmd/cactus install --dry-run
 | `internal/catalog` | Opciones del instalador y sus paquetes |
 | `internal/plan` | Arma y ejecuta la lista de paquetes |
 | `internal/hardware` | Detección de la placa de video |
+| `internal/setup` | Configuración después de instalar: shell, Wayland y tema |
 | `shell` | cactushell |
 | `themes` | Estilos (`m3-expressive`, `pixel-art`) y paletas |
 | `data/polkit` | Política de polkit para `cactus-helper` |

@@ -13,6 +13,7 @@ import (
 	"github.com/Ilrao/cactus/internal/distro"
 	"github.com/Ilrao/cactus/internal/hardware"
 	"github.com/Ilrao/cactus/internal/plan"
+	"github.com/Ilrao/cactus/internal/setup"
 	"github.com/Ilrao/cactus/internal/theme"
 	"github.com/Ilrao/cactus/internal/tui"
 	"github.com/Ilrao/cactus/internal/wayland"
@@ -26,6 +27,7 @@ const usage = `cactus: capa de escritorio para Arch y CachyOS
 Uso:
   cactus doctor               Revisa la distro, la sesión Wayland y las dependencias
   cactus install [--dry-run]  Abre el instalador; con --dry-run solo muestra qué instalaría
+  cactus setup                Vuelve a aplicar la configuración (shell, Wayland, tema)
   cactus themes               Lista los estilos de tema disponibles
   cactus tuna                 Habla con Tuna (todavía no implementado)
   cactus version              Muestra la versión
@@ -43,6 +45,8 @@ func main() {
 		err = doctor()
 	case "install":
 		err = install(context.Background(), os.Args[2:])
+	case "setup":
+		err = runSetup(context.Background())
 	case "themes":
 		for _, s := range theme.Styles {
 			fmt.Println(s)
@@ -113,6 +117,10 @@ func install(ctx context.Context, args []string) error {
 	p := build(res.Selection)
 	printPlan(p)
 	if *dryRun {
+		fmt.Println("\nDespués de instalar se configuraría:")
+		for _, st := range setup.Steps {
+			fmt.Println("  -", st.Name)
+		}
 		fmt.Println("\nModo de prueba: no se instaló nada.")
 		return nil
 	}
@@ -120,13 +128,68 @@ func install(ctx context.Context, args []string) error {
 	if err := plan.Execute(ctx, p, os.Stdout); err != nil {
 		return err
 	}
-	if dir, err := os.UserConfigDir(); err == nil {
-		path := filepath.Join(dir, "cactus", "seleccion.json")
+	if path, err := selectionPath(); err == nil {
 		if err := plan.Save(res.Selection, path); err == nil {
 			fmt.Println("Tu selección quedó guardada en", path)
 		}
 	}
-	fmt.Println("Listo. Cerrá sesión y entrá a Niri para usar cactus.")
+	if err := configure(ctx, res.Selection); err != nil {
+		return err
+	}
+	fmt.Println("\nListo. Cerrá sesión y entrá a Niri para usar cactus.")
+	return nil
+}
+
+func selectionPath() (string, error) {
+	dir, err := os.UserConfigDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(dir, "cactus", "seleccion.json"), nil
+}
+
+// runSetup vuelve a aplicar la configuración con la selección guardada.
+func runSetup(ctx context.Context) error {
+	if os.Geteuid() == 0 {
+		return fmt.Errorf("no ejecutes cactus setup como root: configura tu usuario, no el de root")
+	}
+	path, err := selectionPath()
+	if err != nil {
+		return err
+	}
+	sel, err := plan.Load(path)
+	if err != nil {
+		return fmt.Errorf("no hay una selección guardada (%v); corré cactus install primero", err)
+	}
+	return configure(ctx, sel)
+}
+
+func configure(ctx context.Context, sel plan.Selection) error {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return err
+	}
+	env := setup.SystemEnv(home)
+	env.Sel = sel
+	fmt.Println("\nConfigurando…")
+	failed := 0
+	for _, r := range setup.Run(ctx, env) {
+		if r.Err != nil {
+			failed++
+			fmt.Printf("  ✗ %s: %v\n", r.Step, r.Err)
+			continue
+		}
+		for _, a := range r.Actions {
+			fmt.Printf("  ✓ %s: %s\n", r.Step, a)
+		}
+	}
+	if failed > 0 {
+		msg := fmt.Sprintf("%d pasos fallaron", failed)
+		if failed == 1 {
+			msg = "1 paso falló"
+		}
+		fmt.Printf("\n%s. Cuando lo resuelvas, corré cactus setup para reintentar.\n", msg)
+	}
 	return nil
 }
 

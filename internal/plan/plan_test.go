@@ -68,3 +68,20 @@ func countOf(list []string, v string) int {
 	}
 	return n
 }
+
+func TestSaveLoad(t *testing.T) {
+	path := t.TempDir() + "/cactus/seleccion.json"
+	want := Defaults()
+	if err := Save(want, path); err != nil {
+		t.Fatal(err)
+	}
+	got, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for k, v := range want {
+		if !slices.Equal(got[k], v) {
+			t.Fatalf("%s: %v != %v", k, got[k], v)
+		}
+	}
+}

@@ -1,0 +1,152 @@
+// Package setup configura el sistema después de instalar los paquetes.
+//
+// Todo corre como el usuario, sin root: escribe archivos en su home y, para
+// cambiar la shell, usa chsh (que pide la contraseña del propio usuario).
+//
+// Nunca pisa la configuración del usuario: cactus escribe sus propios
+// archivos y, cuando hace falta, agrega una línea que los incluye.
+package setup
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"strings"
+
+	"github.com/Ilrao/cactus/internal/plan"
+)
+
+// Env es todo lo que necesitan los pasos. En los tests apunta a carpetas
+// temporales y reemplaza las funciones que tocan el sistema.
+type Env struct {
+	Home       string // home del usuario
+	ConfigDir  string // normalmente ~/.config
+	DataDir    string // normalmente ~/.local/share
+	SystemApps string // normalmente /usr/share/applications
+	Sel        plan.Selection
+
+	// CurrentShell devuelve la shell de login actual del usuario.
+	CurrentShell func() (string, error)
+	// ChangeShell cambia la shell de login (en el sistema real, chsh).
+	ChangeShell func(ctx context.Context, path string) error
+	// LookPath busca un programa en el PATH.
+	LookPath func(name string) (string, error)
+}
+
+// Step es un paso de configuración. Devuelve qué hizo, para mostrarlo.
+type Step struct {
+	Name string
+	Run  func(ctx context.Context, e Env) ([]string, error)
+}
+
+// Steps son los pasos, en orden.
+var Steps = []Step{
+	{Name: "Shell predeterminada", Run: shellStep},
+	{Name: "Variables de Wayland", Run: waylandEnvStep},
+	{Name: "Flags de Wayland para apps Electron", Run: electronStep},
+	{Name: "Modo Wayland de Android Studio", Run: androidStudioStep},
+	{Name: "Tema", Run: themeStep},
+}
+
+// Report es el resultado de un paso.
+type Report struct {
+	Step    string
+	Actions []string
+	Err     error
+}
+
+// Run ejecuta todos los pasos. Si uno falla, sigue con los demás: cada paso
+// es independiente y conviene dejar configurado todo lo posible.
+func Run(ctx context.Context, e Env) []Report {
+	var out []Report
+	for _, s := range Steps {
+		acts, err := s.Run(ctx, e)
+		out = append(out, Report{Step: s.Name, Actions: acts, Err: err})
+	}
+	return out
+}
+
+func (e Env) chosen(category string) []string { return e.Sel[category] }
+
+func (e Env) has(category, id string) bool {
+	for _, v := range e.Sel[category] {
+		if v == id {
+			return true
+		}
+	}
+	return false
+}
+
+// writeFile escribe un archivo de cactus, creando las carpetas. Devuelve
+// false si el contenido ya era ese.
+func writeFile(path, content string) (bool, error) {
+	if old, err := os.ReadFile(path); err == nil && string(old) == content {
+		return false, nil
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return false, err
+	}
+	return true, os.WriteFile(path, []byte(content), 0o644)
+}
+
+// ensureLine se asegura de que un archivo del usuario contenga una línea.
+// Si el archivo no existe lo crea. Con prepend la agrega al principio.
+// Devuelve false si la línea ya estaba.
+func ensureLine(path, line string, prepend bool) (bool, error) {
+	b, err := os.ReadFile(path)
+	if err != nil && !os.IsNotExist(err) {
+		return false, err
+	}
+	content := string(b)
+	for _, l := range strings.Split(content, "\n") {
+		if strings.TrimSpace(l) == line {
+			return false, nil
+		}
+	}
+	switch {
+	case content == "":
+		content = line + "\n"
+	case prepend:
+		content = line + "\n" + content
+	default:
+		if !strings.HasSuffix(content, "\n") {
+			content += "\n"
+		}
+		content += line + "\n"
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return false, err
+	}
+	return true, os.WriteFile(path, []byte(content), 0o644)
+}
+
+// rel muestra una ruta relativa al home, como ~/.config/...
+func (e Env) rel(path string) string {
+	if r, err := filepath.Rel(e.Home, path); err == nil && !strings.HasPrefix(r, "..") {
+		return "~/" + r
+	}
+	return path
+}
+
+func done(changed bool, msg, unchanged string) []string {
+	if changed {
+		return []string{msg}
+	}
+	return []string{unchanged}
+}
+
+// createIfMissing crea un archivo solo si no existe. Devuelve true si lo creó.
+func createIfMissing(path, content string) (bool, error) {
+	if _, err := os.Stat(path); err == nil {
+		return false, nil
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return false, err
+	}
+	return true, os.WriteFile(path, []byte(content), 0o644)
+}
+
+func fileContains(path, s string) bool {
+	b, err := os.ReadFile(path)
+	return err == nil && strings.Contains(string(b), s)
+}

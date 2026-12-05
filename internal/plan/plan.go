@@ -150,3 +150,16 @@ func keys(m map[string]bool) []string {
 	sort.Strings(out)
 	return out
 }
+
+// Load lee una selección guardada con Save.
+func Load(path string) (Selection, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var s Selection
+	if err := json.Unmarshal(b, &s); err != nil {
+		return nil, fmt.Errorf("%s está dañado: %w", path, err)
+	}
+	return s, nil
+}
