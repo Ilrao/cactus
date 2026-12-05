@@ -1,0 +1,209 @@
+// Package catalog define las opciones que ofrece el instalador y los
+// paquetes que instala cada una.
+//
+// Regla del proyecto: solo se ofrecen apps que funcionan en Wayland nativo.
+// Las que necesitan XWayland quedan afuera.
+package catalog
+
+// Source dice de dónde sale un paquete.
+type Source int
+
+const (
+	Repo Source = iota // repos oficiales de la distro (pacman)
+	AUR                // Arch User Repository (paru o yay)
+)
+
+// Package es un paquete a instalar.
+type Package struct {
+	Name   string
+	Source Source
+}
+
+func repo(names ...string) []Package {
+	out := make([]Package, len(names))
+	for i, n := range names {
+		out[i] = Package{Name: n, Source: Repo}
+	}
+	return out
+}
+
+func aur(names ...string) []Package {
+	out := make([]Package, len(names))
+	for i, n := range names {
+		out[i] = Package{Name: n, Source: AUR}
+	}
+	return out
+}
+
+// Option es una elección dentro de una categoría.
+type Option struct {
+	ID       string
+	Label    string
+	Desc     string
+	Packages []Package
+}
+
+// Category agrupa opciones. Si Multi es true se pueden elegir varias.
+type Category struct {
+	ID       string
+	Title    string
+	Help     string
+	Multi    bool
+	Options  []Option
+	Defaults []string // IDs elegidos de entrada
+}
+
+// Option devuelve la opción con ese ID.
+func (c Category) Option(id string) (Option, bool) {
+	for _, o := range c.Options {
+		if o.ID == id {
+			return o, true
+		}
+	}
+	return Option{}, false
+}
+
+// Base son los paquetes que cactus instala siempre.
+var Base = repo(
+	"niri",                     // compositor
+	"xdg-desktop-portal-gnome", // portales (capturas, selector de archivos)
+	"polkit",
+	"polkit-kde-agent", // diálogo de contraseña para pkexec
+	"pipewire",
+	"wireplumber",
+	"git",
+)
+
+// Categories es el catálogo completo, en el orden en que se muestra.
+var Categories = []Category{
+	{
+		ID:    "style",
+		Title: "Estilo del escritorio",
+		Help:  "Define formas, letras y animaciones de cactushell. La paleta se elige después.",
+		Options: []Option{
+			{ID: "m3-expressive", Label: "Material 3 Expressive", Desc: "Formas redondeadas, colores del fondo y animaciones elásticas"},
+			{ID: "pixel-art", Label: "Pixel Art", Desc: "Bordes duros, íconos pixelados y animaciones por cuadros"},
+		},
+		Defaults: []string{"m3-expressive"},
+	},
+	{
+		ID:    "shell",
+		Title: "Shell",
+		Help:  "La shell de la terminal.",
+		Options: []Option{
+			{ID: "zsh", Label: "zsh", Desc: "Compatible con bash, con muchos plugins", Packages: repo("zsh")},
+			{ID: "fish", Label: "fish", Desc: "Autocompletado y colores sin configurar nada", Packages: repo("fish")},
+			{ID: "bash", Label: "bash", Desc: "La que ya viene con el sistema"},
+		},
+		Defaults: []string{"zsh"},
+	},
+	{
+		ID:    "terminal",
+		Title: "Terminal",
+		Help:  "Todas corren en Wayland nativo.",
+		Options: []Option{
+			{ID: "ghostty", Label: "Ghostty", Desc: "Rápida, con pestañas y divisiones", Packages: repo("ghostty")},
+			{ID: "foot", Label: "foot", Desc: "Mínima y liviana, hecha solo para Wayland", Packages: repo("foot")},
+			{ID: "kitty", Label: "kitty", Desc: "Con GPU, imágenes y mucha configuración", Packages: repo("kitty")},
+			{ID: "alacritty", Label: "Alacritty", Desc: "Simple y con GPU", Packages: repo("alacritty")},
+		},
+		Defaults: []string{"ghostty"},
+	},
+	{
+		ID:    "browser",
+		Title: "Navegador",
+		Options: []Option{
+			{ID: "zen", Label: "Zen Browser", Desc: "Basado en Firefox, con pestañas verticales", Packages: aur("zen-browser-bin")},
+			{ID: "firefox", Label: "Firefox", Desc: "Wayland nativo sin configurar nada", Packages: repo("firefox")},
+			{ID: "brave", Label: "Brave", Desc: "Basado en Chromium; cactus lo abre en modo Wayland", Packages: aur("brave-bin")},
+		},
+		Defaults: []string{"zen"},
+	},
+	{
+		ID:    "files",
+		Title: "Gestor de archivos",
+		Options: []Option{
+			{ID: "nautilus", Label: "Nautilus", Desc: "El de GNOME, simple y completo", Packages: repo("nautilus")},
+			{ID: "thunar", Label: "Thunar", Desc: "Liviano y rápido", Packages: repo("thunar")},
+			{ID: "yazi", Label: "Yazi", Desc: "En la terminal, con vista previa", Packages: repo("yazi")},
+		},
+		Defaults: []string{"nautilus"},
+	},
+	{
+		ID:    "ide",
+		Title: "Editores e IDEs",
+		Multi: true,
+		Options: []Option{
+			{ID: "code", Label: "VS Code (Code - OSS)", Desc: "cactus lo abre en modo Wayland", Packages: repo("code")},
+			{ID: "zed", Label: "Zed", Desc: "Rápido, escrito en Rust", Packages: repo("zed")},
+			{ID: "neovim", Label: "Neovim", Desc: "En la terminal", Packages: repo("neovim")},
+			{ID: "android-studio", Label: "Android Studio", Desc: "cactus activa su modo Wayland nativo", Packages: aur("android-studio")},
+		},
+		Defaults: []string{"neovim"},
+	},
+	{
+		ID:    "office",
+		Title: "Oficina y creatividad",
+		Help:  "Krita y OnlyOffice no están porque todavía necesitan XWayland.",
+		Multi: true,
+		Options: []Option{
+			{ID: "libreoffice", Label: "LibreOffice", Desc: "Documentos, planillas y presentaciones", Packages: repo("libreoffice-fresh")},
+			{ID: "gimp", Label: "GIMP", Desc: "Edición de imágenes", Packages: repo("gimp")},
+			{ID: "inkscape", Label: "Inkscape", Desc: "Gráficos vectoriales", Packages: repo("inkscape")},
+			{ID: "blender", Label: "Blender", Desc: "3D y animación", Packages: repo("blender")},
+		},
+	},
+	{
+		ID:    "tuna",
+		Title: "Tuna (agente de IA)",
+		Help:  "La clave de un proveedor externo se carga después, nunca en el instalador.",
+		Options: []Option{
+			{ID: "local", Label: "Modelo local", Desc: "Corre en tu máquina con Ollama", Packages: repo("ollama")},
+			{ID: "claude", Label: "Claude", Desc: "Proveedor externo, necesita una API key"},
+			{ID: "both", Label: "Los dos", Desc: "Local para lo simple, Claude para lo complejo", Packages: repo("ollama")},
+			{ID: "none", Label: "Más tarde", Desc: "Se configura con cactus tuna"},
+		},
+		Defaults: []string{"both"},
+	},
+	{
+		ID:    "voice",
+		Title: "Voz de Tuna",
+		Help:  "Reconocimiento y síntesis de voz, todo local.",
+		Options: []Option{
+			{ID: "on", Label: "Activada", Desc: "Whisper para escuchar y Piper para hablar", Packages: aur("whisper.cpp", "piper-tts-bin")},
+			{ID: "off", Label: "Desactivada", Desc: "Solo texto"},
+		},
+		Defaults: []string{"on"},
+	},
+	{
+		ID:    "drivers",
+		Title: "Drivers de video",
+		Options: []Option{
+			{ID: "auto", Label: "Detectar automáticamente", Desc: "Según la placa de video que encuentre"},
+			{ID: "skip", Label: "No tocar", Desc: "Dejar los drivers como están"},
+		},
+		Defaults: []string{"auto"},
+	},
+}
+
+// GPU identifica el fabricante de la placa de video.
+type GPU string
+
+const (
+	GPUIntel  GPU = "intel"
+	GPUAMD    GPU = "amd"
+	GPUNvidia GPU = "nvidia"
+)
+
+// DriverPackages devuelve los drivers para una GPU en Arch.
+func DriverPackages(g GPU) []Package {
+	switch g {
+	case GPUIntel:
+		return repo("mesa", "vulkan-intel", "intel-media-driver")
+	case GPUAMD:
+		return repo("mesa", "vulkan-radeon", "libva-mesa-driver")
+	case GPUNvidia:
+		return repo("nvidia-open", "nvidia-utils", "egl-wayland")
+	}
+	return nil
+}

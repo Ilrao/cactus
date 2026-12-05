@@ -27,6 +27,12 @@ make test
 make lint
 ```
 
+Para probar el instalador sin instalar nada, en cualquier distro:
+
+```bash
+go run ./cmd/cactus install --dry-run
+```
+
 ## Estructura
 
 | Carpeta | Contenido |
@@ -38,8 +44,10 @@ make lint
 | `internal/wayland` | Chequeo de sesión y flags para forzar Wayland |
 | `internal/theme` | Modelo de temas: estilo más paleta |
 | `internal/tuna` | Agente de IA |
-| `installer` | Instalador interactivo (bash + gum) |
-| `packages` | Listas de paquetes por distro |
+| `internal/tui` | Instalador interactivo (Bubble Tea) |
+| `internal/catalog` | Opciones del instalador y sus paquetes |
+| `internal/plan` | Arma y ejecuta la lista de paquetes |
+| `internal/hardware` | Detección de la placa de video |
 | `shell` | cactushell |
 | `themes` | Estilos (`m3-expressive`, `pixel-art`) y paletas |
 | `data/polkit` | Política de polkit para `cactus-helper` |

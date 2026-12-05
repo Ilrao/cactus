@@ -24,7 +24,7 @@ esac
 command -v pkexec >/dev/null || die "falta pkexec (paquete polkit). Instalalo y volvé a correr este script"
 
 need=()
-for bin in git go gum; do
+for bin in git go; do
   command -v "$bin" >/dev/null || need+=("$bin")
 done
 if ((${#need[@]})); then

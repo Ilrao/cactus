@@ -11,7 +11,7 @@ test:
 
 lint:
 	go vet ./...
-	bash -n install.sh installer/*.sh
+	bash -n install.sh
 
 clean:
 	rm -rf bin dist
