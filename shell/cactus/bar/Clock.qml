@@ -20,7 +20,7 @@ Pill {
 
     Text {
         anchors.verticalCenter: parent.verticalCenter
-        text: Qt.locale().toString(clock.date, "ddd d MMM")
+        text: clock.date.toLocaleDateString(Qt.locale(), "ddd d MMM")
         color: Theme.c.textDim
         font.family: Theme.fontBody
         font.pixelSize: Theme.fontSize
