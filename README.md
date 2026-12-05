@@ -43,6 +43,15 @@ El instalador configura solo, sin root:
 
 Además, como root y con un solo pedido de contraseña, configura la pantalla de inicio: greetd con tuigreet, que entra directo a Niri.
 
+### cactushell
+
+La shell de escritorio, hecha con [Quickshell](https://quickshell.org) (QML). Por ahora tiene:
+
+- **Barra superior:** escritorios de Niri (el activo es una píldora ancha; clic para ir), reloj, volumen (rueda para cambiarlo, clic para silenciar), batería si hay, y el botón de Tuna.
+- **Dock:** las apps que elegiste en el instalador más las que están abiertas, con un punto en las que corren. Clic abre la app o trae su ventana; el último botón abre el buscador.
+
+Sigue el tema de `~/.config/cactus/theme.toml` (Material 3 Expressive o Pixel Art) y cambia en el momento si el archivo cambia. `cactus setup` la instala en `~/.config/quickshell/cactus` (esa carpeta se rehace en cada `setup`), guarda las apps del dock en `~/.config/cactus/shell.json` y baja sus tipografías (Roboto Flex, VT323 y Press Start 2P, licencia OFL). Niri la arranca con `qs -c cactus`.
+
 ### Tuna
 
 Tuna es la asistente de cactus: le pedís cosas en español y las hace en tu compu (abrir apps, cambiar el volumen, mover ventanas, instalar paquetes…).
@@ -166,6 +175,6 @@ go run ./cmd/cactus install --dry-run
 | `internal/archinstall` | Configuración para archinstall |
 | `internal/fresh` | Instalación limpia desde el ISO |
 | `internal/setup` | Configuración después de instalar: shell, Wayland y tema |
-| `shell` | cactushell |
+| `shell/cactus` | cactushell (QML para Quickshell), embebida en el binario |
 | `themes` | Estilos (`m3-expressive`, `pixel-art`) y paletas |
 | `data/polkit` | Política de polkit para `cactus-helper` |

@@ -1,0 +1,107 @@
+package setup
+
+import (
+	"context"
+	"encoding/json"
+	"io/fs"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/Ilrao/cactus/internal/plan"
+	"github.com/Ilrao/cactus/shell"
+)
+
+func TestCactushellStep(t *testing.T) {
+	e, _ := testEnv(t, plan.Selection{
+		"terminal": {"ghostty"}, "browser": {"zen"}, "files": {"yazi"}, "ide": {"neovim", "code"},
+	})
+	downloads := 0
+	e.Download = func(_ context.Context, _, dst string) error {
+		downloads++
+		os.MkdirAll(filepath.Dir(dst), 0o755)
+		return os.WriteFile(dst, []byte("ttf"), 0o644)
+	}
+	refreshed := 0
+	e.RefreshFonts = func(context.Context) error { refreshed++; return nil }
+
+	if _, err := cactushellStep(context.Background(), e); err != nil {
+		t.Fatal(err)
+	}
+	dir := filepath.Join(e.ConfigDir, "quickshell", "cactus")
+	for _, f := range []string{"shell.qml", "theme/Theme.qml", "bar/Bar.qml", "dock/Dock.qml", "common/Pill.qml"} {
+		if _, err := os.Stat(filepath.Join(dir, f)); err != nil {
+			t.Errorf("falta %s", f)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(dir, "embed.go")); err == nil {
+		t.Error("no hay que copiar archivos de Go")
+	}
+
+	var cfg shellConfig
+	if err := json.Unmarshal([]byte(read(t, filepath.Join(e.ConfigDir, "cactus", "shell.json"))), &cfg); err != nil {
+		t.Fatal(err)
+	}
+	var ids []string
+	for _, p := range cfg.Pinned {
+		ids = append(ids, p.ID)
+	}
+	// yazi y neovim son de terminal: no van al dock.
+	if strings.Join(ids, ",") != "com.mitchellh.ghostty,zen,code-oss" {
+		t.Fatalf("fijadas: %v", ids)
+	}
+	if strings.Join(cfg.Tuna, " ") != "ghostty --class=dev.cactus.tuna -e /usr/bin/cactus tuna" {
+		t.Fatalf("tuna: %v", cfg.Tuna)
+	}
+	if downloads != 3 || refreshed != 1 {
+		t.Fatalf("tipografías: %d descargas, %d fc-cache", downloads, refreshed)
+	}
+
+	// Un archivo viejo que ya no existe en cactushell se borra.
+	os.WriteFile(filepath.Join(dir, "viejo.qml"), []byte("x"), 0o644)
+	cactushellStep(context.Background(), e)
+	if _, err := os.Stat(filepath.Join(dir, "viejo.qml")); err == nil {
+		t.Error("los archivos viejos tienen que desaparecer")
+	}
+	if downloads != 3 {
+		t.Error("las tipografías se bajan una sola vez")
+	}
+}
+
+// Valida la sintaxis de cada QML con qmlformat de Qt 6, si está instalado.
+func TestQMLSyntax(t *testing.T) {
+	bin, err := exec.LookPath("qmlformat")
+	if err != nil {
+		bin = "/usr/lib/qt6/bin/qmlformat"
+		if _, err := os.Stat(bin); err != nil {
+			t.Skip("qmlformat no está instalado")
+		}
+	}
+	tmp := t.TempDir()
+	n := 0
+	fs.WalkDir(shell.Files, "cactus", func(path string, d fs.DirEntry, _ error) error {
+		if d.IsDir() || filepath.Ext(path) != ".qml" {
+			return nil
+		}
+		b, _ := shell.Files.ReadFile(path)
+		f := filepath.Join(tmp, strings.ReplaceAll(path, "/", "_"))
+		os.WriteFile(f, b, 0o644)
+		if out, err := exec.Command(bin, f).CombinedOutput(); err != nil {
+			t.Errorf("%s: %v\n%s", path, err, out)
+		}
+		n++
+		return nil
+	})
+	if n < 10 {
+		t.Fatalf("solo se revisaron %d archivos", n)
+	}
+}
+
+func TestNiriStartsCactushell(t *testing.T) {
+	cfg := niriFor(t, plan.Defaults())
+	if !strings.Contains(cfg, `spawn-at-startup "qs" "-c" "cactus"`) {
+		t.Fatal("Niri tiene que arrancar cactushell")
+	}
+}

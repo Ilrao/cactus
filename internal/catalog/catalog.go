@@ -75,6 +75,7 @@ var Base = repo(
 	"wireplumber",
 	"libpulse", // parecord: Tuna graba el micrófono con él
 	"git",
+	"quickshell",    // cactushell
 	"fuzzel",        // buscador de apps hasta que esté el launcher de cactushell
 	"brightnessctl", // teclas de brillo
 	"playerctl",     // teclas de música

@@ -37,6 +37,8 @@ type Env struct {
 	InstallClaudeCode func(ctx context.Context) error
 	// SystemctlUser corre systemctl --user con los argumentos dados.
 	SystemctlUser func(ctx context.Context, args ...string) error
+	// RefreshFonts actualiza la caché de tipografías (fc-cache).
+	RefreshFonts func(ctx context.Context) error
 	// Download baja un archivo (nil = HTTP real).
 	Download func(ctx context.Context, url, dst string) error
 }
@@ -54,6 +56,7 @@ var Steps = []Step{
 	{Name: "Flags de Wayland para apps Electron", Run: electronStep},
 	{Name: "Modo Wayland de Android Studio", Run: androidStudioStep},
 	{Name: "Tema", Run: themeStep},
+	{Name: "cactushell", Run: cactushellStep},
 	{Name: "Niri", Run: niriStep},
 	{Name: "tmux", Run: tmuxStep},
 	{Name: "Tuna", Run: tunaStep},

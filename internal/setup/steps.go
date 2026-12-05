@@ -118,6 +118,9 @@ func SystemEnv(home string) Env {
 		SystemApps: "/usr/share/applications",
 		LookPath:   exec.LookPath,
 		CactusBin:  cactusBin(),
+		RefreshFonts: func(ctx context.Context) error {
+			return exec.CommandContext(ctx, "fc-cache", "-f").Run()
+		},
 		SystemctlUser: func(ctx context.Context, args ...string) error {
 			out, err := exec.CommandContext(ctx, "systemctl", append([]string{"--user"}, args...)...).CombinedOutput()
 			if err != nil {

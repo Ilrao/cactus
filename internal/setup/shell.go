@@ -1,0 +1,129 @@
+package setup
+
+import (
+	"context"
+	"encoding/json"
+	"io/fs"
+	"os"
+	"path/filepath"
+
+	"github.com/Ilrao/cactus/shell"
+)
+
+// pinnedApp es una app fijada en el dock: el id de su .desktop y su nombre
+// visible, que cactushell usa si el id no aparece.
+type pinnedApp struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+// desktopIDs traduce las opciones del instalador a los .desktop de cada app.
+var desktopIDs = map[string]pinnedApp{
+	"ghostty":        {"com.mitchellh.ghostty", "Ghostty"},
+	"foot":           {"foot", "Foot"},
+	"kitty":          {"kitty", "kitty"},
+	"alacritty":      {"Alacritty", "Alacritty"},
+	"zen":            {"zen", "Zen Browser"},
+	"firefox":        {"firefox", "Firefox"},
+	"brave":          {"brave-browser", "Brave"},
+	"nautilus":       {"org.gnome.Nautilus", "Archivos"},
+	"thunar":         {"thunar", "Thunar"},
+	"code":           {"code-oss", "Code - OSS"},
+	"zed":            {"dev.zed.Zed", "Zed"},
+	"android-studio": {"android-studio", "Android Studio"},
+}
+
+// shellConfig es ~/.config/cactus/shell.json.
+type shellConfig struct {
+	Pinned   []pinnedApp `json:"pinned"`
+	Tuna     []string    `json:"tuna"`
+	Launcher []string    `json:"launcher"`
+}
+
+func shellConfigFor(e Env) shellConfig {
+	cfg := shellConfig{Launcher: []string{"fuzzel"}}
+	for _, cat := range []string{"terminal", "browser", "files", "ide"} {
+		for _, id := range e.chosen(cat) {
+			if app, ok := desktopIDs[id]; ok {
+				cfg.Pinned = append(cfg.Pinned, app)
+			}
+		}
+	}
+	term := first(e.chosen("terminal"))
+	if term == "" {
+		term = "foot"
+	}
+	bin := e.CactusBin
+	if bin == "" {
+		bin = "cactus"
+	}
+	cfg.Tuna = inTerminalApp(term, TunaAppID, bin, "tuna")
+	return cfg
+}
+
+// Tipografías del diseño (Google Fonts, licencia OFL).
+var shellFonts = [][2]string{
+	{"https://raw.githubusercontent.com/google/fonts/main/ofl/robotoflex/RobotoFlex%5BGRAD%2Copsz%2Cslnt%2Cwdth%2Cwght%5D.ttf", "RobotoFlex.ttf"},
+	{"https://raw.githubusercontent.com/google/fonts/main/ofl/vt323/VT323-Regular.ttf", "VT323-Regular.ttf"},
+	{"https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/PressStart2P-Regular.ttf", "PressStart2P-Regular.ttf"},
+}
+
+// cactushellStep instala cactushell: copia sus archivos, escribe shell.json y
+// baja las tipografías que falten.
+func cactushellStep(ctx context.Context, e Env) ([]string, error) {
+	dir := filepath.Join(e.ConfigDir, "quickshell", "cactus")
+	// La carpeta es de cactus: se rehace entera para no dejar archivos viejos.
+	if err := os.RemoveAll(dir); err != nil {
+		return nil, err
+	}
+	err := fs.WalkDir(shell.Files, "cactus", func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() || filepath.Ext(path) == ".go" {
+			return err
+		}
+		b, err := shell.Files.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel("cactus", path)
+		_, err = writeFile(filepath.Join(dir, rel), string(b))
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	out := []string{"cactushell en " + e.rel(dir)}
+
+	b, err := json.MarshalIndent(shellConfigFor(e), "", "  ")
+	if err != nil {
+		return out, err
+	}
+	cfgPath := filepath.Join(e.ConfigDir, "cactus", "shell.json")
+	if _, err := writeFile(cfgPath, string(b)+"\n"); err != nil {
+		return out, err
+	}
+	out = append(out, "Apps del dock en "+e.rel(cfgPath))
+
+	download := e.Download
+	if download == nil {
+		download = httpDownload
+	}
+	fontDir := filepath.Join(e.DataDir, "fonts", "cactus")
+	added := 0
+	for _, f := range shellFonts {
+		dst := filepath.Join(fontDir, f[1])
+		if _, err := os.Stat(dst); err == nil {
+			continue
+		}
+		if err := download(ctx, f[0], dst); err != nil {
+			return out, err
+		}
+		added++
+	}
+	if added > 0 {
+		if e.RefreshFonts != nil {
+			_ = e.RefreshFonts(ctx)
+		}
+		out = append(out, "Tipografías de cactushell en "+e.rel(fontDir))
+	}
+	return out, nil
+}
