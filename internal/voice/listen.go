@@ -16,10 +16,11 @@ type Listener struct {
 	Record     func(ctx context.Context) ([]byte, error)
 	Play       func(ctx context.Context, wav []byte) error
 	Speak      func(ctx context.Context, text string) error
-	// Locked dice si la pantalla está bloqueada: ahí Tuna no ejecuta nada.
+	// Locked dice si la pantalla está bloqueada; se le pasa a Handle para
+	// que Tuna solo responda preguntas.
 	Locked func() bool
 	// Handle ejecuta un pedido y devuelve la respuesta para leerla.
-	Handle func(ctx context.Context, command string) string
+	Handle func(ctx context.Context, command string, locked bool) string
 	// OnHeard muestra lo que se transcribió (para el registro del servicio).
 	OnHeard func(text string)
 }
@@ -93,10 +94,7 @@ func (l *Listener) heard(s string) {
 }
 
 func (l *Listener) respond(ctx context.Context, w wake) {
-	if l.Locked != nil && l.Locked() {
-		_ = l.Speak(ctx, "La pantalla está bloqueada. Desbloqueala y pedímelo de nuevo.")
-		return
-	}
+	locked := l.Locked != nil && l.Locked()
 	command := w.command
 	if command == "" {
 		// Solo la llamaron: pitido y se escucha el pedido.
@@ -122,7 +120,7 @@ func (l *Listener) respond(ctx context.Context, w wake) {
 		}
 	}
 	l.heard(command)
-	if reply := l.Handle(ctx, command); reply != "" {
+	if reply := l.Handle(ctx, command, locked); reply != "" {
 		_ = l.Speak(ctx, reply)
 	}
 }

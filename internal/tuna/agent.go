@@ -29,6 +29,10 @@ type Agent struct {
 	LogPath string
 	// MaxSteps limita las vueltas herramienta → modelo de un mismo pedido.
 	MaxSteps int
+	// Locked dice si la pantalla está bloqueada. Se consulta en cada
+	// herramienta: si se bloquea a mitad de un pedido, las que cambian algo
+	// se niegan aunque el modelo las pida.
+	Locked func() bool
 }
 
 func (a *Agent) tool(name string) (Tool, bool) {
@@ -50,9 +54,12 @@ func (a *Agent) run(ctx context.Context, name string, input json.RawMessage) (st
 	t, ok := a.tool(name)
 	var out string
 	var err error
-	if !ok {
-		out, err = "", &toolError{"herramienta desconocida: " + name}
-	} else {
+	switch {
+	case !ok:
+		err = &toolError{"herramienta desconocida: " + name}
+	case !t.AllowLocked && a.Locked != nil && a.Locked():
+		err = &toolError{"la pantalla está bloqueada: no se puede usar " + name + " hasta que el usuario la desbloquee"}
+	default:
 		out, err = t.Run(ctx, input)
 	}
 	a.log(name, input, out, err)

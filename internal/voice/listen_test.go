@@ -13,6 +13,7 @@ type fakeListener struct {
 	wakeTexts  []string // lo que "dice" el modelo rápido en cada frase
 	cmdTexts   []string // lo que dice el modelo preciso
 	handled    []string
+	lockedReq  []bool
 	spoken     []string
 	beeps      int
 	recordings int
@@ -47,7 +48,11 @@ func newFake(audio []byte, wakeTexts, cmdTexts []string) *fakeListener {
 		Record: func(context.Context) ([]byte, error) { f.recordings++; return tone(500, 6000), nil },
 		Play:   func(context.Context, []byte) error { f.beeps++; return nil },
 		Speak:  func(_ context.Context, s string) error { f.spoken = append(f.spoken, s); return nil },
-		Handle: func(_ context.Context, c string) string { f.handled = append(f.handled, c); return "listo" },
+		Handle: func(_ context.Context, c string, locked bool) string {
+			f.handled = append(f.handled, c)
+			f.lockedReq = append(f.lockedReq, locked)
+			return "listo"
+		},
 	}
 	return f
 }
@@ -96,13 +101,13 @@ func TestListenerWakeThenCommand(t *testing.T) {
 }
 
 func TestListenerLockedScreen(t *testing.T) {
-	f := newFake(phrases(1), []string{"Tuna, borrá todo"}, nil)
+	f := newFake(phrases(1), []string{"Tuna, ¿cuánta batería queda?"}, []string{"Tuna, ¿cuánta batería queda?"})
 	f.l.Locked = func() bool { return true }
 	f.l.Run(context.Background())
-	if len(f.handled) != 0 {
-		t.Fatal("con la pantalla bloqueada no se ejecuta nada")
+	if len(f.handled) != 1 || !f.lockedReq[0] {
+		t.Fatalf("con la pantalla bloqueada el pedido va en modo bloqueado: %v %v", f.handled, f.lockedReq)
 	}
-	if len(f.spoken) != 1 || !strings.Contains(f.spoken[0], "bloqueada") {
-		t.Fatalf("aviso: %v", f.spoken)
+	if !strings.Contains(f.handled[0], "batería") {
+		t.Fatalf("pedido: %v", f.handled)
 	}
 }

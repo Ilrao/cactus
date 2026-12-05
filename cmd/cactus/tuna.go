@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
@@ -20,7 +19,8 @@ import (
 )
 
 // newTunaAgent arma a Tuna con el prompt y las herramientas del sistema.
-func newTunaAgent(home string) *tuna.Agent {
+// locked es el modo de pantalla bloqueada: solo preguntas.
+func newTunaAgent(home string, locked bool) *tuna.Agent {
 	sel := plan.Selection{}
 	if path, err := selectionPath(); err == nil {
 		if s, err := plan.Load(path); err == nil {
@@ -33,6 +33,15 @@ func newTunaAgent(home string) *tuna.Agent {
 		}
 		return ""
 	}
+	logPath := filepath.Join(home, ".local", "state", "cactus", "tuna.log")
+	if locked {
+		return &tuna.Agent{
+			System:  tuna.LockedPrompt(),
+			Tools:   tuna.LockedTools(tuna.SystemEnv(home)),
+			LogPath: logPath,
+			Locked:  tuna.ScreenLocked,
+		}
+	}
 	info, _ := distro.Detect()
 	return &tuna.Agent{
 		System: tuna.SystemPrompt(tuna.Context{
@@ -40,7 +49,8 @@ func newTunaAgent(home string) *tuna.Agent {
 			Files: first("files"), Style: first("style"),
 		}),
 		Tools:   tuna.Tools(tuna.SystemEnv(home)),
-		LogPath: filepath.Join(home, ".local", "state", "cactus", "tuna.log"),
+		LogPath: logPath,
+		Locked:  tuna.ScreenLocked,
 	}
 }
 
@@ -52,9 +62,9 @@ func runTuna(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
-	agent := newTunaAgent(home)
-	if len(args) == 1 && args[0] == "mcp" {
-		return agent.ServeMCP(ctx, os.Stdin, os.Stdout)
+	if len(args) >= 1 && args[0] == "mcp" {
+		locked := len(args) == 2 && args[1] == "--locked"
+		return newTunaAgent(home, locked).ServeMCP(ctx, os.Stdin, os.Stdout)
 	}
 	voiceCfg := voice.DefaultConfig(home)
 	if len(args) > 0 && args[0] == "say" {
@@ -62,47 +72,46 @@ func runTuna(ctx context.Context, args []string) error {
 	}
 
 	dim := func(s string) string { return "\x1b[2m" + s + "\x1b[0m" }
-	agent.OnTool = func(name string, input json.RawMessage) {
+	onTool := func(name string, input json.RawMessage) {
 		fmt.Fprintln(os.Stderr, dim("  › "+describeTool(name, input)))
 	}
 	cfg := tuna.LoadConfig(filepath.Join(configDir(), "cactus", "tuna.toml"))
-	claude := func() tuna.Session {
-		return tuna.NewClaudeCodeSession(agent, "claude", setup.SystemEnv(home).CactusBin, cfg.ClaudeModel)
-	}
-	local := func() tuna.Session { return tuna.NewOllamaSession(agent, cfg.OllamaURL, cfg.OllamaModel) }
+	cactus := setup.SystemEnv(home).CactusBin
 
-	var session tuna.Session
-	switch cfg.Provider {
-	case "claude-code":
-		session = claude()
-	case "ollama":
-		session = local()
-	default:
-		session = &autoSession{primary: claude(), fallback: local}
-	}
-
-	ask := func(text string) {
-		reply, err := session.Send(ctx, text)
-		if err != nil {
-			fmt.Fprintln(os.Stderr, "Tuna:", explainTunaError(err))
-			return
+	// newSession arma una sesión del proveedor configurado. Con la pantalla
+	// bloqueada usa el agente de solo preguntas y no guarda nada.
+	newSession := func(locked bool) tuna.Session {
+		agent := newTunaAgent(home, locked)
+		agent.OnTool = onTool
+		claude := func() tuna.Session {
+			s := tuna.NewClaudeCodeSession(agent, "claude", cactus, cfg.ClaudeModel)
+			s.Locked = locked
+			return s
 		}
-		fmt.Println(reply)
+		local := func() tuna.Session { return tuna.NewOllamaSession(agent, cfg.OllamaURL, cfg.OllamaModel) }
+		switch cfg.Provider {
+		case "claude-code":
+			return claude()
+		case "ollama":
+			return local()
+		}
+		return &autoSession{primary: claude(), fallback: local}
+	}
+	session := newSession(false)
+	// sessionFor usa una sesión nueva y sin memoria cada vez que la
+	// pantalla está bloqueada, para que nadie pueda preguntar por lo anterior.
+	sessionFor := func() tuna.Session {
+		if tuna.ScreenLocked() {
+			return newSession(true)
+		}
+		return session
 	}
 
 	if len(args) == 1 && args[0] == "voice" {
-		return voiceTurn(ctx, voiceCfg, session)
+		return voiceTurn(ctx, voiceCfg, sessionFor())
 	}
 	if len(args) == 1 && args[0] == "listen" {
-		return listenForWake(ctx, voiceCfg, func() tuna.Session {
-			switch cfg.Provider {
-			case "claude-code":
-				return claude()
-			case "ollama":
-				return local()
-			}
-			return &autoSession{primary: claude(), fallback: local}
-		})
+		return listenForWake(ctx, voiceCfg, newSession)
 	}
 	if len(args) == 2 && args[0] == "wake" && (args[1] == "on" || args[1] == "off") {
 		env := setup.SystemEnv(home)
@@ -113,6 +122,16 @@ func runTuna(ctx context.Context, args []string) error {
 		fmt.Println(msg)
 		return nil
 	}
+
+	ask := func(text string) {
+		reply, err := sessionFor().Send(ctx, text)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "Tuna:", explainTunaError(err))
+			return
+		}
+		fmt.Println(reply)
+	}
+
 	if len(args) > 0 {
 		ask(strings.Join(args, " "))
 		return nil
@@ -169,18 +188,25 @@ func voiceTurn(ctx context.Context, cfg voice.Config, session tuna.Session) erro
 
 // listenForWake es el servicio que escucha "Tuna". Cada pedido sigue la
 // conversación anterior, salvo que hayan pasado más de 10 minutos.
-func listenForWake(ctx context.Context, cfg voice.Config, newSession func() tuna.Session) error {
+func listenForWake(ctx context.Context, cfg voice.Config, newSession func(locked bool) tuna.Session) error {
 	var session tuna.Session
 	var last time.Time
 	l := voice.NewListener(cfg)
-	l.Locked = func() bool { return exec.Command("pgrep", "-x", "swaylock").Run() == nil }
+	l.Locked = tuna.ScreenLocked
 	l.OnHeard = func(text string) { fmt.Println("Pedido:", text) }
-	l.Handle = func(ctx context.Context, command string) string {
-		if session == nil || time.Since(last) > 10*time.Minute {
-			session = newSession()
+	l.Handle = func(ctx context.Context, command string, locked bool) string {
+		s := session
+		if locked {
+			// Bloqueada: sesión nueva, sin memoria y solo preguntas.
+			s = newSession(true)
+		} else {
+			if session == nil || time.Since(last) > 10*time.Minute {
+				session = newSession(false)
+			}
+			last = time.Now()
+			s = session
 		}
-		last = time.Now()
-		reply, err := session.Send(ctx, command)
+		reply, err := s.Send(ctx, command)
 		if err != nil {
 			msg := explainTunaError(err)
 			fmt.Println("Error:", msg)

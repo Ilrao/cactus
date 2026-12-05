@@ -24,6 +24,9 @@ type ClaudeCodeSession struct {
 	cactusBin string // ruta de cactus, para el servidor MCP
 	model     string // "" usa el modelo por defecto de la cuenta
 	sessionID string
+	// Locked es el modo de pantalla bloqueada: el servidor MCP solo da
+	// herramientas de lectura y la conversación no se guarda ni se retoma.
+	Locked bool
 	// OnTool se llama con cada herramienta que usa Claude, para mostrarla.
 	OnTool func(name string, input json.RawMessage)
 }
@@ -53,8 +56,12 @@ func (s *ClaudeCodeSession) mcpTools() []string {
 
 // args arma la línea de comandos de claude para un pedido.
 func (s *ClaudeCodeSession) args(text string) []string {
+	mcpArgs := []string{"tuna", "mcp"}
+	if s.Locked {
+		mcpArgs = append(mcpArgs, "--locked")
+	}
 	mcp, _ := json.Marshal(map[string]any{"mcpServers": map[string]any{
-		"cactus": map[string]any{"command": s.cactusBin, "args": []string{"tuna", "mcp"}},
+		"cactus": map[string]any{"command": s.cactusBin, "args": mcpArgs},
 	}})
 	args := []string{
 		"-p", text,
@@ -67,7 +74,9 @@ func (s *ClaudeCodeSession) args(text string) []string {
 	if s.model != "" {
 		args = append(args, "--model", s.model)
 	}
-	if s.sessionID != "" {
+	if s.Locked {
+		args = append(args, "--no-session-persistence")
+	} else if s.sessionID != "" {
 		args = append(args, "--resume", s.sessionID)
 	}
 	return args
@@ -131,7 +140,7 @@ func (s *ClaudeCodeSession) Send(ctx context.Context, text string) (string, erro
 		if json.Unmarshal(line, &ev) != nil {
 			continue
 		}
-		if ev.SessionID != "" {
+		if ev.SessionID != "" && !s.Locked {
 			s.sessionID = ev.SessionID
 		}
 		switch ev.Type {
@@ -159,7 +168,7 @@ func (s *ClaudeCodeSession) Send(ctx context.Context, text string) (string, erro
 		}
 		return "", fmt.Errorf("Claude Code falló: %s", msg)
 	}
-	if result.SessionID != "" {
+	if result.SessionID != "" && !s.Locked {
 		s.sessionID = result.SessionID
 	}
 	if result.IsError {

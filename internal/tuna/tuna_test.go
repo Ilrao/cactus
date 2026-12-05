@@ -94,6 +94,7 @@ func (f *fakeSys) env() Env {
 			f.root = append(f.root, r)
 			return "ok", 0, nil
 		},
+		Info: func(_ context.Context, kind string) (string, error) { return "dato " + kind, nil },
 	}
 }
 
@@ -165,7 +166,7 @@ func TestOllamaLoop(t *testing.T) {
 		json.NewDecoder(r.Body).Decode(&req)
 		calls++
 		if calls == 1 {
-			if req.Messages[0].Role != "system" || len(req.Tools) != 2 {
+			if req.Messages[0].Role != "system" || len(req.Tools) != 3 {
 				t.Errorf("primer pedido: %+v", req)
 			}
 			io.WriteString(w, `{"message":{"role":"assistant","content":"","tool_calls":[{"function":{"name":"open_app","arguments":{"name":"android studio"}}}]}}`)

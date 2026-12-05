@@ -19,6 +19,9 @@ type Tool struct {
 	Properties  map[string]any // JSON Schema de cada parámetro
 	Required    []string
 	Run         func(ctx context.Context, input json.RawMessage) (string, error)
+	// AllowLocked marca las herramientas que se pueden usar con la pantalla
+	// bloqueada: solo las que leen, nunca las que cambian algo.
+	AllowLocked bool
 }
 
 // Env es lo que las herramientas necesitan del sistema. En los tests se
@@ -29,6 +32,43 @@ type Env struct {
 	Spawn func(args []string) error
 	// Shell ejecuta un comando de bash y devuelve la salida combinada.
 	Shell func(ctx context.Context, command string, asRoot bool) (string, int, error)
+	// Info responde una consulta de solo lectura (hora, batería…).
+	Info func(ctx context.Context, kind string) (string, error)
+}
+
+// InfoKinds son las consultas que acepta system_info.
+var InfoKinds = []string{"time", "battery", "volume", "now_playing", "network"}
+
+// systemInfoTool lee datos del sistema sin cambiar nada.
+func systemInfoTool(env Env) Tool {
+	return Tool{
+		Name:        "system_info",
+		Description: "Consulta datos del sistema sin cambiar nada: time (fecha y hora), battery (batería), volume (volumen), now_playing (qué música suena) o network (conexión).",
+		Properties: map[string]any{
+			"kind": map[string]any{"type": "string", "enum": InfoKinds, "description": "Qué dato consultar."},
+		},
+		Required:    []string{"kind"},
+		AllowLocked: true,
+		Run: func(ctx context.Context, in json.RawMessage) (string, error) {
+			var p struct {
+				Kind string `json:"kind"`
+			}
+			if err := json.Unmarshal(in, &p); err != nil {
+				return "", err
+			}
+			for _, k := range InfoKinds {
+				if k == p.Kind {
+					return env.Info(ctx, p.Kind)
+				}
+			}
+			return "", fmt.Errorf("consulta desconocida: %q", p.Kind)
+		},
+	}
+}
+
+// LockedTools son las herramientas con la pantalla bloqueada: solo lectura.
+func LockedTools(env Env) []Tool {
+	return []Tool{systemInfoTool(env)}
 }
 
 // Tools son las herramientas de Tuna.
@@ -81,6 +121,7 @@ func Tools(env Env) []Tool {
 				return fmt.Sprintf("código de salida: %d\n%s", code, out), nil
 			},
 		},
+		systemInfoTool(env),
 	}
 }
 
@@ -129,6 +170,7 @@ func SystemEnv(home string) Env {
 			}
 			return cmd.Process.Release()
 		},
+		Info: systemInfo,
 		Shell: func(ctx context.Context, command string, asRoot bool) (string, int, error) {
 			ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
 			defer cancel()
