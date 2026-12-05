@@ -54,6 +54,8 @@ cactus tuna            # conversación
 
 También se abre con `Super+T` en una ventana flotante.
 
+**Con la voz:** `Super+Shift+T` (o `cactus tuna voice`) escucha tu pedido; cuando hacés silencio deja de grabar, lo transcribe con whisper.cpp y Tuna responde en voz alta con Piper (voz rioplatense `es_AR-daniela`). Todo el audio se procesa en tu máquina. `cactus setup` descarga los modelos (unos 530 MB) en `~/.local/share/cactus/voice`. Para probar la voz: `cactus tuna say "hola"`.
+
 - Usa **Claude con tu suscripción** (Pro o Max) a través de Claude Code, o un **modelo local** con Ollama, según `~/.config/cactus/tuna.toml` (`provider = "claude-code" | "ollama" | "auto"`). En `auto` usa Claude y, si no está disponible (sin sesión, sin conexión o sin límite del plan), pasa al modelo local. No usa la API de Claude.
 - Para Claude: `cactus setup` instala Claude Code; la primera vez ejecutá `claude` e iniciá sesión con tu cuenta. cactus no ve tus credenciales.
 - Para el modelo local: `ollama pull qwen3:8b` la primera vez.
@@ -83,7 +85,8 @@ Son los de [Omarchy](https://github.com/basecamp/omarchy) (licencia MIT), con lo
 |---|---|
 | `Super+Enter` | Terminal con tmux (siempre vuelve a la sesión `main`) |
 | `Super+Espacio` | Buscar apps |
-| `Super+T` | Hablar con Tuna |
+| `Super+T` | Escribirle a Tuna |
+| `Super+Shift+T` | Hablarle a Tuna (responde en voz alta) |
 | `Super+B` | Navegador |
 | `Super+F` | Archivos |
 | `Super+Esc` | Menú de energía (bloquear, suspender, cerrar sesión, reiniciar, apagar) |
@@ -132,6 +135,7 @@ go run ./cmd/cactus install --dry-run
 | `internal/privilege` | Ejecución con `pkexec` |
 | `internal/wayland` | Chequeo de sesión y flags para forzar Wayland |
 | `internal/theme` | Modelo de temas: estilo más paleta |
+| `internal/voice` | Voz de Tuna: grabación con detección de silencio, whisper.cpp y Piper |
 | `internal/tuna` | Tuna: herramientas, servidor MCP, prompt y backends (Claude Code y Ollama) |
 | `internal/tui` | Instalador interactivo (Bubble Tea) |
 | `internal/catalog` | Opciones del instalador y sus paquetes |

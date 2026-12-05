@@ -71,7 +71,9 @@ var Base = repo(
 	"polkit",
 	"polkit-kde-agent", // diálogo de contraseña para pkexec
 	"pipewire",
+	"pipewire-pulse", // sonido para las apps que hablan PulseAudio (navegadores, etc.)
 	"wireplumber",
+	"libpulse", // parecord: Tuna graba el micrófono con él
 	"git",
 	"fuzzel",        // buscador de apps hasta que esté el launcher de cactushell
 	"brightnessctl", // teclas de brillo

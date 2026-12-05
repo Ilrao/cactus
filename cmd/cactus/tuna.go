@@ -14,6 +14,7 @@ import (
 	"github.com/Ilrao/cactus/internal/plan"
 	"github.com/Ilrao/cactus/internal/setup"
 	"github.com/Ilrao/cactus/internal/tuna"
+	"github.com/Ilrao/cactus/internal/voice"
 )
 
 // newTunaAgent arma a Tuna con el prompt y las herramientas del sistema.
@@ -53,6 +54,10 @@ func runTuna(ctx context.Context, args []string) error {
 	if len(args) == 1 && args[0] == "mcp" {
 		return agent.ServeMCP(ctx, os.Stdin, os.Stdout)
 	}
+	voiceCfg := voice.DefaultConfig(home)
+	if len(args) > 0 && args[0] == "say" {
+		return voice.Speak(ctx, voiceCfg, strings.Join(args[1:], " "))
+	}
 
 	dim := func(s string) string { return "\x1b[2m" + s + "\x1b[0m" }
 	agent.OnTool = func(name string, input json.RawMessage) {
@@ -83,6 +88,9 @@ func runTuna(ctx context.Context, args []string) error {
 		fmt.Println(reply)
 	}
 
+	if len(args) == 1 && args[0] == "voice" {
+		return voiceTurn(ctx, voiceCfg, session)
+	}
 	if len(args) > 0 {
 		ask(strings.Join(args, " "))
 		return nil
@@ -100,6 +108,41 @@ func runTuna(ctx context.Context, args []string) error {
 			ask(text)
 		}
 	}
+}
+
+// voiceTurn escucha un pedido, se lo pasa a Tuna y lee la respuesta.
+func voiceTurn(ctx context.Context, cfg voice.Config, session tuna.Session) error {
+	fmt.Println("Escuchando… hablá cuando quieras.")
+	pcm, err := voice.Record(ctx)
+	if errors.Is(err, voice.ErrNoSpeech) {
+		fmt.Println("No escuché nada.")
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	fmt.Println("\x1b[2mTranscribiendo…\x1b[0m")
+	text, err := voice.Transcribe(ctx, cfg, pcm)
+	if err != nil {
+		return err
+	}
+	if text == "" {
+		fmt.Println("No te entendí.")
+		return nil
+	}
+	fmt.Println("› " + text)
+	reply, err := session.Send(ctx, text)
+	if err != nil {
+		msg := explainTunaError(err)
+		fmt.Fprintln(os.Stderr, "Tuna:", msg)
+		_ = voice.Speak(ctx, cfg, "Uy, no pude: "+msg)
+		return nil
+	}
+	fmt.Println(reply)
+	if err := voice.Speak(ctx, cfg, reply); err != nil {
+		fmt.Fprintln(os.Stderr, "\x1b[2m  › no pude hablar: "+err.Error()+"\x1b[0m")
+	}
+	return nil
 }
 
 // autoSession usa Claude Code y, si no está disponible, pasa al modelo

@@ -40,6 +40,8 @@ Uso:
   cactus wallpaper restore    Vuelve a poner el último fondo elegido
   cactus wallpaper set <img>  Pone una imagen de fondo
   cactus tuna [pedido]        Habla con Tuna; sin pedido abre una conversación (Mod+T)
+  cactus tuna voice           Escucha un pedido por el micrófono y responde en voz alta (Mod+Shift+T)
+  cactus tuna say <texto>     Lee un texto con la voz de Tuna
   cactus version              Muestra la versión
 `
 

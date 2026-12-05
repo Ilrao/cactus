@@ -27,8 +27,12 @@ func testEnv(t *testing.T, sel plan.Selection) (Env, *fakeSys) {
 		DataDir:    filepath.Join(home, ".local", "share"),
 		SystemApps: apps,
 		CactusBin:  "/usr/bin/cactus",
-		Sel:        sel,
-		LookPath:   func(n string) (string, error) { return "/usr/bin/" + n, nil },
+		Download: func(_ context.Context, _, dst string) error {
+			os.MkdirAll(filepath.Dir(dst), 0o755)
+			return os.WriteFile(dst, []byte("modelo"), 0o644)
+		},
+		Sel:      sel,
+		LookPath: func(n string) (string, error) { return "/usr/bin/" + n, nil },
 		CurrentShell: func() (string, error) {
 			return sys.shell, nil
 		},

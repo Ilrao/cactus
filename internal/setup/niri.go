@@ -27,6 +27,7 @@ type niriData struct {
 	Accent, Inactive     string
 	Terminal, Browser    []string
 	Tuna                 []string // terminal flotante con cactus tuna
+	TunaVoice            []string // lo mismo, pero escuchando
 	CactusBin            string   // ruta absoluta de cactus: Niri no siempre tiene ~/.local/bin en el PATH
 	Files                []string
 	HasFiles, HasBrowser bool
@@ -110,7 +111,8 @@ binds {
 
     Mod+Return hotkey-overlay-title="Abrir la terminal con tmux" { spawn {{args .Terminal}}; }
     Mod+Space hotkey-overlay-title="Buscar apps" { spawn "fuzzel"; }
-    Mod+T hotkey-overlay-title="Hablar con Tuna" { spawn {{args .Tuna}}; }
+    Mod+T hotkey-overlay-title="Escribirle a Tuna" { spawn {{args .Tuna}}; }
+    Mod+Shift+T hotkey-overlay-title="Hablarle a Tuna" { spawn {{args .TunaVoice}}; }
     Mod+Escape hotkey-overlay-title="Menú de energía" { spawn "{{.CactusBin}}" "power-menu"; }
     Mod+L hotkey-overlay-title="Bloquear la pantalla" { spawn "{{.CactusBin}}" "lock"; }
     Mod+W hotkey-overlay-title="Elegir fondo de pantalla" { spawn "{{.CactusBin}}" "wallpaper" "pick"; }
@@ -234,8 +236,9 @@ func NiriConfig(e Env) (string, error) {
 	}
 	d := niriData{
 		XKB: kb.XKB, Variant: kb.Variant, CactusBin: bin,
-		Terminal: inTerminal(term, "tmux", "new-session", "-A", "-s", TmuxSession),
-		Tuna:     inTerminalApp(term, TunaAppID, bin, "tuna"),
+		Terminal:  inTerminal(term, "tmux", "new-session", "-A", "-s", TmuxSession),
+		Tuna:      inTerminalApp(term, TunaAppID, bin, "tuna"),
+		TunaVoice: inTerminalApp(term, TunaAppID, bin, "tuna", "voice"),
 	}
 
 	if theme.Style(first(e.chosen("style"))) == theme.PixelArt {

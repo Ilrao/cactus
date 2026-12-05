@@ -41,7 +41,8 @@ func TestNiriDefaults(t *testing.T) {
 		`Mod+W hotkey-overlay-title="Elegir fondo de pantalla" { spawn "/usr/bin/cactus" "wallpaper" "pick"; }`,
 		`spawn-at-startup "/usr/bin/cactus" "wallpaper" "restore"`,
 		`Mod+M { maximize-column; }`,
-		`Mod+T hotkey-overlay-title="Hablar con Tuna" { spawn "ghostty" "--class=dev.cactus.tuna" "-e" "/usr/bin/cactus" "tuna"; }`,
+		`Mod+T hotkey-overlay-title="Escribirle a Tuna" { spawn "ghostty" "--class=dev.cactus.tuna" "-e" "/usr/bin/cactus" "tuna"; }`,
+		`Mod+Shift+T hotkey-overlay-title="Hablarle a Tuna" { spawn "ghostty" "--class=dev.cactus.tuna" "-e" "/usr/bin/cactus" "tuna" "voice"; }`,
 		`match app-id=r#"^dev\.cactus\.tuna$"#`,
 		`open-floating true`,
 		`geometry-corner-radius 16`,
@@ -221,4 +222,28 @@ func TestTunaInstallsClaudeCode(t *testing.T) {
 	e2, _ := testEnv(t, plan.Selection{"tuna": {"local"}})
 	e2.InstallClaudeCode = func(context.Context) error { t.Fatal("no hace falta Claude Code"); return nil }
 	tunaStep(context.Background(), e2)
+}
+
+func TestVoiceStepDownloadsOnce(t *testing.T) {
+	e, _ := testEnv(t, plan.Selection{"voice": {"on"}})
+	var urls []string
+	e.Download = func(_ context.Context, url, dst string) error {
+		urls = append(urls, url)
+		return os.WriteFile(dst, []byte("x"), 0o644)
+	}
+	os.MkdirAll(filepath.Join(e.Home, ".local", "share", "cactus", "voice"), 0o755)
+	if _, err := voiceStep(context.Background(), e); err != nil {
+		t.Fatal(err)
+	}
+	if len(urls) != 3 || !strings.HasSuffix(urls[2], ".onnx.json") {
+		t.Fatalf("descargas: %v", urls)
+	}
+	urls = nil
+	voiceStep(context.Background(), e)
+	if len(urls) != 0 {
+		t.Fatal("la segunda vez no tiene que descargar nada")
+	}
+	off, _ := testEnv(t, plan.Selection{"voice": {"off"}})
+	off.Download = func(context.Context, string, string) error { t.Fatal("con la voz apagada no se descarga"); return nil }
+	voiceStep(context.Background(), off)
 }

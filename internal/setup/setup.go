@@ -35,6 +35,8 @@ type Env struct {
 	// InstallClaudeCode instala Claude Code para el usuario (instalador
 	// oficial de Anthropic, sin root).
 	InstallClaudeCode func(ctx context.Context) error
+	// Download baja un archivo (nil = HTTP real).
+	Download func(ctx context.Context, url, dst string) error
 }
 
 // Step es un paso de configuración. Devuelve qué hizo, para mostrarlo.
@@ -53,6 +55,7 @@ var Steps = []Step{
 	{Name: "Niri", Run: niriStep},
 	{Name: "tmux", Run: tmuxStep},
 	{Name: "Tuna", Run: tunaStep},
+	{Name: "Voz de Tuna", Run: voiceStep},
 }
 
 // Report es el resultado de un paso.
