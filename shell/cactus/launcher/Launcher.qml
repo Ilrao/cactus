@@ -426,7 +426,11 @@ PanelWindow {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onEntered: win.selected = row.index
+                        // Solo si el mouse se mueve: al escribir, las filas nuevas
+                        // aparecen debajo del mouse quieto y no tienen que robarle
+                        // la marca a la primera.
+                        onPositionChanged: if (win.selected !== row.index)
+                            win.selected = row.index
                         onClicked: win.run(row.index)
                     }
                 }

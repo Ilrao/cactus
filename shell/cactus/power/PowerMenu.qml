@@ -189,7 +189,8 @@ PanelWindow {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onEntered: if (PowerState.selected !== tile.index) {
+                            // Solo si el mouse se mueve (al abrirse debajo del mouse quieto, no).
+                            onPositionChanged: if (PowerState.selected !== tile.index) {
                                 PowerState.selected = tile.index;
                                 PowerState.armed = "";
                             }
