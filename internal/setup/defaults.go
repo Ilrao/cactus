@@ -42,23 +42,52 @@ func defaultAppsStep(_ context.Context, e Env) ([]string, error) {
 		out = append(out, done(changed, "Carpetas: se abren con "+files, "Las carpetas ya se abrían con "+files)...)
 	}
 
+	ski := files == "ski"
 	portals := filepath.Join(e.ConfigDir, "xdg-desktop-portal", "niri-portals.conf")
-	if files == "ski" {
-		changed, err := writeFile(portals, portalsConf)
-		if err != nil {
-			return out, err
-		}
-		if changed {
-			out = append(out, "Diálogos de Abrir y Guardar con Ski (se aplica en la próxima sesión)")
-		}
-	} else if b, err := os.ReadFile(portals); err == nil && strings.HasPrefix(string(b), portalsHeader) {
-		// Era de cactus para Ski y ya no se eligió: vuelven los de Niri.
-		if err := os.Remove(portals); err != nil {
-			return out, err
-		}
+	// Si era de cactus para Ski y ya no se eligió, vuelven los de Niri.
+	ours := func(b string) bool { return strings.HasPrefix(b, portalsHeader) }
+	switch changed, err := ownedFile(portals, portalsConf, ski, ours); {
+	case err != nil:
+		return out, err
+	case changed && ski:
+		out = append(out, "Diálogos de Abrir y Guardar con Ski (se aplica en la próxima sesión)")
+	case changed:
 		out = append(out, "Diálogos de archivos: vuelven los de siempre")
 	}
+
+	// "Mostrar en carpeta" (org.freedesktop.FileManager1): el paquete de Ski
+	// no lo instala en el sistema porque choca con el de otros gestores.
+	service := filepath.Join(e.DataDir, "dbus-1", "services", "org.freedesktop.FileManager1.service")
+	isSki := func(b string) bool { return b == skiFileManager }
+	switch changed, err := ownedFile(service, skiFileManager, ski, isSki); {
+	case err != nil:
+		return out, err
+	case changed && ski:
+		out = append(out, "\"Mostrar en carpeta\" abre Ski")
+	}
 	return out, nil
+}
+
+// skiFileManager es el servicio de D-Bus que hace que "Mostrar en carpeta"
+// (de los navegadores y otras apps) abra Ski. Es el que trae Ski; va en el
+// usuario, que tiene prioridad sobre los de /usr/share/dbus-1/services. Sin
+// comentarios: cactus reconoce el suyo porque es exactamente este.
+const skiFileManager = `[D-BUS Service]
+Name=org.freedesktop.FileManager1
+Exec=/usr/bin/ski --portal
+`
+
+// ownedFile deja path con content si want; si no, lo borra solo cuando ours
+// dice que lo escribió cactus (uno hecho por el usuario no se toca).
+func ownedFile(path, content string, want bool, ours func(string) bool) (bool, error) {
+	if want {
+		return writeFile(path, content)
+	}
+	b, err := os.ReadFile(path)
+	if err != nil || !ours(string(b)) {
+		return false, nil
+	}
+	return true, os.Remove(path)
 }
 
 // setMimeDefault deja mime=desktop en [Default Applications] de
