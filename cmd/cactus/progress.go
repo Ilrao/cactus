@@ -12,8 +12,8 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/term"
 
-	"github.com/Ilrao/cactus/internal/progress"
-	"github.com/Ilrao/cactus/internal/tui"
+	"github.com/Oarrrr/cactus/internal/progress"
+	"github.com/Oarrrr/cactus/internal/tui"
 )
 
 // lineWriter corta la salida de los comandos en líneas (pacman usa \r

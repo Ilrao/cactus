@@ -14,12 +14,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Ilrao/cactus/internal/plan"
-	"github.com/Ilrao/cactus/internal/privilege"
-	"github.com/Ilrao/cactus/internal/setup"
-	"github.com/Ilrao/cactus/internal/tuna"
-	"github.com/Ilrao/cactus/internal/voice"
-	"github.com/Ilrao/cactus/packaging"
+	"github.com/Oarrrr/cactus/internal/plan"
+	"github.com/Oarrrr/cactus/internal/privilege"
+	"github.com/Oarrrr/cactus/internal/setup"
+	"github.com/Oarrrr/cactus/internal/tuna"
+	"github.com/Oarrrr/cactus/internal/voice"
+	"github.com/Oarrrr/cactus/packaging"
 )
 
 const voiceUsage = `Uso:

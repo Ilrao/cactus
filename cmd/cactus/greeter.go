@@ -7,9 +7,9 @@ import (
 	"os"
 	"os/user"
 
-	"github.com/Ilrao/cactus/internal/greeter"
-	"github.com/Ilrao/cactus/internal/privilege"
-	"github.com/Ilrao/cactus/internal/setup"
+	"github.com/Oarrrr/cactus/internal/greeter"
+	"github.com/Oarrrr/cactus/internal/privilege"
+	"github.com/Oarrrr/cactus/internal/setup"
 )
 
 // greeterCmd: cactus greeter install (como root, lo corre el script de

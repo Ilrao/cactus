@@ -7,9 +7,9 @@ import (
 	"strings"
 	"text/template"
 
-	"github.com/Ilrao/cactus/internal/display"
-	"github.com/Ilrao/cactus/internal/system"
-	"github.com/Ilrao/cactus/internal/theme"
+	"github.com/Oarrrr/cactus/internal/display"
+	"github.com/Oarrrr/cactus/internal/system"
+	"github.com/Oarrrr/cactus/internal/theme"
 )
 
 // niriInclude es la línea que cactus agrega al final de config.kdl. Como

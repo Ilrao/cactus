@@ -7,11 +7,11 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/Ilrao/cactus/internal/catalog"
-	"github.com/Ilrao/cactus/internal/desktop"
-	"github.com/Ilrao/cactus/internal/plan"
-	"github.com/Ilrao/cactus/internal/setup"
-	"github.com/Ilrao/cactus/internal/theme"
+	"github.com/Oarrrr/cactus/internal/catalog"
+	"github.com/Oarrrr/cactus/internal/desktop"
+	"github.com/Oarrrr/cactus/internal/plan"
+	"github.com/Oarrrr/cactus/internal/setup"
+	"github.com/Oarrrr/cactus/internal/theme"
 )
 
 func themePath() string { return filepath.Join(configDir(), "cactus", "theme.toml") }

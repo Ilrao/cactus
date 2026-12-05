@@ -10,7 +10,7 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/Ilrao/cactus/internal/theme"
+	"github.com/Oarrrr/cactus/internal/theme"
 )
 
 // Wallpapers maneja el fondo de pantalla. Las imágenes se buscan en Dir;

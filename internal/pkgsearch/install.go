@@ -6,8 +6,8 @@ import (
 	"os"
 	"os/exec"
 
-	"github.com/Ilrao/cactus/internal/plan"
-	"github.com/Ilrao/cactus/internal/privilege"
+	"github.com/Oarrrr/cactus/internal/plan"
+	"github.com/Oarrrr/cactus/internal/privilege"
 )
 
 // Install instala un paquete. Los de los repos van con pkexec pacman; los

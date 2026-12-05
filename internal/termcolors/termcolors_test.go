@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Ilrao/cactus/internal/theme"
+	"github.com/Oarrrr/cactus/internal/theme"
 )
 
 func TestSequences(t *testing.T) {

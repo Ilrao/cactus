@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Ilrao/cactus/internal/weather"
+	"github.com/Oarrrr/cactus/internal/weather"
 )
 
 // osdCmd: lo que cactushell no puede saber sola y muestra en el OSD (el

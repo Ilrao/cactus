@@ -8,7 +8,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/muesli/termenv"
 
-	"github.com/Ilrao/cactus/internal/progress"
+	"github.com/Oarrrr/cactus/internal/progress"
 )
 
 func TestClean(t *testing.T) {

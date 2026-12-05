@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Ilrao/cactus/internal/desktop"
+	"github.com/Oarrrr/cactus/internal/desktop"
 )
 
 var (

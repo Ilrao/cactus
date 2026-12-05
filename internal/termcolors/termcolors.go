@@ -14,7 +14,7 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/Ilrao/cactus/internal/theme"
+	"github.com/Oarrrr/cactus/internal/theme"
 )
 
 // Sequences arma las secuencias para una paleta.

@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"os/exec"
 
-	"github.com/Ilrao/cactus/internal/distro"
-	"github.com/Ilrao/cactus/internal/privilege"
+	"github.com/Oarrrr/cactus/internal/distro"
+	"github.com/Oarrrr/cactus/internal/privilege"
 )
 
 // Manager instala y consulta paquetes.

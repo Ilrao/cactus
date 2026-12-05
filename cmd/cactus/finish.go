@@ -10,12 +10,12 @@ import (
 	"os/user"
 	"path/filepath"
 
-	"github.com/Ilrao/cactus/internal/distro"
-	"github.com/Ilrao/cactus/internal/greeter"
-	"github.com/Ilrao/cactus/internal/hardware"
-	"github.com/Ilrao/cactus/internal/plan"
-	"github.com/Ilrao/cactus/internal/progress"
-	"github.com/Ilrao/cactus/internal/setup"
+	"github.com/Oarrrr/cactus/internal/distro"
+	"github.com/Oarrrr/cactus/internal/greeter"
+	"github.com/Oarrrr/cactus/internal/hardware"
+	"github.com/Oarrrr/cactus/internal/plan"
+	"github.com/Oarrrr/cactus/internal/progress"
+	"github.com/Oarrrr/cactus/internal/setup"
 )
 
 // finishCmd: cactus finish --user <usuario>. Lo corre la instalación limpia

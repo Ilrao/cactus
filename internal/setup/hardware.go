@@ -5,7 +5,7 @@ import (
 	"errors"
 	"path/filepath"
 
-	"github.com/Ilrao/cactus/internal/fans"
+	"github.com/Oarrrr/cactus/internal/fans"
 )
 
 // hardwareStep le da a cactus acceso a CoolerControl, si se eligió. Desde

@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Ilrao/cactus/internal/theme"
+	"github.com/Oarrrr/cactus/internal/theme"
 )
 
 // Genera todos los fondos en CACTUS_WALLS para mirarlos (no corre en CI).

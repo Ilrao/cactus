@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Ilrao/cactus/internal/desktop"
-	"github.com/Ilrao/cactus/internal/plan"
-	"github.com/Ilrao/cactus/internal/theme"
+	"github.com/Oarrrr/cactus/internal/desktop"
+	"github.com/Oarrrr/cactus/internal/plan"
+	"github.com/Oarrrr/cactus/internal/theme"
 )
 
 func init() {

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Ilrao/cactus/internal/plan"
+	"github.com/Oarrrr/cactus/internal/plan"
 )
 
 func TestDefaultAppsSki(t *testing.T) {

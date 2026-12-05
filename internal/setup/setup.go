@@ -9,13 +9,13 @@ package setup
 
 import (
 	"context"
-	"github.com/Ilrao/cactus/internal/fans"
+	"github.com/Oarrrr/cactus/internal/fans"
 	"os"
 	"path/filepath"
 	"strings"
 
-	"github.com/Ilrao/cactus/internal/plan"
-	"github.com/Ilrao/cactus/internal/theme"
+	"github.com/Oarrrr/cactus/internal/plan"
+	"github.com/Oarrrr/cactus/internal/theme"
 )
 
 // Env es todo lo que necesitan los pasos. En los tests apunta a carpetas

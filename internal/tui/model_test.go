@@ -8,9 +8,9 @@ import (
 	"github.com/muesli/termenv"
 	"testing"
 
-	"github.com/Ilrao/cactus/internal/distro"
-	"github.com/Ilrao/cactus/internal/plan"
-	"github.com/Ilrao/cactus/internal/system"
+	"github.com/Oarrrr/cactus/internal/distro"
+	"github.com/Oarrrr/cactus/internal/plan"
+	"github.com/Oarrrr/cactus/internal/system"
 	tea "github.com/charmbracelet/bubbletea"
 )
 

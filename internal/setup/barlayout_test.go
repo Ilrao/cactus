@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Ilrao/cactus/shell"
+	"github.com/Oarrrr/cactus/shell"
 )
 
 // Prueba las ediciones del diseño de la barra (shell/cactus/bar/layout.js)
@@ -92,10 +92,10 @@ QtObject {
 		"stepBefore": `[["volume","network","battery"],["tuna"]]`,
 		"stepOut":    `[["network","volume"],["battery"],["tuna"]]`,
 		"stepPill":   `[["tuna"],["network","volume","battery"]]`,
-		"join":          `[["network","volume","battery","tuna"]]`,
-		"split":         `[["network","battery"],["volume"],["tuna"]]`,
-		"add":           `[["workspaces"],["media"]]`,
-		"remove":        `[]`,
+		"join":       `[["network","volume","battery","tuna"]]`,
+		"split":      `[["network","battery"],["volume"],["tuna"]]`,
+		"add":        `[["workspaces"],["media"]]`,
+		"remove":     `[]`,
 		// Saca lo desconocido, lo repetido y los grupos vacíos.
 		"normalize": `{"center":[],"left":[["workspaces"],["clock"]],"right":[]}`,
 		// Arrastrar a una píldora: entra en esa posición.

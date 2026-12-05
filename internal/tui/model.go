@@ -7,10 +7,10 @@ package tui
 import (
 	"strings"
 
-	"github.com/Ilrao/cactus/internal/archinstall"
-	"github.com/Ilrao/cactus/internal/catalog"
-	"github.com/Ilrao/cactus/internal/distro"
-	"github.com/Ilrao/cactus/internal/plan"
+	"github.com/Oarrrr/cactus/internal/archinstall"
+	"github.com/Oarrrr/cactus/internal/catalog"
+	"github.com/Oarrrr/cactus/internal/distro"
+	"github.com/Oarrrr/cactus/internal/plan"
 	"github.com/charmbracelet/bubbles/cursor"
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"

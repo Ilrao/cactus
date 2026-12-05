@@ -11,11 +11,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Ilrao/cactus/internal/distro"
-	"github.com/Ilrao/cactus/internal/plan"
-	"github.com/Ilrao/cactus/internal/setup"
-	"github.com/Ilrao/cactus/internal/tuna"
-	"github.com/Ilrao/cactus/internal/voice"
+	"github.com/Oarrrr/cactus/internal/distro"
+	"github.com/Oarrrr/cactus/internal/plan"
+	"github.com/Oarrrr/cactus/internal/setup"
+	"github.com/Oarrrr/cactus/internal/tuna"
+	"github.com/Oarrrr/cactus/internal/voice"
 )
 
 // newTunaAgent arma a Tuna con el prompt y las herramientas del sistema.

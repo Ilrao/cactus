@@ -10,7 +10,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/mattn/go-runewidth"
 
-	"github.com/Ilrao/cactus/internal/progress"
+	"github.com/Oarrrr/cactus/internal/progress"
 )
 
 // Progress es la pantalla mientras se instala: el cactus se va coloreando
