@@ -195,6 +195,16 @@ binds {
     Mod+Ctrl+8 { move-column-to-workspace 8; }
     Mod+Ctrl+9 { move-column-to-workspace 9; }
 
+    // Mod + rueda: arriba y abajo cambian de escritorio; a los costados
+    // (rueda horizontal o Mod+Shift+rueda) cambian de ventana en el mismo
+    // escritorio. La espera evita saltar varios con un solo giro.
+    Mod+WheelScrollDown       cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp         cooldown-ms=150 { focus-workspace-up; }
+    Mod+WheelScrollRight      cooldown-ms=150 { focus-column-right; }
+    Mod+WheelScrollLeft       cooldown-ms=150 { focus-column-left; }
+    Mod+Shift+WheelScrollDown cooldown-ms=150 { focus-column-right; }
+    Mod+Shift+WheelScrollUp   cooldown-ms=150 { focus-column-left; }
+
     Mod+O repeat=false { toggle-overview; }
     Mod+R { switch-preset-column-width; }
     Mod+M { maximize-column; }

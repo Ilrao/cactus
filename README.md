@@ -188,6 +188,8 @@ Las terminales (Ghostty, Foot, Kitty y Alacritty) se abren flotantes, en el medi
 |---|---|
 | `Super+Enter` | Terminal con tmux (siempre vuelve a la sesión `main`), flotante y centrada |
 | `Super+V` | Pasar la ventana de flotante a mosaico o al revés |
+| `Super` + rueda arriba/abajo | Escritorio anterior o siguiente |
+| `Super` + rueda a los costados (o `Super+Shift` + rueda) | Ventana de la izquierda o de la derecha en el mismo escritorio |
 | `Super+Espacio` | Launcher |
 | `Super+T` | Escribirle a Tuna |
 | `Ctrl+Espacio` o `Super+Shift+T` | Hablarle a Tuna (responde en voz alta) |

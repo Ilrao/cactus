@@ -54,6 +54,10 @@ func TestNiriDefaults(t *testing.T) {
 		`active-color "#9DD59A"`,
 		`polkit-kde-authentication-agent-1`,
 		"always-center-single-column",
+		"Mod+WheelScrollDown       cooldown-ms=150 { focus-workspace-down; }",
+		"Mod+WheelScrollUp         cooldown-ms=150 { focus-workspace-up; }",
+		"Mod+WheelScrollRight      cooldown-ms=150 { focus-column-right; }",
+		"Mod+WheelScrollLeft       cooldown-ms=150 { focus-column-left; }",
 		"match app-id=r#\"^(com\\.mitchellh\\.ghostty|foot|footclient|kitty|Alacritty)$\"#\n    open-floating true\n    default-column-width { proportion 0.6; }\n    default-window-height { proportion 0.65; }",
 		`Mod+D hotkey-overlay-title="Mostrar u ocultar el dock" { spawn "qs" "-c" "cactus" "ipc" "call" "dock" "toggle"; }`,
 	} {
