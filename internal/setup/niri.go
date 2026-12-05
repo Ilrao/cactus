@@ -210,7 +210,7 @@ func NiriConfig(e Env) (string, error) {
 	if bin == "" {
 		bin = "cactus"
 	}
-	d := niriData{XKB: kb.XKB, Variant: kb.Variant, Terminal: inTerminal(term, "tmux"), CactusBin: bin}
+	d := niriData{XKB: kb.XKB, Variant: kb.Variant, Terminal: inTerminal(term, "tmux", "new-session", "-A", "-s", TmuxSession), CactusBin: bin}
 
 	if theme.Style(first(e.chosen("style"))) == theme.PixelArt {
 		p := theme.Palettes["cactus-pixel"]

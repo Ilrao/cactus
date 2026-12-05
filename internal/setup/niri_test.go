@@ -31,7 +31,7 @@ func TestNiriDefaults(t *testing.T) {
 	cfg := niriFor(t, sel)
 	for _, want := range []string{
 		`layout "latam"`,
-		`Mod+Return hotkey-overlay-title="Abrir la terminal con tmux" { spawn "ghostty" "-e" "tmux"; }`,
+		`Mod+Return hotkey-overlay-title="Abrir la terminal con tmux" { spawn "ghostty" "-e" "tmux" "new-session" "-A" "-s" "main"; }`,
 		`Mod+B hotkey-overlay-title="Abrir el navegador" { spawn "zen-browser"; }`,
 		`Mod+F hotkey-overlay-title="Abrir archivos" { spawn "nautilus"; }`,
 		`Mod+Space hotkey-overlay-title="Buscar apps" { spawn "fuzzel"; }`,
@@ -76,7 +76,7 @@ func TestNiriPixelVariantAndYazi(t *testing.T) {
 
 func TestNiriFootYazi(t *testing.T) {
 	cfg := niriFor(t, plan.Selection{"terminal": {"foot"}, "files": {"yazi"}})
-	if !strings.Contains(cfg, `spawn "foot" "yazi"`) || !strings.Contains(cfg, `spawn "foot" "tmux"`) {
+	if !strings.Contains(cfg, `spawn "foot" "yazi"`) || !strings.Contains(cfg, `spawn "foot" "tmux" "new-session" "-A" "-s" "main"`) {
 		t.Fatal("foot abre programas sin -e")
 	}
 }
@@ -131,5 +131,41 @@ func TestRootScript(t *testing.T) {
 func TestKDLParserCatchesErrors(t *testing.T) {
 	if _, err := kdl.Parse(strings.NewReader("binds {\n    Mod+T { spawn \"foot\"; }\n")); err == nil {
 		t.Fatal("una llave sin cerrar debería fallar")
+	}
+}
+
+func TestTmuxConfig(t *testing.T) {
+	e, _ := testEnv(t, plan.Defaults())
+	if _, err := tmuxStep(context.Background(), e); err != nil {
+		t.Fatal(err)
+	}
+	main := filepath.Join(e.ConfigDir, "tmux", "tmux.conf")
+	cfg := read(t, filepath.Join(e.ConfigDir, "tmux", "cactus.conf"))
+	for _, want := range []string{"set -g prefix C-Space", "bind -n M-Enter split-window", "bind q source-file " + main, "Omarchy"} {
+		if !strings.Contains(cfg, want) {
+			t.Errorf("falta %q", want)
+		}
+	}
+	if strings.Contains(cfg, "{{MAIN}}") || strings.Contains(cfg, "blue") {
+		t.Error("quedó un marcador o el azul de Omarchy")
+	}
+	if !strings.Contains(read(t, main), "source-file "+filepath.Join(e.ConfigDir, "tmux", "cactus.conf")) {
+		t.Fatal("tmux.conf no carga la config de cactus")
+	}
+}
+
+func TestTmuxUsesLegacyConfig(t *testing.T) {
+	e, _ := testEnv(t, plan.Defaults())
+	legacy := filepath.Join(e.Home, ".tmux.conf")
+	write(t, legacy, "set -g mouse off\n")
+	if _, err := tmuxStep(context.Background(), e); err != nil {
+		t.Fatal(err)
+	}
+	got := read(t, legacy)
+	if !strings.HasPrefix(got, "set -g mouse off\n") || !strings.Contains(got, "source-file") {
+		t.Fatalf("~/.tmux.conf:\n%s", got)
+	}
+	if _, err := os.Stat(filepath.Join(e.ConfigDir, "tmux", "tmux.conf")); err == nil {
+		t.Fatal("con ~/.tmux.conf no hay que crear otro archivo, tmux no lo leería")
 	}
 }

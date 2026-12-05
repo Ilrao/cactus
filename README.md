@@ -43,11 +43,29 @@ El instalador configura solo, sin root:
 
 Además, como root y con un solo pedido de contraseña, configura la pantalla de inicio: greetd con tuigreet, que entra directo a Niri.
 
+### Atajos de tmux
+
+Son los de [Omarchy](https://github.com/basecamp/omarchy) (licencia MIT), con los colores de cactus. El prefijo es `Ctrl+Espacio` (`Ctrl+B` también funciona).
+
+| Atajo | Acción |
+|---|---|
+| `Alt+Enter` / `Alt+Shift+Enter` | Dividir el panel abajo / al costado |
+| `Alt+Esc` | Cerrar el panel |
+| `Ctrl+Alt+Flechas` | Moverse entre paneles |
+| `Ctrl+Alt+Shift+Flechas` | Cambiar el tamaño del panel |
+| `Alt+1…9` | Ir a una ventana |
+| `Alt+Izquierda/Derecha` | Ventana anterior / siguiente |
+| `Alt+Shift+Izquierda/Derecha` | Mover la ventana |
+| `Alt+Arriba/Abajo` | Sesión anterior / siguiente |
+| prefijo + `c` / `k` / `r` | Nueva ventana / cerrarla / renombrarla |
+| prefijo + `C` / `K` / `R` | Nueva sesión / cerrarla / renombrarla |
+| prefijo + `q` | Recargar la configuración |
+
 ### Atajos de Niri
 
 | Atajo | Acción |
 |---|---|
-| `Super+Enter` | Terminal con tmux |
+| `Super+Enter` | Terminal con tmux (siempre vuelve a la sesión `main`) |
 | `Super+Espacio` | Buscar apps |
 | `Super+B` | Navegador |
 | `Super+F` | Archivos |

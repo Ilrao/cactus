@@ -48,6 +48,7 @@ var Steps = []Step{
 	{Name: "Modo Wayland de Android Studio", Run: androidStudioStep},
 	{Name: "Tema", Run: themeStep},
 	{Name: "Niri", Run: niriStep},
+	{Name: "tmux", Run: tmuxStep},
 }
 
 // Report es el resultado de un paso.
