@@ -8,6 +8,8 @@ import qs.launcher
 import qs.lock
 import qs.notifications
 import qs.panel
+import qs.polkit
+import qs.power
 
 ShellRoot {
     Variants {
@@ -29,21 +31,18 @@ ShellRoot {
     Center {}
     Panel {}
 
-    // El menú de energía y el pedido de contraseña (agente de polkit) se
-    // cargan aparte: si uno falla (por ejemplo, un servicio de Quickshell que
-    // no está), la barra y lo demás siguen andando. El error queda en el
-    // registro (cactus shell lo guarda en ~/.local/state/cactus/shell.log).
-    LazyLoader {
-        active: true
-        source: Qt.resolvedUrl("power/PowerMenu.qml")
-    }
+    // El menú de energía y el pedido de contraseña (agente de polkit). Van
+    // directo y no en un LazyLoader con source: Quickshell sirve estos
+    // archivos con el esquema qs:, que Qt carga de forma asíncrona, y el
+    // LazyLoader intenta crearlo antes de que esté listo: no crea nada.
+    PowerMenu {}
+    AuthDialog {}
 
-    LazyLoader {
-        active: true
-        source: Qt.resolvedUrl("polkit/AuthDialog.qml")
-    }
-
-    // Los singletons se crean al usarlos por primera vez: esta referencia
-    // carga el bloqueo al iniciar, para que responda al IPC y a la inactividad.
+    // Los singletons se crean al usarlos por primera vez: estas referencias
+    // los cargan al iniciar, para que respondan al IPC (lock, power, polkit),
+    // a la inactividad y para que el agente de polkit se registre aunque
+    // todavía no se haya pedido ninguna contraseña.
     readonly property var lock: LockState
+    readonly property var power: PowerState
+    readonly property var polkit: PolkitState
 }

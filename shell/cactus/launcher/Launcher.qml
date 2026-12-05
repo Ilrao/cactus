@@ -344,7 +344,10 @@ PanelWindow {
                     width: list.width
                     height: Theme.pixel ? 54 : 60
                     radius: Theme.radius(30)
-                    color: current ? (Theme.pixel ? Theme.c.accent : Theme.c.accentContainer) : "transparent"
+                    // La elegida va con el color de acento en los dos estilos:
+                    // accentContainer casi no se distingue de surface en
+                    // varias paletas (en cactus-dia, 1.1:1).
+                    color: current ? Theme.c.accent : "transparent"
 
                     Row {
                         anchors.verticalCenter: parent.verticalCenter
@@ -364,7 +367,7 @@ PanelWindow {
                             width: 44
                             height: 44
                             radius: Theme.radius(16)
-                            color: row.modelData.icon !== "" ? Theme.c.surfaceHighest : (row.modelData.section === "Tuna" ? Theme.c.accent : Theme.c.accent2)
+                            color: row.modelData.icon !== "" ? Theme.c.surfaceHighest : row.current ? Theme.c.onAccent : (row.modelData.section === "Tuna" ? Theme.c.accent : Theme.c.accent2)
 
                             Image {
                                 visible: row.modelData.icon !== ""
@@ -382,7 +385,7 @@ PanelWindow {
                                 name: row.modelData.symbol
                                 size: 24
                                 filled: row.current
-                                color: Theme.c.onAccent
+                                color: row.current ? Theme.c.accent : Theme.c.onAccent
                             }
                         }
 
@@ -391,7 +394,7 @@ PanelWindow {
 
                             Text {
                                 text: row.modelData.title
-                                color: row.current ? (Theme.pixel ? Theme.c.onAccent : Theme.c.onAccentContainer) : Theme.c.text
+                                color: row.current ? Theme.c.onAccent : Theme.c.text
                                 font.family: Theme.fontBody
                                 font.pixelSize: Theme.pixel ? 24 : 16
                                 font.weight: Font.DemiBold
@@ -403,7 +406,7 @@ PanelWindow {
                                 width: list.width - 150 - (hint.visible ? hint.implicitWidth + 24 : 0)
                                 elide: Text.ElideRight
                                 text: row.modelData.subtitle
-                                color: row.current ? (Theme.pixel ? Theme.c.onAccent : Theme.c.onAccentContainer) : Theme.c.textDim
+                                color: row.current ? Theme.c.onAccent : Theme.c.textDim
                                 font.family: Theme.fontBody
                                 font.pixelSize: Theme.pixel ? 18 : 13
                             }
@@ -417,7 +420,7 @@ PanelWindow {
                         anchors.right: parent.right
                         anchors.rightMargin: 18
                         text: [row.modelData.badge ?? "", row.current && row.modelData.run ? "Enter" : ""].filter(s => s !== "").join("    ")
-                        color: Theme.pixel ? Theme.c.onAccent : Theme.c.onAccentContainer
+                        color: row.current ? Theme.c.onAccent : Theme.c.textDim
                         font.family: Theme.fontBody
                         font.pixelSize: Theme.pixel ? 18 : 13
                     }
