@@ -93,10 +93,14 @@ func clipName(i int) string { return fmt.Sprintf("%04d.wav", i+1) }
 // Save guarda la grabación de la frase i y la anota en metadata.csv. Si la
 // frase ya estaba (se volvió a grabar), reemplaza el audio y no la repite.
 func (d Dataset) Save(i int, text string, pcm []byte) error {
+	return d.SaveAs(clipName(i), text, pcm)
+}
+
+// SaveAs guarda pcm (s16le mono a TrainRate) como wavs/name con su texto.
+func (d Dataset) SaveAs(name, text string, pcm []byte) error {
 	if err := os.MkdirAll(d.Wavs(), 0o755); err != nil {
 		return err
 	}
-	name := clipName(i)
 	f, err := os.Create(filepath.Join(d.Wavs(), name))
 	if err != nil {
 		return err

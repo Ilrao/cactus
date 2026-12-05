@@ -65,17 +65,6 @@ func TrainDir(home string) string { return filepath.Join(Dir(home), "train") }
 // TrainTools son los programas que hacen falta, con su paquete de Arch.
 var TrainTools = [][2]string{{"git", "git"}, {"uv", "uv"}, {"cmake", "cmake"}, {"ninja", "ninja"}, {"gcc", "base-devel"}}
 
-// MissingTrainPackages devuelve los paquetes que faltan para entrenar.
-func MissingTrainPackages(lookPath func(string) (string, error)) []string {
-	var out []string
-	for _, t := range TrainTools {
-		if _, err := lookPath(t[0]); err != nil {
-			out = append(out, t[1])
-		}
-	}
-	return out
-}
-
 // Trainer prepara el entorno, entrena y exporta una voz.
 type Trainer struct {
 	Home      string

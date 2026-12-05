@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/Ilrao/cactus/internal/privilege"
 	"github.com/Ilrao/cactus/internal/setup"
@@ -25,6 +26,8 @@ const voiceUsage = `Uso:
   cactus tuna voice style [opciones]    Velocidad, entonación, ritmo y locutor
       --speed 1.15  --noise-scale 0.7  --noise-w 0.9  --speaker 0  (0 o "" = lo de la voz)
   cactus tuna voice record <nombre>     Graba frases para entrenar una voz propia
+  cactus tuna voice import <nombre> <audio>  Arma las grabaciones a partir de un audio largo
+      (wav, mp3, ogg, m4a…): lo corta en frases y las transcribe con whisper
   cactus tuna voice train <nombre>      Entrena la voz con esas grabaciones y la usa
       --base ald|davefx  --epochs 1000  --batch-size 16  --dataset <carpeta>
   cactus tuna voice export <nombre>     Exporta lo entrenado hasta ahora (si cortaste antes)
@@ -50,6 +53,8 @@ func runTunaVoice(ctx context.Context, home string, args []string) error {
 			return errors.New("uso: cactus tuna voice record <nombre>")
 		}
 		return voiceRecord(ctx, home, args[1])
+	case "import":
+		return voiceImport(ctx, home, args[1:])
 	case "train":
 		return voiceTrain(ctx, home, args[1:])
 	case "export":
@@ -242,6 +247,90 @@ micrófono y con tu tono natural. Si te equivocás, repetila.
 	return voice.NewRecorder(ds, os.Stdin, os.Stdout).Run(ctx)
 }
 
+// installMissing instala con pkexec los paquetes de los programas que
+// falten (programa → paquete).
+func installMissing(ctx context.Context, out io.Writer, tools [][2]string) error {
+	var missing []string
+	for _, t := range tools {
+		if _, err := exec.LookPath(t[0]); err != nil {
+			missing = append(missing, t[1])
+		}
+	}
+	if len(missing) == 0 {
+		return nil
+	}
+	fmt.Fprintln(out, "Instalando lo que hace falta:", strings.Join(missing, " "))
+	if err := privilege.Run(ctx, "pacman", append([]string{"-S", "--needed", "--noconfirm"}, missing...)...); err != nil {
+		return fmt.Errorf("no se pudo instalar %s: %w", strings.Join(missing, " "), err)
+	}
+	return nil
+}
+
+// voiceImport arma (o suma a) el dataset de una voz desde un audio largo.
+func voiceImport(ctx context.Context, home string, args []string) error {
+	fs := flag.NewFlagSet("import", flag.ContinueOnError)
+	yes := fs.Bool("yes", false, "no preguntar por el permiso de la persona")
+	var pos []string
+	for len(args) > 0 {
+		if err := fs.Parse(args); err != nil {
+			return err
+		}
+		if fs.NArg() == 0 {
+			break
+		}
+		pos = append(pos, fs.Arg(0))
+		args = fs.Args()[1:]
+	}
+	if len(pos) != 2 {
+		return errors.New("uso: cactus tuna voice import <nombre> <audio> [--yes]")
+	}
+	name, audio := pos[0], pos[1]
+	if err := voice.CheckName(name); err != nil {
+		return err
+	}
+	if _, err := os.Stat(audio); err != nil {
+		return fmt.Errorf("no encuentro el audio: %w", err)
+	}
+	if !*yes {
+		fmt.Print("La voz entrenada va a poder decir cualquier cosa con la voz de esa persona.\n¿La persona que habla en el audio está de acuerdo? [s/N] ")
+		var a string
+		fmt.Scanln(&a)
+		if a = strings.ToLower(strings.TrimSpace(a)); a != "s" && a != "si" && a != "sí" {
+			return errors.New("solo se importan grabaciones propias o de alguien que esté de acuerdo")
+		}
+	}
+	if err := installMissing(ctx, os.Stdout, [][2]string{{"ffmpeg", "ffmpeg"}, {"whisper-cli", "whisper-cpp"}}); err != nil {
+		return err
+	}
+	cfg := voice.DefaultConfig(home)
+	if _, err := os.Stat(cfg.WhisperModel); err != nil {
+		if err := setup.Download(ctx, voice.WhisperModelURL, cfg.WhisperModel); err != nil {
+			return fmt.Errorf("no se pudo bajar el modelo de whisper: %w", err)
+		}
+	}
+	ds := voice.Dataset{Dir: filepath.Join(voice.DatasetsDir(home), name)}
+	res, err := voice.NewImporter(ds, cfg, os.Stdout).Import(ctx, audio)
+	if err != nil {
+		return err
+	}
+	n, dur, err := ds.Check()
+	if err != nil {
+		return err
+	}
+	fmt.Printf("\nSumé %d frases (%s); descarté %d. El dataset tiene %d frases (%s) en %s.\n",
+		res.Clips, res.Dur.Round(time.Second), res.Skipped, n, dur.Round(time.Second), ds.Dir)
+	fmt.Println("Revisá metadata.csv: si whisper escribió mal alguna palabra, corregila ahí (o borrá la línea).")
+	switch {
+	case n < voice.MinClips:
+		fmt.Printf("Hacen falta al menos %d frases para entrenar: sumá otro audio o grabá con cactus tuna voice record %s\n", voice.MinClips, name)
+	case dur < 10*time.Minute:
+		fmt.Printf("Con menos de 10 minutos la voz puede sonar rara; con más audio sale mejor. Para entrenar igual: cactus tuna voice train %s\n", name)
+	default:
+		fmt.Println("Listo para entrenar: cactus tuna voice train", name)
+	}
+	return nil
+}
+
 func newTrainer(home, name string, out io.Writer) *voice.Trainer {
 	return &voice.Trainer{
 		Home: home, Name: name, Out: out,
@@ -319,11 +408,8 @@ func voiceTrain(ctx context.Context, home string, args []string) error {
 		fmt.Fprintln(out, "Aviso: no encontré una placa NVIDIA ni AMD con ROCm. En el procesador puede tardar días; podés cortar con Ctrl+C y seguir después.")
 	}
 
-	if missing := voice.MissingTrainPackages(exec.LookPath); len(missing) > 0 {
-		fmt.Fprintln(out, "Instalando lo que hace falta para entrenar:", strings.Join(missing, " "))
-		if err := privilege.Run(ctx, "pacman", append([]string{"-S", "--needed", "--noconfirm"}, missing...)...); err != nil {
-			return fmt.Errorf("no se pudo instalar %s: %w", strings.Join(missing, " "), err)
-		}
+	if err := installMissing(ctx, out, voice.TrainTools); err != nil {
+		return err
 	}
 	if err := t.Setup(ctx); err != nil {
 		return err
