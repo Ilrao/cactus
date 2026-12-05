@@ -161,13 +161,32 @@ Page {
     }
 
     // Tasas de refresco disponibles para la resolución actual.
+    // Tasas de refresco de la resolución actual, una por cada valor que se ve.
+    // Los monitores suelen declarar casi la misma tasa varias veces (143,998 y
+    // 144 Hz, 59,95 y 60 Hz, o la misma con otros tiempos de señal): de cada
+    // grupo queda la que está en uso o, si no, la recomendada o la más alta.
     readonly property var rates: {
         if (!currentMode)
             return [];
-        return output.modes.filter(m => m.width === currentMode.width && m.height === currentMode.height).sort((a, b) => b.refresh_rate - a.refresh_rate).map(m => ({
-                    id: root.modeString(m),
-                    label: root.hz(m)
-                }));
+        const groups = {};
+        const order = [];
+        const same = output.modes.filter(m => m.width === currentMode.width && m.height === currentMode.height).sort((a, b) => b.refresh_rate - a.refresh_rate);
+        for (const m of same) {
+            const label = root.hz(m);
+            if (!groups[label]) {
+                groups[label] = [];
+                order.push(label);
+            }
+            groups[label].push(m);
+        }
+        return order.map(label => {
+            const g = groups[label];
+            const pick = g.find(m => m === currentMode) ?? g.find(m => m.is_preferred) ?? g[0];
+            return {
+                id: root.modeString(pick),
+                label: label
+            };
+        });
     }
 
     // La mejor tasa de refresco de una resolución.
