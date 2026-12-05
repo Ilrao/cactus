@@ -6,19 +6,28 @@ import qs.common
 import qs.launcher
 import qs.panel
 
-// Botones de la barra: Tuna, launcher, Ajustes y menú de energía. Solo en
-// su píldora, Tuna es un botón redondo de color de acento; los demás, un
-// ícono.
+// Botones redondos de la barra: launcher, cambiar diseño, Ajustes, energía
+// y Tuna. Cada uno con su color; al pasar el mouse, el círculo se vuelve un
+// cuadrado redondeado (Material). Juntos en un grupo van sin píldora.
 BarModule {
     id: root
 
-    // Lo pone la barra: true si el botón va sin píldora.
-    property bool bare: false
+    // Lo pone la barra: true si el grupo es solo de botones (sin píldora).
+    property bool round: false
     readonly property var info: BarCatalog.module(root.moduleId)
+    readonly property int size: root.round ? BarCatalog.pillHeight : BarCatalog.pillHeight - 8
 
-    // Suelto, del alto de las píldoras de la barra.
-    implicitWidth: root.bare ? BarCatalog.pillHeight : 24
-    implicitHeight: root.bare ? BarCatalog.pillHeight : 24
+    // Fondo y color del ícono de cada botón.
+    readonly property var colors: ({
+            launcher: [Theme.c.accentContainer, Theme.c.onAccentContainer],
+            layout: [Theme.mix(Theme.c.surfaceHighest, Theme.c.accent, 0.25), Theme.c.text],
+            settings: [Theme.c.surfaceHighest, Theme.c.text],
+            power: [Theme.c.accent2, Theme.c.onAccent],
+            tuna: [Theme.c.accent, Theme.c.onAccent]
+        })[root.moduleId] ?? [Theme.c.surfaceHighest, Theme.c.text]
+
+    implicitWidth: root.size
+    implicitHeight: root.size
 
     function run() {
         switch (root.moduleId) {
@@ -31,6 +40,9 @@ BarModule {
         case "settings":
             PanelState.show("");
             break;
+        case "layout":
+            BarCatalog.setMode(BarCatalog.mode === "island" ? "split" : "island");
+            break;
         case "power":
             // Por IPC: así la barra no depende del módulo del menú.
             Quickshell.execDetached(["qs", "-c", "cactus", "ipc", "call", "power", "show"]);
@@ -39,14 +51,12 @@ BarModule {
     }
 
     Rectangle {
-        visible: root.bare
         anchors.fill: parent
-        radius: Theme.radius(area.containsMouse ? Math.round(height * 0.32) : height / 2)
-        color: Theme.c.accent
-        border.width: Theme.border
+        radius: Theme.radius(area.containsMouse ? Math.round(height * 0.3) : height / 2)
+        color: root.colors[0]
+        border.width: Theme.pixel ? 2 : 0
         border.color: Theme.c.outline
 
-        // Material: al pasar el mouse, el círculo se vuelve un cuadrado redondeado.
         Behavior on radius {
             NumberAnimation {
                 duration: Theme.animMs
@@ -57,16 +67,15 @@ BarModule {
 
     Icon {
         anchors.centerIn: parent
-        name: root.info?.icon ?? ""
-        size: root.bare ? 24 : 20
-        filled: root.bare
-        color: root.bare ? Theme.c.onAccent : (area.containsMouse ? Theme.c.accent : Theme.c.text)
+        name: root.moduleId === "layout" ? (BarCatalog.mode === "island" ? "view_agenda" : "splitscreen_top") : (root.info?.icon ?? "")
+        size: Math.round(root.size * 0.55)
+        filled: true
+        color: root.colors[1]
     }
 
     MouseArea {
         id: area
         anchors.fill: parent
-        anchors.margins: root.bare ? 0 : -6
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: root.run()

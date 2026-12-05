@@ -70,6 +70,13 @@ packages-auth||LauncherState.mode = "packages"; LauncherState.query = "zen brows
 packages-progress||LauncherState.mode = "packages"; LauncherState.query = "zen browser"; LauncherState.open = true; Packages.job = "zen-browser-bin"; Packages.phase = "running"; Packages.percent = 46; Packages.label = "Bajando zen-browser-bin"; Packages.log = ["resolving dependencies...", "Packages (1) zen-browser-bin-1.2.1-1", "zen-browser-bin-1.2.1-1-x86_64 downloading..."];
 notifications|1|
 notifications-center|1|NotchState.open("notifications", null);
+notch-calendar||NotchState.open("calendar", null);
+notch-media||NotchState.open("media", null);
+notch-network||NotchState.open("network", null);
+notch-bluetooth||NotchState.open("bluetooth", null);
+notch-volume||NotchState.open("volume", null);
+notch-system||NotchState.open("system", null);
+bar-island||Config.bar = { mode: "island" };
 osd-volume||OsdState.ready = true; OsdState.show("volume", 45, "45%");
 osd-brightness||OsdState.ready = true; OsdState.show("brightness", 80, "80%");
 osd-layout||OsdState.ready = true; OsdState.show("layout", 0, "Teclado: Inglés (US)");
@@ -97,8 +104,8 @@ greeter||root.greeterPreview = true; GreeterState.users = [{ name: "ana", displa
 greeter-error||root.greeterPreview = true; GreeterState.users = [{ name: "ana", display: "Ana" }]; GreeterState.input = "mal"; GreeterState.submit();
 polkit-error||Quickshell.previewPolkit = "wrong";
 power-confirm||PowerState.show(); PowerState.choose(4);
-panel-barmodules||PanelState.show("barmodules"); root.later = () => { const p = root.findPage(); p.selected = "network"; };
-panel-barmodules-drag||PanelState.show("barmodules"); root.later = () => { const p = root.findPage(); p.prepareDrag("media", p.contentItem, 760, 300); p.dragId = "media"; p.target = { zone: "right", group: 1, index: 1 }; };
+panel-bar-modules||PanelState.show("bar"); root.later = () => { const p = root.findPage(); p.selected = "network"; p.contentY = 900; };
+panel-bar-styles||PanelState.show("bar"); root.later = () => { const p = root.findPage(); p.styleTab = "workspaces"; p.contentY = p.contentHeight - p.height; };
 bar-modules||Config.bar = { layout: { left: [["launcher"], ["workspaces"], ["media"]], center: [["clock"]], right: [["system"], ["bluetooth", "microphone", "network", "volume", "battery"], ["settings", "power"], ["tuna"]] }, options: { clock: { seconds: true }, workspaces: { numbers: true }, media: { artist: false }, bluetooth: { name: false }, network: { name: false } } };
 bar-solid||Config.bar = { style: "solid", layout: { left: [["workspaces"], ["media"]], center: [["clock"]], right: [["tray", "network", "volume", "battery", "notifications"], ["tuna"]] } };
 bar-small||Config.bar = { height: 40, layout: { left: [["launcher"], ["workspaces"], ["media"]], center: [["clock"]], right: [["network", "volume", "battery"], ["tuna"]] } };

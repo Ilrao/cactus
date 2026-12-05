@@ -143,10 +143,26 @@ PanelWindow {
             x: Theme.border
             width: 256
 
+            // Fondo de la barra lateral (con las esquinas de la izquierda del panel).
             Rectangle {
                 anchors.fill: parent
                 visible: Theme.pixel
                 color: Theme.c.bg
+            }
+
+            Rectangle {
+                visible: !Theme.pixel
+                anchors.fill: parent
+                anchors.rightMargin: -28
+                radius: 28
+                color: Theme.mix(Theme.c.surface, Theme.c.bg, 0.45)
+
+                Rectangle {
+                    anchors.right: parent.right
+                    width: 28
+                    height: parent.height
+                    color: Theme.c.surface
+                }
             }
 
             // Título y buscador.
@@ -158,10 +174,28 @@ PanelWindow {
                 width: parent.width - 28
                 height: 40
 
+                Rectangle {
+                    id: gear
+                    visible: !win.searchShown && !Theme.pixel
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: 6
+                    width: 40
+                    height: 40
+                    radius: 14
+                    color: Theme.c.accentContainer
+
+                    Icon {
+                        anchors.centerIn: parent
+                        name: "settings"
+                        size: 22
+                        color: Theme.c.onAccentContainer
+                    }
+                }
+
                 Text {
                     visible: !win.searchShown
                     anchors.verticalCenter: parent.verticalCenter
-                    x: 10
+                    x: Theme.pixel ? 10 : 58
                     text: "Ajustes"
                     color: Theme.c.text
                     font.family: Theme.fontDisplay
@@ -475,9 +509,7 @@ PanelWindow {
                 case "dock":
                     return "DockPage.qml";
                 case "bar":
-                    return "BarGeneralPage.qml";
-                case "barmodules":
-                    return "BarModulesPage.qml";
+                    return "BarPage.qml";
                 default:
                     return "DisplayPage.qml";
                 }

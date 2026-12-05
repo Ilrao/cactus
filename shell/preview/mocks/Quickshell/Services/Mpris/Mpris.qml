@@ -13,6 +13,10 @@ QtObject {
         property bool canGoNext: true
         property bool canGoPrevious: true
         property bool canRaise: true
+        property string trackAlbum: "Canción animal"
+        property real position: 134
+        property real length: 220
+        property bool positionSupported: true
         function togglePlaying() { isPlaying = !isPlaying; }
         function next() {}
         function previous() {}

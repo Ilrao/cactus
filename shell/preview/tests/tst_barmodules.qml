@@ -1,4 +1,5 @@
-// Ajustes → Barra → Módulos: arrastrar y soltar con el mouse simulado.
+// Ajustes → Barra: arrastrar y soltar con el mouse simulado, los botones
+// para mover el elegido y los diseños de cada módulo.
 // Lo corre shell/preview/test.sh (y TestShellUI desde go test).
 import QtQuick
 import QtTest
@@ -11,7 +12,7 @@ Item {
     width: 1100
     height: 1800
 
-    BarModulesPage {
+    BarPage {
         id: page
         anchors.fill: parent
     }
@@ -60,7 +61,7 @@ Item {
         // La fila de un módulo en "Agregar".
         function availableRow(id) {
             function walk(it) {
-                if (it.modelData && it.modelData.id === id && it.detail !== undefined)
+                if (it.extraChip && it.modelData && it.modelData.id === id)
                     return it;
                 for (let k = 0; k < it.children.length; k++) {
                     const r = walk(it.children[k]);
@@ -75,8 +76,30 @@ Item {
         }
 
         function init() {
-            Config.bar = {};
+            Config.bar = {
+                layout: {
+                    left: [["workspaces"]],
+                    center: [["clock"]],
+                    right: [["tray"], ["network", "volume", "battery"], ["notifications"], ["tuna"]]
+                }
+            };
+            page.selected = "";
+            page.contentY = 0;
             wait(50);
+        }
+
+        function button(text) {
+            function walk(it) {
+                if (it.text === text && it.clicked !== undefined && it.visible)
+                    return it;
+                for (let k = 0; k < it.children.length; k++) {
+                    const r = walk(it.children[k]);
+                    if (r)
+                        return r;
+                }
+                return null;
+            }
+            return walk(page.contentItem);
         }
 
         // Volumen sobre la mitad izquierda de Red: queda antes de Red.
@@ -123,6 +146,42 @@ Item {
             mouseClick(top, p.x, p.y);
             compare(page.current, "network");
             compare(JSON.stringify(BarCatalog.layout.right), '[["tray"],["network","volume","battery"],["notifications"],["tuna"]]');
+        }
+
+        // Los botones mueven el elegido: a la zona de al lado y antes.
+        function test_tools_move_selected() {
+            page.selected = "network";
+            wait(50);
+            const left = button("◀ Izquierda");
+            verify(left !== null, "hay botón Izquierda");
+            mouseClick(left);
+            compare(JSON.stringify(BarCatalog.layout.center), '[["clock"],["network"]]');
+            mouseClick(button("▲ Antes"));
+            compare(JSON.stringify(BarCatalog.layout.center), '[["network"],["clock"]]');
+        }
+
+        // Un diseño de "Diseño de cada módulo" se elige con un clic.
+        function test_pick_style() {
+            page.styleTab = "workspaces";
+            wait(100);
+            const card = button("Números");
+            verify(card === null, "el nombre del diseño no es un botón");
+            function walk(it) {
+                if (it.modelData && it.modelData.id === "numbers" && it.active !== undefined)
+                    return it;
+                for (let k = 0; k < it.children.length; k++) {
+                    const r = walk(it.children[k]);
+                    if (r)
+                        return r;
+                }
+                return null;
+            }
+            const numbers = walk(page.contentItem);
+            verify(numbers !== null, "hay tarjeta de Números");
+            page.contentY = Math.max(0, numbers.mapToItem(page.contentItem, 0, 0).y - 100);
+            wait(50);
+            mouseClick(numbers);
+            compare(BarCatalog.moduleStyle("workspaces"), "numbers");
         }
     }
 }

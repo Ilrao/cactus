@@ -11,11 +11,17 @@ Singleton {
     id: root
 
     property bool open: false
-    property string section: "display"
+    property string section: "bar"
 
     // La barra lateral: secciones sueltas, grupos que se despliegan (con
     // children) y separadores. keywords es lo que encuentra el buscador.
     readonly property var nav: [
+        {
+            id: "bar",
+            label: "Barra",
+            icon: "toolbar",
+            keywords: "barra notch posicion arriba abajo estilo modular solida alto ocultar modulos agregar quitar mover orden reloj clima bateria red volumen bandeja multimedia musica bluetooth microfono sistema cpu memoria teclado workspaces"
+        },
         {
             id: "display",
             label: "Pantalla",
@@ -23,10 +29,25 @@ Singleton {
             keywords: "monitor resolucion brillo escala rotacion tasa refresco hz vrr hdr"
         },
         {
-            id: "sound",
-            label: "Sonido",
-            icon: "volume_up",
-            keywords: "volumen audio parlantes auriculares microfono silenciar"
+            id: "themes",
+            label: "Temas",
+            icon: "palette",
+            keywords: "tema estilo paleta colores material pixel art claro oscuro terminal"
+        },
+        {
+            id: "wallpapers",
+            label: "Fondo de pantalla",
+            icon: "wallpaper",
+            keywords: "fondo de pantalla imagen wallpaper carpeta"
+        },
+        {
+            id: "dock",
+            label: "Dock",
+            icon: "dock_to_bottom",
+            keywords: "dock ocultar esconder automatico tamaño iconos animaciones transiciones"
+        },
+        {
+            separator: true
         },
         {
             id: "network",
@@ -41,60 +62,19 @@ Singleton {
             keywords: "vincular auriculares mouse teclado joystick"
         },
         {
+            id: "sound",
+            label: "Sonido",
+            icon: "volume_up",
+            keywords: "volumen audio parlantes auriculares microfono silenciar"
+        },
+        {
+            separator: true
+        },
+        {
             id: "power",
             label: "Energía",
             icon: "bolt",
             keywords: "bateria perfil ahorro rendimiento bloqueo automatico suspender"
-        },
-        {
-            separator: true
-        },
-        {
-            id: "appearance",
-            label: "Tema",
-            icon: "palette",
-            children: [
-                {
-                    id: "themes",
-                    label: "Apariencia",
-                    icon: "format_paint",
-                    keywords: "tema estilo paleta colores material pixel art claro oscuro terminal"
-                },
-                {
-                    id: "wallpapers",
-                    label: "Fondos",
-                    icon: "wallpaper",
-                    keywords: "fondo de pantalla imagen wallpaper carpeta"
-                }
-            ]
-        },
-        {
-            id: "barGroup",
-            label: "Barra",
-            icon: "toolbar",
-            children: [
-                {
-                    id: "bar",
-                    label: "General",
-                    icon: "tune",
-                    keywords: "barra posicion arriba abajo estilo pildoras fondo ocultar"
-                },
-                {
-                    id: "barmodules",
-                    label: "Módulos",
-                    icon: "widgets",
-                    keywords: "barra modulos agregar quitar mover orden reloj bateria red volumen bandeja multimedia musica bluetooth microfono sistema cpu memoria"
-                }
-            ]
-        },
-        {
-            id: "dock",
-            label: "Dock",
-            icon: "dock_to_bottom",
-            keywords: "dock ocultar esconder automatico tamaño iconos animaciones transiciones"
-        },
-        {
-            separator: true
         },
         {
             id: "fans",
@@ -209,6 +189,9 @@ Singleton {
     }
 
     function select(id) {
+        // "barmodules" era la página de módulos, que ahora está en Barra.
+        if (id === "barmodules")
+            id = "bar";
         const s = root.sections.find(x => x.id === id);
         if (!s)
             return false;
@@ -244,8 +227,8 @@ Singleton {
             root.open = false;
         }
 
-        // display, sound, network, bluetooth, power, themes, wallpapers,
-        // bar, barmodules, dock, fans o rgb.
+        // bar, display, themes, wallpapers, dock, network, bluetooth, sound,
+        // power, fans o rgb.
         function open(section: string): void {
             root.show(section);
         }

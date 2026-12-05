@@ -11,6 +11,9 @@ QtObject {
     function fixture() {
         const c = (command ?? []).join(" ");
         if (c.includes("/proc/stat")) return "proc.txt";
+        if (c.includes("weather")) return "weather.json";
+        if (c.includes("event-stream")) return "event-stream.jsonl";
+        if (c.includes("watch-capslock")) return "capslock.txt";
         if (c.includes("brightnessctl")) return "brightness.txt";
         if (c.includes("display")) return "display.json";
         if (c.includes("theme")) return "themes-@STYLE@.json";

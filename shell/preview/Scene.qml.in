@@ -71,7 +71,7 @@ Rectangle {
     }
 
     NotchWindow {
-        modelData: null
+        modelData: ({ name: "DP-1" })
         anchors.fill: parent
     }
 

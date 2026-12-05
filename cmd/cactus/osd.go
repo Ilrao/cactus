@@ -2,12 +2,15 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/Ilrao/cactus/internal/weather"
 )
 
 // osdCmd: lo que cactushell no puede saber sola y muestra en el OSD (el
@@ -81,4 +84,33 @@ func watchCapsLock(ctx context.Context, out *os.File, leds func() []string, ever
 		case <-time.After(every):
 		}
 	}
+}
+
+// weatherCmd: cactus weather [--json] [lugar]. Sin lugar, el de la IP.
+func weatherCmd(ctx context.Context, args []string) error {
+	asJSON := false
+	var rest []string
+	for _, a := range args {
+		if a == "--json" {
+			asJSON = true
+		} else {
+			rest = append(rest, a)
+		}
+	}
+	r, err := weather.Get(ctx, strings.Join(rest, " "), time.Now())
+	if asJSON {
+		out := map[string]any{"report": r}
+		if err != nil {
+			out = map[string]any{"error": err.Error()}
+		}
+		return json.NewEncoder(os.Stdout).Encode(out)
+	}
+	if err != nil {
+		return err
+	}
+	fmt.Printf("%s: %d° (%s), sensación %d°\n", r.Place, r.Temp, r.Desc, r.Feels)
+	for _, d := range r.Days {
+		fmt.Printf("  %-4s %d° / %d°\n", d.Label, d.Max, d.Min)
+	}
+	return nil
 }

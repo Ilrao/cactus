@@ -2,7 +2,9 @@ import QtQuick
 import Quickshell.Services.Pipewire
 import qs.theme
 
-// Volumen de la salida: rueda para cambiarlo, clic para silenciar.
+// Volumen de la salida: clic para el panel de sonido, rueda para cambiarlo,
+// clic derecho para silenciar. Ícono y porcentaje, solo ícono o solo
+// porcentaje.
 BarModule {
     id: root
 
@@ -29,10 +31,12 @@ BarModule {
                 return "Sin audio";
             if (root.audio.muted)
                 return "Silencio";
-            return BarCatalog.option("volume", "percent") ? Math.round(root.audio.volume * 100) + "%" : "";
+            return (root.styleOverride || BarCatalog.moduleStyle("volume")) !== "icon" ? Math.round(root.audio.volume * 100) + "%" : "";
         }
-        tint: root.audio?.muted ? Theme.c.textDim : Theme.c.text
-        onClicked: if (root.audio)
+        withGlyph: (root.styleOverride || BarCatalog.moduleStyle("volume")) !== "text"
+        tint: root.audio?.muted ? root.fgDim : root.fg
+        onClicked: root.openPanel("volume")
+        onRightClicked: if (root.audio)
             root.audio.muted = !root.audio.muted
         onWheel: event => {
             if (!root.audio)

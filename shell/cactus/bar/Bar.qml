@@ -68,66 +68,16 @@ PanelWindow {
         }
     }
 
-    Item {
+    BarContent {
         id: content
 
         width: parent.width
         height: parent.height
+        barWindow: bar
+        screen: bar.modelData
         opacity: reveal.opacity
         transform: Translate {
             y: reveal.shift
-        }
-
-        // Estilo "barra entera": un fondo de lado a lado.
-        Rectangle {
-            visible: bar.solid
-            anchors.fill: parent
-            color: Theme.c.surface
-
-            Rectangle {
-                width: parent.width
-                height: Theme.pixel ? Theme.border : 1
-                y: bar.atBottom ? 0 : parent.height - height
-                color: Theme.pixel ? Theme.c.outline : Theme.c.surfaceHighest
-            }
-        }
-
-        BarZone {
-            id: leftZone
-            zone: "left"
-            barWindow: bar
-            screen: bar.modelData
-            flat: bar.solid
-            anchors.left: parent.left
-            anchors.leftMargin: 16
-            anchors.verticalCenter: parent.verticalCenter
-        }
-
-        // En el medio de la pantalla; si no entra ahí (muchos módulos a un
-        // lado), se corre para quedar entre las otras dos zonas.
-        BarZone {
-            zone: "center"
-            barWindow: bar
-            screen: bar.modelData
-            flat: bar.solid
-            anchors.verticalCenter: parent.verticalCenter
-            x: {
-                const ideal = (parent.width - width) / 2;
-                const min = leftZone.x + leftZone.width + 12;
-                const max = rightZone.x - 12 - width;
-                return Math.round(Math.max(min, Math.min(ideal, max)));
-            }
-        }
-
-        BarZone {
-            id: rightZone
-            zone: "right"
-            barWindow: bar
-            screen: bar.modelData
-            flat: bar.solid
-            anchors.right: parent.right
-            anchors.rightMargin: 16
-            anchors.verticalCenter: parent.verticalCenter
         }
     }
 }

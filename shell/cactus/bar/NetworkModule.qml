@@ -1,9 +1,9 @@
 import QtQuick
 import Quickshell.Networking
 import qs.theme
-import qs.panel
 
-// Red: cable o Wi-Fi (con la señal). Clic: Ajustes → Red.
+// Red: cable o Wi-Fi (con la señal); clic para ver las redes. Ícono y
+// nombre, solo ícono o solo texto.
 BarModule {
     id: root
 
@@ -31,9 +31,10 @@ BarModule {
                 return ["signal_wifi_0_bar", "network_wifi_1_bar", "network_wifi_2_bar", "network_wifi_3_bar", "signal_wifi_4_bar"][Math.max(1, Math.ceil(root.wifiNet.signalStrength * 4))];
             return root.wifi && !Networking.wifiEnabled ? "wifi_off" : "signal_wifi_off";
         }
-        label: BarCatalog.option("network", "name") ? root.name : ""
+        withGlyph: (root.styleOverride || BarCatalog.moduleStyle("network")) !== "text"
+        label: (root.styleOverride || BarCatalog.moduleStyle("network")) !== "icon" ? root.name : ""
         maxWidth: 140
-        tint: root.name === "Sin red" ? Theme.c.accent2 : Theme.c.text
-        onClicked: PanelState.show("network")
+        tint: root.name === "Sin red" ? Theme.c.accent2 : root.fg
+        onClicked: root.openPanel("network")
     }
 }

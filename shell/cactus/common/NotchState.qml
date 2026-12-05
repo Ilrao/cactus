@@ -16,6 +16,19 @@ Singleton {
     // La pantalla donde se abrió (null: la primera).
     property var screen: null
 
+    // Dónde quedó el centro del notch en cada pantalla (por nombre): si no
+    // entra en el medio, la barra lo corre, y los paneles tienen que salir
+    // del mismo lugar.
+    property var centers: ({})
+
+    function setCenter(screenName, x) {
+        if (root.centers[screenName] === x)
+            return;
+        const c = Object.assign({}, root.centers);
+        c[screenName] = x;
+        root.centers = c;
+    }
+
     function open(id, screen) {
         root.screen = screen ?? null;
         root.panel = id;

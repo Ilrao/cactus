@@ -50,6 +50,11 @@ QtObject {
             newPill: L.place(base, "volume", "left", -1, 0),
             fromOutside: L.place(base, "media", "center", 0, 0).center,
             lastOfGroup: L.place(base, "clock", "right", 1, 0),
+            zoneLeft: L.moveZone(base, "volume", -1),
+            zoneEdge: L.moveZone(base, "workspaces", -1).left,
+            stepBefore: L.step(base, "volume", -1).right,
+            stepOut: L.step(base, "battery", 1).right,
+            stepPill: L.step(base, "tuna", -1).right,
             untouched: JSON.stringify(base) === before
         };
         console.log("RESULT " + JSON.stringify(out));
@@ -78,8 +83,15 @@ QtObject {
 		"jump": `{"center":[["clock"],["network"]],"left":[["workspaces"]],"right":[["volume","battery"],["tuna"]]}`,
 		// En el extremo derecho de la barra no se mueve.
 		"edgeRight":     `[["network","volume","battery"],["tuna"]]`,
-		"canTuna":       `{"join":true,"left":true,"right":false,"split":false}`,
-		"canWorkspaces": `{"join":false,"left":false,"right":true,"split":false}`,
+		"canTuna":       `{"after":false,"before":true,"join":true,"left":true,"right":false,"split":false,"zoneLeft":true,"zoneRight":false}`,
+		"canWorkspaces": `{"after":false,"before":false,"join":false,"left":false,"right":true,"split":false,"zoneLeft":false,"zoneRight":true}`,
+		// A la zona de al lado, en una píldora propia al final.
+		"zoneLeft": `{"center":[["clock"],["volume"]],"left":[["workspaces"]],"right":[["network","battery"],["tuna"]]}`,
+		"zoneEdge": `[["workspaces"]]`,
+		// Antes y después: dentro de la píldora, sale de ella o salta la vecina.
+		"stepBefore": `[["volume","network","battery"],["tuna"]]`,
+		"stepOut":    `[["network","volume"],["battery"],["tuna"]]`,
+		"stepPill":   `[["tuna"],["network","volume","battery"]]`,
 		"join":          `[["network","volume","battery","tuna"]]`,
 		"split":         `[["network","battery"],["volume"],["tuna"]]`,
 		"add":           `[["workspaces"],["media"]]`,

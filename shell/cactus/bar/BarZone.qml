@@ -8,8 +8,10 @@ Row {
     property var barWindow
     property var screen
     property bool flat: false
+    // El NotchBar si la zona va dentro del notch.
+    property var host: null
 
-    spacing: 12
+    spacing: root.host ? 14 : 8
 
     Repeater {
         model: BarCatalog.layout[root.zone] ?? []
@@ -21,6 +23,7 @@ Row {
             barWindow: root.barWindow
             screen: root.screen
             flat: root.flat
+            host: root.host
         }
     }
 }

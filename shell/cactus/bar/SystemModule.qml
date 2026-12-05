@@ -1,80 +1,88 @@
 import QtQuick
-import Quickshell.Io
 import qs.theme
 import qs.common
 
-// Uso del procesador y de la memoria, cada 2 segundos (de /proc).
+// Procesador, memoria y temperatura (SystemStats); clic para el detalle.
+// Texto: etiqueta y valor; Mínimo: solo los valores; Barras: medidores.
 BarModule {
     id: root
 
-    readonly property bool cpu: BarCatalog.option("system", "cpu")
-    readonly property bool ram: BarCatalog.option("system", "ram")
-    property real cpuUsage: 0
-    property real ramUsage: 0
-    // Para calcular el uso del procesador entre una lectura y otra.
-    property var last: null
+    readonly property string style: root.styleOverride || BarCatalog.moduleStyle("system")
+    readonly property var items: {
+        const out = [];
+        if (BarCatalog.option("system", "cpu"))
+            out.push(["CPU", SystemStats.cpu, Math.round(SystemStats.cpu * 100) + "%", SystemStats.cpu > 0.85]);
+        if (BarCatalog.option("system", "ram"))
+            out.push(["RAM", SystemStats.ram, Math.round(SystemStats.ram * 100) + "%", SystemStats.ram > 0.9]);
+        if (BarCatalog.option("system", "temp") && SystemStats.temp >= 0)
+            out.push(["TEMP", SystemStats.temp / 100, Math.round(SystemStats.temp) + "°", SystemStats.temp > 85]);
+        return out;
+    }
 
-    shown: root.cpu || root.ram
+    shown: BarCatalog.option("system", "cpu") || BarCatalog.option("system", "ram") || BarCatalog.option("system", "temp")
     implicitWidth: row.implicitWidth
-    implicitHeight: row.implicitHeight
+    implicitHeight: 24
 
-    function parse(text) {
-        const lines = text.split("\n");
-        const stat = lines.find(l => l.startsWith("cpu "));
-        if (stat) {
-            const n = stat.trim().split(/\s+/).slice(1).map(Number);
-            const idle = n[3] + (n[4] || 0);
-            const total = n.reduce((a, b) => a + b, 0);
-            // La primera vez, el promedio desde que prendió la compu; después,
-            // lo de los últimos 2 segundos.
-            if (!root.last)
-                root.cpuUsage = total > 0 ? 1 - idle / total : 0;
-            else if (total > root.last.total)
-                root.cpuUsage = 1 - (idle - root.last.idle) / (total - root.last.total);
-            root.last = {
-                idle: idle,
-                total: total
-            };
-        }
-        const mem = k => Number((lines.find(l => l.startsWith(k + ":")) ?? "").replace(/[^0-9]/g, ""));
-        const total = mem("MemTotal");
-        if (total > 0)
-            root.ramUsage = 1 - mem("MemAvailable") / total;
-    }
-
-    Process {
-        id: reader
-        command: ["sh", "-c", "head -n 1 /proc/stat; grep -E '^Mem(Total|Available):' /proc/meminfo"]
-        stdout: StdioCollector {
-            onStreamFinished: root.parse(text)
-        }
-    }
-
-    Timer {
-        interval: 2000
-        running: root.shown
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: reader.running = true
-    }
+    Component.onCompleted: SystemStats.watch()
+    Component.onDestruction: SystemStats.unwatch()
 
     Row {
         id: row
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 12
+        spacing: 10
 
-        BarReading {
-            visible: root.cpu
-            icon: "memory"
-            label: Math.round(root.cpuUsage * 100) + "%"
-            tint: root.cpuUsage > 0.85 ? Theme.c.accent2 : Theme.c.text
-        }
+        Repeater {
+            model: root.items
 
-        BarReading {
-            visible: root.ram
-            icon: "memory_alt"
-            label: Math.round(root.ramUsage * 100) + "%"
-            tint: root.ramUsage > 0.9 ? Theme.c.accent2 : Theme.c.text
+            delegate: Row {
+                required property var modelData
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 4
+
+                Text {
+                    visible: root.style !== "minimal"
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: parent.modelData[0]
+                    color: root.fgDim
+                    font.family: Theme.fontBody
+                    font.pixelSize: Theme.pixel ? 14 : 9
+                    font.weight: Font.Bold
+                }
+
+                // Barras: un medidor chiquito.
+                Rectangle {
+                    visible: root.style === "bars"
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 26
+                    height: 6
+                    radius: Theme.radius(3)
+                    color: root.inNotch ? Theme.notchTrack : Theme.c.surfaceHighest
+
+                    Rectangle {
+                        width: parent.width * Math.max(0, Math.min(1, parent.parent.modelData[1]))
+                        height: parent.height
+                        radius: parent.radius
+                        color: parent.parent.modelData[3] ? Theme.c.accent2 : Theme.c.accent
+                    }
+                }
+
+                Text {
+                    visible: root.style !== "bars"
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: parent.modelData[2]
+                    color: parent.modelData[3] ? Theme.c.accent2 : root.fg
+                    font.family: Theme.fontBody
+                    font.pixelSize: root.fontSize
+                    font.weight: Font.DemiBold
+                }
+            }
         }
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        anchors.margins: -6
+        cursorShape: Qt.PointingHandCursor
+        onClicked: root.openPanel("system")
     }
 }

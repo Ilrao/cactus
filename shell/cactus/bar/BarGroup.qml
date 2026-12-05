@@ -2,10 +2,10 @@ import QtQuick
 import qs.theme
 import qs.common
 
-// Un grupo de módulos de la barra: una píldora con los módulos adentro. Un
-// botón "bare" solo en su grupo (Tuna) va sin píldora. Si ningún módulo del
-// grupo se ve (la batería en una compu de escritorio, la bandeja vacía), el
-// grupo tampoco.
+// Un grupo de módulos de la barra: una píldora con los módulos adentro.
+// Dentro del notch, o si son todos botones redondos (energía, cambiar
+// diseño), va sin fondo. Si ningún módulo del grupo se ve (la batería en
+// una compu de escritorio, la bandeja vacía), el grupo tampoco.
 Item {
     id: root
 
@@ -13,50 +13,41 @@ Item {
     property var barWindow
     property var screen
     property bool flat: false
+    property var host: null
 
-    readonly property bool bare: root.ids.length === 1 && (BarCatalog.module(root.ids[0])?.bare ?? false)
-    // Un módulo con fondo propio, solo en su píldora: la llena dejando un
-    // borde finito (más el borde de 4 px en Pixel Art).
-    readonly property bool fills: root.ids.length === 1 && slots.count > 0 && (slots.itemAt(0)?.item?.fillsPill ?? false)
+    readonly property bool buttons: root.ids.length > 0 && root.ids.every(id => BarCatalog.module(id)?.button ?? false)
+    readonly property bool bare: root.buttons || root.host !== null
 
-    visible: root.bare ? (single.item?.shown ?? false) : pill.contentWidth > 0
-    implicitWidth: root.bare ? single.implicitWidth : pill.implicitWidth
-    implicitHeight: root.bare ? single.implicitHeight : pill.implicitHeight
+    visible: pill.contentWidth > 0
+    implicitWidth: pill.implicitWidth
+    implicitHeight: pill.implicitHeight
 
     // Crea el módulo con lo que necesita saber.
-    function load(loader, id, bare) {
+    function load(loader, id) {
         const m = BarCatalog.module(id);
         if (!m)
             return;
         const props = {
             moduleId: id,
             barWindow: root.barWindow,
-            screen: root.screen
+            screen: root.screen,
+            host: root.host
         };
-        if (m.file === "ButtonModule.qml")
-            props.bare = bare;
+        if (m.button)
+            props.round = root.buttons;
         loader.setSource(Qt.resolvedUrl(m.file), props);
-    }
-
-    Loader {
-        id: single
-        active: root.bare
-        anchors.verticalCenter: parent.verticalCenter
-        Component.onCompleted: if (root.bare)
-            root.load(single, root.ids[0], true)
     }
 
     Pill {
         id: pill
-        visible: !root.bare
-        flat: root.flat
+        flat: root.flat || root.bare
         fixedHeight: BarCatalog.pillHeight
-        padding: root.fills ? Theme.border + 4 : 16
+        padding: root.bare ? 0 : 12
+        spacing: root.buttons ? 6 : 10
         anchors.verticalCenter: parent.verticalCenter
 
         Repeater {
-            id: slots
-            model: root.bare ? [] : root.ids
+            model: root.ids
 
             delegate: Loader {
                 id: slot
@@ -65,7 +56,7 @@ Item {
 
                 anchors.verticalCenter: parent ? parent.verticalCenter : undefined
                 visible: status === Loader.Ready && (item?.shown ?? false)
-                Component.onCompleted: root.load(slot, slot.modelData, false)
+                Component.onCompleted: root.load(slot, slot.modelData)
             }
         }
     }

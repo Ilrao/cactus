@@ -3,12 +3,13 @@ import Quickshell
 import Quickshell.WindowManager
 import qs.theme
 
-// Escritorios de Niri (protocolo ext-workspace). El activo es una píldora
-// ancha; clic para ir a uno. Con "Mostrar números", cada uno con el suyo.
+// Escritorios de Niri (protocolo ext-workspace); clic para ir a uno.
+// Píldoras: el activo se estira; Números: cada uno con el suyo; Puntos:
+// todos iguales, el activo en color.
 BarModule {
     id: root
 
-    readonly property bool numbers: BarCatalog.option("workspaces", "numbers")
+    readonly property string style: root.styleOverride || BarCatalog.moduleStyle("workspaces")
     readonly property var sets: {
         const projection = WindowManager.screenProjection(root.screen);
         if (!projection)
@@ -22,7 +23,7 @@ BarModule {
     Row {
         id: row
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 8
+        spacing: root.style === "numbers" ? 4 : 6
 
         Repeater {
             model: root.sets
@@ -30,12 +31,13 @@ BarModule {
             delegate: Rectangle {
                 required property var modelData
                 required property int index
+                readonly property bool active: modelData.active
 
                 anchors.verticalCenter: parent.verticalCenter
-                width: root.numbers ? (modelData.active && !Theme.pixel ? 40 : 24) : (modelData.active && !Theme.pixel ? 44 : 16)
-                height: root.numbers ? 24 : 16
+                width: root.style === "numbers" ? (active ? 26 : 20) : (root.style === "pills" && active && !Theme.pixel ? 24 : 9)
+                height: root.style === "numbers" ? 20 : 9
                 radius: Theme.radius(height / 2)
-                color: modelData.active ? Theme.c.accent : (modelData.urgent ? Theme.c.accent2 : Theme.c.surfaceHighest)
+                color: active ? Theme.c.accent : (modelData.urgent ? Theme.c.accent2 : (root.style === "numbers" ? "transparent" : Theme.mix(root.fgDim, root.inNotch ? Theme.notch : Theme.c.surface, 0.35)))
 
                 Behavior on width {
                     NumberAnimation {
@@ -45,18 +47,18 @@ BarModule {
                 }
 
                 Text {
-                    visible: root.numbers
+                    visible: root.style === "numbers"
                     anchors.centerIn: parent
                     text: String(parent.index + 1)
-                    color: parent.modelData.active ? Theme.c.onAccent : Theme.c.textDim
-                    font.family: Theme.fontDisplay
-                    font.pixelSize: Theme.pixel ? 10 : 13
+                    color: parent.active ? Theme.c.onAccent : root.fgDim
+                    font.family: Theme.fontBody
+                    font.pixelSize: Theme.pixel ? 17 : 12
                     font.weight: Font.DemiBold
                 }
 
                 MouseArea {
                     anchors.fill: parent
-                    anchors.margins: -6
+                    anchors.margins: -4
                     cursorShape: Qt.PointingHandCursor
                     onClicked: if (parent.modelData.canActivate)
                         parent.modelData.activate()

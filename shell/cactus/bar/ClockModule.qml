@@ -2,15 +2,18 @@ import QtQuick
 import Quickshell
 import qs.theme
 
-// La hora y, si se eligió, la fecha y los segundos.
+// La hora y la fecha; clic para el calendario. Clásico: fecha corta y
+// hora; Compacto: hora arriba y fecha numérica abajo; Solo hora. En el
+// notch, al pasar el mouse muestra la fecha completa.
 BarModule {
     id: root
 
+    readonly property string style: root.styleOverride || BarCatalog.moduleStyle("clock")
     readonly property bool seconds: BarCatalog.option("clock", "seconds")
-    readonly property bool date: BarCatalog.option("clock", "date")
+    readonly property string time: Qt.formatDateTime(clock.date, root.seconds ? "HH:mm:ss" : "HH:mm")
 
-    implicitWidth: row.implicitWidth
-    implicitHeight: row.implicitHeight
+    implicitWidth: root.style === "stacked" ? stacked.implicitWidth : row.implicitWidth
+    implicitHeight: 24
 
     SystemClock {
         id: clock
@@ -19,25 +22,57 @@ BarModule {
 
     Row {
         id: row
+        visible: root.style !== "stacked"
         anchors.verticalCenter: parent.verticalCenter
         spacing: 10
 
         Text {
+            visible: root.style === "classic" || root.expanded
             anchors.verticalCenter: parent.verticalCenter
-            text: Qt.formatDateTime(clock.date, root.seconds ? "HH:mm:ss" : "HH:mm")
-            color: Theme.c.text
-            font.family: Theme.fontDisplay
-            font.pixelSize: Theme.pixel ? 14 : 20
-            font.weight: Font.DemiBold
+            text: root.expanded ? clock.date.toLocaleDateString(Qt.locale(), "dddd d 'de' MMMM") : clock.date.toLocaleDateString(Qt.locale(), "ddd d MMM")
+            color: root.fgDim
+            font.family: Theme.fontBody
+            font.pixelSize: root.fontSize
         }
 
         Text {
-            visible: root.date
             anchors.verticalCenter: parent.verticalCenter
-            text: clock.date.toLocaleDateString(Qt.locale(), "ddd d MMM")
-            color: Theme.c.textDim
-            font.family: Theme.fontBody
-            font.pixelSize: Theme.fontSize
+            text: root.time
+            color: root.fg
+            font.family: Theme.fontDisplay
+            font.pixelSize: Theme.pixel ? 13 : 16
+            font.weight: Font.Bold
         }
+    }
+
+    Column {
+        id: stacked
+        visible: root.style === "stacked"
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: -2
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: root.time
+            color: root.fg
+            font.family: Theme.fontDisplay
+            font.pixelSize: Theme.pixel ? 11 : 14
+            font.weight: Font.Bold
+        }
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Qt.formatDate(clock.date, "dd/MM")
+            color: root.fgDim
+            font.family: Theme.fontBody
+            font.pixelSize: Theme.pixel ? 15 : 10
+        }
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        anchors.margins: -6
+        cursorShape: Qt.PointingHandCursor
+        onClicked: root.openPanel("calendar")
     }
 }

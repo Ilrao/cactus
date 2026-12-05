@@ -26,7 +26,7 @@ BarModule {
             return bars[Math.max(0, Math.min(6, Math.floor(root.level * 7)))];
         }
         label: BarCatalog.option("battery", "percent") ? Math.round(root.level * 100) + "%" : ""
-        tint: root.level < 0.15 && !root.charging ? Theme.c.accent2 : Theme.c.text
+        tint: root.level < 0.15 && !root.charging ? Theme.c.accent2 : root.fg
         onClicked: PanelState.show("power")
     }
 }

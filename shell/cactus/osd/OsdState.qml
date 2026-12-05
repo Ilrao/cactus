@@ -91,8 +91,10 @@ Singleton {
         }
     }
 
-    // Distribución del teclado (Niri avisa cuando cambia).
+    // Distribución del teclado (Niri avisa cuando cambia). También la usa el
+    // módulo Teclado de la barra.
     property var layouts: []
+    property int layoutIndex: 0
 
     Process {
         id: niri
@@ -106,10 +108,14 @@ Singleton {
                 } catch (err) {
                     return;
                 }
-                if (e.KeyboardLayoutsChanged)
+                if (e.KeyboardLayoutsChanged) {
                     root.layouts = e.KeyboardLayoutsChanged.keyboard_layouts?.names ?? [];
-                else if (e.KeyboardLayoutSwitched && root.layouts.length > 1)
-                    root.show("layout", 0, "Teclado: " + (root.layouts[e.KeyboardLayoutSwitched.idx] ?? ""));
+                    root.layoutIndex = e.KeyboardLayoutsChanged.keyboard_layouts?.current_idx ?? 0;
+                } else if (e.KeyboardLayoutSwitched) {
+                    root.layoutIndex = e.KeyboardLayoutSwitched.idx ?? 0;
+                    if (root.layouts.length > 1)
+                        root.show("layout", 0, "Teclado: " + (root.layouts[root.layoutIndex] ?? ""));
+                }
             }
         }
         // Si Niri se reinicia (o no está), se vuelve a probar en un rato.

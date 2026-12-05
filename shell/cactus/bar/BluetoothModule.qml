@@ -1,10 +1,9 @@
 import QtQuick
 import Quickshell.Bluetooth
 import qs.theme
-import qs.panel
 
-// Bluetooth: apagado, prendido o lo que está conectado. Clic: Ajustes →
-// Bluetooth. Sin placa de Bluetooth no se muestra.
+// Bluetooth: apagado, prendido o lo que está conectado; clic para los
+// dispositivos. Sin placa de Bluetooth no se muestra.
 BarModule {
     id: root
 
@@ -26,7 +25,7 @@ BarModule {
             return root.connected.length > 1 ? name + " +" + (root.connected.length - 1) : name;
         }
         maxWidth: 140
-        tint: root.adapter?.enabled ? Theme.c.text : Theme.c.textDim
-        onClicked: PanelState.show("bluetooth")
+        tint: root.adapter?.enabled ? root.fg : root.fgDim
+        onClicked: root.openPanel("bluetooth")
     }
 }

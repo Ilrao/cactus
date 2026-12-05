@@ -2,7 +2,8 @@ import QtQuick
 import Quickshell.Services.Pipewire
 import qs.theme
 
-// Micrófono: clic para silenciarlo, rueda para el volumen.
+// Micrófono: clic para silenciarlo, rueda para el volumen, clic derecho
+// para el panel de sonido.
 BarModule {
     id: root
 
@@ -21,7 +22,8 @@ BarModule {
         id: reading
         icon: root.audio?.muted ? "mic_off" : "mic"
         label: root.audio && !root.audio.muted && BarCatalog.option("microphone", "percent") ? Math.round(root.audio.volume * 100) + "%" : ""
-        tint: root.audio?.muted ? Theme.c.accent2 : Theme.c.text
+        tint: root.audio?.muted ? Theme.c.accent2 : root.fg
+        onRightClicked: root.openPanel("volume")
         onClicked: if (root.audio)
             root.audio.muted = !root.audio.muted
         onWheel: event => {
