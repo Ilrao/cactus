@@ -85,6 +85,8 @@ panel-search||PanelState.show("display"); root.later = () => { panel.startSearch
 dock-large||Config.dockSize = "large";
 panel-bar||PanelState.show("bar");
 power||PowerState.show(); PowerState.selected = 1;
+polkit||Quickshell.previewPolkit = "ask";
+polkit-error||Quickshell.previewPolkit = "wrong";
 power-confirm||PowerState.show(); PowerState.choose(4);
 panel-barmodules||PanelState.show("barmodules"); root.later = () => { const p = root.findPage(); p.selected = "network"; };
 panel-barmodules-drag||PanelState.show("barmodules"); root.later = () => { const p = root.findPage(); p.prepareDrag("media", p.contentItem, 760, 300); p.dragId = "media"; p.target = { zone: "right", group: 1, index: 1 }; };

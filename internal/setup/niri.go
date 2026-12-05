@@ -90,8 +90,6 @@ hotkey-overlay {
 
 screenshot-path "~/Pictures/Screenshots/%Y-%m-%d %H-%M-%S.png"
 
-// Agente de polkit: muestra el diálogo de contraseña cuando cactus usa pkexec.
-spawn-at-startup "/usr/lib/polkit-kde-authentication-agent-1"
 
 // cactushell: barra y dock.
 spawn-at-startup "qs" "-c" "cactus"

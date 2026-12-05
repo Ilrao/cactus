@@ -11,6 +11,7 @@ import qs.notifications
 import qs.lock
 import qs.panel
 import qs.power
+import qs.polkit
 
 Rectangle {
     id: root
@@ -80,6 +81,10 @@ Rectangle {
     }
 
     PowerMenu {
+        anchors.fill: parent
+    }
+
+    AuthDialog {
         anchors.fill: parent
     }
 

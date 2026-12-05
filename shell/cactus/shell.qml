@@ -9,6 +9,7 @@ import qs.lock
 import qs.notifications
 import qs.panel
 import qs.power
+import qs.polkit
 
 ShellRoot {
     Variants {
@@ -30,6 +31,8 @@ ShellRoot {
     Center {}
     Panel {}
     PowerMenu {}
+    // Pide la contraseña cuando algo necesita root (agente de polkit).
+    AuthDialog {}
 
     // Los singletons se crean al usarlos por primera vez: esta referencia
     // carga el bloqueo al iniciar, para que responda al IPC y a la inactividad.

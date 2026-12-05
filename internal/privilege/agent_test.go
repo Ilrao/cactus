@@ -31,6 +31,8 @@ while :; do sleep 0.05; done
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", dir+":"+os.Getenv("PATH"))
+	defer func(f func() bool) { shellAgent = f }(shellAgent)
+	shellAgent = func() bool { return false }
 
 	stop := ttyAgent()
 	b, _ := os.ReadFile(log)
@@ -53,4 +55,19 @@ while :; do sleep 0.05; done
 func TestTTYAgentMissing(t *testing.T) {
 	t.Setenv("PATH", t.TempDir())
 	ttyAgent()()
+}
+
+// Con cactushell como agente de polkit, no se arranca pkttyagent: la
+// contraseña se pide en la ventana de la shell.
+func TestTTYAgentSkippedWithShellAgent(t *testing.T) {
+	dir := t.TempDir()
+	log := filepath.Join(dir, "log")
+	os.WriteFile(filepath.Join(dir, "pkttyagent"), []byte("#!/bin/sh\necho ran > \""+log+"\"\n"), 0o755)
+	t.Setenv("PATH", dir+":"+os.Getenv("PATH"))
+	defer func(f func() bool) { shellAgent = f }(shellAgent)
+	shellAgent = func() bool { return true }
+	ttyAgent()()
+	if _, err := os.Stat(log); err == nil {
+		t.Fatal("con la shell como agente no tiene que arrancar pkttyagent")
+	}
 }
