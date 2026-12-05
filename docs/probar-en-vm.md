@@ -97,13 +97,13 @@ En una VM no se puede probar: el brillo (no hay pantalla con luz de fondo), la b
 Lo que más me sirve para arreglarlo:
 
 - **La instalación limpia:** `/var/log/archinstall/install.log` (en el ISO, antes de apagar).
-- **cactushell:** los errores aparecen corriéndola a mano en una terminal:
+- **cactushell:** lo que imprime queda en `~/.local/state/cactus/shell.log` (la corre `cactus shell`, que además la reabre si se cae):
 
   ```bash
-  qs kill -c cactus; qs -c cactus
+  tail -n 40 ~/.local/state/cactus/shell.log
   ```
 
-  O los registros de la última vez: `qs log -c cactus`.
+  Si no se ve la barra, ese archivo dice por qué.
 - **Niri:** `journalctl --user -b -u niri`.
 - **Tuna:** `~/.local/state/cactus/tuna.log`.
 - **cactus:** lo que imprime en la terminal (`cactus setup` muestra cada paso con ✓ o ✗).

@@ -143,7 +143,7 @@ func TestQMLSyntax(t *testing.T) {
 
 func TestNiriStartsCactushell(t *testing.T) {
 	cfg := niriFor(t, plan.Defaults())
-	if !strings.Contains(cfg, `spawn-at-startup "qs" "-c" "cactus"`) {
-		t.Fatal("Niri tiene que arrancar cactushell")
+	if !strings.Contains(cfg, `spawn-at-startup "/usr/bin/cactus" "shell"`) {
+		t.Fatal("Niri tiene que arrancar cactushell (con cactus shell, que guarda el registro)")
 	}
 }

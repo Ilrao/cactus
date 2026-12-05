@@ -39,6 +39,7 @@ Uso:
                               con --fresh se puede ver ese modo en cualquier lado junto a --dry-run
   cactus setup                Vuelve a aplicar la configuración (shell, Wayland, tema)
   cactus finish --user <u>    Termina la instalación limpia dentro del sistema nuevo (root)
+  cactus shell                Corre cactushell y guarda su registro (lo usa Niri)
   cactus theme [list]         Estilos y paletas, y el tema actual
   cactus theme set [--style s] [--palette p]  Cambia el tema y lo aplica (shell, Niri,
                               terminal, apps GTK y luces; --terminal/--apps/--rgb on|off)
@@ -93,6 +94,8 @@ func main() {
 		err = runSetup(context.Background(), os.Args[2:])
 	case "finish":
 		err = finishCmd(context.Background(), os.Args[2:])
+	case "shell":
+		err = shellCmd(context.Background(), os.Args[2:])
 	case "greeter":
 		err = greeterCmd(context.Background(), os.Args[2:])
 	case "power-menu":
@@ -444,6 +447,11 @@ func runSetup(ctx context.Context, args []string) error {
 		return err
 	}
 	printFailuresTo(log, reports)
+	// Si cactushell no llegó a arrancar (por ejemplo, porque faltaba algo
+	// que este setup acaba de dejar), se abre ahora.
+	if err := shellCmd(ctx, []string{"--restart-if-down"}); err != nil {
+		fmt.Fprintln(log, "No se pudo abrir cactushell:", err)
+	}
 	return os.Remove(setupPendingPath(home))
 }
 

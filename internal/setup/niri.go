@@ -91,8 +91,9 @@ hotkey-overlay {
 screenshot-path "~/Pictures/Screenshots/%Y-%m-%d %H-%M-%S.png"
 
 
-// cactushell: barra y dock.
-spawn-at-startup "qs" "-c" "cactus"
+// cactushell: barra, dock y lo demás. cactus shell la corre, guarda su
+// registro en ~/.local/state/cactus/shell.log y la reabre si se cae.
+spawn-at-startup "{{.CactusBin}}" "shell"
 
 // Si la instalación limpia terminó antes de reiniciar (cactus finish),
 // completa lo que necesita la sesión abierta. Si no, no hace nada.

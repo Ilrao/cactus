@@ -5,7 +5,6 @@ import qs.config
 import qs.common
 import qs.launcher
 import qs.panel
-import qs.power
 
 // Botones de la barra: Tuna, launcher, Ajustes y menú de energía. Solo en
 // su píldora, Tuna es un botón redondo de color de acento; los demás, un
@@ -33,7 +32,8 @@ BarModule {
             PanelState.show("");
             break;
         case "power":
-            PowerState.show();
+            // Por IPC: así la barra no depende del módulo del menú.
+            Quickshell.execDetached(["qs", "-c", "cactus", "ipc", "call", "power", "show"]);
             break;
         }
     }
