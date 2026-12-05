@@ -258,6 +258,10 @@ func installFresh(ctx context.Context, dryRun, verbose bool) error {
 		if err := system.KernelModules("/usr/lib/modules", strings.TrimSpace(string(release)), modprobe); err != nil {
 			return err
 		}
+		// Antes del instalador, para no enterarse después de completarlo.
+		if err := fresh.EnsureArchinstall(ctx, os.Stdout); err != nil {
+			return err
+		}
 	}
 	disks, err := system.Disks(system.BootDevice())
 	if err != nil && !dryRun {

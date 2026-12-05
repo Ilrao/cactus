@@ -173,10 +173,29 @@ func Args(cfgPath, credsPath string) []string {
 	return []string{"--config", cfgPath, "--creds", credsPath, "--silent", "--skip-wkd"}
 }
 
+// EnsureArchinstall instala archinstall con pacman si no está (algunos ISO,
+// como cachyos-min-install, no lo traen; está en los repos de Arch, que el
+// ISO de CachyOS también usa). Corre como root, en el ISO.
+func EnsureArchinstall(ctx context.Context, out io.Writer) error {
+	if _, err := exec.LookPath("archinstall"); err == nil {
+		return nil
+	}
+	fmt.Fprintln(out, "No está archinstall: lo instalo…")
+	cmd := exec.CommandContext(ctx, "pacman", "-Sy", "--needed", "--noconfirm", "archinstall")
+	cmd.Stdout, cmd.Stderr = out, out
+	if err := cmd.Run(); err != nil {
+		return fmt.Errorf("no se pudo instalar archinstall (¿hay conexión a internet?): %w", err)
+	}
+	if _, err := exec.LookPath("archinstall"); err != nil {
+		return fmt.Errorf("se instaló archinstall pero no aparece en el PATH: %w", err)
+	}
+	return nil
+}
+
 // Run ejecuta archinstall en modo silencioso, con lo que imprime en out.
 func Run(ctx context.Context, cfgPath, credsPath string, out io.Writer) error {
-	if _, err := exec.LookPath("archinstall"); err != nil {
-		return fmt.Errorf("no se encontró archinstall: usá el ISO de Arch Linux o de CachyOS")
+	if err := EnsureArchinstall(ctx, out); err != nil {
+		return err
 	}
 	cmd := exec.CommandContext(ctx, "archinstall", Args(cfgPath, credsPath)...)
 	cmd.Stdout, cmd.Stderr = out, out

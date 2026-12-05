@@ -64,6 +64,11 @@ need=()
 for bin in git go; do
   command -v "$bin" >/dev/null || need+=("$bin")
 done
+# En el ISO, archinstall es el que particiona e instala. Algunos ISO (como
+# cachyos-min-install) no lo traen: se instala de los repos de Arch.
+if $live_iso && ! command -v archinstall >/dev/null; then
+  need+=(archinstall)
+fi
 
 if $live_iso; then
   # El ISO guarda los cambios en memoria con poco lugar (256 MB): se agranda
