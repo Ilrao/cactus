@@ -60,7 +60,10 @@ func TestShellConfigBash(t *testing.T) {
 		t.Fatal("~/.bashrc tiene que cargar el bashrc de cactus")
 	}
 	rc := read(t, filepath.Join(e.ConfigDir, "cactus", "shell", "bashrc"))
-	for _, want := range []string{"/usr/share/blesh/ble.sh --noattach", "ble-attach", "oh-my-bash.sh", "bash_completion", "__cactus_prompt", `OSH_THEME=""`} {
+	if strings.Contains(rc, "ble.sh") || strings.Contains(rc, "BLE_") || strings.Contains(rc, "blesh") {
+		t.Error("ble.sh ya no se usa")
+	}
+	for _, want := range []string{"oh-my-bash.sh", "bash_completion", "__cactus_prompt", `OSH_THEME=""`} {
 		if !strings.Contains(rc, want) {
 			t.Errorf("falta %q en el bashrc de cactus", want)
 		}

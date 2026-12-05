@@ -122,7 +122,7 @@ var Categories = []Category{
 			// setup.OhMyFishURL.
 			{ID: "zsh", Label: "zsh", Desc: "Con oh-my-zsh, sugerencias mientras escribís y colores", Packages: append(repo("zsh", "zsh-autosuggestions", "zsh-syntax-highlighting", "zsh-completions"), aur("oh-my-zsh-git")...)},
 			{ID: "fish", Label: "fish", Desc: "Con oh-my-fish; autocompletado y colores de fábrica", Packages: repo("fish")},
-			{ID: "bash", Label: "bash", Desc: "Con oh-my-bash, ble.sh (sugerencias) y bash-completion", Packages: append(repo("bash-completion"), aur("oh-my-bash-git", "blesh")...)},
+			{ID: "bash", Label: "bash", Desc: "Con oh-my-bash y bash-completion", Packages: append(repo("bash-completion"), aur("oh-my-bash-git")...)},
 		},
 		Defaults: []string{"zsh"},
 	},

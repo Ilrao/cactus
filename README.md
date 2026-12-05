@@ -33,7 +33,7 @@ La rama va dos veces: en la URL (el script que se baja) y en `CACTUS_REF` (el c�
 
 - **zsh** (la que viene por defecto): [oh-my-zsh](https://ohmyz.sh) (paquete `oh-my-zsh-git`), sugerencias mientras escribís (zsh-autosuggestions; flecha derecha para aceptarlas), colores en lo que escribís (zsh-syntax-highlighting), más completados (zsh-completions) y Tab con menú.
 - **fish:** [oh-my-fish](https://github.com/oh-my-fish/oh-my-fish), en `~/.local/share/omf` como lo deja su instalador; el autocompletado y las sugerencias ya vienen con fish.
-- **bash:** [oh-my-bash](https://ohmybash.github.io) (paquete `oh-my-bash-git`), [ble.sh](https://github.com/akinomyoga/ble.sh) (sugerencias y colores como en fish) y bash-completion.
+- **bash:** [oh-my-bash](https://ohmybash.github.io) (paquete `oh-my-bash-git`) y bash-completion (Tab completa comandos, opciones y archivos, sin distinguir mayúsculas).
 
 El prompt es como el tema "ys" de oh-my-zsh, pero en una sola línea: `# ana at cactus in ~/Proyectos/web on git:main o [17:26:39] $`. Una "o" verde quiere decir que no hay cambios sin guardar en git; una "x" roja, que sí; `C:1` en rojo, que el último comando falló. Los colores son los de la paleta del tema. Tu `~/.zshrc` o `~/.bashrc` queda como estaba, con una línea más al final que carga lo de cactus (`~/.config/cactus/shell`); si ponés otro `ZSH_THEME` o tus `plugins` antes de esa línea, se respetan. En fish, `omf theme <nombre>` cambia el tema.
 

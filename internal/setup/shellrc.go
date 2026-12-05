@@ -88,10 +88,6 @@ const bashrcContent = `# Generado por cactus (cactus setup lo rehace): oh-my-bas
 
 [[ $- == *i* ]] || return
 
-# ble.sh: sugerencias mientras escribís (como fish; flecha derecha para
-# aceptarlas) y colores en lo que escribís.
-[[ ! ${BLE_VERSION-} && -r /usr/share/blesh/ble.sh ]] && source /usr/share/blesh/ble.sh --noattach
-
 # oh-my-bash (paquete oh-my-bash-git; lo actualiza pacman), sin tema: el
 # prompt es el de cactus.
 if [[ ! ${OSH-} && -r /usr/share/oh-my-bash/oh-my-bash.sh ]]; then
@@ -122,15 +118,14 @@ __cactus_prompt() {
     [[ -n $(git status --porcelain --ignore-submodules 2>/dev/null | head -n 1) ]] && mark='\[\e[31m\]x'
     git=' \[\e[37m\]on \[\e[34m\]git:\[\e[36m\]${__cactus_branch} '"$mark"'\[\e[0m\]'
   fi
-  # Con ble.sh, el código de salida lo avisa él ("[ble: exit 1]").
-  (( code != 0 )) && [[ ! ${BLE_VERSION-} ]] && exit="\[\e[31m\]C:$code\[\e[0m\] "
+  (( code != 0 )) && exit="\[\e[31m\]C:$code\[\e[0m\] "
   PS1="\[\e[1;34m\]#\[\e[0m\] \[\e[36m\]\u \[\e[37m\]at \[\e[32m\]\h \[\e[37m\]in \[\e[1;33m\]\w\[\e[0m\]$git \[\e[37m\][\t] $exit\[\e[1;31m\]\$ \[\e[0m\]"
 }
-[[ $PROMPT_COMMAND == *__cactus_prompt* ]] || PROMPT_COMMAND="__cactus_prompt${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
-
 # Con if (y no con &&): así este archivo termina sin error y el primer
 # prompt no muestra C:1.
-if [[ ${BLE_VERSION-} ]]; then ble-attach; fi
+if [[ $PROMPT_COMMAND != *__cactus_prompt* ]]; then
+  PROMPT_COMMAND="__cactus_prompt${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
+fi
 `
 
 const fishPrompt = `# Tema de cactus para oh-my-fish: como "ys" de oh-my-zsh, en una sola línea.
@@ -233,7 +228,7 @@ func bashConfig(e Env, dir string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	return done(a || b, "bash con oh-my-bash, ble.sh, completados y el prompt de cactus (en terminales nuevas)", "bash ya estaba configurada"), nil
+	return done(a || b, "bash con oh-my-bash, completados y el prompt de cactus (en terminales nuevas)", "bash ya estaba configurada"), nil
 }
 
 func fishConfig(ctx context.Context, e Env) ([]string, error) {
