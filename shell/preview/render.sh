@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Vista previa de cactushell sin Quickshell ni Wayland.
 #
-# Renderiza los QML reales de la barra y el dock con Qt 6 en modo sin
+# Renderiza los QML reales de la barra, el dock y el launcher con Qt 6 en modo sin
 # pantalla, con las partes de Quickshell reemplazadas por simulaciones
 # (mocks/) que traen datos de ejemplo: 4 escritorios, 3 ventanas abiertas,
 # volumen al 42 % y batería al 82 %. Los íconos son genéricos.
@@ -48,11 +48,13 @@ for dir in "$repo"/shell/cactus/*/; do
   } > "$work/qs/$name/qmldir"
 done
 
-# Único cambio a los QML: el anclaje a los bordes de la pantalla es de
-# Wayland (layer-shell) y no existe fuera de Quickshell.
-awk '/^    anchors \{$/{skip=1; next} skip && /^    \}$/{skip=0; next} !skip' \
-  "$work/qs/bar/Bar.qml" > "$work/Bar.qml" && mv "$work/Bar.qml" "$work/qs/bar/Bar.qml"
-sed -i '/^    anchors.bottom: true$/d' "$work/qs/dock/Dock.qml"
+# Único cambio a los QML: el anclaje a los bordes de la pantalla y las
+# propiedades de capa son de Wayland (layer-shell) y no existen fuera de
+# Quickshell.
+for f in "$work"/qs/*/*.qml; do
+  awk '/^    anchors \{$/{skip=1; next} skip && /^    \}$/{skip=0; next} !skip' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+  sed -i '/^    anchors\.\(top\|bottom\|left\|right\): true$/d; /^    WlrLayershell\./d' "$f"
+done
 
 mkdir -p "$out"
 for pair in m3-expressive:cactus-noche pixel-art:cactus-pixel; do
@@ -61,17 +63,22 @@ for pair in m3-expressive:cactus-noche pixel-art:cactus-pixel; do
   mkdir -p "$cfg/cactus"
   printf 'style = "%s"\npalette = "%s"\n' "$style" "$palette" > "$cfg/cactus/theme.toml"
   cat > "$cfg/cactus/shell.json" <<'JSON'
-{"pinned":[{"id":"com.mitchellh.ghostty","name":"Ghostty"},{"id":"zen","name":"Zen Browser"},{"id":"org.gnome.Nautilus","name":"Archivos"},{"id":"code-oss","name":"Code - OSS"}],"tuna":["cactus","tuna"],"launcher":["fuzzel"]}
+{"pinned":[{"id":"com.mitchellh.ghostty","name":"Ghostty"},{"id":"zen","name":"Zen Browser"},{"id":"org.gnome.Nautilus","name":"Archivos"},{"id":"code-oss","name":"Code - OSS"}],"cactus":"cactus","tuna":["cactus","tuna"],"tunaChat":["cactus","tuna","chat"],"tunaVoice":["cactus","tuna","voice"]}
 JSON
 
   rm -rf "$work/mocks"
   cp -r "$here/mocks" "$work/mocks"
   sed -i "s|@CONFIG@|$cfg|; s|@ICONS@|$here/icons|" "$work/mocks/Quickshell/QuickshellGlobal.qml"
-  sed "s|@OUT@|$out/cactushell-$style.png|; s|@FONTS@|$fonts|g" "$here/Scene.qml.in" > "$work/scene.qml"
+  for variant in desktop:false launcher:true; do
+    name=${variant%%:*} launcher=${variant#*:}
+    png="$out/cactushell-$style.png"
+    [[ $name == launcher ]] && png="$out/cactushell-launcher-$style.png"
+    sed "s|@OUT@|$png|; s|@FONTS@|$fonts|g; s|@LAUNCHER@|$launcher|" "$here/Scene.qml.in" > "$work/scene.qml"
 
-  LANG=es_AR.UTF-8 QT_SCALE_FACTOR=2 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software \
-    QML_XHR_ALLOW_FILE_READ=1 XDG_RUNTIME_DIR="$work" \
-    timeout 60 "$qml" -I "$work/mocks" -I "$work" "$work/scene.qml" 2>&1 | grep -v propagateSizeHints || true
-  [[ -s $out/cactushell-$style.png ]] || { echo "no se generó la captura de $style" >&2; exit 1; }
-  echo "$out/cactushell-$style.png"
+    LANG=es_AR.UTF-8 QT_SCALE_FACTOR=2 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software \
+      QML_XHR_ALLOW_FILE_READ=1 XDG_RUNTIME_DIR="$work" \
+      timeout 60 "$qml" -I "$work/mocks" -I "$work" "$work/scene.qml" 2>&1 | grep -v propagateSizeHints || true
+    [[ -s $png ]] || { echo "no se generó $png" >&2; exit 1; }
+    echo "$png"
+  done
 done

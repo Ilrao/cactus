@@ -4,6 +4,7 @@ import QtQuick
 import qs.theme
 import qs.bar
 import qs.dock
+import qs.launcher
 
 Rectangle {
     id: root
@@ -33,6 +34,16 @@ Rectangle {
         anchors.bottom: parent.bottom
         width: implicitWidth
         height: implicitHeight
+    }
+
+    Launcher {
+        anchors.fill: parent
+    }
+
+    // Variante con el launcher abierto buscando "android".
+    Component.onCompleted: if (@LAUNCHER@) {
+        LauncherState.query = "android";
+        LauncherState.open = true;
     }
 
     Timer {

@@ -48,7 +48,8 @@ Además, como root y con un solo pedido de contraseña, configura la pantalla de
 La shell de escritorio, hecha con [Quickshell](https://quickshell.org) (QML). Por ahora tiene:
 
 - **Barra superior:** escritorios de Niri (el activo es una píldora ancha; clic para ir), reloj, volumen (rueda para cambiarlo, clic para silenciar), batería si hay, y el botón de Tuna.
-- **Dock:** las apps que elegiste en el instalador más las que están abiertas, con un punto en las que corren. Clic abre la app o trae su ventana; el último botón abre el buscador.
+- **Dock:** las apps que elegiste en el instalador más las que están abiertas, con un punto en las que corren. Clic abre la app o trae su ventana; el último botón abre el launcher.
+- **Launcher** (`Super+Espacio`): busca apps (sin importar tildes), acciones de cactus (bloquear, fondo, energía, voz de Tuna, snapshot) y ofrece preguntarle a Tuna lo que escribiste. Filtros con Tab, flechas para moverse, Enter para abrir, Esc o clic afuera para cerrar. El botón del micrófono le habla a Tuna.
 
 Sigue el tema de `~/.config/cactus/theme.toml` (Material 3 Expressive o Pixel Art) y cambia en el momento si el archivo cambia. `cactus setup` la instala en `~/.config/quickshell/cactus` (esa carpeta se rehace en cada `setup`), guarda las apps del dock en `~/.config/cactus/shell.json` y baja sus tipografías (Roboto Flex, VT323 y Press Start 2P, licencia OFL). Niri la arranca con `qs -c cactus`.
 
@@ -113,7 +114,7 @@ Son los de [Omarchy](https://github.com/basecamp/omarchy) (licencia MIT), con lo
 | Atajo | Acción |
 |---|---|
 | `Super+Enter` | Terminal con tmux (siempre vuelve a la sesión `main`) |
-| `Super+Espacio` | Buscar apps |
+| `Super+Espacio` | Launcher |
 | `Super+T` | Escribirle a Tuna |
 | `Super+Shift+T` | Hablarle a Tuna (responde en voz alta) |
 | `Super+B` | Navegador |
@@ -154,7 +155,7 @@ Para ver cómo queda cactushell sin Quickshell ni Wayland:
 make preview
 ```
 
-Renderiza la barra y el dock reales con Qt 6, con las partes de Quickshell simuladas (`shell/preview/mocks`), y guarda las capturas de los dos estilos en `docs/capturas/`. Necesita el runtime de QML de Qt 6 con QtQuick y el plugin de SVG (en Arch: `qt6-declarative qt6-svg`).
+Renderiza la barra, el dock y el launcher reales con Qt 6, con las partes de Quickshell simuladas (`shell/preview/mocks`), y guarda las capturas de los dos estilos en `docs/capturas/`. Necesita el runtime de QML de Qt 6 con QtQuick y el plugin de SVG (en Arch: `qt6-declarative qt6-svg`).
 
 Para probar el instalador sin instalar nada, en cualquier distro:
 

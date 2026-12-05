@@ -1,0 +1,424 @@
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
+import qs.theme
+import qs.config
+
+// Launcher: busca apps, acciones de cactus y le pregunta a Tuna.
+// Flechas para moverse, Enter para abrir, Tab para cambiar de filtro,
+// Esc o clic afuera para cerrar.
+PanelWindow {
+    id: win
+
+    visible: LauncherState.open
+    anchors {
+        top: true
+        bottom: true
+        left: true
+        right: true
+    }
+    exclusionMode: ExclusionMode.Ignore
+    focusable: true
+    color: "transparent"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+    WlrLayershell.namespace: "cactus-launcher"
+
+    readonly property var modes: [
+        {
+            id: "all",
+            label: "Todo"
+        },
+        {
+            id: "apps",
+            label: "Apps"
+        },
+        {
+            id: "actions",
+            label: "Acciones"
+        },
+        {
+            id: "tuna",
+            label: "Tuna"
+        }
+    ]
+    readonly property var results: Search.results(LauncherState.query, LauncherState.mode)
+    property int selected: 0
+
+    onResultsChanged: selected = 0
+    onVisibleChanged: if (visible) {
+        input.text = LauncherState.query;
+        input.forceActiveFocus();
+    }
+
+    function run(i) {
+        const r = results[i];
+        if (!r)
+            return;
+        LauncherState.hide();
+        r.run();
+    }
+
+    function cycleMode(step) {
+        const i = modes.findIndex(m => m.id === LauncherState.mode);
+        LauncherState.mode = modes[(i + step + modes.length) % modes.length].id;
+    }
+
+    // Fondo oscurecido; un clic afuera cierra.
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.pixel ? "#99000000" : "#66000000"
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: LauncherState.hide()
+        }
+    }
+
+    Item {
+        id: card
+
+        width: 640
+        height: body.implicitHeight + (Theme.pixel ? 36 : 0) + 40
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: Math.round(parent.height * 0.14)
+
+        // Que un clic en la tarjeta no la cierre.
+        MouseArea {
+            anchors.fill: parent
+        }
+
+        Rectangle {
+            visible: Theme.pixel
+            x: Theme.shadowOffset + 2
+            y: Theme.shadowOffset + 2
+            width: parent.width
+            height: parent.height
+            color: Theme.c.shadow
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            radius: Theme.radius(36)
+            color: Theme.c.surface
+            border.width: Theme.border
+            border.color: Theme.c.outline
+        }
+
+        // Barra de título, solo en Pixel Art.
+        Rectangle {
+            id: titleBar
+            visible: Theme.pixel
+            x: Theme.border
+            y: Theme.border
+            width: parent.width - Theme.border * 2
+            height: Theme.pixel ? 36 : 0
+            color: Theme.c.accent
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                x: 12
+                text: "Launcher"
+                color: Theme.c.onAccent
+                font.family: Theme.fontDisplay
+                font.pixelSize: 12
+            }
+        }
+
+        Column {
+            id: body
+
+            x: 20
+            y: (Theme.pixel ? titleBar.height + Theme.border : 0) + 20
+            width: parent.width - 40
+            spacing: 14
+
+            // Campo de búsqueda.
+            Rectangle {
+                width: parent.width
+                height: 56
+                radius: Theme.radius(28)
+                color: Theme.pixel ? Theme.c.outline : Theme.c.surfaceHigh
+
+                Text {
+                    id: prompt
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: 20
+                    text: Theme.pixel ? ">" : "Buscar"
+                    visible: Theme.pixel || input.text === ""
+                    color: Theme.c.textDim
+                    font.family: Theme.fontBody
+                    font.pixelSize: Theme.pixel ? 26 : 17
+                }
+
+                TextInput {
+                    id: input
+
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: Theme.pixel ? 44 : 20
+                    width: parent.width - x - 64
+                    color: Theme.c.text
+                    font.family: Theme.fontBody
+                    font.pixelSize: Theme.pixel ? 26 : 18
+                    clip: true
+                    focus: true
+                    cursorDelegate: Rectangle {
+                        width: Theme.pixel ? 12 : 2
+                        color: Theme.c.accent
+                    }
+
+                    onTextChanged: LauncherState.query = text
+
+                    Keys.onPressed: event => {
+                        switch (event.key) {
+                        case Qt.Key_Escape:
+                            LauncherState.hide();
+                            break;
+                        case Qt.Key_Down:
+                            win.selected = Math.min(win.selected + 1, win.results.length - 1);
+                            break;
+                        case Qt.Key_Up:
+                            win.selected = Math.max(win.selected - 1, 0);
+                            break;
+                        case Qt.Key_Tab:
+                            win.cycleMode(1);
+                            break;
+                        case Qt.Key_Backtab:
+                            win.cycleMode(-1);
+                            break;
+                        case Qt.Key_Return:
+                        case Qt.Key_Enter:
+                            win.run(win.selected);
+                            break;
+                        default:
+                            return;
+                        }
+                        event.accepted = true;
+                    }
+                }
+
+                // Botón de voz: le habla a Tuna.
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
+                    width: 40
+                    height: 40
+                    radius: Theme.radius(20)
+                    color: Theme.pixel ? Theme.c.surfaceHigh : Theme.c.surfaceHighest
+
+                    Rectangle {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: 9
+                        width: 10
+                        height: 16
+                        radius: Theme.radius(5)
+                        color: Theme.c.accent
+                    }
+
+                    Rectangle {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: 28
+                        width: 14
+                        height: 3
+                        radius: Theme.radius(1)
+                        color: Theme.c.accent
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            LauncherState.hide();
+                            Quickshell.execDetached(Config.tunaVoice);
+                        }
+                    }
+                }
+            }
+
+            // Filtros.
+            Row {
+                spacing: 8
+
+                Repeater {
+                    model: win.modes
+
+                    delegate: Rectangle {
+                        required property var modelData
+                        readonly property bool active: LauncherState.mode === modelData.id
+
+                        width: label.implicitWidth + 28
+                        height: 34
+                        radius: Theme.radius(17)
+                        color: active ? (Theme.pixel ? Theme.c.text : Theme.c.accentContainer) : (Theme.pixel ? Theme.c.surfaceHigh : "transparent")
+                        border.width: active || Theme.pixel ? 0 : 1
+                        border.color: Theme.c.outline
+
+                        Text {
+                            id: label
+                            anchors.centerIn: parent
+                            text: parent.modelData.label
+                            color: parent.active ? (Theme.pixel ? Theme.c.onAccent : Theme.c.onAccentContainer) : Theme.c.textDim
+                            font.family: Theme.fontBody
+                            font.pixelSize: Theme.pixel ? 20 : 14
+                            font.weight: parent.active ? Font.DemiBold : Font.Normal
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                LauncherState.mode = parent.modelData.id;
+                                input.forceActiveFocus();
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Resultados.
+            ListView {
+                id: list
+
+                width: parent.width
+                height: Math.min(contentHeight, 440)
+                clip: true
+                interactive: contentHeight > height
+                model: win.results
+                currentIndex: win.selected
+                spacing: 4
+                highlightMoveDuration: Theme.animMs
+                onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
+
+                section.property: "section"
+                section.delegate: Text {
+                    required property string section
+                    width: list.width
+                    height: 30
+                    verticalAlignment: Text.AlignBottom
+                    bottomPadding: 6
+                    leftPadding: 12
+                    text: section
+                    color: Theme.c.textDim
+                    font.family: Theme.fontBody
+                    font.pixelSize: Theme.pixel ? 18 : 13
+                }
+
+                delegate: Rectangle {
+                    id: row
+
+                    required property var modelData
+                    required property int index
+                    readonly property bool current: index === win.selected
+
+                    width: list.width
+                    height: Theme.pixel ? 54 : 60
+                    radius: Theme.radius(30)
+                    color: current ? (Theme.pixel ? Theme.c.accent : Theme.c.accentContainer) : "transparent"
+
+                    Row {
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: 12
+                        spacing: 14
+
+                        Text {
+                            visible: Theme.pixel
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 14
+                            text: row.current ? "▶" : ""
+                            color: Theme.c.onAccent
+                            font.pixelSize: 16
+                        }
+
+                        Rectangle {
+                            width: 44
+                            height: 44
+                            radius: Theme.radius(16)
+                            color: row.modelData.icon !== "" ? Theme.c.surfaceHighest : (row.modelData.section === "Tuna" ? Theme.c.accent : Theme.c.accent2)
+
+                            Image {
+                                visible: row.modelData.icon !== ""
+                                anchors.centerIn: parent
+                                width: 30
+                                height: 30
+                                sourceSize: Qt.size(64, 64)
+                                smooth: !Theme.pixel
+                                source: row.modelData.icon !== "" ? Quickshell.iconPath(row.modelData.icon, "application-x-executable") : ""
+                            }
+
+                            Text {
+                                visible: row.modelData.icon === ""
+                                anchors.centerIn: parent
+                                text: row.modelData.glyph
+                                color: Theme.c.onAccent
+                                font.family: Theme.fontDisplay
+                                font.pixelSize: Theme.pixel ? 14 : 18
+                                font.weight: Font.Bold
+                            }
+                        }
+
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+
+                            Text {
+                                text: row.modelData.title
+                                color: row.current ? (Theme.pixel ? Theme.c.onAccent : Theme.c.onAccentContainer) : Theme.c.text
+                                font.family: Theme.fontBody
+                                font.pixelSize: Theme.pixel ? 24 : 16
+                                font.weight: Font.DemiBold
+                            }
+
+                            Text {
+                                visible: text !== ""
+                                width: list.width - 160
+                                elide: Text.ElideRight
+                                text: row.modelData.subtitle
+                                color: row.current ? (Theme.pixel ? Theme.c.onAccent : Theme.c.onAccentContainer) : Theme.c.textDim
+                                font.family: Theme.fontBody
+                                font.pixelSize: Theme.pixel ? 18 : 13
+                            }
+                        }
+                    }
+
+                    Text {
+                        visible: row.current
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.right: parent.right
+                        anchors.rightMargin: 18
+                        text: "Enter"
+                        color: Theme.pixel ? Theme.c.onAccent : Theme.c.onAccentContainer
+                        font.family: Theme.fontBody
+                        font.pixelSize: Theme.pixel ? 18 : 13
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onEntered: win.selected = row.index
+                        onClicked: win.run(row.index)
+                    }
+                }
+            }
+
+            Text {
+                visible: win.results.length === 0
+                width: parent.width
+                leftPadding: 12
+                text: LauncherState.query.trim() === "" ? "Escribí para buscar." : "No encontré nada. Probá en Todo para preguntarle a Tuna."
+                color: Theme.c.textDim
+                font.family: Theme.fontBody
+                font.pixelSize: Theme.pixel ? 20 : 14
+            }
+
+            Text {
+                width: parent.width
+                horizontalAlignment: Text.AlignRight
+                text: "↑↓ moverse    Enter abrir    Tab filtros    Esc cerrar"
+                color: Theme.c.textDim
+                font.family: Theme.fontBody
+                font.pixelSize: Theme.pixel ? 16 : 12
+            }
+        }
+    }
+}

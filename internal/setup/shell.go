@@ -35,13 +35,15 @@ var desktopIDs = map[string]pinnedApp{
 
 // shellConfig es ~/.config/cactus/shell.json.
 type shellConfig struct {
-	Pinned   []pinnedApp `json:"pinned"`
-	Tuna     []string    `json:"tuna"`
-	Launcher []string    `json:"launcher"`
+	Pinned    []pinnedApp `json:"pinned"`
+	Cactus    string      `json:"cactus"`
+	Tuna      []string    `json:"tuna"`
+	TunaChat  []string    `json:"tunaChat"`
+	TunaVoice []string    `json:"tunaVoice"`
 }
 
 func shellConfigFor(e Env) shellConfig {
-	cfg := shellConfig{Launcher: []string{"fuzzel"}}
+	cfg := shellConfig{}
 	for _, cat := range []string{"terminal", "browser", "files", "ide"} {
 		for _, id := range e.chosen(cat) {
 			if app, ok := desktopIDs[id]; ok {
@@ -57,7 +59,10 @@ func shellConfigFor(e Env) shellConfig {
 	if bin == "" {
 		bin = "cactus"
 	}
+	cfg.Cactus = bin
 	cfg.Tuna = inTerminalApp(term, TunaAppID, bin, "tuna")
+	cfg.TunaChat = inTerminalApp(term, TunaAppID, bin, "tuna", "chat")
+	cfg.TunaVoice = inTerminalApp(term, TunaAppID, bin, "tuna", "voice")
 	return cfg
 }
 

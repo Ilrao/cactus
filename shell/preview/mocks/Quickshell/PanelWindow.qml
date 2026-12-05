@@ -3,5 +3,7 @@ import QtQuick
 Item {
     property var screen
     property int exclusiveZone
+    property int exclusionMode
+    property bool focusable
     property color color: "transparent"
 }

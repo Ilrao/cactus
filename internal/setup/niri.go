@@ -113,7 +113,7 @@ binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
     Mod+Return hotkey-overlay-title="Abrir la terminal con tmux" { spawn {{args .Terminal}}; }
-    Mod+Space hotkey-overlay-title="Buscar apps" { spawn "fuzzel"; }
+    Mod+Space hotkey-overlay-title="Launcher" { spawn "qs" "-c" "cactus" "ipc" "call" "launcher" "toggle"; }
     Mod+T hotkey-overlay-title="Escribirle a Tuna" { spawn {{args .Tuna}}; }
     Mod+Shift+T hotkey-overlay-title="Hablarle a Tuna" { spawn {{args .TunaVoice}}; }
     Mod+Escape hotkey-overlay-title="Menú de energía" { spawn "{{.CactusBin}}" "power-menu"; }

@@ -2,13 +2,16 @@ pragma Singleton
 import QtQml
 QtObject {
     property var list: [
-        { id: "com.mitchellh.ghostty", name: "Ghostty", icon: "ghostty", execute: function () {} },
-        { id: "zen", name: "Zen Browser", icon: "zen", execute: function () {} },
-        { id: "org.gnome.Nautilus", name: "Archivos", icon: "nautilus", execute: function () {} },
-        { id: "code-oss", name: "Code - OSS", icon: "code", execute: function () {} },
-        { id: "spotify", name: "Spotify", icon: "spotify", execute: function () {} }
+        app("com.mitchellh.ghostty", "Ghostty", "ghostty", "Terminal"),
+        app("zen", "Zen Browser", "zen", "Navegador web"),
+        app("org.gnome.Nautilus", "Archivos", "nautilus", "Gestor de archivos"),
+        app("code-oss", "Code - OSS", "code", "Editor de código"),
+        app("spotify", "Spotify", "spotify", "Música"),
+        app("android-studio", "Android Studio", "android-studio", "IDE para Android")
     ]
-    property var applications: ({ values: list })
+    function app(id, name, icon, generic) {
+        return { id: id, name: name, icon: icon, genericName: generic, comment: "", keywords: [], noDisplay: false, execute: function () {} };
+    }    property var applications: ({ values: list })
     function byId(id) { return list.find(e => e.id === id) ?? null; }
     function heuristicLookup(name) { return byId(name); }
 }

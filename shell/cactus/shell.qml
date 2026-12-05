@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import qs.bar
 import qs.dock
+import qs.launcher
 
 ShellRoot {
     Variants {
@@ -17,4 +18,7 @@ ShellRoot {
 
         Dock {}
     }
+
+    // Una sola ventana: el compositor la abre en la pantalla enfocada.
+    Launcher {}
 }

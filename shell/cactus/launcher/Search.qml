@@ -1,0 +1,125 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import qs.config
+
+// Arma los resultados del launcher: apps instaladas, acciones de cactus y
+// la opción de preguntarle a Tuna.
+Singleton {
+    id: root
+
+    function normalize(s) {
+        return (s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+    }
+
+    // 3: el nombre empieza igual; 2: lo contiene; 1: coincide con
+    // descripción, palabras clave o id; 0: no coincide.
+    function score(fields, q) {
+        if (q === "")
+            return 1;
+        const name = normalize(fields.name);
+        if (name.startsWith(q))
+            return 3;
+        if (name.includes(q))
+            return 2;
+        return normalize(fields.extra).includes(q) ? 1 : 0;
+    }
+
+    readonly property var actions: [
+        {
+            title: "Bloquear la pantalla",
+            subtitle: "Mod+L",
+            glyph: "L",
+            extra: "bloquear lock candado",
+            command: [Config.cactus, "lock"]
+        },
+        {
+            title: "Elegir fondo de pantalla",
+            subtitle: "Mod+W",
+            glyph: "F",
+            extra: "fondo wallpaper imagen",
+            command: [Config.cactus, "wallpaper", "pick"]
+        },
+        {
+            title: "Menú de energía",
+            subtitle: "Apagar, reiniciar, suspender o cerrar sesión",
+            glyph: "E",
+            extra: "energia apagar reiniciar suspender cerrar sesion power",
+            command: [Config.cactus, "power-menu"]
+        },
+        {
+            title: "Hablarle a Tuna",
+            subtitle: "Mod+Shift+T",
+            glyph: "T",
+            extra: "voz tuna hablar microfono",
+            command: Config.tunaVoice
+        },
+        {
+            title: "Sacar un snapshot del sistema",
+            subtitle: "Pide la contraseña",
+            glyph: "S",
+            extra: "snapshot respaldo backup",
+            command: [Config.cactus, "snapshot", "create", "Desde el launcher"]
+        }
+    ]
+
+    function results(query, mode) {
+        const q = normalize(query);
+        const out = [];
+
+        if (mode === "all" || mode === "apps") {
+            const apps = [];
+            for (const e of DesktopEntries.applications.values) {
+                if (e.noDisplay)
+                    continue;
+                const s = score({
+                    name: e.name,
+                    extra: [e.genericName, e.comment, (e.keywords ?? []).join(" "), e.id].join(" ")
+                }, q);
+                if (s > 0)
+                    apps.push({
+                        entry: e,
+                        score: s
+                    });
+            }
+            apps.sort((a, b) => b.score - a.score || a.entry.name.localeCompare(b.entry.name));
+            for (const a of apps.slice(0, mode === "apps" ? 12 : 6))
+                out.push({
+                    section: "Aplicaciones",
+                    title: a.entry.name,
+                    subtitle: a.entry.genericName || a.entry.comment || "",
+                    icon: a.entry.icon,
+                    glyph: "",
+                    run: () => a.entry.execute()
+                });
+        }
+
+        if (mode === "all" || mode === "actions") {
+            for (const a of actions) {
+                if (q === "" && mode === "all")
+                    break; // sin búsqueda, "Todo" muestra solo apps
+                if (score(a, q) > 0)
+                    out.push({
+                        section: "Acciones",
+                        title: a.title,
+                        subtitle: a.subtitle,
+                        icon: "",
+                        glyph: a.glyph,
+                        run: () => Quickshell.execDetached(a.command)
+                    });
+            }
+        }
+
+        if ((mode === "all" || mode === "tuna") && q !== "")
+            out.push({
+                section: "Tuna",
+                title: "Preguntarle a Tuna",
+                subtitle: "“" + query.trim() + "”",
+                icon: "",
+                glyph: "T",
+                run: () => Quickshell.execDetached(Config.tunaChat.concat([query.trim()]))
+            });
+        return out;
+    }
+}

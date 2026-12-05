@@ -5,13 +5,15 @@ import Quickshell
 import Quickshell.Io
 
 // Lo que cactus setup deja en ~/.config/cactus/shell.json: apps fijadas en
-// el dock ({id, name} de su .desktop) y los comandos de Tuna y del buscador.
+// el dock ({id, name} de su .desktop), la ruta de cactus y los comandos de Tuna.
 Singleton {
     id: root
 
     property var pinned: []
+    property string cactus: "cactus"
     property var tuna: ["cactus", "tuna"]
-    property var launcher: ["fuzzel"]
+    property var tunaChat: ["cactus", "tuna", "chat"]
+    property var tunaVoice: ["cactus", "tuna", "voice"]
 
     // Busca una app por el id de su .desktop, por su StartupWMClass o, si
     // no, por el nombre visible.
@@ -31,8 +33,10 @@ Singleton {
             try {
                 const cfg = JSON.parse(text());
                 root.pinned = cfg.pinned ?? [];
+                root.cactus = cfg.cactus ?? root.cactus;
                 root.tuna = cfg.tuna ?? root.tuna;
-                root.launcher = cfg.launcher ?? root.launcher;
+                root.tunaChat = cfg.tunaChat ?? root.tunaChat;
+                root.tunaVoice = cfg.tunaVoice ?? root.tunaVoice;
             } catch (e) {
                 console.warn("cactushell: shell.json inválido:", e);
             }

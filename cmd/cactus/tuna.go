@@ -132,7 +132,15 @@ func runTuna(ctx context.Context, args []string) error {
 		fmt.Println(reply)
 	}
 
-	if len(args) > 0 {
+	// chat: responde el pedido y sigue la conversación (lo usa el launcher).
+	if len(args) > 0 && args[0] == "chat" {
+		if len(args) > 1 {
+			text := strings.Join(args[1:], " ")
+			fmt.Println("› " + text)
+			ask(text)
+		}
+		args = nil
+	} else if len(args) > 0 {
 		ask(strings.Join(args, " "))
 		return nil
 	}

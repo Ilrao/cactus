@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import qs.theme
 import qs.config
 import qs.common
+import qs.launcher
 
 // Dock: apps fijadas y las que están abiertas. Un punto marca las que
 // corren; clic abre la app o trae su ventana.
@@ -100,7 +101,7 @@ PanelWindow {
             MouseArea {
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
-                onClicked: Quickshell.execDetached(Config.launcher)
+                onClicked: LauncherState.show()
             }
         }
     }
