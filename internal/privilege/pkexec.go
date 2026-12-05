@@ -1,7 +1,7 @@
 // Package privilege ejecuta acciones que necesitan root.
 //
 // Regla del proyecto: nunca se usa sudo. Todo pasa por pkexec, que muestra
-// el diálogo de polkit (o pkttyagent en una terminal sin sesión gráfica).
+// el diálogo de polkit o, si hay una terminal, pkttyagent (ver ttyAgent).
 package privilege
 
 import (
@@ -29,8 +29,8 @@ func Run(ctx context.Context, name string, args ...string) error {
 }
 
 // RunTo es Run con la salida (y los errores) en out. El pedido de
-// contraseña no pasa por out: lo muestra el agente de polkit (el diálogo, o
-// pkttyagent directo en la terminal).
+// contraseña no pasa por out: lo muestra pkttyagent directo en la terminal
+// (o el diálogo de polkit, si no hay terminal).
 func RunTo(ctx context.Context, out io.Writer, name string, args ...string) error {
 	pk, err := exec.LookPath("pkexec")
 	if err != nil {
@@ -42,6 +42,7 @@ func RunTo(ctx context.Context, out io.Writer, name string, args ...string) erro
 	}
 	cmd := exec.CommandContext(ctx, pk, append([]string{abs}, args...)...)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, out, out
+	defer ttyAgent()()
 	return cmd.Run()
 }
 
@@ -59,5 +60,6 @@ func RunScript(ctx context.Context, script string) error {
 	}
 	cmd := exec.CommandContext(ctx, pk, bash, "-c", script)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+	defer ttyAgent()()
 	return cmd.Run()
 }

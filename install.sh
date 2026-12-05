@@ -18,6 +18,31 @@ export CACTUS_REF="$REF" # para que cactus-continue use la misma rama
 
 die() { printf 'cactus: %s\n' "$*" >&2; exit 1; }
 
+# as_root corre un comando con pkexec. Si hay una terminal, antes arranca
+# pkttyagent para este proceso: el agente de texto que trae pkexec adentro
+# falla con polkit 127 y 128 aunque la contraseña sea correcta
+# ("AUTHENTICATION FAILED"; polkit-org/polkit#686). pkttyagent corre como el
+# usuario y no tiene ese problema.
+as_root() {
+  local agent="" fifo rc=0 me=$BASHPID # el padre de pkexec
+  if command -v pkttyagent >/dev/null && { : </dev/tty; } 2>/dev/null; then
+    fifo=$(mktemp -u)
+    if mkfifo -m 600 "$fifo"; then
+      pkttyagent --process "$me" --notify-fd 3 3>"$fifo" </dev/tty >/dev/null 2>&1 &
+      agent=$!
+      # pkttyagent cierra el descriptor 3 cuando quedó registrado.
+      read -r -t 10 _ <"$fifo" || true
+      rm -f "$fifo"
+    fi
+  fi
+  pkexec "$@" || rc=$?
+  if [[ -n $agent ]]; then
+    kill "$agent" 2>/dev/null || true
+    wait "$agent" 2>/dev/null || true
+  fi
+  return "$rc"
+}
+
 live_iso=false
 [[ -d /run/archiso ]] && live_iso=true
 
@@ -63,7 +88,7 @@ else
   command -v pkexec >/dev/null || die "falta pkexec (paquete polkit). Instalalo y volvé a correr este script"
   if ((${#need[@]})); then
     echo "Instalando ${need[*]} con pkexec…"
-    pkexec "$(command -v pacman)" -S --needed --noconfirm "${need[@]}"
+    as_root "$(command -v pacman)" -S --needed --noconfirm "${need[@]}"
   fi
 fi
 
