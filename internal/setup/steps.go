@@ -117,6 +117,7 @@ func SystemEnv(home string) Env {
 		DataDir:    filepath.Join(home, ".local", "share"),
 		SystemApps: "/usr/share/applications",
 		LookPath:   exec.LookPath,
+		CactusBin:  cactusBin(),
 		CurrentShell: func() (string, error) {
 			u, err := user.Current()
 			if err != nil {
@@ -145,4 +146,16 @@ func loginShell(passwd, username string) (string, error) {
 		}
 	}
 	return "", fmt.Errorf("no se encontró el usuario %s", username)
+}
+
+// cactusBin devuelve la ruta real del binario que se está ejecutando.
+func cactusBin() string {
+	p, err := os.Executable()
+	if err != nil {
+		return "cactus"
+	}
+	if r, err := filepath.EvalSymlinks(p); err == nil {
+		return r
+	}
+	return p
 }

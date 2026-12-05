@@ -76,6 +76,9 @@ var Base = repo(
 	"fuzzel",        // buscador de apps hasta que esté el launcher de cactushell
 	"brightnessctl", // teclas de brillo
 	"playerctl",     // teclas de música
+	"tmux",          // la terminal de Mod+Enter abre dentro de tmux
+	"swaylock",      // bloqueo de pantalla hasta que esté el de cactushell
+	"swaybg",        // fondo de pantalla
 )
 
 // Categories es el catálogo completo, en el orden en que se muestra.

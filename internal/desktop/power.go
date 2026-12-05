@@ -1,0 +1,51 @@
+package desktop
+
+import (
+	"context"
+	"fmt"
+)
+
+// powerAction es una opción del menú de energía.
+type powerAction struct {
+	Label string
+	Cmd   []string // "" en Cmd[0] significa bloquear con cactus
+}
+
+// powerActions no necesitan root: logind deja suspender, reiniciar y
+// apagar al usuario de la sesión activa.
+var powerActions = []powerAction{
+	{"Bloquear", nil},
+	{"Suspender", []string{"systemctl", "suspend"}},
+	{"Cerrar sesión", []string{"niri", "msg", "action", "quit", "--skip-confirmation"}},
+	{"Reiniciar", []string{"systemctl", "reboot"}},
+	{"Apagar", []string{"systemctl", "poweroff"}},
+}
+
+func powerByLabel(label string) (powerAction, bool) {
+	for _, a := range powerActions {
+		if a.Label == label {
+			return a, true
+		}
+	}
+	return powerAction{}, false
+}
+
+// PowerMenu muestra el menú de energía y ejecuta lo elegido.
+func PowerMenu(ctx context.Context, palette string) error {
+	labels := make([]string, len(powerActions))
+	for i, a := range powerActions {
+		labels[i] = a.Label
+	}
+	choice, err := dmenu(ctx, "Energía: ", labels)
+	if err != nil || choice == "" {
+		return err
+	}
+	a, ok := powerByLabel(choice)
+	if !ok {
+		return fmt.Errorf("opción desconocida: %q", choice)
+	}
+	if a.Cmd == nil {
+		return Lock(ctx, palette)
+	}
+	return run(ctx, a.Cmd[0], a.Cmd[1:]...)
+}

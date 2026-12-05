@@ -23,6 +23,7 @@ type Env struct {
 	ConfigDir  string // normalmente ~/.config
 	DataDir    string // normalmente ~/.local/share
 	SystemApps string // normalmente /usr/share/applications
+	CactusBin  string // ruta absoluta del binario de cactus, para los atajos de Niri
 	Sel        plan.Selection
 
 	// CurrentShell devuelve la shell de login actual del usuario.

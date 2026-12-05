@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/Ilrao/cactus/internal/desktop"
 	"github.com/Ilrao/cactus/internal/distro"
 	"github.com/Ilrao/cactus/internal/fresh"
 	"github.com/Ilrao/cactus/internal/hardware"
@@ -33,6 +34,11 @@ Uso:
                               con --fresh se puede ver ese modo en cualquier lado junto a --dry-run
   cactus setup                Vuelve a aplicar la configuración (shell, Wayland, tema)
   cactus themes               Lista los estilos de tema disponibles
+  cactus power-menu           Menú de energía (Mod+Esc)
+  cactus lock                 Bloquea la pantalla (Mod+L)
+  cactus wallpaper pick       Elige el fondo de pantalla (Mod+W)
+  cactus wallpaper restore    Vuelve a poner el último fondo elegido
+  cactus wallpaper set <img>  Pone una imagen de fondo
   cactus tuna                 Habla con Tuna (todavía no implementado)
   cactus version              Muestra la versión
 `
@@ -51,6 +57,12 @@ func main() {
 		err = install(context.Background(), os.Args[2:])
 	case "setup":
 		err = runSetup(context.Background())
+	case "power-menu":
+		err = desktop.PowerMenu(context.Background(), currentPalette())
+	case "lock":
+		err = desktop.Lock(context.Background(), currentPalette())
+	case "wallpaper":
+		err = wallpaper(context.Background(), os.Args[2:])
 	case "themes":
 		for _, s := range theme.Styles {
 			fmt.Println(s)
@@ -287,6 +299,43 @@ func configure(ctx context.Context, sel plan.Selection) error {
 		fmt.Printf("\n%s. Cuando lo resuelvas, corré cactus setup para reintentar.\n", msg)
 	}
 	return nil
+}
+
+func configDir() string {
+	dir, err := os.UserConfigDir()
+	if err != nil {
+		return filepath.Join(os.Getenv("HOME"), ".config")
+	}
+	return dir
+}
+
+func currentPalette() string {
+	_, p := theme.Current(filepath.Join(configDir(), "cactus", "theme.toml"))
+	return p.Name
+}
+
+func wallpaper(ctx context.Context, args []string) error {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return err
+	}
+	w := desktop.Wallpapers{
+		Dir:   filepath.Join(home, "Pictures", "Wallpapers"),
+		State: filepath.Join(configDir(), "cactus", "wallpaper"),
+	}
+	switch {
+	case len(args) == 1 && args[0] == "pick":
+		return w.Pick(ctx)
+	case len(args) == 1 && args[0] == "restore":
+		return w.Restore()
+	case len(args) == 2 && args[0] == "set":
+		abs, err := filepath.Abs(args[1])
+		if err != nil {
+			return err
+		}
+		return w.Set(abs)
+	}
+	return fmt.Errorf("uso: cactus wallpaper pick | restore | set <imagen>")
 }
 
 func printPlan(p plan.Plan) {

@@ -1,5 +1,10 @@
 package theme
 
+import (
+	"os"
+	"strings"
+)
+
 // Palette son los colores de un tema, en hex con "#".
 type Palette struct {
 	Name       string
@@ -44,4 +49,29 @@ func DefaultPalette(s Style) Palette {
 		return Palettes["cactus-pixel"]
 	}
 	return Palettes["cactus-noche"]
+}
+
+// Current lee el tema guardado en theme.toml (claves style y palette). Si
+// no existe, devuelve el tema por defecto.
+func Current(path string) (Style, Palette) {
+	style, pal := MaterialExpressive, ""
+	if b, err := os.ReadFile(path); err == nil {
+		for _, l := range strings.Split(string(b), "\n") {
+			k, v, ok := strings.Cut(l, "=")
+			if !ok {
+				continue
+			}
+			v = strings.Trim(strings.TrimSpace(v), `"`)
+			switch strings.TrimSpace(k) {
+			case "style":
+				style = Style(v)
+			case "palette":
+				pal = v
+			}
+		}
+	}
+	if p, ok := Palettes[pal]; ok {
+		return style, p
+	}
+	return style, DefaultPalette(style)
 }

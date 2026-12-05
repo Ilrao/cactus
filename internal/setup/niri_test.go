@@ -31,9 +31,16 @@ func TestNiriDefaults(t *testing.T) {
 	cfg := niriFor(t, sel)
 	for _, want := range []string{
 		`layout "latam"`,
-		`spawn "ghostty"; }`,
-		`spawn "zen-browser"; }`,
-		`spawn "nautilus"; }`,
+		`Mod+Return hotkey-overlay-title="Abrir la terminal con tmux" { spawn "ghostty" "-e" "tmux"; }`,
+		`Mod+B hotkey-overlay-title="Abrir el navegador" { spawn "zen-browser"; }`,
+		`Mod+F hotkey-overlay-title="Abrir archivos" { spawn "nautilus"; }`,
+		`Mod+Space hotkey-overlay-title="Buscar apps" { spawn "fuzzel"; }`,
+		`Mod+Escape hotkey-overlay-title="Menú de energía" { spawn "/usr/bin/cactus" "power-menu"; }`,
+		`Mod+Shift+S hotkey-overlay-title="Captura de una zona" { screenshot; }`,
+		`Mod+L hotkey-overlay-title="Bloquear la pantalla" { spawn "/usr/bin/cactus" "lock"; }`,
+		`Mod+W hotkey-overlay-title="Elegir fondo de pantalla" { spawn "/usr/bin/cactus" "wallpaper" "pick"; }`,
+		`spawn-at-startup "/usr/bin/cactus" "wallpaper" "restore"`,
+		`Mod+M { maximize-column; }`,
 		`geometry-corner-radius 16`,
 		`active-color "#9DD59A"`,
 		`polkit-kde-authentication-agent-1`,
@@ -44,6 +51,12 @@ func TestNiriDefaults(t *testing.T) {
 	}
 	if strings.Contains(cfg, "variant") {
 		t.Error("latam no lleva variante")
+	}
+	if n := strings.Count(cfg, "Mod+L "); n != 1 {
+		t.Errorf("Mod+L tiene que estar una sola vez (bloqueo), está %d", n)
+	}
+	if n := strings.Count(cfg, "Mod+F "); n != 1 {
+		t.Errorf("Mod+F tiene que estar una sola vez (archivos), está %d", n)
 	}
 }
 
@@ -63,7 +76,7 @@ func TestNiriPixelVariantAndYazi(t *testing.T) {
 
 func TestNiriFootYazi(t *testing.T) {
 	cfg := niriFor(t, plan.Selection{"terminal": {"foot"}, "files": {"yazi"}})
-	if !strings.Contains(cfg, `spawn "foot" "yazi"`) {
+	if !strings.Contains(cfg, `spawn "foot" "yazi"`) || !strings.Contains(cfg, `spawn "foot" "tmux"`) {
 		t.Fatal("foot abre programas sin -e")
 	}
 }

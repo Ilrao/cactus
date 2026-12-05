@@ -26,6 +26,7 @@ func testEnv(t *testing.T, sel plan.Selection) (Env, *fakeSys) {
 		ConfigDir:  filepath.Join(home, ".config"),
 		DataDir:    filepath.Join(home, ".local", "share"),
 		SystemApps: apps,
+		CactusBin:  "/usr/bin/cactus",
 		Sel:        sel,
 		LookPath:   func(n string) (string, error) { return "/usr/bin/" + n, nil },
 		CurrentShell: func() (string, error) {

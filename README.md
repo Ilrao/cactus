@@ -47,17 +47,21 @@ Además, como root y con un solo pedido de contraseña, configura la pantalla de
 
 | Atajo | Acción |
 |---|---|
-| `Super+Enter` | Terminal |
+| `Super+Enter` | Terminal con tmux |
 | `Super+Espacio` | Buscar apps |
 | `Super+B` | Navegador |
-| `Super+E` | Archivos |
+| `Super+F` | Archivos |
+| `Super+Esc` | Menú de energía (bloquear, suspender, cerrar sesión, reiniciar, apagar) |
+| `Super+L` | Bloquear la pantalla |
+| `Super+W` | Elegir fondo de pantalla (de `~/Pictures/Wallpapers`) |
+| `Super+Shift+S` | Captura de una zona |
 | `Super+Q` | Cerrar ventana |
-| `Super+Flechas` o `Super+H/J/K/L` | Moverse entre ventanas |
-| `Super+Ctrl+Flechas` | Mover la ventana |
+| `Super+Flechas` | Moverse entre ventanas |
+| `Super+Ctrl+Flechas` o `Super+Ctrl+H/J/K/L` | Mover la ventana |
 | `Super+1…9` | Ir a un escritorio |
 | `Super+Ctrl+1…9` | Mandar la ventana a un escritorio |
 | `Super+O` | Vista general |
-| `Super+F` / `Super+Shift+F` | Maximizar / pantalla completa |
+| `Super+M` / `Super+Shift+F` | Maximizar / pantalla completa |
 | `Super+R` | Cambiar el ancho de la columna |
 | `Imprimir` | Captura de pantalla |
 | `Super+Shift+/` | Ver todos los atajos |

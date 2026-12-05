@@ -2,6 +2,7 @@ package setup
 
 import (
 	"context"
+	"os"
 	"path/filepath"
 	"strings"
 	"text/template"
@@ -25,6 +26,7 @@ type niriData struct {
 	Gaps, Ring, Radius   int
 	Accent, Inactive     string
 	Terminal, Browser    []string
+	CactusBin            string // ruta absoluta de cactus: Niri no siempre tiene ~/.local/bin en el PATH
 	Files                []string
 	HasFiles, HasBrowser bool
 }
@@ -86,6 +88,9 @@ screenshot-path "~/Pictures/Screenshots/%Y-%m-%d %H-%M-%S.png"
 // Agente de polkit: muestra el diálogo de contraseña cuando cactus usa pkexec.
 spawn-at-startup "/usr/lib/polkit-kde-authentication-agent-1"
 
+// Fondo de pantalla elegido con Mod+W.
+spawn-at-startup "{{.CactusBin}}" "wallpaper" "restore"
+
 window-rule {
     geometry-corner-radius {{.Radius}}
     clip-to-geometry true
@@ -94,13 +99,17 @@ window-rule {
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
-    Mod+Return hotkey-overlay-title="Abrir la terminal" { spawn {{args .Terminal}}; }
+    Mod+Return hotkey-overlay-title="Abrir la terminal con tmux" { spawn {{args .Terminal}}; }
     Mod+Space hotkey-overlay-title="Buscar apps" { spawn "fuzzel"; }
+    Mod+Escape hotkey-overlay-title="Menú de energía" { spawn "{{.CactusBin}}" "power-menu"; }
+    Mod+L hotkey-overlay-title="Bloquear la pantalla" { spawn "{{.CactusBin}}" "lock"; }
+    Mod+W hotkey-overlay-title="Elegir fondo de pantalla" { spawn "{{.CactusBin}}" "wallpaper" "pick"; }
+    Mod+Shift+S hotkey-overlay-title="Captura de una zona" { screenshot; }
 {{- if .HasBrowser}}
     Mod+B hotkey-overlay-title="Abrir el navegador" { spawn {{args .Browser}}; }
 {{- end}}
 {{- if .HasFiles}}
-    Mod+E hotkey-overlay-title="Abrir archivos" { spawn {{args .Files}}; }
+    Mod+F hotkey-overlay-title="Abrir archivos" { spawn {{args .Files}}; }
 {{- end}}
     Mod+Q repeat=false { close-window; }
 
@@ -108,10 +117,6 @@ binds {
     Mod+Down  { focus-window-down; }
     Mod+Up    { focus-window-up; }
     Mod+Right { focus-column-right; }
-    Mod+H     { focus-column-left; }
-    Mod+J     { focus-window-down; }
-    Mod+K     { focus-window-up; }
-    Mod+L     { focus-column-right; }
 
     Mod+Ctrl+Left  { move-column-left; }
     Mod+Ctrl+Down  { move-window-down; }
@@ -143,7 +148,7 @@ binds {
 
     Mod+O repeat=false { toggle-overview; }
     Mod+R { switch-preset-column-width; }
-    Mod+F { maximize-column; }
+    Mod+M { maximize-column; }
     Mod+Shift+F { fullscreen-window; }
     Mod+C { center-column; }
     Mod+V { toggle-window-floating; }
@@ -201,7 +206,11 @@ func NiriConfig(e Env) (string, error) {
 	if term == "" {
 		term = "foot"
 	}
-	d := niriData{XKB: kb.XKB, Variant: kb.Variant, Terminal: []string{term}}
+	bin := e.CactusBin
+	if bin == "" {
+		bin = "cactus"
+	}
+	d := niriData{XKB: kb.XKB, Variant: kb.Variant, Terminal: inTerminal(term, "tmux"), CactusBin: bin}
 
 	if theme.Style(first(e.chosen("style"))) == theme.PixelArt {
 		p := theme.Palettes["cactus-pixel"]
@@ -239,6 +248,15 @@ func niriStep(_ context.Context, e Env) ([]string, error) {
 		return nil, err
 	}
 	out := done(changed, "Atajos, teclado y colores en "+e.rel(path), e.rel(path)+" ya estaba al día")
+
+	// Carpeta donde Mod+W busca los fondos de pantalla.
+	walls := filepath.Join(e.Home, "Pictures", "Wallpapers")
+	if _, err := os.Stat(walls); os.IsNotExist(err) {
+		if err := os.MkdirAll(walls, 0o755); err != nil {
+			return out, err
+		}
+		out = append(out, "Creada "+e.rel(walls)+": poné ahí tus fondos para elegirlos con Mod+W")
+	}
 
 	main := filepath.Join(dir, "config.kdl")
 	created, err := createIfMissing(main, niriConfigHeader+"\n"+niriInclude+"\n")
