@@ -221,3 +221,16 @@ func TestSystemPromptRules(t *testing.T) {
 		}
 	}
 }
+
+func TestShellArgsSnapshots(t *testing.T) {
+	if got := shellArgs("ls", false); strings.Join(got, " ") != "bash -c ls" {
+		t.Fatalf("sin root: %q", got)
+	}
+	got := shellArgs("systemctl enable --now bluetooth", true)
+	if got[0] != "pkexec" || got[1] != "bash" || got[4] != "cactus-snapshot" || got[5] != "systemctl enable --now bluetooth" || !strings.HasPrefix(got[6], "Tuna: ") {
+		t.Fatalf("con root va entre snapshots: %q", got)
+	}
+	if got := shellArgs("pacman -S --needed foo", true); strings.Join(got, " ") != "pkexec bash -c pacman -S --needed foo" {
+		t.Fatalf("pacman ya tiene snap-pac: %q", got)
+	}
+}

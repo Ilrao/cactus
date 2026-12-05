@@ -10,6 +10,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/Ilrao/cactus/internal/snapshot"
 )
 
 // Tool es una acción que Tuna puede ejecutar en la máquina.
@@ -252,10 +254,7 @@ func SystemEnv(home string) Env {
 		Shell: func(ctx context.Context, command string, asRoot bool) (string, int, error) {
 			ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
 			defer cancel()
-			args := []string{"bash", "-c", command}
-			if asRoot {
-				args = append([]string{"pkexec"}, args...)
-			}
+			args := shellArgs(command, asRoot)
 			cmd := exec.CommandContext(ctx, args[0], args[1:]...)
 			var out bytes.Buffer
 			cmd.Stdout, cmd.Stderr = &out, &out
@@ -267,6 +266,19 @@ func SystemEnv(home string) Env {
 			return limit(out.String(), 8000), code, err
 		},
 	}
+}
+
+// shellArgs arma el comando a ejecutar. Los de root van con pkexec y entre
+// dos snapshots (salvo los de pacman, que ya los saca snap-pac).
+func shellArgs(command string, asRoot bool) []string {
+	if !asRoot {
+		return []string{"bash", "-c", command}
+	}
+	args := []string{"bash", "-c", command}
+	if snapshot.NeedsOwnSnapshot(command) {
+		args = snapshot.Wrap(command, "Tuna: "+command)
+	}
+	return append([]string{"pkexec"}, args...)
 }
 
 // limit recorta salidas largas para no llenar la conversación.

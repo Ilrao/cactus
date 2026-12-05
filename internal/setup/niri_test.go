@@ -126,8 +126,8 @@ func TestRootScript(t *testing.T) {
 	if len(notes) != 1 || !strings.Contains(notes[0], "sddm") {
 		t.Fatalf("notas: %v", notes)
 	}
-	if s, _ := RootScript(plan.Selection{"login": {"none"}}, ""); s != "" {
-		t.Fatal("sin pantalla de inicio no hay nada que hacer")
+	if s, _ := RootScript(plan.Selection{"login": {"none"}}, ""); strings.Contains(s, "greetd") {
+		t.Fatal("sin pantalla de inicio no se toca greetd")
 	}
 	if _, n := RootScript(plan.Selection{"login": {"tuigreet"}}, "greetd"); len(n) != 0 {
 		t.Fatal("si ya es greetd no hay que avisar")
@@ -182,8 +182,11 @@ func TestRootScriptOllama(t *testing.T) {
 	if !strings.Contains(s, "systemctl enable --now ollama.service") {
 		t.Fatalf("script:\n%s", s)
 	}
-	if s, _ := RootScript(plan.Selection{"tuna": {"claude"}, "login": {"none"}}, ""); s != "" {
+	if s, _ := RootScript(plan.Selection{"tuna": {"claude"}, "login": {"none"}}, ""); strings.Contains(s, "ollama") {
 		t.Fatal("sin modelo local no hace falta Ollama")
+	}
+	if s, _ := RootScript(plan.Selection{}, ""); !strings.Contains(s, "create-config /") {
+		t.Fatal("la configuración de snapshots va siempre (se fija sola si la raíz es btrfs)")
 	}
 }
 

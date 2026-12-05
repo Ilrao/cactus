@@ -16,6 +16,7 @@ import (
 	"github.com/Ilrao/cactus/internal/catalog"
 	"github.com/Ilrao/cactus/internal/distro"
 	"github.com/Ilrao/cactus/internal/privilege"
+	"github.com/Ilrao/cactus/internal/snapshot"
 )
 
 // Selection guarda las opciones elegidas por categoría.
@@ -109,7 +110,9 @@ func Execute(ctx context.Context, p Plan, rootScript string, out io.Writer) erro
 		script = append(script, rootScript)
 	}
 	if len(script) > 1 {
-		if err := privilege.RunScript(ctx, strings.Join(script, "\n")); err != nil {
+		// Entre dos snapshots, para poder deshacer la instalación entera.
+		w := snapshot.Wrap(strings.Join(script, "\n"), "cactus install")
+		if err := privilege.Run(ctx, w[0], w[1:]...); err != nil {
 			return fmt.Errorf("instalación como root: %w", err)
 		}
 	}

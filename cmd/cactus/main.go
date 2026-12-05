@@ -16,6 +16,7 @@ import (
 	"github.com/Ilrao/cactus/internal/hardware"
 	"github.com/Ilrao/cactus/internal/plan"
 	"github.com/Ilrao/cactus/internal/setup"
+	"github.com/Ilrao/cactus/internal/snapshot"
 	"github.com/Ilrao/cactus/internal/system"
 	"github.com/Ilrao/cactus/internal/theme"
 	"github.com/Ilrao/cactus/internal/tui"
@@ -34,6 +35,9 @@ Uso:
                               con --fresh se puede ver ese modo en cualquier lado junto a --dry-run
   cactus setup                Vuelve a aplicar la configuración (shell, Wayland, tema)
   cactus themes               Lista los estilos de tema disponibles
+  cactus snapshot list        Muestra los snapshots del sistema
+  cactus snapshot create [d]  Saca un snapshot ahora, con una descripción opcional
+  cactus snapshot undo <n>    Deshace los cambios del snapshot n
   cactus power-menu           Menú de energía (Mod+Esc)
   cactus lock                 Bloquea la pantalla (Mod+L)
   cactus wallpaper pick       Elige el fondo de pantalla (Mod+W)
@@ -67,6 +71,8 @@ func main() {
 		err = desktop.Lock(context.Background(), currentPalette())
 	case "wallpaper":
 		err = wallpaper(context.Background(), os.Args[2:])
+	case "snapshot":
+		err = snapshotCmd(context.Background(), os.Args[2:])
 	case "themes":
 		for _, s := range theme.Styles {
 			fmt.Println(s)
@@ -303,6 +309,22 @@ func configure(ctx context.Context, sel plan.Selection) error {
 		fmt.Printf("\n%s. Cuando lo resuelvas, corré cactus setup para reintentar.\n", msg)
 	}
 	return nil
+}
+
+func snapshotCmd(ctx context.Context, args []string) error {
+	switch {
+	case len(args) == 1 && args[0] == "list":
+		return snapshot.List(ctx)
+	case len(args) >= 1 && args[0] == "create":
+		desc := strings.Join(args[1:], " ")
+		if desc == "" {
+			desc = "Snapshot a mano"
+		}
+		return snapshot.Create(ctx, desc)
+	case len(args) == 2 && args[0] == "undo":
+		return snapshot.Undo(ctx, args[1])
+	}
+	return fmt.Errorf("uso: cactus snapshot list | create [descripción] | undo <número>")
 }
 
 func configDir() string {

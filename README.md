@@ -65,6 +65,22 @@ También se abre con `Super+T` en una ventana flotante.
 - Para el modelo local: `ollama pull qwen3:8b` la primera vez.
 - Lo que necesita root lo pide con pkexec. Todo lo que ejecuta queda registrado en `~/.local/state/cactus/tuna.log`.
 
+### Snapshots
+
+Si el disco es btrfs (como en la instalación limpia), cactus configura **snapper**:
+
+- **snap-pac** saca un snapshot antes y después de cada instalación de paquetes.
+- `cactus install` y cada comando que Tuna corre como root quedan entre dos snapshots.
+- Se guardan los últimos 10 (y 5 marcados como importantes, como los que sacás a mano).
+
+```bash
+cactus snapshot list
+cactus snapshot create "antes de tocar la red"
+cactus snapshot undo 42
+```
+
+`undo` revierte los cambios de ese snapshot (si es un "pre", deshace solo el cambio que vino después). Los snapshots cubren el sistema, no `/home`.
+
 ### Atajos de tmux
 
 Son los de [Omarchy](https://github.com/basecamp/omarchy) (licencia MIT), con los colores de cactus. El prefijo es `Ctrl+Espacio` (`Ctrl+B` también funciona).
@@ -139,6 +155,7 @@ go run ./cmd/cactus install --dry-run
 | `internal/privilege` | Ejecución con `pkexec` |
 | `internal/wayland` | Chequeo de sesión y flags para forzar Wayland |
 | `internal/theme` | Modelo de temas: estilo más paleta |
+| `internal/snapshot` | Snapshots con snapper: configuración, pre/post y deshacer |
 | `internal/voice` | Voz de Tuna: grabación con detección de silencio, whisper.cpp y Piper |
 | `internal/tuna` | Tuna: herramientas, servidor MCP, prompt y backends (Claude Code y Ollama) |
 | `internal/tui` | Instalador interactivo (Bubble Tea) |

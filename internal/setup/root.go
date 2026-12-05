@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/Ilrao/cactus/internal/plan"
+	snap "github.com/Ilrao/cactus/internal/snapshot"
 )
 
 // greetdConfig abre tuigreet en la tty1 y, al entrar, inicia Niri.
@@ -24,7 +25,9 @@ user = "greeter"
 // currentDM es la pantalla de inicio activa ("" si no hay), para avisar
 // que se reemplaza.
 func RootScript(sel plan.Selection, currentDM string) (script string, notes []string) {
-	var lines []string
+	// Snapshots: solo hace algo si la raíz es btrfs y snapper no está
+	// configurado todavía.
+	lines := []string{snap.SetupScript}
 	// Ollama corre como servicio del sistema para que Tuna use el modelo local.
 	if has(sel["tuna"], "local") || has(sel["tuna"], "both") {
 		// --now falla dentro del chroot de la instalación limpia; ahí alcanza

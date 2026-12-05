@@ -81,6 +81,8 @@ var Base = repo(
 	"tmux",          // la terminal de Mod+Enter abre dentro de tmux
 	"swaylock",      // bloqueo de pantalla hasta que esté el de cactushell
 	"swaybg",        // fondo de pantalla
+	"snapper",       // snapshots de btrfs antes de cambios grandes
+	"snap-pac",      // snapshot automático antes y después de cada instalación de paquetes
 )
 
 // Categories es el catálogo completo, en el orden en que se muestra.
