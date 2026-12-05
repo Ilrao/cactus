@@ -46,8 +46,15 @@ if $live_iso; then
   mount -o remount,size=75% /run/archiso/cowspace 2>/dev/null || true
   # El llavero al día: cactus le pide a archinstall que no espere la
   # sincronización por WKD (en el ISO de CachyOS no arranca nunca).
-  echo "Actualizando el llavero de Arch…"
-  pacman -Sy --noconfirm archlinux-keyring
+  echo "Actualizando el llavero…"
+  if [[ ${ID:-} == cachyos ]]; then
+    # CachyOS: también su llavero, y las dos confiables (cactus usa su
+    # pacman.conf con firmas verificadas para el sistema nuevo).
+    pacman -Sy --noconfirm archlinux-keyring cachyos-keyring
+    pacman-key --populate archlinux cachyos
+  else
+    pacman -Sy --noconfirm archlinux-keyring
+  fi
   if ((${#need[@]})); then
     echo "Instalando ${need[*]}…"
     pacman -S --needed --noconfirm "${need[@]}"

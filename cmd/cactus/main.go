@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"os/user"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"github.com/Ilrao/cactus/internal/desktop"
@@ -264,7 +265,18 @@ func installFresh(ctx context.Context, dryRun, verbose bool) error {
 		return fmt.Errorf("no se encontró ningún disco de al menos %d GB", system.MinDiskBytes/1_000_000_000)
 	}
 
+	// Desde el ISO de CachyOS se instala CachyOS (sus repositorios, llaves y
+	// kernel). Los drivers de video los pone cactus en los dos casos: chwd
+	// instala drivers de X11 en algunos perfiles. Por eso el plan se arma
+	// como para Arch (ID "arch"), aunque se muestre "CachyOS".
+	cachy := false
+	if d, err := distro.Detect(); err == nil && d.ID == "cachyos" && !dryRun {
+		cachy = true
+	}
 	info := distro.Info{ID: "arch", Name: "Arch Linux", Family: distro.FamilyArch, Supported: true}
+	if cachy {
+		info.Name = "CachyOS"
+	}
 	gpus := hardware.GPUs()
 	build := func(s plan.Selection) plan.Plan {
 		p := plan.Build(s, info, gpus)
@@ -284,9 +296,25 @@ func installFresh(ctx context.Context, dryRun, verbose bool) error {
 	if sh := setup.ShellScript(res.Selection, first(res.Selection["username"])); sh != "" {
 		rootScript += "\n" + sh
 	}
+	if cachy {
+		// pacman.conf del sistema nuevo, con los repositorios optimizados
+		// para este procesador (archinstall lo usa y lo copia).
+		level, err := fresh.PrepareCachyOS()
+		if err != nil {
+			return fmt.Errorf("no se pudieron preparar los repositorios de CachyOS: %w", err)
+		}
+		if level != "" {
+			fmt.Println("Repositorios de CachyOS optimizados para tu procesador:", level)
+		}
+	}
 	in, err := fresh.Input(res.Selection, res.Password, p, disks, rootScript)
 	if err != nil {
 		return err
+	}
+	if cachy {
+		in.Kernels = []string{fresh.CachyKernel}
+		in.Packages = mergePackages(in.Packages, fresh.CachyPackages, fresh.HostRepoPackages())
+		in.PostInstall = append([]string{fresh.CachyPostInstall}, in.PostInstall...)
 	}
 	cfgPath, credsPath, cleanup, err := fresh.Files(in)
 	if err != nil {
@@ -302,7 +330,11 @@ func installFresh(ctx context.Context, dryRun, verbose bool) error {
 		return nil
 	}
 
-	err = runWithProgress(first(res.Selection["style"]), "Instalando Arch Linux", progress.Fresh(), verbose, func(out io.Writer, _ func()) error {
+	title := "Instalando Arch Linux"
+	if cachy {
+		title = "Instalando CachyOS"
+	}
+	err = runWithProgress(first(res.Selection["style"]), title, progress.Fresh(), verbose, func(out io.Writer, _ func()) error {
 		fmt.Fprintln(out, progress.Marker+" phase archinstall")
 		if err := fresh.Run(ctx, cfgPath, credsPath, out); err != nil {
 			return fmt.Errorf("archinstall falló: %w (más detalle en /var/log/archinstall/install.log)", err)
@@ -312,8 +344,24 @@ func installFresh(ctx context.Context, dryRun, verbose bool) error {
 	if err != nil {
 		return err
 	}
-	fmt.Println("\nArch Linux quedó instalado. Reiniciá, entrá con tu usuario y ejecutá cactus-continue para terminar.")
+	fmt.Println("\n" + info.Name + " quedó instalado. Reiniciá y entrá con tu usuario: cactus termina de instalarse solo al abrir Niri.")
 	return nil
+}
+
+// mergePackages junta listas de paquetes sin repetir, ordenadas.
+func mergePackages(lists ...[]string) []string {
+	seen := map[string]bool{}
+	var out []string
+	for _, l := range lists {
+		for _, p := range l {
+			if p != "" && !seen[p] {
+				seen[p] = true
+				out = append(out, p)
+			}
+		}
+	}
+	sort.Strings(out)
+	return out
 }
 
 func selectionPath() (string, error) {
