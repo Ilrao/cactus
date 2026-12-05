@@ -143,6 +143,12 @@ Singleton {
                     label: "Mostrar el artista",
                     description: "",
                     default: true
+                },
+                {
+                    key: "cover",
+                    label: "Carátula de fondo",
+                    description: "La tapa del disco que suena, de fondo y al lado del título",
+                    default: true
                 }
             ]
         },
@@ -241,6 +247,20 @@ Singleton {
     readonly property string position: Config.bar.position === "bottom" ? "bottom" : "top"
     readonly property string style: Config.bar.style === "solid" ? "solid" : "pills"
     readonly property bool autohide: Config.bar.autohide === true
+
+    // Alto de la barra en px (bar.height de shell.json). Sin elegir: 64 con
+    // píldoras y 56 la barra entera. Mientras se arrastra el deslizador de
+    // Ajustes se muestra draftHeight, sin escribir shell.json en cada paso.
+    readonly property int minHeight: 40
+    readonly property int maxHeight: 80
+    property int draftHeight: 0
+    readonly property int height: {
+        const h = root.draftHeight || Number(Config.bar.height) || (root.style === "solid" ? 56 : 64);
+        return Math.max(root.minHeight, Math.min(root.maxHeight, Math.round(h)));
+    }
+    // Alto de las píldoras (y del botón suelto de Tuna): el de la barra menos
+    // el margen, que en la barra entera es más chico.
+    readonly property int pillHeight: Math.max(28, root.height - (root.style === "solid" ? 12 : 20))
 
     // Los módulos que no están en la barra.
     readonly property var available: root.modules.filter(m => !Layout.contains(root.layout, m.id))

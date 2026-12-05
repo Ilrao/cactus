@@ -16,8 +16,9 @@ BarModule {
     property bool bare: false
     readonly property var info: BarCatalog.module(root.moduleId)
 
-    implicitWidth: root.bare ? 44 : 24
-    implicitHeight: root.bare ? 44 : 24
+    // Suelto, del alto de las píldoras de la barra.
+    implicitWidth: root.bare ? BarCatalog.pillHeight : 24
+    implicitHeight: root.bare ? BarCatalog.pillHeight : 24
 
     function run() {
         switch (root.moduleId) {
@@ -39,7 +40,7 @@ BarModule {
     Rectangle {
         visible: root.bare
         anchors.fill: parent
-        radius: Theme.radius(area.containsMouse ? 14 : 22)
+        radius: Theme.radius(area.containsMouse ? Math.round(height * 0.32) : height / 2)
         color: Theme.c.accent
         border.width: Theme.border
         border.color: Theme.c.outline

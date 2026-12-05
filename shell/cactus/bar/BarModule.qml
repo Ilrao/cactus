@@ -8,4 +8,7 @@ Item {
     property var barWindow
     property var screen
     property bool shown: true
+    // true si el módulo pinta su propio fondo y quiere ocupar la píldora
+    // casi entera cuando está solo en ella (la carátula de multimedia).
+    property bool fillsPill: false
 }

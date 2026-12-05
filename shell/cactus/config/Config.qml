@@ -68,8 +68,8 @@ Singleton {
         save("dockSize", size);
     }
 
-    // Cambia una clave de la barra (position, style, autohide, layout u
-    // options) sin tocar las demás.
+    // Cambia una clave de la barra (position, style, height, autohide,
+    // layout u options) sin tocar las demás.
     function setBar(key, value) {
         const b = Object.assign({}, root.bar);
         b[key] = value;
