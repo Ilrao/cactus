@@ -15,6 +15,7 @@ import (
 	"strings"
 
 	"github.com/Ilrao/cactus/internal/plan"
+	"github.com/Ilrao/cactus/internal/theme"
 )
 
 // Env es todo lo que necesitan los pasos. En los tests apunta a carpetas
@@ -46,6 +47,9 @@ type Env struct {
 	CoolerControl *fans.CoolerControl
 	// Gsettings cambia preferencias de GNOME (modo oscuro, acento); nil si no hay.
 	Gsettings func(ctx context.Context, args ...string) error
+	// LiveTerminals cambia los colores de las terminales abiertas y dice a
+	// cuántas llegó; nil = no.
+	LiveTerminals func(p theme.Palette) int
 	// Tmux le manda un comando al tmux que esté corriendo; nil = no.
 	Tmux func(ctx context.Context, args ...string) error
 	// Cactus corre un comando de cactus (por ejemplo rgb restore); nil = no.

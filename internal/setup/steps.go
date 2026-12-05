@@ -9,6 +9,9 @@ import (
 	"os/user"
 	"path/filepath"
 	"strings"
+
+	"github.com/Ilrao/cactus/internal/termcolors"
+	"github.com/Ilrao/cactus/internal/theme"
 )
 
 // shellStep pone como predeterminada la shell elegida.
@@ -138,6 +141,9 @@ func SystemEnv(home string) Env {
 				return err
 			}
 			return exec.CommandContext(ctx, "gsettings", args...).Run()
+		},
+		LiveTerminals: func(p theme.Palette) int {
+			return termcolors.Broadcast("/dev/pts", os.Getuid(), termcolors.Sequences(p))
 		},
 		Tmux: func(ctx context.Context, args ...string) error {
 			return exec.CommandContext(ctx, "tmux", args...).Run()

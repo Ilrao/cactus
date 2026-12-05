@@ -31,6 +31,11 @@ func TestThemeStepFlow(t *testing.T) {
 		cactus = append(cactus, strings.Join(args, " "))
 		return nil
 	}
+	var live []string
+	e.LiveTerminals = func(p theme.Palette) int {
+		live = append(live, p.Name)
+		return 2
+	}
 	var reloads int
 	e.Tmux = func(_ context.Context, args ...string) error {
 		if strings.Join(args, " ") != "source-file "+tmuxColorsPath(e) {
@@ -61,6 +66,9 @@ func TestThemeStepFlow(t *testing.T) {
 	}
 	if strings.Join(cactus, ",") != "rgb restore" {
 		t.Fatalf("cactus: %v", cactus)
+	}
+	if strings.Join(live, ",") != "cactus-pixel" {
+		t.Fatalf("terminales abiertas: %v", live)
 	}
 	if !strings.Contains(read(t, tmuxColorsPath(e)), "fg=#14121E,bg=#A6E36F") || reloads != 1 {
 		t.Fatalf("tmux: %d recargas\n%s", reloads, read(t, tmuxColorsPath(e)))
@@ -94,9 +102,10 @@ func TestThemeStepFlow(t *testing.T) {
 	s.ApplyTerminal = false
 	s.Palette = "oasis"
 	s.Save(e.themePath())
+	before := len(live)
 	themeStep(ctx, e)
-	if !strings.Contains(read(t, tmuxColorsPath(e)), "Cactus día") {
-		t.Fatal("tmux no tenía que cambiar")
+	if !strings.Contains(read(t, tmuxColorsPath(e)), "Cactus día") || len(live) != before {
+		t.Fatal("ni tmux ni las terminales abiertas tenían que cambiar")
 	}
 	s.ApplyTerminal = true
 	s.Palette = "cactus-dia"

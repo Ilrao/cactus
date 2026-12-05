@@ -548,7 +548,7 @@ Page {
 
         Text {
             width: parent.width
-            text: "La shell y Niri cambian siempre, y tmux en el momento. Las terminales ya abiertas toman los colores nuevos al abrirlas de nuevo."
+            text: "La shell y Niri cambian siempre. Con Terminal y tmux marcado, también cambian en el momento las terminales que ya están abiertas."
             color: Theme.c.textDim
             font.family: Theme.fontBody
             font.pixelSize: Theme.pixel ? 19 : 13

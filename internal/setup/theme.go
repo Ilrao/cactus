@@ -91,7 +91,13 @@ func themeStep(ctx context.Context, e Env) ([]string, error) {
 			return out, err
 		}
 	}
-	// tmux va con la terminal: sigue el tema si "Terminal" está marcado.
+	// tmux y las terminales abiertas van con la terminal: siguen el tema si
+	// "Terminal" está marcado.
+	if s.ApplyTerminal && e.LiveTerminals != nil {
+		if n := e.LiveTerminals(pal); n > 0 {
+			out = append(out, fmt.Sprintf("Colores nuevos en %d %s abiertas", n, map[bool]string{true: "terminal", false: "terminales"}[n == 1]))
+		}
+	}
 	if s.ApplyTerminal {
 		changed, err := writeTmuxColors(ctx, e, pal)
 		if err != nil {
