@@ -53,6 +53,7 @@ func TestNiriDefaults(t *testing.T) {
 		`geometry-corner-radius 16`,
 		`active-color "#9DD59A"`,
 		"always-center-single-column",
+		`spawn-at-startup "/usr/bin/cactus" "setup" "--pending"`,
 		"Mod+WheelScrollDown       cooldown-ms=150 { focus-workspace-down; }",
 		"Mod+WheelScrollUp         cooldown-ms=150 { focus-workspace-up; }",
 		"Mod+WheelScrollRight      cooldown-ms=150 { focus-column-right; }",

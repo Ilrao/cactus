@@ -94,6 +94,10 @@ screenshot-path "~/Pictures/Screenshots/%Y-%m-%d %H-%M-%S.png"
 // cactushell: barra y dock.
 spawn-at-startup "qs" "-c" "cactus"
 
+// Si la instalación limpia terminó antes de reiniciar (cactus finish),
+// completa lo que necesita la sesión abierta. Si no, no hace nada.
+spawn-at-startup "{{.CactusBin}}" "setup" "--pending"
+
 // Fondo de pantalla elegido con Mod+W.
 spawn-at-startup "{{.CactusBin}}" "wallpaper" "restore"
 

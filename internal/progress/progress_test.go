@@ -132,14 +132,31 @@ Installation completed without any errors.`
 		}
 		last = p
 		switch {
-		case strings.HasPrefix(l, "Creating partitions") && (p != 4 || tr.Label() != "Creando las particiones"):
+		// archinstall es el 60 % de la barra; el resto, cactus finish.
+		case strings.HasPrefix(l, "Creating partitions") && (p < 2.39 || p > 2.41 || tr.Label() != "Creando las particiones"):
 			t.Fatalf("%q: %.1f %q", l, p, tr.Label())
-		case l == "(2/2) installing linux" && (p < 29.9 || p > 30.1):
+		case l == "(2/2) installing linux" && (p < 17.9 || p > 18.1):
 			t.Fatalf("base instalada: %.1f", p)
-		case l == "(20/40) installing ghostty" && (p < 35 || p > 60):
+		case l == "(20/40) installing ghostty" && (p < 21 || p > 36):
 			t.Fatalf("a mitad de los paquetes: %.1f", p)
 		}
 	}
+	if tr.Done() || tr.Percent() < 59.9 || tr.Percent() > 60.1 {
+		t.Fatalf("archinstall solo llega al 60 %%: %.1f, terminado %v", tr.Percent(), tr.Done())
+	}
+	// cactus finish, dentro del sistema nuevo.
+	for _, l := range []string{Marker + " phase aur", Marker + " steps 1", Marker + " step Compilando zen-browser-bin", Marker + " step-done", Marker + " phase repo", Marker + " phase root", Marker + " phase setup"} {
+		tr.Feed(l)
+		if p := tr.Percent(); p < last {
+			t.Fatalf("bajó en %q: %.1f → %.1f", l, last, p)
+		} else {
+			last = p
+		}
+	}
+	if last < 84 || last > 86 {
+		t.Fatalf("antes de configurar el usuario: %.1f", last)
+	}
+	tr.Feed(Marker + " done")
 	if !tr.Done() || tr.Percent() != 100 {
 		t.Fatal("no terminó")
 	}

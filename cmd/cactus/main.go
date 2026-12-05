@@ -38,6 +38,7 @@ Uso:
                               Desde el ISO de Arch hace una instalación limpia (disco, usuario…);
                               con --fresh se puede ver ese modo en cualquier lado junto a --dry-run
   cactus setup                Vuelve a aplicar la configuración (shell, Wayland, tema)
+  cactus finish --user <u>    Termina la instalación limpia dentro del sistema nuevo (root)
   cactus theme [list]         Estilos y paletas, y el tema actual
   cactus theme set [--style s] [--palette p]  Cambia el tema y lo aplica (shell, Niri,
                               terminal, apps GTK y luces; --terminal/--apps/--rgb on|off)
@@ -89,7 +90,9 @@ func main() {
 	case "install":
 		err = install(context.Background(), os.Args[2:])
 	case "setup":
-		err = runSetup(context.Background())
+		err = runSetup(context.Background(), os.Args[2:])
+	case "finish":
+		err = finishCmd(context.Background(), os.Args[2:])
 	case "greeter":
 		err = greeterCmd(context.Background(), os.Args[2:])
 	case "power-menu":
@@ -354,17 +357,26 @@ func installFresh(ctx context.Context, dryRun, verbose bool) error {
 	if cachy {
 		title = "Instalando CachyOS"
 	}
+	var finished error
 	err = runWithProgress(first(res.Selection["style"]), title, progress.Fresh(), verbose, func(out io.Writer, _ func()) error {
 		fmt.Fprintln(out, progress.Marker+" phase archinstall")
 		if err := fresh.Run(ctx, cfgPath, credsPath, out); err != nil {
 			return fmt.Errorf("archinstall falló: %w (más detalle en /var/log/archinstall/install.log)", err)
 		}
+		// Sigue adentro del sistema nuevo: AUR, configuración y pantalla de
+		// inicio, para que al reiniciar ya esté todo listo.
+		finished = fresh.Finish(ctx, fresh.FinishOptions{User: first(res.Selection["username"]), Checkout: checkoutDir()}, out)
 		return nil
 	})
 	if err != nil {
 		return err
 	}
-	fmt.Println("\n" + info.Name + " quedó instalado. Reiniciá y entrá con tu usuario: cactus termina de instalarse solo al abrir Niri.")
+	if finished != nil {
+		fmt.Println("\n" + info.Name + " quedó instalado, pero cactus no terminó: " + finished.Error() + ".")
+		fmt.Println("Reiniciá y entrá con tu usuario: cactus-continue lo termina al abrir Niri.")
+		return nil
+	}
+	fmt.Println("\n" + info.Name + " y cactus quedaron instalados y configurados. Reiniciá y entrá con tu usuario.")
 	return nil
 }
 
@@ -393,9 +405,22 @@ func selectionPath() (string, error) {
 }
 
 // runSetup vuelve a aplicar la configuración con la selección guardada.
-func runSetup(ctx context.Context) error {
+func runSetup(ctx context.Context, args []string) error {
 	if os.Geteuid() == 0 {
 		return fmt.Errorf("no ejecutes cactus setup como root: configura tu usuario, no el de root")
+	}
+	// --pending: solo si cactus finish dejó la marca (instalación limpia
+	// terminada antes de reiniciar). Lo corre Niri al iniciar, sin terminal:
+	// completa lo que necesita la sesión abierta, y deja el registro.
+	pending := len(args) > 0 && args[0] == "--pending"
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return err
+	}
+	if pending {
+		if _, err := os.Stat(setupPendingPath(home)); err != nil {
+			return nil
+		}
 	}
 	path, err := selectionPath()
 	if err != nil {
@@ -405,7 +430,21 @@ func runSetup(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("no hay una selección guardada (%v); corré cactus install primero", err)
 	}
-	return configure(ctx, sel)
+	if !pending {
+		return configure(ctx, sel)
+	}
+	logPath := filepath.Join(filepath.Dir(setupPendingPath(home)), "setup-pending.log")
+	log, err := os.Create(logPath)
+	if err != nil {
+		return err
+	}
+	defer log.Close()
+	reports, err := configureTo(ctx, sel, log)
+	if err != nil {
+		return err
+	}
+	printFailuresTo(log, reports)
+	return os.Remove(setupPendingPath(home))
 }
 
 func configure(ctx context.Context, sel plan.Selection) error {
@@ -455,11 +494,15 @@ func configureTo(ctx context.Context, sel plan.Selection, out io.Writer) ([]setu
 
 // printFailures muestra los pasos de configuración que fallaron.
 func printFailures(reports []setup.Report) {
+	printFailuresTo(os.Stdout, reports)
+}
+
+func printFailuresTo(w io.Writer, reports []setup.Report) {
 	failed := 0
 	for _, r := range reports {
 		if r.Err != nil {
 			failed++
-			fmt.Printf("  ✗ %s: %v\n", r.Step, r.Err)
+			fmt.Fprintf(w, "  ✗ %s: %v\n", r.Step, r.Err)
 		}
 	}
 	if failed > 0 {
@@ -467,7 +510,7 @@ func printFailures(reports []setup.Report) {
 		if failed == 1 {
 			msg = "1 paso falló"
 		}
-		fmt.Printf("\n%s. Cuando lo resuelvas, corré cactus setup para reintentar.\n", msg)
+		fmt.Fprintf(w, "\n%s. Cuando lo resuelvas, corré cactus setup para reintentar.\n", msg)
 	}
 }
 
@@ -517,4 +560,14 @@ func check(label string, ok bool) {
 		mark = "ok"
 	}
 	fmt.Printf("[%5s] %s\n", mark, label)
+}
+
+// checkoutDir es donde install.sh dejó el código de cactus (CACTUS_DIR o
+// ~/.local/share/cactus).
+func checkoutDir() string {
+	if d := os.Getenv("CACTUS_DIR"); d != "" {
+		return d
+	}
+	home, _ := os.UserHomeDir()
+	return filepath.Join(home, ".local", "share", "cactus")
 }
