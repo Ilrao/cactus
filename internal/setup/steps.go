@@ -118,6 +118,13 @@ func SystemEnv(home string) Env {
 		SystemApps: "/usr/share/applications",
 		LookPath:   exec.LookPath,
 		CactusBin:  cactusBin(),
+		SystemctlUser: func(ctx context.Context, args ...string) error {
+			out, err := exec.CommandContext(ctx, "systemctl", append([]string{"--user"}, args...)...).CombinedOutput()
+			if err != nil {
+				return fmt.Errorf("systemctl --user %s: %v: %s", strings.Join(args, " "), err, strings.TrimSpace(string(out)))
+			}
+			return nil
+		},
 		InstallClaudeCode: func(ctx context.Context) error {
 			cmd := exec.CommandContext(ctx, "bash", "-c", "curl -fsSL https://claude.ai/install.sh | bash")
 			cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr

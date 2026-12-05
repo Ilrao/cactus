@@ -247,3 +247,39 @@ func TestVoiceStepDownloadsOnce(t *testing.T) {
 	off.Download = func(context.Context, string, string) error { t.Fatal("con la voz apagada no se descarga"); return nil }
 	voiceStep(context.Background(), off)
 }
+
+func TestWakeWordService(t *testing.T) {
+	e, _ := testEnv(t, plan.Selection{"voice": {"wake"}})
+	var calls []string
+	e.SystemctlUser = func(_ context.Context, args ...string) error {
+		calls = append(calls, strings.Join(args, " "))
+		return nil
+	}
+	var urls []string
+	e.Download = func(_ context.Context, url, dst string) error {
+		urls = append(urls, url)
+		os.MkdirAll(filepath.Dir(dst), 0o755)
+		return os.WriteFile(dst, []byte("x"), 0o644)
+	}
+	if _, err := voiceStep(context.Background(), e); err != nil {
+		t.Fatal(err)
+	}
+	if len(urls) != 4 || !strings.HasSuffix(urls[3], "ggml-base.bin") {
+		t.Fatalf("con la palabra de activación se baja también el modelo base: %v", urls)
+	}
+	unit := read(t, filepath.Join(e.ConfigDir, "systemd", "user", WakeUnitName))
+	if !strings.Contains(unit, "ExecStart=/usr/bin/cactus tuna listen") || !strings.Contains(unit, "WantedBy=graphical-session.target") {
+		t.Fatalf("unidad:\n%s", unit)
+	}
+	if strings.Join(calls, "|") != "daemon-reload|enable --now "+WakeUnitName {
+		t.Fatalf("systemctl: %v", calls)
+	}
+
+	// Al cambiar a "solo atajo" se apaga.
+	calls = nil
+	e.Sel = plan.Selection{"voice": {"on"}}
+	voiceStep(context.Background(), e)
+	if strings.Join(calls, "|") != "disable --now "+WakeUnitName {
+		t.Fatalf("systemctl: %v", calls)
+	}
+}

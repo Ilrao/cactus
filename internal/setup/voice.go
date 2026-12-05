@@ -11,19 +11,77 @@ import (
 	"github.com/Ilrao/cactus/internal/voice"
 )
 
-// voiceFiles son los modelos que necesita la voz de Tuna.
-func voiceFiles(home string) [][2]string {
+// voiceFiles son los modelos que necesita la voz de Tuna. Con la palabra
+// de activación se suma un modelo más chico y rápido para detectarla.
+func voiceFiles(home string, wake bool) [][2]string {
 	d := voice.Dir(home)
-	return [][2]string{
+	files := [][2]string{
 		{voice.WhisperModelURL, filepath.Join(d, voice.WhisperModelName)},
 		{voice.PiperVoiceURL, filepath.Join(d, voice.PiperVoiceName)},
 		{voice.PiperVoiceURL + ".json", filepath.Join(d, voice.PiperVoiceName+".json")},
 	}
+	if wake {
+		files = append(files, [2]string{voice.WakeModelURL, filepath.Join(d, voice.WakeModelName)})
+	}
+	return files
 }
 
-// voiceStep descarga los modelos de voz si la voz está activada y faltan.
+// WakeUnitName es el servicio de systemd del usuario que escucha "Tuna".
+const WakeUnitName = "cactus-tuna-listen.service"
+
+// WakeUnit es la unidad de systemd que arranca la escucha junto con la
+// sesión gráfica (Niri).
+func WakeUnit(cactusBin string) string {
+	return `# Generado por cactus. Se prende y apaga con: cactus tuna wake on|off
+[Unit]
+Description=Tuna escucha su nombre
+PartOf=graphical-session.target
+After=graphical-session.target pipewire.service
+
+[Service]
+ExecStart=` + cactusBin + ` tuna listen
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target
+`
+}
+
+// EnableWake escribe la unidad y la habilita (o la deshabilita).
+func EnableWake(ctx context.Context, e Env, on bool) (string, error) {
+	path := filepath.Join(e.ConfigDir, "systemd", "user", WakeUnitName)
+	if !on {
+		if _, err := os.Stat(path); err != nil {
+			return "La palabra de activación ya estaba apagada", nil
+		}
+		if err := e.SystemctlUser(ctx, "disable", "--now", WakeUnitName); err != nil {
+			return "", err
+		}
+		return "Tuna ya no escucha su nombre", nil
+	}
+	if _, err := writeFile(path, WakeUnit(e.CactusBin)); err != nil {
+		return "", err
+	}
+	if err := e.SystemctlUser(ctx, "daemon-reload"); err != nil {
+		return "", err
+	}
+	if err := e.SystemctlUser(ctx, "enable", "--now", WakeUnitName); err != nil {
+		return "", err
+	}
+	return "Tuna escucha su nombre: decí \"Tuna\" y tu pedido", nil
+}
+
+// voiceStep descarga los modelos de voz que falten y prende o apaga la
+// palabra de activación según lo elegido.
 func voiceStep(ctx context.Context, e Env) ([]string, error) {
-	if !has(e.chosen("voice"), "on") {
+	wake := has(e.chosen("voice"), "wake")
+	if !wake && !has(e.chosen("voice"), "on") {
+		if e.SystemctlUser != nil {
+			if msg, err := EnableWake(ctx, e, false); err == nil && msg != "La palabra de activación ya estaba apagada" {
+				return []string{"La voz de Tuna está desactivada", msg}, nil
+			}
+		}
 		return []string{"La voz de Tuna está desactivada"}, nil
 	}
 	download := e.Download
@@ -31,7 +89,7 @@ func voiceStep(ctx context.Context, e Env) ([]string, error) {
 		download = httpDownload
 	}
 	var out []string
-	for _, f := range voiceFiles(e.Home) {
+	for _, f := range voiceFiles(e.Home, wake) {
 		if _, err := os.Stat(f[1]); err == nil {
 			continue
 		}
@@ -42,6 +100,15 @@ func voiceStep(ctx context.Context, e Env) ([]string, error) {
 	}
 	if len(out) == 0 {
 		out = []string{"Los modelos de voz ya estaban descargados"}
+	}
+	if e.SystemctlUser != nil {
+		msg, err := EnableWake(ctx, e, wake)
+		if err != nil {
+			return out, fmt.Errorf("palabra de activación: %w", err)
+		}
+		if wake || msg != "La palabra de activación ya estaba apagada" {
+			out = append(out, msg)
+		}
 	}
 	return out, nil
 }

@@ -35,6 +35,8 @@ type Env struct {
 	// InstallClaudeCode instala Claude Code para el usuario (instalador
 	// oficial de Anthropic, sin root).
 	InstallClaudeCode func(ctx context.Context) error
+	// SystemctlUser corre systemctl --user con los argumentos dados.
+	SystemctlUser func(ctx context.Context, args ...string) error
 	// Download baja un archivo (nil = HTTP real).
 	Download func(ctx context.Context, url, dst string) error
 }

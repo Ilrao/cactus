@@ -15,7 +15,8 @@ import (
 
 // Config dice dónde están los modelos y en qué idioma se habla.
 type Config struct {
-	WhisperModel string // archivo ggml de whisper.cpp
+	WhisperModel string // archivo ggml de whisper.cpp para los pedidos
+	WakeModel    string // modelo más chico y rápido para detectar "Tuna"
 	PiperVoice   string // archivo .onnx de Piper (con su .onnx.json al lado)
 	Language     string // "es"
 }
@@ -24,6 +25,8 @@ type Config struct {
 const (
 	WhisperModelName = "ggml-small.bin"
 	WhisperModelURL  = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin"
+	WakeModelName    = "ggml-base.bin"
+	WakeModelURL     = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin"
 	PiperVoiceName   = "es_AR-daniela-high.onnx"
 	PiperVoiceURL    = "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_AR/daniela/high/es_AR-daniela-high.onnx"
 )
@@ -36,6 +39,7 @@ func DefaultConfig(home string) Config {
 	d := Dir(home)
 	return Config{
 		WhisperModel: filepath.Join(d, WhisperModelName),
+		WakeModel:    filepath.Join(d, WakeModelName),
 		PiperVoice:   filepath.Join(d, PiperVoiceName),
 		Language:     "es",
 	}
@@ -94,14 +98,20 @@ func findBin(names ...string) (string, error) {
 	return "", fmt.Errorf("no está instalado ninguno de: %s", strings.Join(names, ", "))
 }
 
-// Transcribe pasa el audio a texto con whisper.cpp.
+// Transcribe pasa el audio a texto con whisper.cpp y el modelo de pedidos.
 func Transcribe(ctx context.Context, cfg Config, pcm []byte) (string, error) {
+	return TranscribeWith(ctx, cfg, cfg.WhisperModel, "", pcm)
+}
+
+// TranscribeWith usa el modelo dado. prompt orienta a whisper sobre
+// palabras que probablemente aparezcan (por ejemplo "Tuna").
+func TranscribeWith(ctx context.Context, cfg Config, model, prompt string, pcm []byte) (string, error) {
 	bin, err := findBin("whisper-cli", "whisper-cpp")
 	if err != nil {
 		return "", err
 	}
-	if _, err := os.Stat(cfg.WhisperModel); err != nil {
-		return "", fmt.Errorf("falta el modelo de whisper en %s: corré cactus setup", cfg.WhisperModel)
+	if _, err := os.Stat(model); err != nil {
+		return "", fmt.Errorf("falta el modelo de whisper en %s: corré cactus setup", model)
 	}
 	f, err := os.CreateTemp("", "cactus-voz-*.wav")
 	if err != nil {
@@ -114,19 +124,22 @@ func Transcribe(ctx context.Context, cfg Config, pcm []byte) (string, error) {
 	}
 	f.Close()
 
-	out, err := exec.CommandContext(ctx, bin, whisperArgs(cfg, f.Name())...).Output()
+	out, err := exec.CommandContext(ctx, bin, whisperArgs(cfg.Language, model, prompt, f.Name())...).Output()
 	if err != nil {
 		return "", fmt.Errorf("whisper falló: %w", err)
 	}
 	return cleanTranscript(string(out)), nil
 }
 
-func whisperArgs(cfg Config, wav string) []string {
-	lang := cfg.Language
+func whisperArgs(lang, model, prompt, wav string) []string {
 	if lang == "" {
 		lang = "es"
 	}
-	return []string{"-m", cfg.WhisperModel, "-f", wav, "-l", lang, "--no-timestamps", "--no-prints"}
+	args := []string{"-m", model, "-f", wav, "-l", lang, "--no-timestamps", "--no-prints"}
+	if prompt != "" {
+		args = append(args, "--prompt", prompt)
+	}
+	return args
 }
 
 var bracketed = regexp.MustCompile(`\[[^\]]*\]|\([^)]*\)`)
@@ -163,6 +176,46 @@ func Speak(ctx context.Context, cfg Config, text string) error {
 		return fmt.Errorf("piper falló: %v: %s", err, strings.TrimSpace(string(out)))
 	}
 	return exec.CommandContext(ctx, "pw-play", f.Name()).Run()
+}
+
+// PlayWAV reproduce un WAV en memoria (por ejemplo el pitido).
+func PlayWAV(ctx context.Context, wav []byte) error {
+	f, err := os.CreateTemp("", "cactus-sonido-*.wav")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(f.Name())
+	if _, err := f.Write(wav); err != nil {
+		f.Close()
+		return err
+	}
+	f.Close()
+	return exec.CommandContext(ctx, "pw-play", f.Name()).Run()
+}
+
+// Microphone abre el micrófono como flujo continuo s16le mono a 16 kHz.
+func Microphone(ctx context.Context) (io.ReadCloser, error) {
+	cmd := exec.CommandContext(ctx, "parecord", "--raw", "--format=s16le", "--rate=16000", "--channels=1")
+	out, err := cmd.StdoutPipe()
+	if err != nil {
+		return nil, err
+	}
+	if err := cmd.Start(); err != nil {
+		return nil, fmt.Errorf("no se pudo abrir el micrófono: %w", err)
+	}
+	return &procReader{ReadCloser: out, cmd: cmd}, nil
+}
+
+type procReader struct {
+	io.ReadCloser
+	cmd *exec.Cmd
+}
+
+func (p *procReader) Close() error {
+	_ = p.cmd.Process.Kill()
+	_ = p.ReadCloser.Close()
+	_ = p.cmd.Wait()
+	return nil
 }
 
 // findPiper busca Piper. En Arch "piper" puede ser otro programa (el de

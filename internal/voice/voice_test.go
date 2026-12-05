@@ -77,8 +77,11 @@ func TestCleanTranscript(t *testing.T) {
 }
 
 func TestWhisperArgs(t *testing.T) {
-	got := strings.Join(whisperArgs(Config{WhisperModel: "/m.bin"}, "/a.wav"), " ")
+	got := strings.Join(whisperArgs("", "/m.bin", "", "/a.wav"), " ")
 	if got != "-m /m.bin -f /a.wav -l es --no-timestamps --no-prints" {
+		t.Fatalf("%q", got)
+	}
+	if got := strings.Join(whisperArgs("es", "/b.bin", "Tuna", "/a.wav"), " "); !strings.HasSuffix(got, "--prompt Tuna") {
 		t.Fatalf("%q", got)
 	}
 }

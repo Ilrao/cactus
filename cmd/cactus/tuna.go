@@ -7,8 +7,10 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/Ilrao/cactus/internal/distro"
 	"github.com/Ilrao/cactus/internal/plan"
@@ -91,6 +93,26 @@ func runTuna(ctx context.Context, args []string) error {
 	if len(args) == 1 && args[0] == "voice" {
 		return voiceTurn(ctx, voiceCfg, session)
 	}
+	if len(args) == 1 && args[0] == "listen" {
+		return listenForWake(ctx, voiceCfg, func() tuna.Session {
+			switch cfg.Provider {
+			case "claude-code":
+				return claude()
+			case "ollama":
+				return local()
+			}
+			return &autoSession{primary: claude(), fallback: local}
+		})
+	}
+	if len(args) == 2 && args[0] == "wake" && (args[1] == "on" || args[1] == "off") {
+		env := setup.SystemEnv(home)
+		msg, err := setup.EnableWake(ctx, env, args[1] == "on")
+		if err != nil {
+			return err
+		}
+		fmt.Println(msg)
+		return nil
+	}
 	if len(args) > 0 {
 		ask(strings.Join(args, " "))
 		return nil
@@ -143,6 +165,32 @@ func voiceTurn(ctx context.Context, cfg voice.Config, session tuna.Session) erro
 		fmt.Fprintln(os.Stderr, "\x1b[2m  › no pude hablar: "+err.Error()+"\x1b[0m")
 	}
 	return nil
+}
+
+// listenForWake es el servicio que escucha "Tuna". Cada pedido sigue la
+// conversación anterior, salvo que hayan pasado más de 10 minutos.
+func listenForWake(ctx context.Context, cfg voice.Config, newSession func() tuna.Session) error {
+	var session tuna.Session
+	var last time.Time
+	l := voice.NewListener(cfg)
+	l.Locked = func() bool { return exec.Command("pgrep", "-x", "swaylock").Run() == nil }
+	l.OnHeard = func(text string) { fmt.Println("Pedido:", text) }
+	l.Handle = func(ctx context.Context, command string) string {
+		if session == nil || time.Since(last) > 10*time.Minute {
+			session = newSession()
+		}
+		last = time.Now()
+		reply, err := session.Send(ctx, command)
+		if err != nil {
+			msg := explainTunaError(err)
+			fmt.Println("Error:", msg)
+			return "Uy, no pude: " + msg
+		}
+		fmt.Println("Tuna:", reply)
+		return reply
+	}
+	fmt.Println("Tuna escucha su nombre.")
+	return l.Run(ctx)
 }
 
 // autoSession usa Claude Code y, si no está disponible, pasa al modelo
