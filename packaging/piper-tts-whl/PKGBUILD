@@ -1,0 +1,37 @@
+# PKGBUILD de cactus para Piper 1.8 (https://github.com/OHF-Voice/piper1-gpl).
+# El de AUR (piper-tts) compila todo desde el código y piper-tts-bin quedó
+# en la 1.2, que no lee bien las voces nuevas (piden Piper 1.5 o más). Este
+# instala el wheel oficial de PyPI y verifica su suma. Es abi3 y trae su
+# propio espeak-ng (solo depende de libc), así que va en /usr/lib/piper-tts
+# y sobrevive a los cambios de versión de Python.
+pkgname=piper-tts-whl
+pkgver=1.8.0
+pkgrel=1
+pkgdesc='Texto a voz local y rápido (Piper, wheel oficial)'
+arch=('x86_64')
+url='https://github.com/OHF-Voice/piper1-gpl'
+license=('GPL-3.0-or-later')
+depends=('python' 'python-onnxruntime' 'python-pathvalidate' 'python-numpy')
+provides=('piper-tts')
+conflicts=('piper-tts' 'piper-tts-bin')
+source=("https://files.pythonhosted.org/packages/84/81/0112a7d510911f33018dc24023d1655bb772f84a4e95fe7f0180f66bbd17/piper_tts-${pkgver}-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.manylinux_2_28_x86_64.whl")
+sha256sums=('25b4d3f31ff70c8fa7151908e00aaa5650cbdf16bca8fcf21299f3941b89a7d3')
+
+package() {
+  # makepkg ya descomprimió el wheel (es un zip) en $srcdir.
+  install -d "${pkgdir}/usr/lib/piper-tts"
+  cp -a "${srcdir}/piper" "${pkgdir}/usr/lib/piper-tts/"
+  # El código de entrenamiento necesita torch: cactus lo usa desde su
+  # propio entorno (cactus tuna voice train), no desde acá.
+  rm -r "${pkgdir}/usr/lib/piper-tts/piper/train"
+  install -Dm644 "${srcdir}/piper_tts-${pkgver}.dist-info/licenses/COPYING" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/COPYING"
+  install -d "${pkgdir}/usr/bin"
+  cat > "${pkgdir}/usr/bin/piper-tts" <<'EOF'
+#!/bin/sh
+# "piper" a secas es el programa de configurar mouses (paquete piper).
+export PYTHONPATH="/usr/lib/piper-tts${PYTHONPATH:+:$PYTHONPATH}"
+exec /usr/bin/python3 -m piper "$@"
+EOF
+  chmod 755 "${pkgdir}/usr/bin/piper-tts"
+}

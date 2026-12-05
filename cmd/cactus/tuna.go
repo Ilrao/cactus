@@ -66,7 +66,11 @@ func runTuna(ctx context.Context, args []string) error {
 		locked := len(args) == 2 && args[1] == "--locked"
 		return newTunaAgent(home, locked).ServeMCP(ctx, os.Stdin, os.Stdout)
 	}
-	voiceCfg := voice.DefaultConfig(home)
+	if len(args) >= 2 && args[0] == "voice" {
+		return runTunaVoice(ctx, home, args[1:])
+	}
+	cfg := tuna.LoadConfig(tunaConfigPath())
+	voiceCfg := cfg.VoiceConfig(home)
 	if len(args) > 0 && args[0] == "say" {
 		return voice.Speak(ctx, voiceCfg, strings.Join(args[1:], " "))
 	}
@@ -75,7 +79,6 @@ func runTuna(ctx context.Context, args []string) error {
 	onTool := func(name string, input json.RawMessage) {
 		fmt.Fprintln(os.Stderr, dim("  › "+describeTool(name, input)))
 	}
-	cfg := tuna.LoadConfig(filepath.Join(configDir(), "cactus", "tuna.toml"))
 	cactus := setup.SystemEnv(home).CactusBin
 
 	// newSession arma una sesión del proveedor configurado. Con la pantalla

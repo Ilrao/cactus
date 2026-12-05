@@ -234,3 +234,56 @@ func TestShellArgsSnapshots(t *testing.T) {
 		t.Fatalf("pacman ya tiene snap-pac: %q", got)
 	}
 }
+
+func TestVoiceConfig(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "tuna.toml")
+	os.WriteFile(p, []byte(DefaultConfigFile("auto")), 0o644)
+	c := LoadConfig(p)
+	if c.Voice != "" || c.VoiceSpeed != 1 || c.VoiceNoiseScale != 0 {
+		t.Fatalf("por defecto: %+v", c)
+	}
+	vc := c.VoiceConfig("/home/ana")
+	if vc.PiperVoice != "/home/ana/.local/share/cactus/voice/es_AR-daniela-high.onnx" || vc.Style.Speaker != "" {
+		t.Fatalf("voz por defecto: %+v", vc)
+	}
+
+	for k, v := range map[string]string{"voice": "es_ES-sharvard-medium", "voice_speed": "1.15", "voice_noise_w": "0.9"} {
+		if err := SetConfigValue(p, k, v); err != nil {
+			t.Fatal(err)
+		}
+	}
+	text, _ := os.ReadFile(p)
+	if !strings.Contains(string(text), `voice = "es_ES-sharvard-medium"`) || !strings.Contains(string(text), "voice_speed = 1.15\n") ||
+		strings.Count(string(text), "voice_speed =") != 1 || !strings.Contains(string(text), "# Velocidad") {
+		t.Fatalf("tuna.toml:\n%s", text)
+	}
+	c = LoadConfig(p)
+	vc = c.VoiceConfig("/home/ana")
+	// Sharvard tiene dos locutores: sin elegir, va el hombre (0).
+	if c.VoiceSpeed != 1.15 || c.VoiceNoiseW != 0.9 || vc.Style.Speaker != "0" || !strings.HasSuffix(vc.PiperVoice, "/es_ES-sharvard-medium.onnx") {
+		t.Fatalf("%+v %+v", c, vc)
+	}
+	SetConfigValue(p, "voice_speaker", "1")
+	if LoadConfig(p).VoiceConfig("/h").Style.Speaker != "1" {
+		t.Fatal("el locutor elegido gana")
+	}
+	if c.Provider != "auto" || c.OllamaModel != DefaultOllamaModel {
+		t.Fatalf("no tiene que tocar lo demás: %+v", c)
+	}
+}
+
+// Un tuna.toml de antes (sin la sección de voz) la recibe explicada.
+func TestSetConfigValueOldFile(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "tuna.toml")
+	os.WriteFile(p, []byte("# mío\nprovider = \"ollama\"\n"), 0o644)
+	if err := SetConfigValue(p, "voice", "mi-voz"); err != nil {
+		t.Fatal(err)
+	}
+	text, _ := os.ReadFile(p)
+	if !strings.HasPrefix(string(text), "# mío\nprovider = \"ollama\"\n") || strings.Count(string(text), "\nvoice = ") != 1 || !strings.Contains(string(text), `voice = "mi-voz"`) {
+		t.Fatalf("tuna.toml:\n%s", text)
+	}
+	if c := LoadConfig(p); c.Provider != "ollama" || c.Voice != "mi-voz" || c.VoiceSpeed != 1 {
+		t.Fatalf("%+v", c)
+	}
+}
