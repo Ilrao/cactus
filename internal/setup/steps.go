@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"os/user"
@@ -114,6 +115,12 @@ func androidStudioStep(_ context.Context, e Env) ([]string, error) {
 
 // SystemEnv arma el Env real del usuario actual.
 func SystemEnv(home string) Env {
+	return SystemEnvTo(home, os.Stdout)
+}
+
+// SystemEnvTo es SystemEnv con lo que imprimen los comandos en out (la
+// pantalla de progreso lo junta en el registro).
+func SystemEnvTo(home string, out io.Writer) Env {
 	return Env{
 		Home:       home,
 		ConfigDir:  filepath.Join(home, ".config"),
@@ -133,7 +140,7 @@ func SystemEnv(home string) Env {
 		},
 		InstallClaudeCode: func(ctx context.Context) error {
 			cmd := exec.CommandContext(ctx, "bash", "-c", "curl -fsSL https://claude.ai/install.sh | bash")
-			cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+			cmd.Stdout, cmd.Stderr = out, out
 			return cmd.Run()
 		},
 		Gsettings: func(ctx context.Context, args ...string) error {

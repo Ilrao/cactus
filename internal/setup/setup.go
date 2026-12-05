@@ -87,8 +87,17 @@ type Report struct {
 // Run ejecuta todos los pasos. Si uno falla, sigue con los demás: cada paso
 // es independiente y conviene dejar configurado todo lo posible.
 func Run(ctx context.Context, e Env) []Report {
+	return RunWith(ctx, e, nil)
+}
+
+// RunWith es Run avisando cuándo empieza cada paso (para la pantalla de
+// progreso).
+func RunWith(ctx context.Context, e Env, onStep func(name string, i, n int)) []Report {
 	var out []Report
-	for _, s := range Steps {
+	for i, s := range Steps {
+		if onStep != nil {
+			onStep(s.Name, i, len(Steps))
+		}
 		acts, err := s.Run(ctx, e)
 		out = append(out, Report{Step: s.Name, Actions: acts, Err: err})
 	}

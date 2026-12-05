@@ -27,6 +27,7 @@ var desktopIDs = map[string]pinnedApp{
 	"firefox":        {"firefox", "Firefox"},
 	"brave":          {"brave-browser", "Brave"},
 	"nautilus":       {"org.gnome.Nautilus", "Archivos"},
+	"ski":            {"ski", "Ski"},
 	"thunar":         {"thunar", "Thunar"},
 	"code":           {"code-oss", "Code - OSS"},
 	"zed":            {"dev.zed.Zed", "Zed"},

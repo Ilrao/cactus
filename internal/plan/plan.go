@@ -17,6 +17,7 @@ import (
 	"github.com/Ilrao/cactus/internal/distro"
 	"github.com/Ilrao/cactus/internal/privilege"
 	"github.com/Ilrao/cactus/internal/snapshot"
+	"github.com/Ilrao/cactus/packaging"
 )
 
 // Selection guarda las opciones elegidas por categoría.
@@ -36,18 +37,22 @@ type Plan struct {
 	Style string
 	Repo  []string // paquetes de los repos oficiales
 	AUR   []string // paquetes de AUR
+	Local []string // paquetes con PKGBUILD propio de cactus (packaging/)
 	Notes []string // avisos para mostrar antes de instalar
 }
 
 // Build arma el plan para una selección, una distro y las GPUs detectadas.
 func Build(sel Selection, d distro.Info, gpus []catalog.GPU) Plan {
 	p := Plan{}
-	repo, aur := map[string]bool{}, map[string]bool{}
+	repo, aur, local := map[string]bool{}, map[string]bool{}, map[string]bool{}
 	add := func(pkgs []catalog.Package) {
 		for _, pk := range pkgs {
-			if pk.Source == catalog.AUR {
+			switch pk.Source {
+			case catalog.AUR:
 				aur[pk.Name] = true
-			} else {
+			case catalog.Local:
+				local[pk.Name] = true
+			default:
 				repo[pk.Name] = true
 			}
 		}
@@ -83,6 +88,7 @@ func Build(sel Selection, d distro.Info, gpus []catalog.GPU) Plan {
 
 	p.Repo = keys(repo)
 	p.AUR = keys(aur)
+	p.Local = keys(local)
 	return p
 }
 
@@ -96,42 +102,140 @@ func AURHelper() string {
 	return ""
 }
 
-// Execute instala el plan. Los paquetes de los repos y rootScript (la
-// configuración del sistema) corren juntos como root, con un solo pedido de
-// contraseña por pkexec. Después se instalan los de AUR como usuario.
-func Execute(ctx context.Context, p Plan, rootScript string, out io.Writer) error {
-	var script []string
-	script = append(script, "set -e")
+// Marker empieza las líneas que lee el seguidor de progreso (el mismo valor
+// que progress.Marker; no se importa para no atar plan a la TUI).
+const Marker = "::cactus::"
+
+// Options son los datos de Execute que no salen del plan.
+type Options struct {
+	// BeforeAuth se llama justo antes de pedir la contraseña (por ejemplo,
+	// para que la pantalla de progreso suelte la terminal y se vea el
+	// pedido). El primer aviso que imprime el paso de root marca que ya se
+	// autenticó.
+	BeforeAuth func()
+}
+
+// RootScript arma lo que corre como root, en orden: el aviso de que ya se
+// pasó la contraseña, los paquetes de los repos, los compilados (files) y
+// la configuración del sistema.
+func (p Plan) RootScript(rootScript string, files []string) string {
+	script := []string{"set -e", "echo '" + Marker + " phase repo'"}
 	if len(p.Repo) > 0 {
-		fmt.Fprintf(out, "Instalando %d paquetes de los repos oficiales…\n", len(p.Repo))
 		script = append(script, "pacman -S --needed --noconfirm "+strings.Join(p.Repo, " "))
 	}
+	if len(files) > 0 {
+		// pacman -U baja de los repos las dependencias que falten.
+		script = append(script, "pacman -U --needed --noconfirm "+shellJoin(files))
+	}
+	script = append(script, "echo '"+Marker+" phase root'")
 	if rootScript != "" {
 		script = append(script, rootScript)
 	}
-	if len(script) > 1 {
-		// Entre dos snapshots, para poder deshacer la instalación entera.
-		w := snapshot.Wrap(strings.Join(script, "\n"), "cactus install")
-		if err := privilege.Run(ctx, w[0], w[1:]...); err != nil {
-			return fmt.Errorf("instalación como root: %w", err)
-		}
+	return strings.Join(script, "\n")
+}
+
+func shellJoin(args []string) string {
+	q := make([]string, len(args))
+	for i, a := range args {
+		q[i] = "'" + strings.ReplaceAll(a, "'", `'\''`) + "'"
 	}
-	if len(p.AUR) > 0 {
-		helper := AURHelper()
-		if helper == "" {
-			fmt.Fprintf(out, "No hay paru ni yay: quedan sin instalar estos paquetes de AUR: %v\n", p.AUR)
+	return strings.Join(q, " ")
+}
+
+// Execute instala el plan con un solo pedido de contraseña. Primero compila
+// como usuario los paquetes de AUR y los propios de cactus (makepkg no
+// necesita root); después, en un solo pkexec, instala los de los repos, los
+// compilados y la configuración del sistema. Todo lo que imprimen va a out,
+// con avisos para el seguidor de progreso.
+func Execute(ctx context.Context, p Plan, rootScript string, out io.Writer, o Options) error {
+	dir, err := os.MkdirTemp("", "cactus-build-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(dir)
+
+	var files []string
+	if n := len(p.AUR) + len(p.Local); n > 0 {
+		if _, err := exec.LookPath("fakeroot"); err != nil {
+			return fmt.Errorf("para compilar los paquetes de AUR falta base-devel: instalalo con pkexec pacman -S base-devel y volvé a correr cactus install")
+		}
+		fmt.Fprintln(out, Marker+" phase aur")
+		fmt.Fprintf(out, "%s steps %d\n", Marker, n)
+		build := func(name string, pkgbuild []byte) error {
+			fmt.Fprintf(out, "%s step Compilando %s\n", Marker, name)
+			built, err := BuildPackage(ctx, out, filepath.Join(dir, name), name, pkgbuild)
+			if err != nil {
+				return fmt.Errorf("%s: %w", name, err)
+			}
+			files = append(files, built...)
+			fmt.Fprintln(out, Marker+" step-done")
 			return nil
 		}
-		fmt.Fprintf(out, "Instalando %d paquetes de AUR con %s…\n", len(p.AUR), helper)
-		// El helper corre como usuario; para los pasos de root usa pkexec en vez de sudo.
-		args := append([]string{"--sudo", "pkexec", "-S", "--needed", "--noconfirm"}, p.AUR...)
-		cmd := exec.CommandContext(ctx, helper, args...)
-		cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, out, os.Stderr
-		if err := cmd.Run(); err != nil {
-			return fmt.Errorf("%s: %w", helper, err)
+		for _, name := range p.AUR {
+			if err := build(name, nil); err != nil {
+				return err
+			}
+		}
+		for _, name := range p.Local {
+			pkgbuild, err := packaging.PKGBUILD(name)
+			if err != nil {
+				return fmt.Errorf("no hay PKGBUILD para %s: %w", name, err)
+			}
+			if err := build(name, pkgbuild); err != nil {
+				return err
+			}
 		}
 	}
+
+	if o.BeforeAuth != nil {
+		o.BeforeAuth()
+	}
+	// Entre dos snapshots, para poder deshacer la instalación entera.
+	w := snapshot.Wrap(p.RootScript(rootScript, files), "cactus install")
+	if err := privilege.RunTo(ctx, out, w[0], w[1:]...); err != nil {
+		return fmt.Errorf("instalación como root: %w", err)
+	}
 	return nil
+}
+
+// BuildPackage compila un paquete con makepkg en dir, como usuario, y devuelve los
+// archivos que dejó. Con pkgbuild nil baja la receta de AUR con git. No
+// revisa dependencias (-d): los paquetes del catálogo son binarios ya
+// compilados, y pacman -U instala sus dependencias después.
+func BuildPackage(ctx context.Context, out io.Writer, dir, name string, pkgbuild []byte) ([]string, error) {
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return nil, err
+	}
+	run := func(c *exec.Cmd) error {
+		c.Dir, c.Stdout, c.Stderr = dir, out, out
+		return c.Run()
+	}
+	if pkgbuild == nil {
+		if err := run(exec.CommandContext(ctx, "git", "clone", "--depth", "1", "https://aur.archlinux.org/"+name+".git", ".")); err != nil {
+			return nil, err
+		}
+	} else if err := os.WriteFile(filepath.Join(dir, "PKGBUILD"), pkgbuild, 0o644); err != nil {
+		return nil, err
+	}
+	if err := run(exec.CommandContext(ctx, "makepkg", "--nodeps", "--noconfirm", "--cleanbuild", "--force")); err != nil {
+		return nil, fmt.Errorf("makepkg: %w", err)
+	}
+	c := exec.CommandContext(ctx, "makepkg", "--packagelist")
+	c.Dir = dir
+	list, err := c.Output()
+	if err != nil {
+		return nil, fmt.Errorf("makepkg --packagelist: %w", err)
+	}
+	var files []string
+	for _, f := range strings.Fields(string(list)) {
+		if _, err := os.Stat(f); err == nil && !strings.Contains(filepath.Base(f), "-debug-") {
+			files = append(files, f)
+		}
+	}
+	if len(files) == 0 {
+		return nil, fmt.Errorf("makepkg no dejó ningún paquete")
+	}
+	return files, nil
 }
 
 // Save guarda la selección como JSON, para poder repetir la instalación.

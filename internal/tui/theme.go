@@ -18,6 +18,7 @@ type theme struct {
 	checkOn    string
 	checkOff   string
 	logoColors map[rune]lipgloss.Color // color de cada letra de logoPixels
+	logoEmpty  lipgloss.Color          // el cactus todavía sin colorear (instalando)
 }
 
 var m3Theme = theme{
@@ -39,6 +40,7 @@ var m3Theme = theme{
 		'P': "#FFB1C8", // flor
 		'S': "#3A4B39", // suelo
 	},
+	logoEmpty: "#2C342D",
 }
 
 var pixelTheme = theme{
@@ -60,6 +62,7 @@ var pixelTheme = theme{
 		'P': "#FF6F91",
 		'S': "#3F3B66",
 	},
+	logoEmpty: "#2E2B4F",
 }
 
 // logoPixels es el cactus del encabezado, un carácter por píxel ('.' es

@@ -25,6 +25,10 @@ curl -fsSL https://raw.githubusercontent.com/Ilrao/cactus/main/install.sh | bash
 
 **Instalación limpia desde el ISO de Arch:** el instalador pide idioma, teclado, zona horaria, disco, nombre del equipo, usuario y contraseña, y usa `archinstall` para instalar Arch con btrfs (con subvolúmenes listos para snapshots), systemd-boot y NetworkManager. Necesita una máquina UEFI. Antes de borrar el disco hay que escribir `erase` para confirmar. Al reiniciar, `cactus-continue` instala lo que falta (paquetes de AUR y la configuración).
 
+**Mientras instala**, en vez de la salida de cada comando se ve el cactus que se va coloreando de abajo hacia arriba con el porcentaje y lo que está haciendo, como en Omarchy. La tecla `d` muestra u oculta el detalle; todo queda en `~/.local/state/cactus/install.log`, y si algo falla se ven las últimas líneas. La contraseña se pide una sola vez: primero se compilan como usuario los paquetes de AUR (con makepkg) y después se instala todo junto con un solo `pkexec`; en ese momento la pantalla deja ver el pedido de contraseña. Con `cactus install --verbose` se ve la salida completa como antes.
+
+**Gestores de archivos:** Nautilus, Thunar, [Ski](https://github.com/ilyamiro/Ski) (de ilyamiro, hecho en Rust) o Yazi. Ski no está en AUR: cactus trae su PKGBUILD (`packaging/ski-bin`), que baja el binario oficial del release, verifica su suma SHA-256 y lo instala con pacman. En Wayland solo usa las bibliotecas de Wayland.
+
 Para ver ese modo sin tocar nada:
 
 ```bash
@@ -35,7 +39,7 @@ go run ./cmd/cactus install --dry-run --fresh
 
 El instalador configura solo, sin root:
 
-- La shell elegida como predeterminada (con `chsh`).
+- La shell elegida como predeterminada (la cambia el paso de root, así no pide contraseña aparte).
 - Variables para que las apps usen Wayland (`~/.config/environment.d`).
 - Flags de Wayland para VS Code y Brave, y un acceso directo de Android Studio con su modo Wayland nativo.
 - El tema elegido y sus colores en la terminal.

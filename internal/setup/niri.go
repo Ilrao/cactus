@@ -214,7 +214,7 @@ var browserCmd = map[string][]string{
 	"brave":   {"brave"},
 }
 
-var guiFilesCmd = map[string]string{"nautilus": "nautilus", "thunar": "thunar"}
+var guiFilesCmd = map[string]string{"nautilus": "nautilus", "thunar": "thunar", "ski": "ski"}
 
 // TunaAppID identifica la ventana de Tuna para la regla de ventana flotante.
 const TunaAppID = "dev.cactus.tuna"

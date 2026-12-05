@@ -3,6 +3,9 @@ package tui
 import (
 	"slices"
 	"strings"
+
+	"github.com/charmbracelet/lipgloss"
+	"github.com/muesli/termenv"
 	"testing"
 
 	"github.com/Ilrao/cactus/internal/distro"
@@ -297,5 +300,22 @@ func TestLogoShape(t *testing.T) {
 				t.Fatalf("color sin definir en Pixel Art: %q", r)
 			}
 		}
+	}
+}
+
+func TestRenderFill(t *testing.T) {
+	lipgloss.SetColorProfile(termenv.TrueColor)
+	defer lipgloss.SetColorProfile(termenv.Ascii)
+	count := func(s string, c lipgloss.Color) int {
+		return strings.Count(s, lipgloss.NewStyle().Foreground(c).Render("██"))
+	}
+	empty0 := count(renderFill(m3Theme, 0), m3Theme.logoEmpty)
+	empty50 := count(renderFill(m3Theme, 50), m3Theme.logoEmpty)
+	empty100 := count(renderFill(m3Theme, 100), m3Theme.logoEmpty)
+	if !(empty0 > empty50 && empty50 > empty100 && empty100 == 0) {
+		t.Fatalf("el cactus se tiene que ir llenando: %d, %d, %d", empty0, empty50, empty100)
+	}
+	if count(renderFill(m3Theme, 0), m3Theme.logoColors['S']) == 0 {
+		t.Fatal("el suelo tiene color desde el principio")
 	}
 }

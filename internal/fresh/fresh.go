@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -172,12 +173,12 @@ func Args(cfgPath, credsPath string) []string {
 	return []string{"--config", cfgPath, "--creds", credsPath, "--silent", "--skip-wkd"}
 }
 
-// Run ejecuta archinstall en modo silencioso.
-func Run(ctx context.Context, cfgPath, credsPath string) error {
+// Run ejecuta archinstall en modo silencioso, con lo que imprime en out.
+func Run(ctx context.Context, cfgPath, credsPath string, out io.Writer) error {
 	if _, err := exec.LookPath("archinstall"); err != nil {
 		return fmt.Errorf("no se encontró archinstall: usá el ISO de Arch Linux o de CachyOS")
 	}
 	cmd := exec.CommandContext(ctx, "archinstall", Args(cfgPath, credsPath)...)
-	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+	cmd.Stdout, cmd.Stderr = out, out
 	return cmd.Run()
 }

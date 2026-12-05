@@ -5,8 +5,10 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
+	"os/user"
 	"path/filepath"
 	"strings"
 
@@ -15,6 +17,7 @@ import (
 	"github.com/Ilrao/cactus/internal/fresh"
 	"github.com/Ilrao/cactus/internal/hardware"
 	"github.com/Ilrao/cactus/internal/plan"
+	"github.com/Ilrao/cactus/internal/progress"
 	"github.com/Ilrao/cactus/internal/setup"
 	"github.com/Ilrao/cactus/internal/snapshot"
 	"github.com/Ilrao/cactus/internal/system"
@@ -127,8 +130,10 @@ func doctor() error {
 		_, err := exec.LookPath(bin)
 		check(bin+" instalado", err == nil)
 	}
+	_, err = exec.LookPath("makepkg")
+	check("makepkg (para AUR)", err == nil)
 	helper := plan.AURHelper()
-	check("Ayudante de AUR (paru o yay)", helper != "")
+	check("Ayudante de AUR para el launcher (paru o yay)", helper != "")
 	return nil
 }
 
@@ -136,6 +141,7 @@ func install(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("install", flag.ContinueOnError)
 	dryRun := fs.Bool("dry-run", false, "mostrar qué se instalaría sin instalar nada")
 	forceFresh := fs.Bool("fresh", false, "mostrar la instalación limpia aunque no se esté en el ISO (solo con --dry-run)")
+	verbose := fs.Bool("verbose", false, "mostrar todo lo que imprimen los comandos en vez del cactus con el porcentaje")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -143,7 +149,7 @@ func install(ctx context.Context, args []string) error {
 		return fmt.Errorf("--fresh solo se puede usar con --dry-run; la instalación limpia real se hace desde el ISO de Arch")
 	}
 	if system.LiveISO() || *forceFresh {
-		return installFresh(ctx, *dryRun)
+		return installFresh(ctx, *dryRun, *verbose)
 	}
 
 	info, err := distro.Detect()
@@ -191,19 +197,38 @@ func install(ctx context.Context, args []string) error {
 	}
 
 	rootScript, _ := setup.RootScript(res.Selection, dm)
-	if err := plan.Execute(ctx, p, rootScript, os.Stdout); err != nil {
-		return err
-	}
-	if path, err := selectionPath(); err == nil {
-		if err := plan.Save(res.Selection, path); err == nil {
-			fmt.Println("Tu selección quedó guardada en", path)
+	if u, err := user.Current(); err == nil {
+		if sh := setup.ShellScript(res.Selection, u.Username); sh != "" {
+			rootScript += "\n" + sh
 		}
 	}
-	if err := configure(ctx, res.Selection); err != nil {
+	var reports []setup.Report
+	tr := progress.Existing(len(p.Repo), len(p.AUR), len(p.Local), len(setup.Steps))
+	err = runWithProgress(first(res.Selection["style"]), "Instalando cactus", tr, *verbose, func(out io.Writer, release func()) error {
+		if err := plan.Execute(ctx, p, rootScript, out, plan.Options{BeforeAuth: release}); err != nil {
+			return err
+		}
+		if path, err := selectionPath(); err == nil {
+			if err := plan.Save(res.Selection, path); err == nil {
+				fmt.Fprintln(out, "Tu selección quedó guardada en", path)
+			}
+		}
+		reports, err = configureTo(ctx, res.Selection, out)
+		return err
+	})
+	if err != nil {
 		return err
 	}
+	printFailures(reports)
 	fmt.Println("\nListo. Cerrá sesión y entrá a Niri para usar cactus.")
 	return nil
+}
+
+func first(v []string) string {
+	if len(v) == 0 {
+		return ""
+	}
+	return v[0]
 }
 
 func runTUI(m tui.Model) (tui.Result, error) {
@@ -219,7 +244,7 @@ func runTUI(m tui.Model) (tui.Result, error) {
 }
 
 // installFresh es la instalación limpia desde el ISO de Arch.
-func installFresh(ctx context.Context, dryRun bool) error {
+func installFresh(ctx context.Context, dryRun, verbose bool) error {
 	if !dryRun {
 		if os.Geteuid() != 0 {
 			return fmt.Errorf("la instalación limpia corre como root desde el ISO de Arch")
@@ -256,6 +281,9 @@ func installFresh(ctx context.Context, dryRun bool) error {
 
 	p := build(res.Selection)
 	rootScript, _ := setup.RootScript(res.Selection, "")
+	if sh := setup.ShellScript(res.Selection, first(res.Selection["username"])); sh != "" {
+		rootScript += "\n" + sh
+	}
 	in, err := fresh.Input(res.Selection, res.Password, p, disks, rootScript)
 	if err != nil {
 		return err
@@ -274,8 +302,15 @@ func installFresh(ctx context.Context, dryRun bool) error {
 		return nil
 	}
 
-	if err := fresh.Run(ctx, cfgPath, credsPath); err != nil {
-		return fmt.Errorf("archinstall falló: %w", err)
+	err = runWithProgress(first(res.Selection["style"]), "Instalando Arch Linux", progress.Fresh(), verbose, func(out io.Writer, _ func()) error {
+		fmt.Fprintln(out, progress.Marker+" phase archinstall")
+		if err := fresh.Run(ctx, cfgPath, credsPath, out); err != nil {
+			return fmt.Errorf("archinstall falló: %w (más detalle en /var/log/archinstall/install.log)", err)
+		}
+		return nil
+	})
+	if err != nil {
+		return err
 	}
 	fmt.Println("\nArch Linux quedó instalado. Reiniciá, entrá con tu usuario y ejecutá cactus-continue para terminar.")
 	return nil
@@ -306,22 +341,57 @@ func runSetup(ctx context.Context) error {
 }
 
 func configure(ctx context.Context, sel plan.Selection) error {
-	home, err := os.UserHomeDir()
+	fmt.Println("\nConfigurando…")
+	reports, err := configureTo(ctx, sel, os.Stdout)
 	if err != nil {
 		return err
 	}
-	env := setup.SystemEnv(home)
+	printFailures(reports)
+	return nil
+}
+
+// configureTo aplica la configuración del usuario escribiendo en out lo
+// que hace cada paso (con avisos para la pantalla de progreso).
+func configureTo(ctx context.Context, sel plan.Selection, out io.Writer) ([]setup.Report, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return nil, err
+	}
+	env := setup.SystemEnvTo(home, out)
 	env.Sel = sel
-	fmt.Println("\nConfigurando…")
-	failed := 0
-	for _, r := range setup.Run(ctx, env) {
+	// chsh pide la contraseña: en la instalación, la shell ya la cambió el
+	// paso de root. Si no se pudo, se avisa en vez de quedar esperando.
+	env.ChangeShell = func(_ context.Context, path string) error {
+		return fmt.Errorf("cambiala con: chsh -s %s", path)
+	}
+	fmt.Fprintln(out, progress.Marker+" phase setup")
+	fmt.Fprintf(out, "%s steps %d\n", progress.Marker, len(setup.Steps))
+	reports := setup.RunWith(ctx, env, func(name string, i, n int) {
+		if i > 0 {
+			fmt.Fprintln(out, progress.Marker+" step-done")
+		}
+		fmt.Fprintf(out, "%s step %s\n", progress.Marker, name)
+	})
+	fmt.Fprintln(out, progress.Marker+" step-done")
+	for _, r := range reports {
 		if r.Err != nil {
-			failed++
-			fmt.Printf("  ✗ %s: %v\n", r.Step, r.Err)
+			fmt.Fprintf(out, "  ✗ %s: %v\n", r.Step, r.Err)
 			continue
 		}
 		for _, a := range r.Actions {
-			fmt.Printf("  ✓ %s: %s\n", r.Step, a)
+			fmt.Fprintf(out, "  ✓ %s: %s\n", r.Step, a)
+		}
+	}
+	return reports, nil
+}
+
+// printFailures muestra los pasos de configuración que fallaron.
+func printFailures(reports []setup.Report) {
+	failed := 0
+	for _, r := range reports {
+		if r.Err != nil {
+			failed++
+			fmt.Printf("  ✗ %s: %v\n", r.Step, r.Err)
 		}
 	}
 	if failed > 0 {
@@ -331,7 +401,6 @@ func configure(ctx context.Context, sel plan.Selection) error {
 		}
 		fmt.Printf("\n%s. Cuando lo resuelvas, corré cactus setup para reintentar.\n", msg)
 	}
-	return nil
 }
 
 func snapshotCmd(ctx context.Context, args []string) error {

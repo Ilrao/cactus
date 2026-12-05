@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 )
@@ -24,6 +25,13 @@ var ErrNoPkexec = errors.New("pkexec no está instalado: hace falta el paquete p
 // pkexec necesita la ruta absoluta del programa y limpia el entorno, así que
 // no sirve para lanzar apps gráficas: solo para comandos de consola.
 func Run(ctx context.Context, name string, args ...string) error {
+	return RunTo(ctx, os.Stdout, name, args...)
+}
+
+// RunTo es Run con la salida (y los errores) en out. El pedido de
+// contraseña no pasa por out: lo muestra el agente de polkit (el diálogo, o
+// pkttyagent directo en la terminal).
+func RunTo(ctx context.Context, out io.Writer, name string, args ...string) error {
 	pk, err := exec.LookPath("pkexec")
 	if err != nil {
 		return ErrNoPkexec
@@ -33,7 +41,7 @@ func Run(ctx context.Context, name string, args ...string) error {
 		return fmt.Errorf("no se encontró %s: %w", name, err)
 	}
 	cmd := exec.CommandContext(ctx, pk, append([]string{abs}, args...)...)
-	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, out, out
 	return cmd.Run()
 }
 

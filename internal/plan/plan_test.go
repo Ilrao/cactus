@@ -2,6 +2,7 @@ package plan
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/Ilrao/cactus/internal/catalog"
@@ -83,5 +84,40 @@ func TestSaveLoad(t *testing.T) {
 		if !slices.Equal(got[k], v) {
 			t.Fatalf("%s: %v != %v", k, got[k], v)
 		}
+	}
+}
+
+func TestRootScriptOrder(t *testing.T) {
+	p := Plan{Repo: []string{"niri", "tmux"}}
+	s := p.RootScript("systemctl enable greetd", []string{"/tmp/b/ski-bin-0.7.6-1-x86_64.pkg.tar.zst", "/tmp/it's.pkg"})
+	want := []string{
+		"echo '::cactus:: phase repo'",
+		"pacman -S --needed --noconfirm niri tmux",
+		`pacman -U --needed --noconfirm '/tmp/b/ski-bin-0.7.6-1-x86_64.pkg.tar.zst' '/tmp/it'\''s.pkg'`,
+		"echo '::cactus:: phase root'",
+		"systemctl enable greetd",
+	}
+	pos := -1
+	for _, w := range want {
+		i := strings.Index(s, w)
+		if i <= pos {
+			t.Fatalf("falta o está fuera de orden %q en:\n%s", w, s)
+		}
+		pos = i
+	}
+	if strings.Contains(s, "polkit") {
+		t.Fatal("el script de root no toca polkit")
+	}
+}
+
+func TestBuildLocalPackages(t *testing.T) {
+	sel := Defaults()
+	sel["files"] = []string{"ski"}
+	p := Build(sel, arch, nil)
+	if !slices.Contains(p.Local, "ski-bin") || slices.Contains(p.Repo, "ski-bin") || slices.Contains(p.AUR, "ski-bin") {
+		t.Fatalf("local %v", p.Local)
+	}
+	if !slices.Contains(p.Repo, "base-devel") {
+		t.Fatal("makepkg necesita base-devel")
 	}
 }

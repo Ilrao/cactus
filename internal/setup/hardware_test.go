@@ -72,3 +72,13 @@ func TestRootScriptHardware(t *testing.T) {
 		t.Error("CoolerControl y OpenRGB solo si se eligieron")
 	}
 }
+
+func TestShellScript(t *testing.T) {
+	got := ShellScript(plan.Selection{"shell": {"zsh"}}, "ana")
+	if got != `if sh=$(command -v zsh); then usermod --shell "$sh" 'ana'; fi` {
+		t.Fatal(got)
+	}
+	if ShellScript(plan.Selection{"shell": {"bash"}}, "ana") != "" || ShellScript(plan.Selection{}, "ana") != "" {
+		t.Fatal("con bash no hay que cambiar nada")
+	}
+}

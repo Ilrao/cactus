@@ -9,8 +9,9 @@ package catalog
 type Source int
 
 const (
-	Repo Source = iota // repos oficiales de la distro (pacman)
-	AUR                // Arch User Repository (paru o yay)
+	Repo  Source = iota // repos oficiales de la distro (pacman)
+	AUR                 // Arch User Repository (paru o yay)
+	Local               // PKGBUILD propio de cactus (carpeta packaging/), con makepkg
 )
 
 // Package es un paquete a instalar.
@@ -31,6 +32,14 @@ func aur(names ...string) []Package {
 	out := make([]Package, len(names))
 	for i, n := range names {
 		out[i] = Package{Name: n, Source: AUR}
+	}
+	return out
+}
+
+func local(names ...string) []Package {
+	out := make([]Package, len(names))
+	for i, n := range names {
+		out[i] = Package{Name: n, Source: Local}
 	}
 	return out
 }
@@ -75,6 +84,7 @@ var Base = repo(
 	"wireplumber",
 	"libpulse", // parecord: Tuna graba el micrófono con él
 	"git",
+	"base-devel",    // makepkg: AUR y los paquetes propios de cactus
 	"quickshell",    // cactushell
 	"fuzzel",        // buscador de apps hasta que esté el launcher de cactushell
 	"brightnessctl", // teclas de brillo
@@ -141,6 +151,7 @@ var Categories = []Category{
 		Options: []Option{
 			{ID: "nautilus", Label: "Nautilus", Desc: "El de GNOME, simple y completo", Packages: repo("nautilus")},
 			{ID: "thunar", Label: "Thunar", Desc: "Liviano y rápido", Packages: repo("thunar")},
+			{ID: "ski", Label: "Ski", Desc: "Rápido y cómodo de teclado, hecho en Rust (de ilyamiro)", Packages: local("ski-bin")},
 			{ID: "yazi", Label: "Yazi", Desc: "En la terminal, con vista previa", Packages: repo("yazi")},
 		},
 		Defaults: []string{"nautilus"},

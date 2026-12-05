@@ -96,3 +96,18 @@ func has(list []string, v string) bool {
 	}
 	return false
 }
+
+// ShellScript cambia la shell de login de user a la elegida, como root (así
+// no hace falta chsh, que pide la contraseña a mitad de la instalación).
+// Va al final del paso de root, cuando la shell ya está instalada.
+func ShellScript(sel plan.Selection, user string) string {
+	sh := ""
+	if v := sel["shell"]; len(v) > 0 {
+		sh = v[0]
+	}
+	if sh != "zsh" && sh != "fish" {
+		return ""
+	}
+	q := "'" + strings.ReplaceAll(user, "'", `'\''`) + "'"
+	return `if sh=$(command -v ` + sh + `); then usermod --shell "$sh" ` + q + `; fi`
+}
