@@ -126,6 +126,32 @@ function move(layout, id, dir) {
     return out;
 }
 
+// Pone un módulo en un lugar exacto (lo usa el arrastrar y soltar): con
+// group >= 0, dentro de esa píldora en la posición index; con group -1, en
+// una píldora nueva que queda en la posición index de la zona. Los índices
+// son los del diseño antes de mover el módulo. Sirve también para uno que
+// no estaba en la barra.
+function place(layout, id, zone, group, index) {
+    var mark = "\u0000";
+    var out = clone(layout);
+    var groups = out[zone];
+    if (!groups)
+        return out;
+    if (group >= 0 && group < groups.length)
+        groups[group].splice(Math.max(0, Math.min(index, groups[group].length)), 0, mark);
+    else
+        groups.splice(Math.max(0, Math.min(index, groups.length)), 0, [mark]);
+    for (var z = 0; z < zones.length; z++)
+        out[zones[z]] = out[zones[z]].map(function (g) {
+            return g.filter(function (m) {
+                return m !== id;
+            }).map(function (m) {
+                return m === mark ? id : m;
+            });
+        });
+    return cleanup(out);
+}
+
 // Junta la píldora del módulo con la de su izquierda.
 function joinPrevious(layout, id) {
     var out = clone(layout);

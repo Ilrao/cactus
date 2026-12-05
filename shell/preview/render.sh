@@ -18,10 +18,9 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 repo=$(cd "$here/../.." && pwd)
 out=$(realpath -m "${1:-$repo/docs/capturas}")
 
-qml=$(command -v qml6 || command -v qml || true)
-for c in /usr/lib/qt6/bin/qml /usr/lib/qt6/bin/qml6; do
-  [[ -z $qml && -x $c ]] && qml=$c
-done
+# shellcheck source=shell/preview/lib.sh
+source "$here/lib.sh"
+qml=$(preview_qml)
 [[ -n $qml ]] || { echo "falta el runtime de QML de Qt 6 (qml)" >&2; exit 1; }
 
 # Tipografías: se bajan una vez a una caché del repo (ignorada por git).
@@ -37,27 +36,7 @@ get "https://raw.githubusercontent.com/google/material-design-icons/master/varia
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-# Módulos qs.* con los QML reales de cactushell y sus qmldir.
-mkdir -p "$work/qs"
-for dir in "$repo"/shell/cactus/*/; do
-  name=$(basename "$dir")
-  cp -r "$dir" "$work/qs/$name"
-  {
-    echo "module qs.$name"
-    for f in "$work/qs/$name"/*.qml; do
-      type=$(basename "$f" .qml)
-      if grep -q '^pragma Singleton' "$f"; then echo "singleton $type 1.0 $type.qml"; else echo "$type 1.0 $type.qml"; fi
-    done
-  } > "$work/qs/$name/qmldir"
-done
-
-# Único cambio a los QML: el anclaje a los bordes de la pantalla y las
-# propiedades de capa son de Wayland (layer-shell) y no existen fuera de
-# Quickshell.
-for f in "$work"/qs/*/*.qml; do
-  awk '/^    (anchors|margins) \{$/{skip=1; next} skip && /^    \}$/{skip=0; next} !skip' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
-  sed -i '/^    anchors\.\(top\|bottom\|left\|right\): true$/d; /^    WlrLayershell\./d' "$f"
-done
+preview_modules "$work"
 
 mkdir -p "$out"
 for pair in m3-expressive:cactus-noche pixel-art:cactus-pixel; do
@@ -71,12 +50,7 @@ JSON
 
   # escena|notificaciones de ejemplo|estado inicial (JS)
   while IFS='|' read -r name notifs setup; do
-    rm -rf "$work/mocks"
-    cp -r "$here/mocks" "$work/mocks"
-    sed -i "s|@CONFIG@|$cfg|; s|@ICONS@|$here/icons|; s|@NOTIFS@|$notifs|" "$work/mocks/Quickshell/QuickshellGlobal.qml"
-    sed -i "s|@ICONS@|$here/icons|g" "$work/mocks/Quickshell/Services/SystemTray/SystemTray.qml"
-    sed -i "s|@DATA@|$here/data|g; s|@STYLE@|$style|g" "$work/mocks/Quickshell/Io/Process.qml"
-    sed -i "s|@DATA@|$here/data|g" "$work/mocks/Quickshell/Services/Mpris/Mpris.qml"
+    preview_mocks "$work" "$cfg" "$style" "$notifs"
     png="$out/cactushell-$style.png"
     [[ -n $name ]] && png="$out/cactushell-$name-$style.png"
     sed "s|@OUT@|$png|; s|@FONTS@|$fonts|g; s|@SETUP@|$setup|" "$here/Scene.qml.in" > "$work/scene.qml"
@@ -113,6 +87,7 @@ panel-bar||PanelState.show("bar");
 power||PowerState.show(); PowerState.selected = 1;
 power-confirm||PowerState.show(); PowerState.choose(4);
 panel-barmodules||PanelState.show("barmodules"); root.later = () => { const p = root.findPage(); p.selected = "network"; };
+panel-barmodules-drag||PanelState.show("barmodules"); root.later = () => { const p = root.findPage(); p.prepareDrag("media", p.contentItem, 760, 300); p.dragId = "media"; p.target = { zone: "right", group: 1, index: 1 }; };
 bar-modules||Config.bar = { layout: { left: [["launcher"], ["workspaces"], ["media"]], center: [["clock"]], right: [["system"], ["bluetooth", "microphone", "network", "volume", "battery"], ["settings", "power"], ["tuna"]] }, options: { clock: { seconds: true }, workspaces: { numbers: true }, media: { artist: false }, bluetooth: { name: false }, network: { name: false } } };
 bar-solid||Config.bar = { style: "solid", layout: { left: [["workspaces"], ["media"]], center: [["clock"]], right: [["tray", "network", "volume", "battery", "notifications"], ["tuna"]] } };
 bar-small||Config.bar = { height: 40, layout: { left: [["launcher"], ["workspaces"], ["media"]], center: [["clock"]], right: [["network", "volume", "battery"], ["tuna"]] } };

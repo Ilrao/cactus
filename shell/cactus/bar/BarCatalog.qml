@@ -298,6 +298,11 @@ Singleton {
     function move(id, dir) {
         setLayout(Layout.move(root.layout, id, dir));
     }
+    // Arrastrar y soltar: el módulo va a esa píldora y posición (group -1:
+    // píldora nueva en la posición index de la zona).
+    function place(id, zone, group, index) {
+        setLayout(Layout.place(root.layout, id, zone, group, index));
+    }
     function joinPrevious(id) {
         setLayout(Layout.joinPrevious(root.layout, id));
     }

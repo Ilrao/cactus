@@ -45,6 +45,11 @@ QtObject {
             add: L.add(base, "media", "left").left,
             remove: L.remove(base, "clock").center,
             normalize: L.normalize({ left: ["workspaces", ["x", "clock", "clock"]], right: [[]] }, ["workspaces", "clock"]),
+            intoGroup: L.place(base, "tuna", "right", 0, 1).right,
+            withinGroup: L.place(base, "network", "right", 0, 3).right,
+            newPill: L.place(base, "volume", "left", -1, 0),
+            fromOutside: L.place(base, "media", "center", 0, 0).center,
+            lastOfGroup: L.place(base, "clock", "right", 1, 0),
             untouched: JSON.stringify(base) === before
         };
         console.log("RESULT " + JSON.stringify(out));
@@ -81,6 +86,16 @@ QtObject {
 		"remove":        `[]`,
 		// Saca lo desconocido, lo repetido y los grupos vacíos.
 		"normalize": `{"center":[],"left":[["workspaces"],["clock"]],"right":[]}`,
+		// Arrastrar a una píldora: entra en esa posición.
+		"intoGroup": `[["network","tuna","volume","battery"]]`,
+		// Dentro de la misma píldora, al final.
+		"withinGroup": `[["volume","battery","network"],["tuna"]]`,
+		// Como píldora nueva al principio de otra zona.
+		"newPill": `{"center":[["clock"]],"left":[["volume"],["workspaces"]],"right":[["network","battery"],["tuna"]]}`,
+		// Uno que no estaba en la barra.
+		"fromOutside": `[["media","clock"]]`,
+		// Si se va el último de una píldora, la píldora vacía desaparece.
+		"lastOfGroup": `{"center":[],"left":[["workspaces"]],"right":[["network","volume","battery"],["clock","tuna"]]}`,
 		// Ninguna función cambia el diseño que recibe.
 		"untouched": `true`,
 	}
