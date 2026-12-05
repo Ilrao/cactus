@@ -14,7 +14,7 @@ var cachy = distro.Info{ID: "cachyos", Family: distro.FamilyArch, Supported: tru
 
 func TestBuildDefaults(t *testing.T) {
 	p := Build(Defaults(), arch, []catalog.GPU{catalog.GPUAMD})
-	for _, want := range []string{"niri", "zsh", "ghostty", "nautilus", "neovim", "ollama", "vulkan-radeon", "whisper-cpp"} {
+	for _, want := range []string{"niri", "zsh", "ghostty", "neovim", "ollama", "vulkan-radeon", "whisper-cpp"} {
 		if !slices.Contains(p.Repo, want) {
 			t.Errorf("falta %s en %v", want, p.Repo)
 		}
@@ -23,6 +23,10 @@ func TestBuildDefaults(t *testing.T) {
 		if !slices.Contains(p.AUR, want) {
 			t.Errorf("falta %s en AUR %v", want, p.AUR)
 		}
+	}
+	// Ski es el gestor de archivos por defecto: paquete propio de cactus.
+	if !slices.Contains(p.Local, "ski-bin") || slices.Contains(p.Repo, "nautilus") {
+		t.Errorf("gestor de archivos: local %v", p.Local)
 	}
 	if p.Style != "m3-expressive" {
 		t.Errorf("estilo %q", p.Style)

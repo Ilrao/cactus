@@ -35,7 +35,7 @@ func TestNiriDefaults(t *testing.T) {
 		`layout "latam"`,
 		`Mod+Return hotkey-overlay-title="Abrir la terminal con tmux" { spawn "ghostty" "-e" "tmux" "new-session" "-A" "-s" "main"; }`,
 		`Mod+B hotkey-overlay-title="Abrir el navegador" { spawn "zen-browser"; }`,
-		`Mod+F hotkey-overlay-title="Abrir archivos" { spawn "nautilus"; }`,
+		`Mod+F hotkey-overlay-title="Abrir archivos" { spawn "ski"; }`,
 		`Mod+Space hotkey-overlay-title="Launcher" { spawn "qs" "-c" "cactus" "ipc" "call" "launcher" "toggle"; }`,
 		`Mod+Escape hotkey-overlay-title="Menú de energía" { spawn "/usr/bin/cactus" "power-menu"; }`,
 		`Mod+Shift+S hotkey-overlay-title="Captura de una zona" { screenshot; }`,

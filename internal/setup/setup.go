@@ -71,6 +71,7 @@ var Steps = []Step{
 	{Name: "Tema", Run: themeStep},
 	{Name: "cactushell", Run: cactushellStep},
 	{Name: "Niri", Run: niriStep},
+	{Name: "Apps por defecto", Run: defaultAppsStep},
 	{Name: "tmux", Run: tmuxStep},
 	{Name: "Tuna", Run: tunaStep},
 	{Name: "Voz de Tuna", Run: voiceStep},

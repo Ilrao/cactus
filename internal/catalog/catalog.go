@@ -154,7 +154,7 @@ var Categories = []Category{
 			{ID: "ski", Label: "Ski", Desc: "Rápido y cómodo de teclado, hecho en Rust (de ilyamiro)", Packages: local("ski-bin")},
 			{ID: "yazi", Label: "Yazi", Desc: "En la terminal, con vista previa", Packages: repo("yazi")},
 		},
-		Defaults: []string{"nautilus"},
+		Defaults: []string{"ski"},
 	},
 	{
 		ID:    "ide",

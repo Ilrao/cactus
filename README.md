@@ -27,7 +27,7 @@ curl -fsSL https://raw.githubusercontent.com/Ilrao/cactus/main/install.sh | bash
 
 **Mientras instala**, en vez de la salida de cada comando se ve el cactus que se va coloreando de abajo hacia arriba con el porcentaje y lo que está haciendo, como en Omarchy. La tecla `d` muestra u oculta el detalle; todo queda en `~/.local/state/cactus/install.log`, y si algo falla se ven las últimas líneas. La contraseña se pide una sola vez: primero se compilan como usuario los paquetes de AUR (con makepkg) y después se instala todo junto con un solo `pkexec`; en ese momento la pantalla deja ver el pedido de contraseña. Con `cactus install --verbose` se ve la salida completa como antes.
 
-**Gestores de archivos:** Nautilus, Thunar, [Ski](https://github.com/ilyamiro/Ski) (de ilyamiro, hecho en Rust) o Yazi. Ski no está en AUR: cactus trae su PKGBUILD (`packaging/ski-bin`), que baja el binario oficial del release, verifica su suma SHA-256 y lo instala con pacman. En Wayland solo usa las bibliotecas de Wayland.
+**Gestores de archivos:** [Ski](https://github.com/ilyamiro/Ski) (de ilyamiro, hecho en Rust; el que viene por defecto), Nautilus, Thunar o Yazi. El elegido abre las carpetas (`mimeapps.list`) y, si es Ski, también los diálogos de Abrir y Guardar de las apps (por su portal, en `~/.config/xdg-desktop-portal/niri-portals.conf`). Ski no está en AUR: cactus trae su PKGBUILD (`packaging/ski-bin`), que baja el binario oficial del release, verifica su suma SHA-256 y lo instala con pacman. En Wayland solo usa las bibliotecas de Wayland.
 
 Para ver ese modo sin tocar nada:
 
