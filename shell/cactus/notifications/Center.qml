@@ -2,13 +2,14 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.theme
+import qs.common
 
 // Centro de notificaciones: las anteriores, "No molestar" y "Limpiar todo".
 // Se abre desde la campanita de la barra; Esc o clic afuera lo cierra.
 PanelWindow {
     id: win
 
-    visible: Notifs.centerOpen
+    visible: reveal.active
     anchors {
         top: true
         bottom: true
@@ -21,6 +22,13 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
     WlrLayershell.namespace: "cactus-notifications"
+
+    // Entra deslizándose desde la derecha.
+    Reveal {
+        id: reveal
+        open: Notifs.centerOpen
+        distance: 60
+    }
 
     MouseArea {
         anchors.fill: parent
@@ -39,7 +47,8 @@ PanelWindow {
         anchors.right: parent.right
         anchors.topMargin: 72
         anchors.bottomMargin: 16
-        anchors.rightMargin: 16
+        anchors.rightMargin: 16 - reveal.shift
+        opacity: reveal.opacity
 
         MouseArea {
             anchors.fill: parent

@@ -64,6 +64,8 @@ input {
 layout {
     gaps {{.Gaps}}
     center-focused-column "never"
+    // Una sola ventana queda en el medio, no pegada a la izquierda.
+    always-center-single-column
     preset-column-widths {
         proportion 0.33333
         proportion 0.5
@@ -129,7 +131,8 @@ binds {
     Mod+T hotkey-overlay-title="Escribirle a Tuna" { spawn {{args .Tuna}}; }
     Mod+Shift+T hotkey-overlay-title="Hablarle a Tuna" { spawn {{args .TunaVoice}}; }
     Mod+N hotkey-overlay-title="Notificaciones" { spawn "qs" "-c" "cactus" "ipc" "call" "notifications" "toggle"; }
-    Mod+S hotkey-overlay-title="Panel de control" { spawn "qs" "-c" "cactus" "ipc" "call" "panel" "toggle"; }
+    Mod+D hotkey-overlay-title="Mostrar u ocultar el dock" { spawn "qs" "-c" "cactus" "ipc" "call" "dock" "toggle"; }
+    Mod+S hotkey-overlay-title="Ajustes" { spawn "qs" "-c" "cactus" "ipc" "call" "panel" "toggle"; }
     Mod+Escape hotkey-overlay-title="Menú de energía" { spawn "{{.CactusBin}}" "power-menu"; }
     Mod+L hotkey-overlay-title="Bloquear la pantalla" { spawn "{{.CactusBin}}" "lock"; }
     Mod+W hotkey-overlay-title="Elegir fondo de pantalla" { spawn "{{.CactusBin}}" "wallpaper" "pick"; }

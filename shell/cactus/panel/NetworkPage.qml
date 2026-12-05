@@ -101,6 +101,7 @@ Page {
         visible: root.wired.length > 0
         width: parent.width
         title: "Cable"
+        icon: "lan"
 
         Repeater {
             model: root.wired
@@ -108,7 +109,7 @@ Page {
             ItemRow {
                 required property var modelData
                 width: parent.width
-                glyph: "C"
+                icon: "lan"
                 title: modelData.name
                 detail: modelData.connected ? "Conectado" : "Desconectado"
                 highlighted: modelData.connected
@@ -120,6 +121,7 @@ Page {
         visible: !!root.wifi
         width: parent.width
         title: "Wi-Fi"
+        icon: "wifi"
         subtitle: !Networking.wifiEnabled ? "Apagado" : (root.networks.length === 0 ? "Buscando redes…" : root.networks.length + " redes")
 
         Repeater {
@@ -151,7 +153,7 @@ Page {
 
                 ItemRow {
                     width: parent.width
-                    glyph: "▂▄▆█".slice(0, root.bars(net.modelData))
+                    icon: ["signal_wifi_0_bar", "network_wifi_1_bar", "network_wifi_2_bar", "network_wifi_3_bar", "signal_wifi_4_bar"][root.bars(net.modelData)]
                     title: net.modelData.name
                     detail: root.stateText(net.modelData)
                     highlighted: net.modelData.connected

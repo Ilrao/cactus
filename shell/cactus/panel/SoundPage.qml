@@ -31,6 +31,7 @@ Page {
         property bool isSink: true
 
         width: parent.width
+        icon: isSink ? "volume_up" : "mic"
         subtitle: node?.audio ? (node.audio.muted ? "Silenciado" : Math.round(node.audio.volume * 100) + " %") : ""
 
         Row {
@@ -50,6 +51,7 @@ Page {
                 id: mute
                 anchors.verticalCenter: parent.verticalCenter
                 text: card.node?.audio?.muted ? "Activar" : "Silenciar"
+                icon: card.node?.audio?.muted ? "volume_up" : "volume_off"
                 onClicked: card.node.audio.muted = !card.node.audio.muted
             }
         }
@@ -64,7 +66,7 @@ Page {
                 readonly property bool current: !!card.node && modelData.name === card.node.name
 
                 width: parent.width
-                glyph: card.isSink ? "S" : "M"
+                icon: card.isSink ? "speaker" : "mic"
                 title: root.label(modelData)
                 detail: current ? "En uso" : ""
                 highlighted: current

@@ -73,6 +73,7 @@ Page {
         visible: root.installed
         width: parent.width
         title: "Efecto"
+        icon: "auto_awesome"
 
         Segmented {
             options: [
@@ -103,6 +104,7 @@ Page {
         visible: root.installed
         width: parent.width
         title: "Color"
+        icon: "colorize"
         subtitle: root.status?.followTheme ? "Sigue el color del tema" : ""
         opacity: root.usesColor ? 1 : 0.4
 
@@ -192,6 +194,7 @@ Page {
         visible: root.installed && (root.status?.devices ?? []).length > 0
         width: parent.width
         title: "Dispositivos"
+        icon: "memory"
 
         Repeater {
             model: root.status?.devices ?? []

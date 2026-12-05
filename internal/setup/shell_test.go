@@ -67,7 +67,11 @@ func TestCactushellStep(t *testing.T) {
 	if cfg.LockAfterMinutes != 10 {
 		t.Fatalf("lockAfterMinutes: %d", cfg.LockAfterMinutes)
 	}
-	if downloads != 3 || refreshed != 1 {
+	if cfg.DockMode != "always" || cfg.DockSize != "medium" || !cfg.Animations {
+		t.Fatalf("dock: %q %q, animaciones: %v", cfg.DockMode, cfg.DockSize, cfg.Animations)
+	}
+	// Tres tipografías y las dos de íconos (Material Symbols).
+	if downloads != 5 || refreshed != 1 {
 		t.Fatalf("tipografías: %d descargas, %d fc-cache", downloads, refreshed)
 	}
 
@@ -77,7 +81,7 @@ func TestCactushellStep(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(dir, "viejo.qml")); err == nil {
 		t.Error("los archivos viejos tienen que desaparecer")
 	}
-	if downloads != 3 {
+	if downloads != 5 {
 		t.Error("las tipografías se bajan una sola vez")
 	}
 
@@ -89,6 +93,15 @@ func TestCactushellStep(t *testing.T) {
 	json.Unmarshal([]byte(read(t, cfgPath)), &cfg)
 	if cfg.LockAfterMinutes != 0 || len(cfg.Pinned) != 3 {
 		t.Fatalf("después de rehacer: lockAfterMinutes %d, fijadas %d", cfg.LockAfterMinutes, len(cfg.Pinned))
+	}
+	// Lo elegido en Ajustes para el dock y las animaciones también se respeta;
+	// un valor que no existe vuelve al de siempre.
+	os.WriteFile(cfgPath, []byte(`{"dockMode": "auto", "dockSize": "enorme", "animations": false}`), 0o644)
+	cactushellStep(context.Background(), e)
+	cfg = shellConfig{}
+	json.Unmarshal([]byte(read(t, cfgPath)), &cfg)
+	if cfg.DockMode != "auto" || cfg.DockSize != "medium" || cfg.Animations {
+		t.Fatalf("dock: %q %q, animaciones: %v", cfg.DockMode, cfg.DockSize, cfg.Animations)
 	}
 }
 

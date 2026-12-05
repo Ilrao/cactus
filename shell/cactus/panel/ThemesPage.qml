@@ -69,6 +69,21 @@ Page {
         }
     }
 
+    // "Apariencia" y "Fondos" son la misma página: al pasar de una a otra
+    // sube al principio o baja hasta los fondos.
+    Connections {
+        target: PanelState
+
+        function onSectionChanged() {
+            if (PanelState.section === "wallpapers") {
+                PanelState.focusWallpapers = false;
+                scrollToWalls.start();
+            } else if (PanelState.section === "themes") {
+                root.contentY = 0;
+            }
+        }
+    }
+
     Timer {
         id: scrollToWalls
         interval: 50
@@ -132,6 +147,7 @@ Page {
     Card {
         width: parent.width
         title: "Estilo"
+        icon: "shapes"
 
         Row {
             width: parent.width
@@ -214,12 +230,11 @@ Page {
                         radius: Theme.radius(13)
                         color: Theme.c.accent
 
-                        Text {
+                        Icon {
                             anchors.centerIn: parent
-                            text: "✓"
+                            name: "check"
+                            size: 18
                             color: Theme.c.onAccent
-                            font.pixelSize: 15
-                            font.weight: Font.Bold
                         }
                     }
 
@@ -238,6 +253,7 @@ Page {
     Card {
         width: parent.width
         title: "Paleta"
+        icon: "palette"
         subtitle: "Se ve en la shell, Niri, la terminal y las apps"
 
         Flow {
@@ -342,6 +358,7 @@ Page {
 
         width: parent.width
         title: "Fondo de pantalla"
+        icon: "wallpaper"
         subtitle: "Mod+W"
 
         Row {
@@ -421,12 +438,11 @@ Page {
                             radius: Theme.radius(13)
                             color: Theme.c.accent
 
-                            Text {
+                            Icon {
                                 anchors.centerIn: parent
-                                text: "✓"
+                                name: "check"
+                                size: 18
                                 color: Theme.c.onAccent
-                                font.pixelSize: 15
-                                font.weight: Font.Bold
                             }
                         }
                     }
@@ -455,6 +471,7 @@ Page {
 
             Button {
                 text: "Abrir la carpeta"
+                icon: "folder_open"
                 onClicked: Quickshell.execDetached(["xdg-open", root.walls?.dir ?? ""])
             }
 
@@ -475,6 +492,7 @@ Page {
     Card {
         width: parent.width
         title: "Aplicar también a"
+        icon: "checklist"
 
         Row {
             spacing: Theme.pixel ? 12 : 8
@@ -560,6 +578,7 @@ Page {
 
             Button {
                 text: "Aplicar tema"
+                icon: "check"
                 filled: true
                 enabled: root.dirty && !runner.running
                 onClicked: root.apply()
@@ -568,6 +587,7 @@ Page {
             Button {
                 visible: root.dirty
                 text: "Descartar"
+                icon: "close"
                 onClicked: root.discard()
             }
 

@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.config
 
 // Colores, formas y letras según el tema: el estilo sale de
 // ~/.config/cactus/theme.toml y los colores de palette.json (la paleta ya
@@ -81,6 +82,8 @@ Singleton {
     readonly property string fontBody: pixel ? "VT323" : "Roboto Flex"
     readonly property string fontDisplay: pixel ? "Press Start 2P" : "Roboto Flex"
     readonly property int fontSize: pixel ? 20 : 14
+    // Íconos de Material Symbols: Rounded en Material; Sharp (rectos) en Pixel Art.
+    readonly property string fontIcon: pixel ? "Material Symbols Sharp" : "Material Symbols Rounded"
 
     // Pixel Art: bordes de 4 px y sombra dura; Material: esquinas redondeadas.
     readonly property int border: pixel ? 4 : 0
@@ -89,7 +92,16 @@ Singleton {
         return pixel ? 0 : size;
     }
     // Animaciones elásticas en Material; por cuadros (sin interpolar) en Pixel Art.
-    readonly property int animMs: pixel ? 0 : 280
+    // Config.animations en false (Ajustes → Dock y animaciones) las apaga todas.
+    readonly property int animMs: pixel || !Config.animations ? 0 : 280
+    // Entrada y salida de ventanas (panel, launcher, notificaciones): en
+    // Material, con rebote suave al entrar; en Pixel Art, cortas y por cuadros.
+    readonly property int enterMs: !Config.animations ? 0 : (pixel ? 180 : 420)
+    readonly property int exitMs: !Config.animations ? 0 : (pixel ? 140 : 220)
+    // Pixel Art avanza a saltos (4 cuadros), como un sprite.
+    function frames(t) {
+        return pixel ? Math.round(Math.max(0, Math.min(1, t)) * 4) / 4 : t;
+    }
 
     function parse(text) {
         for (const line of text.split("\n")) {

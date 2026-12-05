@@ -26,19 +26,19 @@ Page {
     Component.onDestruction: if (adapter && adapter.discovering)
         adapter.discovering = false
 
-    function kind(d) {
+    function deviceIcon(d) {
         const icon = d.icon ?? "";
         if (icon.includes("headset") || icon.includes("headphone") || icon.includes("audio"))
-            return "A";
+            return "headphones";
         if (icon.includes("keyboard"))
-            return "T";
+            return "keyboard";
         if (icon.includes("mouse"))
-            return "M";
+            return "mouse";
         if (icon.includes("phone"))
-            return "C";
+            return "smartphone";
         if (icon.includes("gaming") || icon.includes("joystick"))
-            return "J";
-        return "B";
+            return "sports_esports";
+        return "bluetooth";
     }
 
     function detail(d) {
@@ -68,6 +68,7 @@ Page {
         visible: root.on
         width: parent.width
         title: "Mis dispositivos"
+        icon: "devices"
 
         Repeater {
             model: root.mine
@@ -77,7 +78,7 @@ Page {
 
                 required property var modelData
                 width: parent.width
-                glyph: root.kind(modelData)
+                icon: root.deviceIcon(modelData)
                 title: modelData.name || modelData.deviceName
                 detail: root.detail(modelData)
                 highlighted: modelData.connected
@@ -113,10 +114,12 @@ Page {
         visible: root.on
         width: parent.width
         title: "Cerca"
+        icon: "bluetooth_searching"
         subtitle: root.adapter?.discovering ? "Poné el dispositivo en modo de vinculación" : ""
 
         Button {
             text: root.adapter?.discovering ? "Dejar de buscar" : "Buscar dispositivos"
+            icon: "search"
             filled: !(root.adapter?.discovering ?? false)
             onClicked: root.adapter.discovering = !root.adapter.discovering
         }
@@ -129,7 +132,7 @@ Page {
 
                 required property var modelData
                 width: parent.width
-                glyph: root.kind(modelData)
+                icon: root.deviceIcon(modelData)
                 title: modelData.deviceName
                 detail: modelData.pairing ? "Vinculando…" : modelData.address
 

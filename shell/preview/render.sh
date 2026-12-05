@@ -31,6 +31,8 @@ get() { [[ -s $fonts/$2 ]] || curl -fsSL -o "$fonts/$2" "$1"; }
 get "https://raw.githubusercontent.com/google/fonts/main/ofl/robotoflex/RobotoFlex%5BGRAD%2Copsz%2Cslnt%2Cwdth%2Cwght%5D.ttf" RobotoFlex.ttf
 get "https://raw.githubusercontent.com/google/fonts/main/ofl/vt323/VT323-Regular.ttf" VT323-Regular.ttf
 get "https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/PressStart2P-Regular.ttf" PressStart2P-Regular.ttf
+get "https://raw.githubusercontent.com/google/material-design-icons/master/variablefont/MaterialSymbolsRounded%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf" MaterialSymbolsRounded.ttf
+get "https://raw.githubusercontent.com/google/material-design-icons/master/variablefont/MaterialSymbolsSharp%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf" MaterialSymbolsSharp.ttf
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -102,6 +104,9 @@ panel-themes||PanelState.show("themes");
 panel-themes-preview||PanelState.show("themes"); root.later = () => { const p = root.findPage(); p.paletteId = "desierto"; };
 panel-themes-light||PanelState.show("themes"); root.later = () => { const p = root.findPage(); p.paletteId = "cactus-dia"; };
 panel-wallpapers||PanelState.showWallpapers();
+panel-dock||PanelState.show("dock");
+panel-search||PanelState.show("display"); root.later = () => { panel.startSearch("fon"); };
+dock-large||Config.dockSize = "large";
 lock-error|1|root.lockPreview = true; LockState.message = "Contraseña incorrecta."; LockState.messageIsError = true;
 VARIANTS
 done

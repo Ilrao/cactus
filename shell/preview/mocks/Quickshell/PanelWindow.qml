@@ -6,4 +6,5 @@ Item {
     property int exclusionMode
     property bool focusable
     property color color: "transparent"
+    property var mask
 }

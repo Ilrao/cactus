@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"github.com/Ilrao/cactus/shell"
 )
@@ -47,6 +48,12 @@ type shellConfig struct {
 	Tool []string `json:"tool"`
 	// LockAfterMinutes es el tiempo sin uso hasta bloquear la pantalla; 0 no bloquea.
 	LockAfterMinutes int `json:"lockAfterMinutes"`
+	// DockMode: "always", "auto" (aparece con el mouse en el borde) o "hidden".
+	DockMode string `json:"dockMode"`
+	// DockSize: "small", "medium" o "large".
+	DockSize string `json:"dockSize"`
+	// Animations: transiciones de la shell.
+	Animations bool `json:"animations"`
 }
 
 // defaultLockAfterMinutes es el bloqueo por inactividad si el usuario no eligió otro.
@@ -76,29 +83,48 @@ func shellConfigFor(e Env) shellConfig {
 	cfg.PkgInstall = inTerminalApp(term, ToolAppID, bin, "pkg", "install")
 	cfg.Tool = inTerminalApp(term, ToolAppID, bin)
 	cfg.LockAfterMinutes = defaultLockAfterMinutes
+	cfg.DockMode, cfg.DockSize, cfg.Animations = "always", "medium", true
 	return cfg
 }
 
-// keepUserSettings conserva lo que el usuario cambió a mano en shell.json
-// (por ahora, los minutos hasta el bloqueo).
+// keepUserSettings conserva lo que el usuario eligió en Ajustes y quedó en
+// shell.json: los minutos hasta el bloqueo, el dock y las animaciones.
 func keepUserSettings(path string, cfg *shellConfig) {
 	b, err := os.ReadFile(path)
 	if err != nil {
 		return
 	}
 	var old struct {
-		LockAfterMinutes *int `json:"lockAfterMinutes"`
+		LockAfterMinutes *int   `json:"lockAfterMinutes"`
+		DockMode         string `json:"dockMode"`
+		DockSize         string `json:"dockSize"`
+		Animations       *bool  `json:"animations"`
 	}
-	if json.Unmarshal(b, &old) == nil && old.LockAfterMinutes != nil && *old.LockAfterMinutes >= 0 {
+	if json.Unmarshal(b, &old) != nil {
+		return
+	}
+	if old.LockAfterMinutes != nil && *old.LockAfterMinutes >= 0 {
 		cfg.LockAfterMinutes = *old.LockAfterMinutes
+	}
+	if slices.Contains([]string{"always", "auto", "hidden"}, old.DockMode) {
+		cfg.DockMode = old.DockMode
+	}
+	if slices.Contains([]string{"small", "medium", "large"}, old.DockSize) {
+		cfg.DockSize = old.DockSize
+	}
+	if old.Animations != nil {
+		cfg.Animations = *old.Animations
 	}
 }
 
-// Tipografías del diseño (Google Fonts, licencia OFL).
+// Tipografías del diseño (Google Fonts, licencia OFL) y los íconos
+// (Material Symbols de Google, licencia Apache 2.0).
 var shellFonts = [][2]string{
 	{"https://raw.githubusercontent.com/google/fonts/main/ofl/robotoflex/RobotoFlex%5BGRAD%2Copsz%2Cslnt%2Cwdth%2Cwght%5D.ttf", "RobotoFlex.ttf"},
 	{"https://raw.githubusercontent.com/google/fonts/main/ofl/vt323/VT323-Regular.ttf", "VT323-Regular.ttf"},
 	{"https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/PressStart2P-Regular.ttf", "PressStart2P-Regular.ttf"},
+	{"https://raw.githubusercontent.com/google/material-design-icons/master/variablefont/MaterialSymbolsRounded%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf", "MaterialSymbolsRounded.ttf"},
+	{"https://raw.githubusercontent.com/google/material-design-icons/master/variablefont/MaterialSymbolsSharp%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf", "MaterialSymbolsSharp.ttf"},
 }
 
 // cactushellStep instala cactushell: copia sus archivos, escribe shell.json y

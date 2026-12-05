@@ -21,6 +21,18 @@ Singleton {
     readonly property var all: server.trackedNotifications.values.slice().reverse()
     readonly property var popups: centerOpen ? [] : all.filter(n => popupIds.includes(n.id))
 
+    // Avisos que ya hicieron su animación de entrada (no avisa cambios: es
+    // solo memoria).
+    readonly property var entered: ({})
+
+    // true la primera vez que se muestra el aviso con ese id.
+    function firstShow(id) {
+        if (root.entered[id])
+            return false;
+        root.entered[id] = true;
+        return true;
+    }
+
     function hidePopup(n) {
         root.popupIds = root.popupIds.filter(id => id !== n.id);
     }

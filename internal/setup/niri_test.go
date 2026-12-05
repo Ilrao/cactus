@@ -51,6 +51,8 @@ func TestNiriDefaults(t *testing.T) {
 		`geometry-corner-radius 16`,
 		`active-color "#9DD59A"`,
 		`polkit-kde-authentication-agent-1`,
+		"always-center-single-column",
+		`Mod+D hotkey-overlay-title="Mostrar u ocultar el dock" { spawn "qs" "-c" "cactus" "ipc" "call" "dock" "toggle"; }`,
 	} {
 		if !strings.Contains(cfg, want) {
 			t.Errorf("falta %q", want)

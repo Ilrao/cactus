@@ -1,14 +1,17 @@
 import QtQuick
 import qs.theme
+import qs.common
 
-// Fila de una lista: una marca a la izquierda, título y detalle, y lo que
-// haga falta a la derecha (botones, interruptores).
+// Fila de una lista: una marca a la izquierda (un ícono, o un texto corto
+// como un número), título y detalle, y lo que haga falta a la derecha
+// (botones, interruptores).
 Item {
     id: root
 
     property string title
     property string detail
-    property string glyph
+    property string icon // nombre de Material Symbols
+    property string glyph // texto, si no hay ícono
     property bool highlighted: false
     default property alias trailing: trailingRow.data
 
@@ -17,7 +20,7 @@ Item {
 
     Rectangle {
         id: mark
-        visible: root.glyph !== ""
+        visible: root.icon !== "" || root.glyph !== ""
         anchors.verticalCenter: parent.verticalCenter
         width: 40
         height: 40
@@ -26,7 +29,23 @@ Item {
         border.width: Theme.pixel ? Theme.border : 0
         border.color: Theme.c.outline
 
+        Behavior on color {
+            ColorAnimation {
+                duration: Theme.animMs
+            }
+        }
+
+        Icon {
+            visible: root.icon !== ""
+            anchors.centerIn: parent
+            name: root.icon
+            size: 22
+            filled: root.highlighted
+            color: root.highlighted ? Theme.c.onAccent : Theme.c.text
+        }
+
         Text {
+            visible: root.icon === ""
             anchors.centerIn: parent
             text: root.glyph
             color: root.highlighted ? Theme.c.onAccent : Theme.c.text

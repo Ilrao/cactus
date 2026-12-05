@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.theme
 import qs.config
+import qs.common
 
 // Launcher: busca apps, acciones de cactus y le pregunta a Tuna.
 // Flechas para moverse, Enter para abrir, Tab para cambiar de filtro,
@@ -10,7 +11,7 @@ import qs.config
 PanelWindow {
     id: win
 
-    visible: LauncherState.open
+    visible: reveal.active
     anchors {
         top: true
         bottom: true
@@ -23,6 +24,12 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     WlrLayershell.namespace: "cactus-launcher"
+
+    Reveal {
+        id: reveal
+        open: LauncherState.open
+        distance: -24 // entra desde arriba
+    }
 
     readonly property var modes: [
         {
@@ -50,9 +57,23 @@ PanelWindow {
     property int selected: 0
 
     onResultsChanged: selected = 0
-    onVisibleChanged: if (visible) {
+    function prime() {
         input.text = LauncherState.query;
         input.forceActiveFocus();
+    }
+
+    onVisibleChanged: if (visible)
+        prime()
+
+    // Si se reabre mientras todavía se está yendo, la ventana no cambia de
+    // visible: se prepara igual.
+    Connections {
+        target: LauncherState
+
+        function onOpenChanged() {
+            if (LauncherState.open && win.visible)
+                win.prime();
+        }
     }
 
     function run(i) {
@@ -73,6 +94,7 @@ PanelWindow {
     Rectangle {
         anchors.fill: parent
         color: Theme.pixel ? "#99000000" : "#66000000"
+        opacity: Theme.frames(Math.min(1, reveal.value))
 
         MouseArea {
             anchors.fill: parent
@@ -86,7 +108,10 @@ PanelWindow {
         width: 640
         height: body.implicitHeight + (Theme.pixel ? 36 : 0) + 40
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.round(parent.height * 0.14)
+        y: Math.round(parent.height * 0.14) + reveal.shift
+        opacity: reveal.opacity
+        scale: reveal.scale
+        transformOrigin: Item.Top
 
         // Que un clic en la tarjeta no la cierre.
         MouseArea {
@@ -351,14 +376,13 @@ PanelWindow {
                                 source: row.modelData.icon !== "" ? Quickshell.iconPath(row.modelData.icon, "application-x-executable") : ""
                             }
 
-                            Text {
+                            Icon {
                                 visible: row.modelData.icon === ""
                                 anchors.centerIn: parent
-                                text: row.modelData.glyph
+                                name: row.modelData.symbol
+                                size: 24
+                                filled: row.current
                                 color: Theme.c.onAccent
-                                font.family: Theme.fontDisplay
-                                font.pixelSize: Theme.pixel ? 14 : 18
-                                font.weight: Font.Bold
                             }
                         }
 

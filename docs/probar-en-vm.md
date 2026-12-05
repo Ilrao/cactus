@@ -80,7 +80,8 @@ scripts/cactus-vm.sh key ctrl-alt-f2
 - [ ] **Launcher** (`Super+Espacio`): apps, acciones, "Preguntarle a Tuna" y el filtro Paquetes (buscá "zen browser" y probá instalar algo chico).
 - [ ] **Notificaciones** (`Super+N`): mandá una con `notify-send "Hola" "Prueba"`; probá No molestar y Limpiar todo.
 - [ ] **Bloqueo** (`Super+L`): contraseña incorrecta y correcta; "Suspender" del menú de energía (`Super+Esc`).
-- [ ] **Panel de control** (`Super+S`): cada sección. En Pantalla, cambiá la resolución y dejá que vuelva sola a los 15 segundos.
+- [ ] **Ajustes** (`Super+S`): cada sección y el buscador. En Pantalla, cambiá la resolución y dejá que vuelva sola a los 15 segundos.
+- [ ] **Dock** (Ajustes → Dock, o `Super+D`): probá Automático (llevá el mouse al borde de abajo) y Oculto. Abrí una sola ventana: tiene que quedar en el medio.
 - [ ] **Temas** (`Super+W` o en el panel): probá Cactus día y Pixel Art; aplicá uno con una terminal y tmux abiertos y mirá que cambien en el momento; elegí un fondo.
 - [ ] **Terminal con tmux** (`Super+Enter`): vuelve siempre a la sesión `main`; atajos de Omarchy.
 - [ ] **Tuna** (`Super+T`): con Claude hace falta iniciar sesión con `claude`; el modelo local (Ollama) anda, pero lento sin GPU.

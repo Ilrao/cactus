@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.theme
+import qs.common
 
 // Una notificación: ícono, app, hace cuánto, título, texto y acciones.
 Item {
@@ -15,6 +16,27 @@ Item {
 
     width: 380
     height: content.implicitHeight + 32
+
+    // Un aviso nuevo entra desde la derecha (una sola vez: la lista se
+    // rearma cada vez que llega otro).
+    property real enter: 1
+    opacity: Theme.pixel ? 1 : Math.min(1, enter * 1.4)
+    transform: Translate {
+        x: (1 - Theme.frames(root.enter)) * 48
+    }
+
+    NumberAnimation {
+        id: enterAnim
+        target: root
+        property: "enter"
+        from: 0
+        to: 1
+        duration: Theme.enterMs
+        easing.type: Theme.pixel ? Easing.Linear : Easing.OutBack
+    }
+
+    Component.onCompleted: if (root.popup && Notifs.firstShow(root.notification.id))
+        enterAnim.start()
 
     // Aviso emergente: se va solo, salvo los críticos. Con el mouse encima
     // se queda.
@@ -89,14 +111,14 @@ Item {
                     }
                 }
 
-                Text {
+                // Sin ícono de la app: una campanita (o un aviso, si es urgente).
+                Icon {
                     visible: icon.status !== Image.Ready
                     anchors.centerIn: parent
-                    text: (root.notification.appName || "?").charAt(0).toUpperCase()
+                    name: root.critical ? "warning" : "notifications"
+                    size: 22
+                    filled: true
                     color: root.critical ? Theme.c.onAccent : (Theme.pixel ? Theme.c.accent : Theme.c.onAccentContainer)
-                    font.family: Theme.fontDisplay
-                    font.pixelSize: Theme.pixel ? 12 : 17
-                    font.weight: Font.Bold
                 }
             }
 

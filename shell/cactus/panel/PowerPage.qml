@@ -25,6 +25,7 @@ Page {
     Card {
         width: parent.width
         title: "Perfil"
+        icon: "speed"
         subtitle: PowerProfiles.degradationReason === PerformanceDegradationReason.HighTemperature ? "Rendimiento reducido por temperatura" : (PowerProfiles.degradationReason === PerformanceDegradationReason.LapDetected ? "Rendimiento reducido: la compu está sobre las piernas" : "")
 
         Segmented {
@@ -61,6 +62,7 @@ Page {
         visible: root.hasBattery
         width: parent.width
         title: "Batería"
+        icon: "battery_full"
         subtitle: root.hasBattery ? Math.round(root.battery.percentage * 100) + " %" : ""
 
         Slider {
@@ -102,6 +104,7 @@ Page {
     Card {
         width: parent.width
         title: "Bloqueo automático"
+        icon: "lock_clock"
         subtitle: "Sin usar la compu durante"
 
         Segmented {

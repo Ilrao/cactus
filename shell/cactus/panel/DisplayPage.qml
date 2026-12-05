@@ -222,6 +222,7 @@ Page {
         visible: root.revert !== null
         width: parent.width
         title: "¿Se ve bien?"
+        icon: "help"
         subtitle: "Si no confirmás, vuelve a como estaba en " + root.countdown + " s"
 
         Row {
@@ -229,12 +230,14 @@ Page {
 
             Button {
                 text: "Mantener"
+                icon: "check"
                 filled: true
                 onClicked: root.keep()
             }
 
             Button {
                 text: "Volver atrás"
+                icon: "undo"
                 onClicked: root.undo()
             }
         }
@@ -243,6 +246,7 @@ Page {
     Card {
         width: parent.width
         title: "Brillo"
+        icon: "brightness_6"
         subtitle: root.hasBacklight ? Math.round(root.brightness * 100) + " %" : ""
 
         Slider {
@@ -273,6 +277,7 @@ Page {
         visible: root.outputs.length > 1
         width: parent.width
         title: "Disposición"
+        icon: "view_quilt"
         subtitle: "Elegí un monitor para configurarlo"
 
         Item {
@@ -332,7 +337,7 @@ Page {
 
         ItemRow {
             width: parent.width
-            glyph: root.output ? root.output.name.charAt(0).toUpperCase() : ""
+            icon: root.output ? "monitor" : ""
             title: root.output?.title ?? ""
             detail: {
                 const o = root.output;
@@ -552,6 +557,7 @@ Page {
         Button {
             visible: !!root.output && Object.keys(root.output.saved).length > 0
             text: "Restablecer este monitor"
+            icon: "restart_alt"
             onClicked: {
                 setter.command = [Config.cactus, "display", "reset", root.output.name];
                 setter.running = true;

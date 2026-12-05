@@ -32,100 +32,114 @@ Singleton {
 
     readonly property var actions: [
         {
-            title: "Panel de control",
+            title: "Ajustes",
             subtitle: "Mod+S",
-            glyph: "P",
+            symbol: "tune",
             extra: "panel control ajustes configuracion settings",
             command: panel("display")
         },
         {
             title: "Wi-Fi y red",
-            subtitle: "Panel de control",
-            glyph: "R",
+            subtitle: "Ajustes",
+            symbol: "wifi",
             extra: "wifi red internet conexion network cable",
             command: panel("network")
         },
         {
             title: "Bluetooth",
-            subtitle: "Panel de control",
-            glyph: "B",
+            subtitle: "Ajustes",
+            symbol: "bluetooth",
             extra: "bluetooth auriculares vincular",
             command: panel("bluetooth")
         },
         {
             title: "Sonido",
-            subtitle: "Panel de control",
-            glyph: "S",
+            subtitle: "Ajustes",
+            symbol: "volume_up",
             extra: "sonido volumen audio parlantes microfono",
             command: panel("sound")
         },
         {
             title: "Pantalla y brillo",
-            subtitle: "Panel de control",
-            glyph: "P",
+            subtitle: "Ajustes",
+            symbol: "brightness_6",
             extra: "pantalla brillo monitor escala display",
             command: panel("display")
         },
         {
             title: "Perfil de energía y batería",
-            subtitle: "Panel de control",
-            glyph: "E",
+            subtitle: "Ajustes",
+            symbol: "bolt",
             extra: "energia bateria perfil ahorro rendimiento",
             command: panel("power")
         },
         {
             title: "Coolers y temperaturas",
-            subtitle: "Panel de control",
-            glyph: "C",
+            subtitle: "Ajustes",
+            symbol: "mode_fan",
             extra: "coolers ventiladores temperatura fans",
             command: panel("fans")
         },
         {
             title: "Luces RGB",
-            subtitle: "Panel de control",
-            glyph: "L",
+            subtitle: "Ajustes",
+            symbol: "lightbulb",
             extra: "rgb luces leds colores openrgb",
             command: panel("rgb")
         },
         {
+            title: "Dock y animaciones",
+            subtitle: "Ajustes",
+            symbol: "dock_to_bottom",
+            extra: "dock ocultar esconder automatico tamaño iconos animaciones transiciones",
+            command: panel("dock")
+        },
+        {
+            title: "Mostrar u ocultar el dock",
+            subtitle: "Mod+D",
+            symbol: "visibility_off",
+            extra: "dock ocultar esconder mostrar barra de apps",
+            command: ["qs", "-c", "cactus", "ipc", "call", "dock", "toggle"]
+        },
+        {
             title: "Bloquear la pantalla",
             subtitle: "Mod+L",
-            glyph: "L",
+            symbol: "lock",
             extra: "bloquear lock candado",
             command: [Config.cactus, "lock"]
         },
         {
             title: "Cambiar el tema",
             subtitle: "Estilo y paleta de colores",
-            glyph: "T",
+            symbol: "palette",
             extra: "tema theme paleta colores estilo pixel material oscuro claro",
             command: panel("themes")
         },
         {
             title: "Elegir fondo de pantalla",
             subtitle: "Mod+W",
-            glyph: "F",
+            symbol: "wallpaper",
             extra: "fondo wallpaper imagen",
             command: [Config.cactus, "wallpaper", "pick"]
         },
         {
             title: "Menú de energía",
             subtitle: "Apagar, reiniciar, suspender o cerrar sesión",
-            glyph: "E",
+            symbol: "power_settings_new",
             extra: "energia apagar reiniciar suspender cerrar sesion power",
             command: [Config.cactus, "power-menu"]
         },
         {
             title: "Hablarle a Tuna",
             subtitle: "Mod+Shift+T",
-            glyph: "T",
+            symbol: "mic",
             extra: "voz tuna hablar microfono",
             command: Config.tunaVoice
         },
         {
             title: "Sacar un snapshot del sistema",
             subtitle: "Pide la contraseña",
-            glyph: "S",
+            symbol: "history",
             extra: "snapshot respaldo backup",
             command: [Config.cactus, "snapshot", "create", "Desde el launcher"]
         }
@@ -157,7 +171,7 @@ Singleton {
                     title: a.entry.name,
                     subtitle: a.entry.genericName || a.entry.comment || "",
                     icon: a.entry.icon,
-                    glyph: "",
+                    symbol: "",
                     run: () => a.entry.execute()
                 });
         }
@@ -172,7 +186,7 @@ Singleton {
                         title: a.title,
                         subtitle: a.subtitle,
                         icon: "",
-                        glyph: a.glyph,
+                        symbol: a.symbol,
                         run: () => Quickshell.execDetached(a.command)
                     });
             }
@@ -190,7 +204,7 @@ Singleton {
                     title: p.name,
                     subtitle: p.x11 ? "Es de X11: cactus no lo instala" : (p.installed ? "Ya está instalado" : p.description),
                     icon: "",
-                    glyph: p.source === "aur" ? "A" : "P",
+                    symbol: p.source === "aur" ? "deployed_code_account" : "package_2",
                     badge: tags.join(", "),
                     // Los instalados y los de X11 no hacen nada al elegirlos.
                     run: p.installed || p.x11 ? null : () => Quickshell.execDetached(Config.pkgInstall.concat([p.name]))
@@ -202,7 +216,7 @@ Singleton {
                 title: "Buscar “" + query.trim() + "” en paquetes",
                 subtitle: "Repos oficiales y AUR",
                 icon: "",
-                glyph: "P",
+                symbol: "travel_explore",
                 keepOpen: true,
                 run: () => {
                     LauncherState.mode = "packages";
@@ -216,7 +230,7 @@ Singleton {
                 title: "Preguntarle a Tuna",
                 subtitle: "“" + query.trim() + "”",
                 icon: "",
-                glyph: "T",
+                symbol: "auto_awesome",
                 run: () => Quickshell.execDetached(Config.tunaChat.concat([query.trim()]))
             });
         return out;

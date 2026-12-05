@@ -66,6 +66,7 @@ Page {
         visible: root.status?.needsToken ?? false
         width: parent.width
         title: "Falta darle acceso a cactus"
+        icon: "key"
 
         Text {
             width: parent.width
@@ -78,6 +79,7 @@ Page {
 
         Button {
             text: "Dar acceso"
+            icon: "key"
             filled: true
             onClicked: Quickshell.execDetached(Config.tool.concat(["fans", "connect"]))
         }
@@ -111,6 +113,7 @@ Page {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             text: "Editar curvas"
+            icon: "tune"
             onClicked: Quickshell.execDetached(["coolercontrol"])
         }
     }
@@ -138,6 +141,7 @@ Page {
     Card {
         width: parent.width
         title: "Ventiladores"
+        icon: "mode_fan"
         subtitle: (root.status?.fans ?? []).length === 0 ? "" : (root.status.fans.length + (root.status.fans.length === 1 ? " ventilador" : " ventiladores"))
 
         Repeater {

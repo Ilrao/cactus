@@ -3,6 +3,7 @@
 // fondo es solo contexto. Lo completa render.sh.
 import QtQuick
 import qs.theme
+import qs.config
 import qs.bar
 import qs.dock
 import qs.launcher
@@ -20,6 +21,8 @@ Rectangle {
     FontLoader { source: "file://@FONTS@/RobotoFlex.ttf" }
     FontLoader { source: "file://@FONTS@/VT323-Regular.ttf" }
     FontLoader { source: "file://@FONTS@/PressStart2P-Regular.ttf" }
+    FontLoader { source: "file://@FONTS@/MaterialSymbolsRounded.ttf" }
+    FontLoader { source: "file://@FONTS@/MaterialSymbolsSharp.ttf" }
 
     Rectangle { visible: !Theme.pixel; x: -140; y: 360; width: 640; height: 640; radius: 320; color: Theme.c.decor }
     Rectangle { visible: !Theme.pixel; x: 1010; y: -120; width: 540; height: 480; radius: 240; color: Theme.c.decor2 }

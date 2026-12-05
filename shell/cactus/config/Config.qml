@@ -6,7 +6,8 @@ import Quickshell.Io
 
 // Lo que cactus setup deja en ~/.config/cactus/shell.json: apps fijadas en
 // el dock ({id, name} de su .desktop), la ruta de cactus, los comandos de Tuna
-// y los minutos sin uso hasta bloquear la pantalla (0 lo desactiva).
+// los minutos sin uso hasta bloquear la pantalla (0 lo desactiva), y lo
+// que se elige en Ajustes: el dock y las animaciones.
 Singleton {
     id: root
 
@@ -19,6 +20,13 @@ Singleton {
     // cactus en una terminal flotante, para lo que pide escribir algo.
     property var tool: ["foot", "--app-id=dev.cactus.tool", "cactus"]
     property int lockAfterMinutes: 10
+    // Dock: "always" (siempre a la vista), "auto" (aparece al llevar el mouse
+    // al borde de abajo) o "hidden" (no se muestra).
+    property string dockMode: "always"
+    // Tamaño de los íconos del dock: "small", "medium" o "large".
+    property string dockSize: "medium"
+    // Con false, las ventanas de la shell aparecen y se van sin animación.
+    property bool animations: true
 
     // Busca una app por el id de su .desktop, por su StartupWMClass o, si
     // no, por el nombre visible.
@@ -30,16 +38,35 @@ Singleton {
         return DesktopEntries.applications.values.find(e => e.name.toLowerCase() === wanted) ?? null;
     }
 
-    // Cambia los minutos del bloqueo y los guarda en shell.json, sin tocar
-    // lo demás (cactus setup respeta este valor).
-    function setLockAfterMinutes(minutes) {
-        root.lockAfterMinutes = minutes;
+    // Guarda una opción en shell.json sin tocar lo demás (cactus setup
+    // respeta estos valores).
+    function save(key, value) {
         let cfg = {};
         try {
             cfg = JSON.parse(file.text());
         } catch (e) {}
-        cfg.lockAfterMinutes = minutes;
+        cfg[key] = value;
         file.setText(JSON.stringify(cfg, null, 2) + "\n");
+    }
+
+    function setLockAfterMinutes(minutes) {
+        root.lockAfterMinutes = minutes;
+        save("lockAfterMinutes", minutes);
+    }
+
+    function setDockMode(mode) {
+        root.dockMode = mode;
+        save("dockMode", mode);
+    }
+
+    function setDockSize(size) {
+        root.dockSize = size;
+        save("dockSize", size);
+    }
+
+    function setAnimations(on) {
+        root.animations = on;
+        save("animations", on);
     }
 
     FileView {
@@ -59,6 +86,9 @@ Singleton {
                 root.pkgInstall = cfg.pkgInstall ?? root.pkgInstall;
                 root.tool = cfg.tool ?? root.tool;
                 root.lockAfterMinutes = cfg.lockAfterMinutes ?? root.lockAfterMinutes;
+                root.dockMode = ["always", "auto", "hidden"].includes(cfg.dockMode) ? cfg.dockMode : "always";
+                root.dockSize = ["small", "medium", "large"].includes(cfg.dockSize) ? cfg.dockSize : "medium";
+                root.animations = cfg.animations ?? true;
             } catch (e) {
                 console.warn("cactushell: shell.json inválido:", e);
             }

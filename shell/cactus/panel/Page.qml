@@ -19,7 +19,7 @@ Flickable {
         id: column
 
         width: root.width
-        spacing: Theme.pixel ? 22 : 20
+        spacing: Theme.pixel ? 20 : 16
 
         Item {
             width: parent.width
@@ -33,7 +33,7 @@ Flickable {
                     text: root.title
                     color: Theme.c.text
                     font.family: Theme.fontDisplay
-                    font.pixelSize: Theme.pixel ? 26 : 44
+                    font.pixelSize: Theme.pixel ? 22 : 30
                     font.weight: Font.DemiBold
                 }
 
@@ -58,7 +58,7 @@ Flickable {
         Column {
             id: body
             width: parent.width
-            spacing: Theme.pixel ? 22 : 20
+            spacing: Theme.pixel ? 20 : 12
         }
     }
 }

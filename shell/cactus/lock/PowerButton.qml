@@ -1,5 +1,6 @@
 import QtQuick
 import qs.theme
+import qs.common
 
 // Suspender, reiniciar o apagar. Reiniciar y apagar piden confirmación.
 Item {
@@ -8,10 +9,11 @@ Item {
     required property string action
     required property string label
     required property string confirmLabel
+    required property string icon
 
     readonly property bool armed: LockState.armed === action
 
-    implicitWidth: text.implicitWidth + (Theme.pixel ? 32 : 40)
+    implicitWidth: content.implicitWidth + (Theme.pixel ? 32 : 40)
     implicitHeight: Theme.pixel ? 44 : 48
 
     Rectangle {
@@ -31,14 +33,26 @@ Item {
         border.color: Theme.c.outline
     }
 
-    Text {
-        id: text
+    Row {
+        id: content
         anchors.centerIn: parent
-        text: root.armed ? root.confirmLabel : root.label
-        color: root.armed ? Theme.c.onAccent : Theme.c.text
-        font.family: Theme.fontBody
-        font.pixelSize: Theme.pixel ? 22 : 15
-        font.weight: Font.Medium
+        spacing: 8
+
+        Icon {
+            anchors.verticalCenter: parent.verticalCenter
+            name: root.icon
+            size: 20
+            color: root.armed ? Theme.c.onAccent : Theme.c.text
+        }
+
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.armed ? root.confirmLabel : root.label
+            color: root.armed ? Theme.c.onAccent : Theme.c.text
+            font.family: Theme.fontBody
+            font.pixelSize: Theme.pixel ? 22 : 15
+            font.weight: Font.Medium
+        }
     }
 
     MouseArea {
