@@ -41,7 +41,7 @@ func TestServeMCP(t *testing.T) {
 	if init["protocolVersion"] != "2025-06-18" {
 		t.Errorf("initialize: %v", init)
 	}
-	if tools := resps[1]["result"].(map[string]any)["tools"].([]any); len(tools) != 3 {
+	if tools := resps[1]["result"].(map[string]any)["tools"].([]any); len(tools) != 4 {
 		t.Errorf("tools/list: %v", tools)
 	}
 	call := resps[2]["result"].(map[string]any)
@@ -112,7 +112,7 @@ func TestClaudeCodeSession(t *testing.T) {
 		{"-p", "che, abrime android studio"},
 		{"--tools", ""},
 		{"--strict-mcp-config", "*"},
-		{"--allowedTools", "mcp__cactus__open_app,mcp__cactus__run_command,mcp__cactus__system_info"},
+		{"--allowedTools", "mcp__cactus__open_app,mcp__cactus__run_command,mcp__cactus__system_info,mcp__cactus__media_control"},
 		{"--output-format", "stream-json"},
 	} {
 		if !has(first, c[0], c[1]) {

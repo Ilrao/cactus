@@ -34,6 +34,8 @@ type Env struct {
 	Shell func(ctx context.Context, command string, asRoot bool) (string, int, error)
 	// Info responde una consulta de solo lectura (hora, batería…).
 	Info func(ctx context.Context, kind string) (string, error)
+	// Media ejecuta un comando de música o volumen ya armado y validado.
+	Media func(ctx context.Context, args []string) error
 }
 
 // InfoKinds son las consultas que acepta system_info.
@@ -66,9 +68,77 @@ func systemInfoTool(env Env) Tool {
 	}
 }
 
-// LockedTools son las herramientas con la pantalla bloqueada: solo lectura.
+// MediaActions son las acciones de media_control.
+var MediaActions = []string{"play_pause", "play", "pause", "next", "previous", "volume_set", "volume_up", "volume_down", "mute_toggle"}
+
+// mediaCommand traduce una acción a un comando fijo. El volumen se limita
+// a 0–100 %, como las teclas de Niri.
+func mediaCommand(action string, percent *int) ([]string, error) {
+	sink := "@DEFAULT_AUDIO_SINK@"
+	switch action {
+	case "play_pause":
+		return []string{"playerctl", "play-pause"}, nil
+	case "play":
+		return []string{"playerctl", "play"}, nil
+	case "pause":
+		return []string{"playerctl", "pause"}, nil
+	case "next":
+		return []string{"playerctl", "next"}, nil
+	case "previous":
+		return []string{"playerctl", "previous"}, nil
+	case "volume_up":
+		return []string{"wpctl", "set-volume", "-l", "1.0", sink, "5%+"}, nil
+	case "volume_down":
+		return []string{"wpctl", "set-volume", sink, "5%-"}, nil
+	case "mute_toggle":
+		return []string{"wpctl", "set-mute", sink, "toggle"}, nil
+	case "volume_set":
+		if percent == nil {
+			return nil, fmt.Errorf("volume_set necesita percent")
+		}
+		p := min(max(*percent, 0), 100)
+		return []string{"wpctl", "set-volume", sink, fmt.Sprintf("%d%%", p)}, nil
+	}
+	return nil, fmt.Errorf("acción desconocida: %q", action)
+}
+
+// mediaControlTool controla la música y el volumen. Se permite con la
+// pantalla bloqueada porque hace lo mismo que las teclas multimedia, que
+// Niri ya deja usar bloqueada.
+func mediaControlTool(env Env) Tool {
+	return Tool{
+		Name:        "media_control",
+		Description: "Controla la música y el volumen: play_pause, play, pause, next, previous, volume_up, volume_down, mute_toggle, o volume_set con percent (0 a 100).",
+		Properties: map[string]any{
+			"action":  map[string]any{"type": "string", "enum": MediaActions},
+			"percent": map[string]any{"type": "integer", "minimum": 0, "maximum": 100, "description": "Solo para volume_set."},
+		},
+		Required:    []string{"action"},
+		AllowLocked: true,
+		Run: func(ctx context.Context, in json.RawMessage) (string, error) {
+			var p struct {
+				Action  string `json:"action"`
+				Percent *int   `json:"percent"`
+			}
+			if err := json.Unmarshal(in, &p); err != nil {
+				return "", err
+			}
+			cmd, err := mediaCommand(p.Action, p.Percent)
+			if err != nil {
+				return "", err
+			}
+			if err := env.Media(ctx, cmd); err != nil {
+				return "", err
+			}
+			return "Hecho: " + strings.Join(cmd, " "), nil
+		},
+	}
+}
+
+// LockedTools son las herramientas con la pantalla bloqueada: leer datos
+// y manejar la música y el volumen, nada más.
 func LockedTools(env Env) []Tool {
-	return []Tool{systemInfoTool(env)}
+	return []Tool{systemInfoTool(env), mediaControlTool(env)}
 }
 
 // Tools son las herramientas de Tuna.
@@ -122,6 +192,7 @@ func Tools(env Env) []Tool {
 			},
 		},
 		systemInfoTool(env),
+		mediaControlTool(env),
 	}
 }
 
@@ -171,6 +242,13 @@ func SystemEnv(home string) Env {
 			return cmd.Process.Release()
 		},
 		Info: systemInfo,
+		Media: func(ctx context.Context, args []string) error {
+			out, err := exec.CommandContext(ctx, args[0], args[1:]...).CombinedOutput()
+			if err != nil {
+				return fmt.Errorf("%s: %v: %s", args[0], err, strings.TrimSpace(string(out)))
+			}
+			return nil
+		},
 		Shell: func(ctx context.Context, command string, asRoot bool) (string, int, error) {
 			ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
 			defer cancel()

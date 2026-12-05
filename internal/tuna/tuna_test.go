@@ -83,6 +83,7 @@ type fakeSys struct {
 	spawned [][]string
 	shells  []string
 	root    []bool
+	media   []string
 }
 
 func (f *fakeSys) env() Env {
@@ -95,6 +96,10 @@ func (f *fakeSys) env() Env {
 			return "ok", 0, nil
 		},
 		Info: func(_ context.Context, kind string) (string, error) { return "dato " + kind, nil },
+		Media: func(_ context.Context, args []string) error {
+			f.media = append(f.media, strings.Join(args, " "))
+			return nil
+		},
 	}
 }
 
@@ -166,7 +171,7 @@ func TestOllamaLoop(t *testing.T) {
 		json.NewDecoder(r.Body).Decode(&req)
 		calls++
 		if calls == 1 {
-			if req.Messages[0].Role != "system" || len(req.Tools) != 3 {
+			if req.Messages[0].Role != "system" || len(req.Tools) != 4 {
 				t.Errorf("primer pedido: %+v", req)
 			}
 			io.WriteString(w, `{"message":{"role":"assistant","content":"","tool_calls":[{"function":{"name":"open_app","arguments":{"name":"android studio"}}}]}}`)

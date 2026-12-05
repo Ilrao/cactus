@@ -12,11 +12,16 @@ import (
 
 func TestLockedToolsAreReadOnly(t *testing.T) {
 	tools := LockedTools((&fakeSys{}).env())
-	if len(tools) != 1 || tools[0].Name != "system_info" || !tools[0].AllowLocked {
-		t.Fatalf("bloqueada solo puede haber system_info: %+v", tools)
+	if len(tools) != 2 || tools[0].Name != "system_info" || tools[1].Name != "media_control" {
+		t.Fatalf("bloqueada solo pueden estar system_info y media_control: %+v", tools)
+	}
+	for _, tl := range tools {
+		if !tl.AllowLocked {
+			t.Errorf("%s tiene que permitirse bloqueada", tl.Name)
+		}
 	}
 	for _, tl := range Tools((&fakeSys{}).env()) {
-		if tl.AllowLocked && tl.Name != "system_info" {
+		if tl.AllowLocked && tl.Name != "system_info" && tl.Name != "media_control" {
 			t.Errorf("%s cambia cosas: no puede permitirse con la pantalla bloqueada", tl.Name)
 		}
 	}
@@ -56,7 +61,7 @@ func TestLockedMCPServer(t *testing.T) {
 	var out strings.Builder
 	a.ServeMCP(context.Background(), strings.NewReader(in), &out)
 	lines := strings.Split(strings.TrimSpace(out.String()), "\n")
-	if !strings.Contains(lines[0], `"name":"system_info"`) || strings.Contains(lines[0], "run_command") {
+	if !strings.Contains(lines[0], `"name":"system_info"`) || !strings.Contains(lines[0], `"name":"media_control"`) || strings.Contains(lines[0], "run_command") {
 		t.Fatalf("herramientas: %s", lines[0])
 	}
 	if !strings.Contains(lines[1], `"isError":true`) {
@@ -80,8 +85,8 @@ func TestClaudeCodeLockedArgs(t *testing.T) {
 		if !strings.Contains(c, "--no-session-persistence") || strings.Contains(c, "--resume") {
 			t.Errorf("pedido %d: bloqueada no se guarda ni se retoma la sesión", i)
 		}
-		if !strings.Contains(c, "--allowedTools\n--\nmcp__cactus__system_info\n") {
-			t.Errorf("pedido %d: solo system_info permitida", i)
+		if !strings.Contains(c, "--allowedTools\n--\nmcp__cactus__system_info,mcp__cactus__media_control\n") {
+			t.Errorf("pedido %d: solo system_info y media_control permitidas", i)
 		}
 	}
 }
@@ -108,9 +113,40 @@ func TestBattery(t *testing.T) {
 
 func TestLockedPrompt(t *testing.T) {
 	p := LockedPrompt()
-	for _, want := range []string{"bloqueada", "Solo respondés preguntas", "desbloquear", "conversaciones anteriores"} {
+	for _, want := range []string{"bloqueada", "Respondés preguntas", "media_control", "desbloquear", "conversaciones anteriores"} {
 		if !strings.Contains(p, want) {
 			t.Errorf("falta %q", want)
 		}
+	}
+}
+
+func TestMediaControlLocked(t *testing.T) {
+	f := &fakeSys{}
+	a := &Agent{Tools: LockedTools(f.env()), Locked: func() bool { return true }}
+	run := func(in string) (string, bool) {
+		return a.run(context.Background(), "media_control", json.RawMessage(in))
+	}
+	if _, isErr := run(`{"action":"pause"}`); isErr {
+		t.Fatal("pausar tiene que poder hacerse bloqueada")
+	}
+	run(`{"action":"volume_set","percent":30}`)
+	run(`{"action":"volume_set","percent":250}`)
+	run(`{"action":"volume_up"}`)
+	want := []string{
+		"playerctl pause",
+		"wpctl set-volume @DEFAULT_AUDIO_SINK@ 30%",
+		"wpctl set-volume @DEFAULT_AUDIO_SINK@ 100%",
+		"wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+",
+	}
+	if strings.Join(f.media, "|") != strings.Join(want, "|") {
+		t.Fatalf("comandos:\n%s", strings.Join(f.media, "\n"))
+	}
+	for _, bad := range []string{`{"action":"volume_set"}`, `{"action":"rm -rf"}`, `{"action":"next; reboot"}`} {
+		if _, isErr := run(bad); !isErr {
+			t.Errorf("%s tiene que fallar", bad)
+		}
+	}
+	if len(f.media) != 4 {
+		t.Fatal("las acciones inválidas no pueden ejecutar nada")
 	}
 }
