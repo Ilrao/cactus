@@ -14,10 +14,12 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Ilrao/cactus/internal/plan"
 	"github.com/Ilrao/cactus/internal/privilege"
 	"github.com/Ilrao/cactus/internal/setup"
 	"github.com/Ilrao/cactus/internal/tuna"
 	"github.com/Ilrao/cactus/internal/voice"
+	"github.com/Ilrao/cactus/packaging"
 )
 
 const voiceUsage = `Uso:
@@ -31,6 +33,7 @@ const voiceUsage = `Uso:
   cactus tuna voice train <nombre>      Entrena la voz con esas grabaciones y la usa
       --base ald|davefx  --epochs 1000  --batch-size 16  --dataset <carpeta>
   cactus tuna voice export <nombre>     Exporta lo entrenado hasta ahora (si cortaste antes)
+  cactus tuna voice install-piper       Cambia Piper 1.2 (piper-tts-bin) por el 1.8 que lee las voces nuevas
 
 Para escucharla: cactus tuna say "hola"`
 
@@ -62,6 +65,8 @@ func runTunaVoice(ctx context.Context, home string, args []string) error {
 			return errors.New("uso: cactus tuna voice export <nombre>")
 		}
 		return voiceExport(ctx, home, args[1])
+	case "install-piper":
+		return installPiper(ctx)
 	case "help", "-h", "--help":
 		fmt.Println(voiceUsage)
 		return nil
@@ -150,6 +155,9 @@ func voiceSet(ctx context.Context, home, name string) error {
 		if _, err := os.Stat(f); err != nil {
 			return fmt.Errorf("no está %s: mirá las voces con cactus tuna voice list", f)
 		}
+	}
+	if err := ensurePiper(ctx); err != nil {
+		return err
 	}
 	if err := tuna.SetConfigValue(tunaConfigPath(), "voice", name); err != nil {
 		return err
@@ -441,11 +449,53 @@ func finishVoice(ctx context.Context, home string, t *voice.Trainer) error {
 		return err
 	}
 	fmt.Fprintln(t.Out, "Voz lista en", onnx)
+	if err := ensurePiper(ctx); err != nil {
+		return err
+	}
 	if err := tuna.SetConfigValue(tunaConfigPath(), "voice", t.Name); err != nil {
 		return err
 	}
 	restartListener(ctx)
 	fmt.Fprintf(t.Out, "Tuna ahora habla con la voz %s. Probala con: cactus tuna say \"hola, ¿cómo va?\"\n", t.Name)
+	return nil
+}
+
+// oldPiper dice si está Piper 1.2 (piper-tts-bin): no lee las voces
+// nuevas del catálogo ni las entrenadas con Piper 1.8, que usan fonemas de
+// más de un carácter.
+func oldPiper() bool { return exec.Command("pacman", "-Q", "piper-tts-bin").Run() == nil }
+
+// ensurePiper cambia Piper 1.2 por el 1.8 si hace falta.
+func ensurePiper(ctx context.Context) error {
+	if !oldPiper() {
+		return nil
+	}
+	fmt.Println("Tenés Piper 1.2 (piper-tts-bin), que no lee esta voz: lo cambio por Piper 1.8.")
+	return installPiper(ctx)
+}
+
+// installPiper compila el paquete propio piper-tts-whl e instala, con un
+// solo pkexec, sacando piper-tts-bin si está (lo mismo que cactus install).
+func installPiper(ctx context.Context) error {
+	pkgbuild, err := packaging.PKGBUILD("piper-tts-whl")
+	if err != nil {
+		return err
+	}
+	dir, err := os.MkdirTemp("", "cactus-piper-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(dir)
+	fmt.Println("Armando el paquete de Piper 1.8…")
+	files, err := plan.BuildPackage(ctx, os.Stdout, filepath.Join(dir, "piper-tts-whl"), "piper-tts-whl", pkgbuild)
+	if err != nil {
+		return fmt.Errorf("no se pudo armar piper-tts-whl: %w", err)
+	}
+	script := plan.Plan{Replace: []string{"piper-tts-bin"}}.RootScript("", files)
+	if err := privilege.RunScript(ctx, script); err != nil {
+		return fmt.Errorf("no se pudo instalar Piper 1.8: %w", err)
+	}
+	fmt.Println("Piper 1.8 instalado.")
 	return nil
 }
 

@@ -173,7 +173,11 @@ func Speak(ctx context.Context, cfg Config, text string) error {
 	cmd := exec.CommandContext(ctx, bin, piperArgs(cfg, f.Name())...)
 	cmd.Stdin = strings.NewReader(text)
 	if out, err := cmd.CombinedOutput(); err != nil {
-		return fmt.Errorf("piper falló: %v: %s", err, strings.TrimSpace(string(out)))
+		msg := strings.TrimSpace(string(out))
+		if strings.Contains(msg, "single codepoint") || strings.Contains(msg, "one codepoint") {
+			return fmt.Errorf("esta voz necesita Piper 1.5 o más y tenés el 1.2: corré cactus tuna voice install-piper")
+		}
+		return fmt.Errorf("piper falló: %v: %s", err, msg)
 	}
 	return exec.CommandContext(ctx, "pw-play", f.Name()).Run()
 }

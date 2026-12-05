@@ -2,6 +2,7 @@ package voice
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -19,18 +20,26 @@ import (
 // Todo queda en TrainDir y corre como usuario: un entorno de Python con
 // PyTorch armado con uv, que elige solo CUDA, ROCm o CPU.
 
-// PiperRepo y PiperTag fijan la versión del entrenamiento: la misma que
-// el Piper que habla (paquete piper-tts-whl), para que las voces suenen
-// igual que al entrenarlas.
+// PiperVersion fija la versión del entrenamiento: la misma que el Piper que
+// habla (paquete piper-tts-whl), para que las voces suenen igual que al
+// entrenarlas.
 const (
-	PiperRepo = "https://github.com/OHF-Voice/piper1-gpl.git"
-	PiperTag  = "v1.8.0"
+	PiperVersion = "1.8.0"
 	// trainPython es la versión de Python del entorno: la que soportan
 	// piper1-gpl y todas sus dependencias, aunque Arch tenga una más nueva.
 	trainPython = "3.12"
 	// espeakVoice es la fonetización: castellano de América Latina.
 	espeakVoice = "es-419"
 )
+
+// El wheel de PyPI trae el código de entrenamiento y espeak-ng ya
+// compilado, pero no la extensión monotonic_align (Cython, chiquita): se
+// baja su fuente de la misma versión, se verifica y se compila aparte.
+// Instalar desde el código (pip install -e) compila espeak-ng con cmake y
+// lo clona de GitHub en pleno build: falla fácil y no hace falta.
+const coreURL = "https://raw.githubusercontent.com/OHF-Voice/piper1-gpl/v" + PiperVersion + "/src/piper/train/vits/monotonic_align/core.pyx"
+
+var coreSHA256 = "8640b303683823a4a1259179547ef476999b1cbb2e46ff656b970763cfbc1157"
 
 // Base es un checkpoint de Piper desde el que se afina. Tiene que ser
 // "medium" (22050 Hz) y conviene que sea del mismo idioma.
@@ -63,7 +72,7 @@ func FindBase(id string) (Base, bool) {
 func TrainDir(home string) string { return filepath.Join(Dir(home), "train") }
 
 // TrainTools son los programas que hacen falta, con su paquete de Arch.
-var TrainTools = [][2]string{{"git", "git"}, {"uv", "uv"}, {"cmake", "cmake"}, {"ninja", "ninja"}, {"gcc", "base-devel"}}
+var TrainTools = [][2]string{{"uv", "uv"}, {"gcc", "base-devel"}}
 
 // Trainer prepara el entorno, entrena y exporta una voz.
 type Trainer struct {
@@ -80,8 +89,13 @@ type Trainer struct {
 	Download func(ctx context.Context, url, dst string) error
 }
 
-func (t *Trainer) src() string    { return filepath.Join(TrainDir(t.Home), "piper1-gpl") }
-func (t *Trainer) python() string { return filepath.Join(t.src(), ".venv", "bin", "python") }
+func (t *Trainer) env() string    { return filepath.Join(TrainDir(t.Home), "env") }
+func (t *Trainer) python() string { return filepath.Join(t.env(), "bin", "python") }
+
+// monoDir es donde Python busca monotonic_align dentro del paquete piper.
+func (t *Trainer) monoDir() string {
+	return filepath.Join(t.env(), "lib", "python"+trainPython, "site-packages", "piper", "train", "vits", "monotonic_align")
+}
 
 // RunDir es la carpeta de la corrida: caché, config y checkpoints.
 func (t *Trainer) RunDir() string { return filepath.Join(TrainDir(t.Home), "runs", t.Name) }
@@ -93,41 +107,75 @@ func (t *Trainer) baseCkpt() string {
 func (t *Trainer) step(msg string) { fmt.Fprintln(t.Out, "\x1b[1m› "+msg+"\x1b[0m") }
 
 // readyMark dice que el entorno quedó armado para esa versión.
-func (t *Trainer) readyMark() string { return filepath.Join(t.src(), ".venv", ".cactus-ready") }
+func (t *Trainer) readyMark() string { return filepath.Join(t.env(), ".cactus-ready") }
 
-// Setup clona piper1-gpl, arma el entorno de Python y compila sus
-// extensiones. Si ya estaba listo para PiperTag, no hace nada.
+// Setup arma el entorno de Python con piper-tts[train] desde el wheel
+// oficial y compila monotonic_align. Si ya estaba listo para
+// PiperVersion, no hace nada.
 func (t *Trainer) Setup(ctx context.Context) error {
-	if b, err := os.ReadFile(t.readyMark()); err == nil && strings.TrimSpace(string(b)) == PiperTag {
+	ready := "piper-tts " + PiperVersion
+	if b, err := os.ReadFile(t.readyMark()); err == nil && strings.TrimSpace(string(b)) == ready {
 		return nil
 	}
-	if _, err := os.Stat(filepath.Join(t.src(), ".git")); err != nil {
-		t.step("Bajando el entrenamiento de Piper " + PiperTag)
-		if err := os.MkdirAll(TrainDir(t.Home), 0o755); err != nil {
-			return err
-		}
-		if err := t.Exec(ctx, TrainDir(t.Home), "git", "clone", "--depth", "1", "--branch", PiperTag, PiperRepo, t.src()); err != nil {
-			return fmt.Errorf("git clone: %w", err)
-		}
+	dir := TrainDir(t.Home)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
 	}
 	t.step("Armando el entorno de Python " + trainPython + " con PyTorch (varios GB; tarda la primera vez)")
 	steps := [][]string{
-		{"uv", "venv", "--allow-existing", "--seed", "--python", trainPython, ".venv"},
+		{"uv", "venv", "--allow-existing", "--python", trainPython, t.env()},
 		// --torch-backend auto: CUDA con NVIDIA, ROCm con AMD, si no CPU.
-		{"uv", "pip", "install", "--python", t.python(), "--torch-backend", "auto", "-e", ".[train]", "scikit-build<1", "cmake", "ninja"},
-		// espeakbridge (fonetización) y monotonic_align, como dice TRAINING.md.
-		{t.python(), "setup.py", "build_ext", "--inplace"},
-		{"./build_monotonic_align.sh"},
+		// --only-binary: piper-tts siempre del wheel, nunca compilado.
+		{"uv", "pip", "install", "--python", t.python(), "--torch-backend", "auto", "--only-binary", "piper-tts",
+			"piper-tts[train]==" + PiperVersion, "setuptools"},
 	}
 	for _, s := range steps {
-		if err := t.Exec(ctx, t.src(), s[0], s[1:]...); err != nil {
+		if err := t.Exec(ctx, dir, s[0], s[1:]...); err != nil {
 			return fmt.Errorf("%s: %w", strings.Join(s, " "), err)
 		}
 	}
-	if err := os.MkdirAll(filepath.Dir(t.readyMark()), 0o755); err != nil {
+
+	t.step("Compilando monotonic_align")
+	pyx := filepath.Join(t.monoDir(), "core.pyx")
+	if err := t.Download(ctx, coreURL, pyx); err != nil {
+		return fmt.Errorf("no se pudo bajar core.pyx: %w", err)
+	}
+	if err := checkSHA256(pyx, coreSHA256); err != nil {
 		return err
 	}
-	return os.WriteFile(t.readyMark(), []byte(PiperTag+"\n"), 0o644)
+	if err := t.Exec(ctx, t.monoDir(), filepath.Join(t.env(), "bin", "cythonize"), "-i", "core.pyx"); err != nil {
+		return fmt.Errorf("cythonize: %w", err)
+	}
+	// Se importa como monotonic_align.monotonic_align.core (lo mismo que
+	// hace build_monotonic_align.sh del repo).
+	built, _ := filepath.Glob(filepath.Join(t.monoDir(), "core*.so"))
+	if len(built) == 0 {
+		return errors.New("cythonize no dejó core*.so")
+	}
+	inner := filepath.Join(t.monoDir(), "monotonic_align")
+	if err := os.MkdirAll(inner, 0o755); err != nil {
+		return err
+	}
+	for _, f := range built {
+		if err := os.Rename(f, filepath.Join(inner, filepath.Base(f))); err != nil {
+			return err
+		}
+	}
+	// El entorno viejo (clon del repo, armado con pip install -e) ya no se usa.
+	_ = os.RemoveAll(filepath.Join(dir, "piper1-gpl"))
+	return os.WriteFile(t.readyMark(), []byte(ready+"\n"), 0o644)
+}
+
+func checkSHA256(path, want string) error {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	if got := fmt.Sprintf("%x", sha256.Sum256(b)); got != want {
+		os.Remove(path)
+		return fmt.Errorf("%s no coincide con la suma esperada (%s)", path, got)
+	}
+	return nil
 }
 
 // FetchBase baja el checkpoint de partida si falta.
@@ -195,7 +243,7 @@ func (t *Trainer) Train(ctx context.Context) error {
 	} else {
 		t.step(fmt.Sprintf("Entrenando %q: %d vueltas sobre tus grabaciones", t.Name, t.Epochs))
 	}
-	return t.Exec(ctx, t.src(), t.python(), t.trainArgs(resume)...)
+	return t.Exec(ctx, t.RunDir(), t.python(), t.trainArgs(resume)...)
 }
 
 // Export pasa el último checkpoint a ONNX y deja la voz en Dir, lista para
@@ -215,7 +263,7 @@ func (t *Trainer) Export(ctx context.Context) (string, error) {
 		return "", err
 	}
 	tmp := onnx + ".part"
-	if err := t.Exec(ctx, t.src(), t.python(), "-m", "piper.train.export_onnx", "--checkpoint", ckpt, "--output-file", tmp); err != nil {
+	if err := t.Exec(ctx, t.RunDir(), t.python(), "-c", exportScript, "--checkpoint", ckpt, "--output-file", tmp); err != nil {
 		os.Remove(tmp)
 		return "", fmt.Errorf("export_onnx: %w", err)
 	}
@@ -231,6 +279,16 @@ func (t *Trainer) Export(ctx context.Context) (string, error) {
 	}
 	return onnx, os.Rename(tmp, onnx)
 }
+
+// exportScript corre piper.train.export_onnx con el exportador de ONNX de
+// TorchScript. Piper llama a torch.onnx.export sin decir cuál: desde
+// PyTorch 2.9 el de por defecto es el nuevo (dynamo), que pide onnxscript
+// y no es con el que Piper exporta sus voces (opset 15 y dynamic_axes).
+const exportScript = `import functools, inspect, runpy, torch
+if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+    torch.onnx.export = functools.partial(torch.onnx.export, dynamo=False)
+runpy.run_module("piper.train.export_onnx", run_name="__main__", alter_sys=True)
+`
 
 // Runs lista las voces con una corrida de entrenamiento empezada.
 func Runs(home string) []string {
