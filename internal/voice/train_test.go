@@ -44,6 +44,21 @@ func argValue(argv []string, flag string) string {
 
 func TestTrainerSetupOnce(t *testing.T) {
 	tr, calls := fakeTrainer(t)
+	// El fake de Download escribe "x": esa es la suma que se espera acá.
+	old := coreSHA256
+	coreSHA256 = "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+	defer func() { coreSHA256 = old }()
+	exec := tr.Exec
+	tr.Exec = func(ctx context.Context, dir, name string, args ...string) error {
+		if strings.HasSuffix(name, "/cythonize") {
+			os.WriteFile(filepath.Join(dir, "core.cpython-312-x86_64-linux-gnu.so"), []byte("so"), 0o644)
+		}
+		return exec(ctx, dir, name, args...)
+	}
+	// Un entorno viejo (clon del repo) se borra.
+	old1 := filepath.Join(TrainDir(tr.Home), "piper1-gpl", ".venv")
+	os.MkdirAll(old1, 0o755)
+
 	if err := tr.Setup(context.Background()); err != nil {
 		t.Fatal(err)
 	}
@@ -53,25 +68,42 @@ func TestTrainerSetupOnce(t *testing.T) {
 	}
 	all := strings.Join(got, "\n")
 	for _, want := range []string{
-		"git clone --depth 1 --branch " + PiperTag + " " + PiperRepo,
-		"uv venv --allow-existing --seed --python 3.12 .venv",
-		"--torch-backend auto -e .[train]",
-		"setup.py build_ext --inplace",
-		"./build_monotonic_align.sh",
+		"uv venv --allow-existing --python 3.12 " + tr.env(),
+		"--torch-backend auto --only-binary piper-tts piper-tts[train]==" + PiperVersion,
+		"download " + coreURL + " " + filepath.Join(tr.monoDir(), "core.pyx"),
+		"/cythonize -i core.pyx",
 	} {
 		if !strings.Contains(all, want) {
 			t.Errorf("falta %q en:\n%s", want, all)
 		}
 	}
-	// Todo lo de Python corre dentro del repo clonado.
-	for _, c := range (*calls)[1:] {
-		if c.dir != tr.src() {
-			t.Errorf("%v corre en %s", c.argv, c.dir)
-		}
+	if strings.Contains(all, "-e ") || strings.Contains(all, "git clone") {
+		t.Errorf("no se compila piper desde el código:\n%s", all)
+	}
+	// La extensión queda donde la importa piper: monotonic_align/monotonic_align/core*.so.
+	if _, err := os.Stat(filepath.Join(tr.monoDir(), "monotonic_align", "core.cpython-312-x86_64-linux-gnu.so")); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(tr.monoDir(), "/env/lib/python3.12/site-packages/piper/train/vits/monotonic_align") {
+		t.Fatalf("monoDir: %s", tr.monoDir())
+	}
+	if _, err := os.Stat(old1); err == nil {
+		t.Fatal("el entorno viejo tenía que borrarse")
 	}
 	*calls = nil
 	if err := tr.Setup(context.Background()); err != nil || len(*calls) != 0 {
 		t.Fatalf("la segunda vez no hace nada: %v %v", err, *calls)
+	}
+}
+
+func TestTrainerSetupBadChecksum(t *testing.T) {
+	tr, _ := fakeTrainer(t)
+	err := tr.Setup(context.Background())
+	if err == nil || !strings.Contains(err.Error(), "suma") {
+		t.Fatalf("core.pyx con otra suma tiene que fallar: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(tr.monoDir(), "core.pyx")); err == nil {
+		t.Fatal("el archivo con otra suma no tiene que quedar")
 	}
 }
 
