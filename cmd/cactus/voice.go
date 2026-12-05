@@ -1,0 +1,374 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"strings"
+
+	"github.com/Ilrao/cactus/internal/privilege"
+	"github.com/Ilrao/cactus/internal/setup"
+	"github.com/Ilrao/cactus/internal/tuna"
+	"github.com/Ilrao/cactus/internal/voice"
+)
+
+const voiceUsage = `Uso:
+  cactus tuna voice list [--json]       Voces disponibles (* la que usa Tuna)
+  cactus tuna voice set <voz>           Cambia la voz (la descarga si es del catálogo)
+  cactus tuna voice style [opciones]    Velocidad, entonación, ritmo y locutor
+      --speed 1.15  --noise-scale 0.7  --noise-w 0.9  --speaker 0  (0 o "" = lo de la voz)
+  cactus tuna voice record <nombre>     Graba frases para entrenar una voz propia
+  cactus tuna voice train <nombre>      Entrena la voz con esas grabaciones y la usa
+      --base ald|davefx  --epochs 1000  --batch-size 16  --dataset <carpeta>
+  cactus tuna voice export <nombre>     Exporta lo entrenado hasta ahora (si cortaste antes)
+
+Para escucharla: cactus tuna say "hola"`
+
+func tunaConfigPath() string { return filepath.Join(configDir(), "cactus", "tuna.toml") }
+
+// runTunaVoice atiende `cactus tuna voice <subcomando>`.
+func runTunaVoice(ctx context.Context, home string, args []string) error {
+	switch args[0] {
+	case "list":
+		return voiceList(home, len(args) > 1 && args[1] == "--json")
+	case "set":
+		if len(args) != 2 {
+			return errors.New("uso: cactus tuna voice set <voz>")
+		}
+		return voiceSet(ctx, home, args[1])
+	case "style":
+		return voiceStyle(args[1:])
+	case "record":
+		if len(args) != 2 {
+			return errors.New("uso: cactus tuna voice record <nombre>")
+		}
+		return voiceRecord(ctx, home, args[1])
+	case "train":
+		return voiceTrain(ctx, home, args[1:])
+	case "export":
+		if len(args) != 2 {
+			return errors.New("uso: cactus tuna voice export <nombre>")
+		}
+		return voiceExport(ctx, home, args[1])
+	case "help", "-h", "--help":
+		fmt.Println(voiceUsage)
+		return nil
+	}
+	return fmt.Errorf("no conozco %q\n%s", args[0], voiceUsage)
+}
+
+type voiceEntry struct {
+	ID        string `json:"id"`
+	Label     string `json:"label"`
+	Desc      string `json:"desc"`
+	Installed bool   `json:"installed"`
+	Current   bool   `json:"current"`
+	Trained   bool   `json:"trained"`
+}
+
+func voiceEntries(home string) []voiceEntry {
+	cfg := tuna.LoadConfig(tunaConfigPath())
+	current := cfg.VoiceConfig(home).PiperVoice
+	installed := map[string]bool{}
+	for _, n := range voice.Installed(home) {
+		installed[n] = true
+	}
+	var out []voiceEntry
+	for _, v := range voice.Voices {
+		p := voice.VoicePath(home, v.ID)
+		out = append(out, voiceEntry{ID: v.ID, Label: v.Label, Desc: v.Desc, Installed: installed[v.ID], Current: p == current})
+		delete(installed, v.ID)
+	}
+	for _, n := range voice.Installed(home) {
+		if installed[n] {
+			out = append(out, voiceEntry{ID: n, Label: n, Desc: "Voz propia", Installed: true, Trained: true, Current: voice.VoicePath(home, n) == current})
+		}
+	}
+	if cfg.Voice != "" && strings.ContainsRune(cfg.Voice, '/') {
+		_, err := os.Stat(current)
+		out = append(out, voiceEntry{ID: cfg.Voice, Label: filepath.Base(cfg.Voice), Desc: "Archivo propio", Installed: err == nil, Current: true})
+	}
+	return out
+}
+
+func voiceList(home string, asJSON bool) error {
+	list := voiceEntries(home)
+	if asJSON {
+		return json.NewEncoder(os.Stdout).Encode(list)
+	}
+	for _, v := range list {
+		mark := " "
+		if v.Current {
+			mark = "*"
+		}
+		state := "se descarga al elegirla"
+		if v.Installed {
+			state = "descargada"
+		}
+		if v.Trained {
+			state = "entrenada"
+		}
+		fmt.Printf("%s %-24s %s · %s\n", mark, v.ID, v.Desc, state)
+	}
+	if runs := voice.Runs(home); len(runs) > 0 {
+		fmt.Println("\nEntrenamientos empezados:", strings.Join(runs, ", "))
+	}
+	return nil
+}
+
+// voiceSet cambia la voz en tuna.toml. Una del catálogo se descarga si
+// falta; una entrenada o una ruta tienen que existir.
+func voiceSet(ctx context.Context, home, name string) error {
+	if strings.HasPrefix(name, "~/") || strings.ContainsRune(name, '/') {
+		abs, err := filepath.Abs(voice.VoicePath(home, name))
+		if err != nil {
+			return err
+		}
+		name = abs
+	}
+	got, err := setup.DownloadVoice(ctx, home, name)
+	if err != nil {
+		return err
+	}
+	for _, f := range got {
+		fmt.Println("Descargado", f)
+	}
+	p := voice.VoicePath(home, name)
+	for _, f := range []string{p, p + ".json"} {
+		if _, err := os.Stat(f); err != nil {
+			return fmt.Errorf("no está %s: mirá las voces con cactus tuna voice list", f)
+		}
+	}
+	if err := tuna.SetConfigValue(tunaConfigPath(), "voice", name); err != nil {
+		return err
+	}
+	fmt.Println("Tuna ahora habla con la voz", name)
+	restartListener(ctx)
+	return nil
+}
+
+// restartListener reinicia la escucha de "Tuna" (si está corriendo) para
+// que tome la voz nueva.
+func restartListener(ctx context.Context) {
+	_ = exec.CommandContext(ctx, "systemctl", "--user", "try-restart", setup.WakeUnitName).Run()
+}
+
+func voiceStyle(args []string) error {
+	fs := flag.NewFlagSet("style", flag.ContinueOnError)
+	speed := fs.String("speed", "", "velocidad (1 normal)")
+	noise := fs.String("noise-scale", "", "entonación")
+	noiseW := fs.String("noise-w", "", "ritmo")
+	speaker := fs.String("speaker", "", "locutor")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	changed := false
+	setNum := func(key, v string, max float64) error {
+		if v == "" {
+			return nil
+		}
+		f, err := strconv.ParseFloat(v, 64)
+		if err != nil || f < 0 || f > max {
+			return fmt.Errorf("%s tiene que ser un número entre 0 y %g", key, max)
+		}
+		changed = true
+		return tuna.SetConfigValue(tunaConfigPath(), key, strconv.FormatFloat(f, 'f', -1, 64))
+	}
+	for _, kv := range []struct {
+		key, v string
+		max    float64
+	}{{"voice_speed", *speed, 3}, {"voice_noise_scale", *noise, 2}, {"voice_noise_w", *noiseW, 2}} {
+		if err := setNum(kv.key, kv.v, kv.max); err != nil {
+			return err
+		}
+	}
+	if isSet(fs, "speaker") {
+		if _, err := strconv.Atoi(*speaker); *speaker != "" && err != nil {
+			return errors.New("--speaker es el número del locutor (vacío: el de la voz)")
+		}
+		changed = true
+		if err := tuna.SetConfigValue(tunaConfigPath(), "voice_speaker", *speaker); err != nil {
+			return err
+		}
+	}
+	if !changed {
+		return errors.New("decime qué cambiar, por ejemplo: cactus tuna voice style --speed 1.15")
+	}
+	c := tuna.LoadConfig(tunaConfigPath())
+	fmt.Printf("Velocidad %g · entonación %s · ritmo %s · locutor %s\n", c.VoiceSpeed, orModel(c.VoiceNoiseScale), orModel(c.VoiceNoiseW), orDefault(c.VoiceSpeaker))
+	fmt.Println(`Probala con: cactus tuna say "hola, ¿cómo va?"`)
+	restartListener(context.Background())
+	return nil
+}
+
+func isSet(fs *flag.FlagSet, name string) bool {
+	set := false
+	fs.Visit(func(f *flag.Flag) { set = set || f.Name == name })
+	return set
+}
+
+func orModel(f float64) string {
+	if f == 0 {
+		return "la de la voz"
+	}
+	return strconv.FormatFloat(f, 'f', -1, 64)
+}
+
+func orDefault(s string) string {
+	if s == "" {
+		return "el de la voz"
+	}
+	return s
+}
+
+func voiceRecord(ctx context.Context, home, name string) error {
+	if err := voice.CheckName(name); err != nil {
+		return err
+	}
+	ds := voice.Dataset{Dir: filepath.Join(voice.DatasetsDir(home), name)}
+	fmt.Printf(`Vas a grabar frases para la voz %q (%d en total; con %d alcanza para empezar).
+Grabá tu propia voz o la de alguien que esté de acuerdo: el modelo va a
+poder decir cualquier cosa con esa voz.
+Consejos: un lugar sin eco ni ruido, siempre a la misma distancia del
+micrófono y con tu tono natural. Si te equivocás, repetila.
+`, name, len(voice.Phrases()), voice.MinClips)
+	return voice.NewRecorder(ds, os.Stdin, os.Stdout).Run(ctx)
+}
+
+func newTrainer(home, name string, out io.Writer) *voice.Trainer {
+	return &voice.Trainer{
+		Home: home, Name: name, Out: out,
+		Base: voice.Bases[0], Epochs: 1000, BatchSize: 16,
+		Dataset:  voice.Dataset{Dir: filepath.Join(voice.DatasetsDir(home), name)},
+		Exec:     voice.ExecTo(out),
+		Download: setup.Download,
+	}
+}
+
+func trainLog(home string) (io.Writer, func(), error) {
+	path := filepath.Join(home, ".local", "state", "cactus", "voice-train.log")
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return nil, nil, err
+	}
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+	if err != nil {
+		return nil, nil, err
+	}
+	fmt.Println("\x1b[2mRegistro en " + path + "\x1b[0m")
+	return io.MultiWriter(os.Stdout, f), func() { f.Close() }, nil
+}
+
+func voiceTrain(ctx context.Context, home string, args []string) error {
+	fs := flag.NewFlagSet("train", flag.ContinueOnError)
+	base := fs.String("base", voice.Bases[0].ID, "voz de partida (ald o davefx)")
+	epochs := fs.Int("epochs", 1000, "vueltas sobre las grabaciones")
+	batch := fs.Int("batch-size", 16, "frases por paso (bajalo si falta memoria de video)")
+	dataset := fs.String("dataset", "", "carpeta con wavs/ y metadata.csv (por defecto, la de cactus tuna voice record)")
+	if len(args) == 0 || strings.HasPrefix(args[0], "-") {
+		return errors.New("uso: cactus tuna voice train <nombre> [--base ald|davefx] [--epochs N] [--batch-size N] [--dataset carpeta]")
+	}
+	name := args[0]
+	if err := fs.Parse(args[1:]); err != nil {
+		return err
+	}
+	if err := voice.CheckName(name); err != nil {
+		return err
+	}
+	if _, ok := voice.FindVoice(name); ok {
+		return fmt.Errorf("%s es una voz del catálogo: elegí otro nombre", name)
+	}
+	out, done, err := trainLog(home)
+	if err != nil {
+		return err
+	}
+	defer done()
+	t := newTrainer(home, name, out)
+	b, ok := voice.FindBase(*base)
+	if !ok {
+		return fmt.Errorf("no conozco la base %q: usá ald o davefx", *base)
+	}
+	t.Base = b
+	if *epochs < 10 || *batch < 1 {
+		return errors.New("--epochs tiene que ser 10 o más y --batch-size 1 o más")
+	}
+	// Se valida y guarda cada 10 vueltas: así la última siempre queda guardada.
+	t.Epochs, t.BatchSize = (*epochs+9)/10*10, *batch
+	if *dataset != "" {
+		abs, err := filepath.Abs(*dataset)
+		if err != nil {
+			return err
+		}
+		t.Dataset = voice.Dataset{Dir: abs}
+	}
+	n, dur, err := t.Dataset.Check()
+	if err != nil {
+		return err
+	}
+	if n < voice.MinClips {
+		return fmt.Errorf("hay %d frases en %s y hacen falta al menos %d: grabá más con cactus tuna voice record %s", n, t.Dataset.Dir, voice.MinClips, name)
+	}
+	fmt.Fprintf(out, "%d frases (%s) · base %s · %d vueltas · lotes de %d\n", n, dur.Round(1e9), b.Label, t.Epochs, t.BatchSize)
+	if !hasGPU() {
+		fmt.Fprintln(out, "Aviso: no encontré una placa NVIDIA ni AMD con ROCm. En el procesador puede tardar días; podés cortar con Ctrl+C y seguir después.")
+	}
+
+	if missing := voice.MissingTrainPackages(exec.LookPath); len(missing) > 0 {
+		fmt.Fprintln(out, "Instalando lo que hace falta para entrenar:", strings.Join(missing, " "))
+		if err := privilege.Run(ctx, "pacman", append([]string{"-S", "--needed", "--noconfirm"}, missing...)...); err != nil {
+			return fmt.Errorf("no se pudo instalar %s: %w", strings.Join(missing, " "), err)
+		}
+	}
+	if err := t.Setup(ctx); err != nil {
+		return err
+	}
+	if err := t.FetchBase(ctx); err != nil {
+		return err
+	}
+	if err := t.Train(ctx); err != nil {
+		if ctx.Err() != nil || t.LastCheckpoint() != "" {
+			fmt.Fprintf(out, "\nEl entrenamiento se cortó. Para seguir: cactus tuna voice train %s\nPara usar lo que hay: cactus tuna voice export %s\n", name, name)
+		}
+		return err
+	}
+	return finishVoice(ctx, home, t)
+}
+
+func voiceExport(ctx context.Context, home, name string) error {
+	if err := voice.CheckName(name); err != nil {
+		return err
+	}
+	t := newTrainer(home, name, os.Stdout)
+	return finishVoice(ctx, home, t)
+}
+
+// finishVoice exporta la voz entrenada y la deja elegida.
+func finishVoice(ctx context.Context, home string, t *voice.Trainer) error {
+	onnx, err := t.Export(ctx)
+	if err != nil {
+		return err
+	}
+	fmt.Fprintln(t.Out, "Voz lista en", onnx)
+	if err := tuna.SetConfigValue(tunaConfigPath(), "voice", t.Name); err != nil {
+		return err
+	}
+	restartListener(ctx)
+	fmt.Fprintf(t.Out, "Tuna ahora habla con la voz %s. Probala con: cactus tuna say \"hola, ¿cómo va?\"\n", t.Name)
+	return nil
+}
+
+// hasGPU dice si PyTorch va a poder usar una placa: NVIDIA con su driver o
+// AMD con ROCm (/dev/kfd).
+func hasGPU() bool {
+	if _, err := os.Stat("/proc/driver/nvidia/version"); err == nil {
+		return true
+	}
+	_, err := os.Stat("/dev/kfd")
+	return err == nil
+}

@@ -56,6 +56,8 @@ Uso:
   cactus tuna chat [pedido]   Responde el pedido y sigue la conversación
   cactus tuna voice           Escucha un pedido por el micrófono y responde en voz alta (Ctrl+Espacio)
   cactus tuna say <texto>     Lee un texto con la voz de Tuna
+  cactus tuna voice list|set|style  Elige la voz de Tuna y cómo habla
+  cactus tuna voice record|train <nombre>  Graba y entrena una voz propia
   cactus tuna wake on|off     Prende o apaga la palabra de activación "Tuna"
   cactus tuna listen          Escucha "Tuna" (lo corre el servicio cactus-tuna-listen)
   cactus tuna warm            Carga el modelo local en la GPU (lo corre Niri al iniciar)

@@ -19,10 +19,12 @@ func TestBuildDefaults(t *testing.T) {
 			t.Errorf("falta %s en %v", want, p.Repo)
 		}
 	}
-	for _, want := range []string{"zen-browser-bin", "piper-tts-bin"} {
-		if !slices.Contains(p.AUR, want) {
-			t.Errorf("falta %s en AUR %v", want, p.AUR)
-		}
+	if !slices.Contains(p.AUR, "zen-browser-bin") {
+		t.Errorf("falta zen-browser-bin en AUR %v", p.AUR)
+	}
+	// Piper 1.8 sale del wheel oficial y saca al piper-tts-bin viejo.
+	if !slices.Contains(p.Local, "piper-tts-whl") || !slices.Equal(p.Replace, []string{"piper-tts-bin"}) {
+		t.Errorf("Piper: local %v, reemplaza %v", p.Local, p.Replace)
 	}
 	// Ski es el gestor de archivos por defecto: paquete propio de cactus.
 	if !slices.Contains(p.Local, "ski-bin") || slices.Contains(p.Repo, "nautilus") {
@@ -122,11 +124,12 @@ func TestSaveLoad(t *testing.T) {
 }
 
 func TestRootScriptOrder(t *testing.T) {
-	p := Plan{Repo: []string{"niri", "tmux"}}
+	p := Plan{Repo: []string{"niri", "tmux"}, Replace: []string{"piper-tts-bin"}}
 	s := p.RootScript("systemctl enable greetd", []string{"/tmp/b/ski-bin-0.7.6-1-x86_64.pkg.tar.zst", "/tmp/it's.pkg"})
 	want := []string{
 		"echo '::cactus:: phase repo'",
 		"pacman -S --needed --noconfirm niri tmux",
+		"if pacman -Q 'piper-tts-bin' >/dev/null 2>&1; then pacman -Rdd --noconfirm 'piper-tts-bin'; fi",
 		`pacman -U --needed --noconfirm '/tmp/b/ski-bin-0.7.6-1-x86_64.pkg.tar.zst' '/tmp/it'\''s.pkg'`,
 		"echo '::cactus:: phase root'",
 		"systemctl enable greetd",

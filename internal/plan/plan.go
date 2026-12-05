@@ -38,15 +38,22 @@ type Plan struct {
 	Repo  []string // paquetes de los repos oficiales
 	AUR   []string // paquetes de AUR
 	Local []string // paquetes con PKGBUILD propio de cactus (packaging/)
-	Notes []string // avisos para mostrar antes de instalar
+	// Replace son paquetes viejos que chocan con los nuevos: se sacan, si
+	// están, antes de instalar los compilados.
+	Replace []string
+	Notes   []string // avisos para mostrar antes de instalar
 }
 
 // Build arma el plan para una selección, una distro y las GPUs detectadas.
 func Build(sel Selection, d distro.Info, gpus []catalog.GPU) Plan {
 	p := Plan{}
 	repo, aur, local := map[string]bool{}, map[string]bool{}, map[string]bool{}
+	replace := map[string]bool{}
 	add := func(pkgs []catalog.Package) {
 		for _, pk := range pkgs {
+			for _, old := range pk.Replaces {
+				replace[old] = true
+			}
 			switch pk.Source {
 			case catalog.AUR:
 				aur[pk.Name] = true
@@ -93,6 +100,7 @@ func Build(sel Selection, d distro.Info, gpus []catalog.GPU) Plan {
 	p.Repo = keys(repo)
 	p.AUR = keys(aur)
 	p.Local = keys(local)
+	p.Replace = keys(replace)
 	return p
 }
 
@@ -126,6 +134,12 @@ func (p Plan) RootScript(rootScript string, files []string) string {
 	script := []string{"set -e", "echo '" + Marker + " phase repo'"}
 	if len(p.Repo) > 0 {
 		script = append(script, "pacman -S --needed --noconfirm "+strings.Join(p.Repo, " "))
+	}
+	for _, old := range p.Replace {
+		// Sin dependencias (-dd): lo que dependía del viejo lo cubre el nuevo,
+		// que lo provee.
+		q := shellJoin([]string{old})
+		script = append(script, "if pacman -Q "+q+" >/dev/null 2>&1; then pacman -Rdd --noconfirm "+q+"; fi")
 	}
 	if len(files) > 0 {
 		// pacman -U baja de los repos las dependencias que falten.

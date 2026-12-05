@@ -126,6 +126,17 @@ También se abre con `Super+T` en una ventana flotante.
 
 **Con la voz:** `Ctrl+Espacio` o `Super+Shift+T` (o `cactus tuna voice`) escucha tu pedido; cuando hacés silencio deja de grabar, lo transcribe con whisper.cpp y Tuna responde en voz alta con Piper (voz rioplatense `es_AR-daniela`). Todo el audio se procesa en tu máquina. `cactus setup` descarga los modelos (unos 530 MB) en `~/.local/share/cactus/voice`. Para probar la voz: `cactus tuna say "hola"`.
 
+**Cambiarle la voz:** `cactus tuna voice list` muestra las voces en español de Piper; `cactus tuna voice set es_MX-ald-medium` la cambia (y la descarga si falta). Cómo habla se ajusta con `cactus tuna voice style --speed 1.15 --noise-scale 0.7 --noise-w 0.9` (velocidad, entonación y ritmo; `--speaker` elige el locutor en voces que traen varios). Todo queda en `tuna.toml` (`voice`, `voice_speed`, …), que también acepta la ruta a un `.onnx` propio.
+
+**Entrenar una voz propia** (tuya o de alguien que esté de acuerdo):
+
+```bash
+cactus tuna voice record mi-voz   # muestra frases para leer; Enter graba y Enter corta
+cactus tuna voice train mi-voz    # afina una voz de Piper con esas grabaciones y la deja elegida
+```
+
+`record` sigue donde quedaste; con 50 frases ya se puede entrenar y con las 110 queda mejor. `train` instala lo que falte (git, uv, cmake, ninja), arma un entorno de PyTorch en `~/.local/share/cactus/voice/train` (uv elige CUDA, ROCm o CPU), baja una voz de partida (`--base ald` o `davefx`, unos 850 MB) y entrena (`--epochs 1000`; con una placa de video tarda unas horas, en el procesador días). Si lo cortás con Ctrl+C, volvé a correrlo para seguir, o usá lo que hay con `cactus tuna voice export mi-voz`. También acepta tus grabaciones con `--dataset <carpeta>` (con `wavs/` y `metadata.csv` como `archivo.wav|texto`).
+
 **Diciendo "Tuna":** si en el instalador elegiste la palabra de activación, un servicio (`cactus-tuna-listen`) escucha el micrófono y se activa cuando una frase empieza con "Tuna" ("Tuna, abrime Firefox", "che, Tuna, ¿qué hora es?"). Si decís solo "Tuna", suena un pitido y te escucha el pedido. Usa un modelo de whisper más chico (`base`) para detectar la palabra y el más preciso para el pedido. Se prende y apaga con `cactus tuna wake on|off`.
 
 **Con la pantalla bloqueada** Tuna responde preguntas (la hora, la batería, el volumen, qué música suena o si hay conexión) y maneja la música y el volumen, igual que las teclas multimedia. Nada más: no abre apps, no ejecuta comandos ni cambia otra cosa. Cada pedido con la pantalla bloqueada empieza una conversación nueva que no se guarda, así nadie puede preguntarle por lo que le pediste antes.
