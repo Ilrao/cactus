@@ -15,15 +15,17 @@ Tiene tres partes:
 
 ## Instalación
 
-Hay dos formas:
-
-**Sobre un Arch o CachyOS ya instalado:**
+Por ahora cactus está en la rama `claude/trusting-wright-iwl2jq`, todavía no en `main`. El comando es el mismo para las dos formas de instalar; `install.sh` se da cuenta solo de si está en el ISO o en un sistema instalado:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Ilrao/cactus/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Ilrao/cactus/claude/trusting-wright-iwl2jq/install.sh | CACTUS_REF=claude/trusting-wright-iwl2jq bash
 ```
 
-**Instalación limpia desde el ISO de Arch o de CachyOS:** el instalador pide idioma, teclado, zona horaria, disco, nombre del equipo, usuario y contraseña, y usa `archinstall` para instalar Arch con btrfs (con subvolúmenes listos para snapshots), systemd-boot y NetworkManager. Necesita una máquina UEFI. Antes de borrar el disco hay que escribir `erase` para confirmar. Al reiniciar, `cactus-continue` instala lo que falta (paquetes de AUR y la configuración). Desde el ISO de CachyOS queda un CachyOS completo, como con su instalador: sus repositorios optimizados para tu procesador (x86-64-v3, v4 o znver4), sus llaves y listas de servidores, sus paquetes base y el kernel `linux-cachyos`. Los drivers de video los pone cactus (sin `chwd`, que en algunos perfiles instala drivers de X11).
+La rama va dos veces: en la URL (el script que se baja) y en `CACTUS_REF` (el código que el script clona y compila, y el que después usa `cactus-continue`).
+
+**Sobre un Arch o CachyOS ya instalado:** correlo con tu usuario, no como root ni con `sudo`. Lo que necesita root lo pide con `pkexec`.
+
+**Instalación limpia desde el ISO de Arch o de CachyOS:** correlo como root, que es el usuario del ISO, con internet conectado. Si el ISO no trae `archinstall` (como `cachyos-min-install`), se instala solo. El instalador pide idioma, teclado, zona horaria, disco, nombre del equipo, usuario y contraseña, y usa `archinstall` para instalar Arch con btrfs (con subvolúmenes listos para snapshots), systemd-boot y NetworkManager. Necesita una máquina UEFI. Antes de borrar el disco hay que escribir `erase` para confirmar. Al reiniciar, `cactus-continue` instala lo que falta (paquetes de AUR y la configuración). Desde el ISO de CachyOS queda un CachyOS completo, como con su instalador: sus repositorios optimizados para tu procesador (x86-64-v3, v4 o znver4), sus llaves y listas de servidores, sus paquetes base y el kernel `linux-cachyos`. Los drivers de video los pone cactus (sin `chwd`, que en algunos perfiles instala drivers de X11).
 
 **Mientras instala**, en vez de la salida de cada comando se ve el cactus que se va coloreando de abajo hacia arriba con el porcentaje y lo que está haciendo, como en Omarchy. La tecla `d` muestra u oculta el detalle; todo queda en `~/.local/state/cactus/install.log`, y si algo falla se ven las últimas líneas. La contraseña se pide una sola vez: primero se compilan como usuario los paquetes de AUR (con makepkg) y después se instala todo junto con un solo `pkexec`; en ese momento la pantalla deja ver el pedido de contraseña. Con `cactus install --verbose` se ve la salida completa como antes.
 
