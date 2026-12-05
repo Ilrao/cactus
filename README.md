@@ -148,6 +148,14 @@ make test
 make lint
 ```
 
+Para ver cómo queda cactushell sin Quickshell ni Wayland:
+
+```bash
+make preview
+```
+
+Renderiza la barra y el dock reales con Qt 6, con las partes de Quickshell simuladas (`shell/preview/mocks`), y guarda las capturas de los dos estilos en `docs/capturas/`. Necesita el runtime de QML de Qt 6 con QtQuick y el plugin de SVG (en Arch: `qt6-declarative qt6-svg`).
+
 Para probar el instalador sin instalar nada, en cualquier distro:
 
 ```bash
@@ -176,5 +184,6 @@ go run ./cmd/cactus install --dry-run
 | `internal/fresh` | Instalación limpia desde el ISO |
 | `internal/setup` | Configuración después de instalar: shell, Wayland y tema |
 | `shell/cactus` | cactushell (QML para Quickshell), embebida en el binario |
+| `shell/preview` | Vista previa de cactushell con Quickshell simulado (`make preview`) |
 | `themes` | Estilos (`m3-expressive`, `pixel-art`) y paletas |
 | `data/polkit` | Política de polkit para `cactus-helper` |

@@ -28,3 +28,6 @@ rustc-ice-*.txt
 /dist/
 *.test
 *.out
+
+# Vista previa de cactushell
+/shell/preview/.cache/

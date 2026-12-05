@@ -1,0 +1,46 @@
+// Escena de la vista previa. La barra y el dock son los componentes reales
+// de cactushell; el fondo es solo contexto. Lo completa render.sh.
+import QtQuick
+import qs.theme
+import qs.bar
+import qs.dock
+
+Rectangle {
+    id: root
+    width: 1440
+    height: 900
+    color: Theme.c.bg
+
+    // Tipografías del diseño, cargadas sin instalarlas en el sistema.
+    FontLoader { source: "file://@FONTS@/RobotoFlex.ttf" }
+    FontLoader { source: "file://@FONTS@/VT323-Regular.ttf" }
+    FontLoader { source: "file://@FONTS@/PressStart2P-Regular.ttf" }
+
+    Rectangle { visible: !Theme.pixel; x: -140; y: 360; width: 640; height: 640; radius: 320; color: "#16211A" }
+    Rectangle { visible: !Theme.pixel; x: 1010; y: -120; width: 540; height: 480; radius: 240; color: "#1A261D" }
+    Rectangle { visible: Theme.pixel; y: 704; width: parent.width; height: 196; color: "#2A2547" }
+    Rectangle { visible: Theme.pixel; y: 784; width: parent.width; height: 116; color: "#332D57" }
+
+    Bar {
+        modelData: ({ name: "DP-1" })
+        width: parent.width
+        height: implicitHeight
+    }
+
+    Dock {
+        modelData: ({ name: "DP-1" })
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        width: implicitWidth
+        height: implicitHeight
+    }
+
+    Timer {
+        interval: 1500
+        running: true
+        onTriggered: root.grabToImage(r => {
+            r.saveToFile("@OUT@");
+            Qt.quit();
+        }, Qt.size(root.width * 2, root.height * 2))
+    }
+}
