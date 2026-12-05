@@ -30,7 +30,7 @@ func Ref() string {
 // BootstrapURL es el script que termina la instalación en el sistema nuevo,
 // de la misma rama.
 func BootstrapURL(ref string) string {
-	return "https://raw.githubusercontent.com/Ilrao/cactus/" + ref + "/install.sh"
+	return "https://raw.githubusercontent.com/Oarrrr/cactus/" + ref + "/install.sh"
 }
 
 // Input arma la entrada de archinstall a partir de la selección.

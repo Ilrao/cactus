@@ -35,7 +35,7 @@ ssh -p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null root@127
 Ya adentro, corré cactus (es la rama de prueba; cuando esté en `main` alcanza con la URL corta):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Ilrao/cactus/claude/trusting-wright-iwl2jq/install.sh | CACTUS_REF=claude/trusting-wright-iwl2jq bash
+curl -fsSL https://raw.githubusercontent.com/Oarrrr/cactus/claude/trusting-wright-iwl2jq/install.sh | CACTUS_REF=claude/trusting-wright-iwl2jq bash
 ```
 
 El script instala Git y Go en el ISO, compila cactus y abre el instalador limpio. Ahí:

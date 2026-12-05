@@ -7,7 +7,7 @@ import qs.common
 // La ventana que pide la contraseña cuando algo necesita permisos de root:
 // una tarjeta en el medio de la pantalla con AuthForm. Un clic afuera no la
 // cierra (pedir permisos no se tiene que poder descartar sin querer).
-// Diseño de foo-shell (Ilrao/foo-shell, MIT).
+// Diseño de foo-shell (Oarrrr/foo-shell, MIT).
 PanelWindow {
     id: win
     // Si el launcher está instalando un paquete y abierto, la contraseña se

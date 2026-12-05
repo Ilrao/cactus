@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Bootstrap de cactus:
-#   curl -fsSL https://raw.githubusercontent.com/Ilrao/cactus/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Oarrrr/cactus/main/install.sh | bash
 #
 # Para probar otra rama: CACTUS_REF=<rama> antes de bash, y bajar el script
 # de esa rama (la URL lleva la rama en vez de main).
@@ -11,7 +11,7 @@
 # pkexec, así que instala con pacman directo y abre el instalador limpio.
 set -euo pipefail
 
-REPO="${CACTUS_REPO:-https://github.com/Ilrao/cactus.git}"
+REPO="${CACTUS_REPO:-https://github.com/Oarrrr/cactus.git}"
 REF="${CACTUS_REF:-main}"
 DEST="${CACTUS_DIR:-$HOME/.local/share/cactus}"
 export CACTUS_REF="$REF" # para que cactus-continue use la misma rama
