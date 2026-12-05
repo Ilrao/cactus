@@ -32,10 +32,13 @@ func ValidHostname(h string) error {
 	return nil
 }
 
+// MinPassword es el largo mínimo de la contraseña.
+const MinPassword = 3
+
 // ValidPassword explica qué está mal con una contraseña, o devuelve nil.
 func ValidPassword(p string) error {
-	if len([]rune(p)) < 6 {
-		return fmt.Errorf("tiene que tener al menos 6 caracteres")
+	if len([]rune(p)) < MinPassword {
+		return fmt.Errorf("tiene que tener al menos %d caracteres", MinPassword)
 	}
 	return nil
 }

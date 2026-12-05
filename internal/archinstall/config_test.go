@@ -101,7 +101,7 @@ func TestValidators(t *testing.T) {
 	if ValidHostname("mi-pc") != nil || ValidHostname("-mal") == nil || ValidHostname("con espacio") == nil {
 		t.Error("validación de nombre de equipo")
 	}
-	if ValidPassword("12345") == nil || ValidPassword("123456") != nil {
+	if ValidPassword("12") == nil || ValidPassword("123") != nil {
 		t.Error("validación de contraseña")
 	}
 }

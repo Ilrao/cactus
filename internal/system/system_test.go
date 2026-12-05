@@ -1,8 +1,10 @@
 package system
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -44,5 +46,27 @@ func TestLanguagesPointToKnownKeyboards(t *testing.T) {
 		if _, ok := KeyboardByID(l.Keyboard); !ok {
 			t.Errorf("%s sugiere un teclado que no existe: %s", l.Locale, l.Keyboard)
 		}
+	}
+}
+
+func TestKernelModules(t *testing.T) {
+	root := t.TempDir()
+	os.MkdirAll(filepath.Join(root, "7.3.6-1-cachyos"), 0o755)
+	ok := func(string) error { return nil }
+	if err := KernelModules(root, "7.3.6-1-cachyos", ok); err != nil {
+		t.Fatal(err)
+	}
+	err := KernelModules(root, "7.3.5-1-cachyos", ok)
+	if err == nil || !strings.Contains(err.Error(), "Reiniciá") {
+		t.Fatalf("sin los módulos del kernel arrancado: %v", err)
+	}
+	fail := func(m string) error {
+		if m == "vfat" {
+			return errors.New("not found")
+		}
+		return nil
+	}
+	if err := KernelModules(root, "7.3.6-1-cachyos", fail); err == nil || !strings.Contains(err.Error(), "vfat") {
+		t.Fatalf("%v", err)
 	}
 }

@@ -165,3 +165,21 @@ var fallbackTimezones = []string{
 	"America/Mexico_City", "America/Montevideo", "America/New_York", "America/Santiago",
 	"America/Sao_Paulo", "Europe/Madrid",
 }
+
+// KernelModules revisa que el kernel que está corriendo encuentre sus
+// módulos (vfat para la partición de arranque, btrfs para el sistema). En
+// un ISO, si se actualiza el paquete del kernel en la sesión live, se
+// borran los módulos del kernel arrancado y montar /boot falla con
+// "unknown filesystem type 'vfat'".
+func KernelModules(modulesRoot, release string, modprobe func(name string) error) error {
+	dir := modulesRoot + "/" + release
+	if _, err := os.Stat(dir); err != nil {
+		return fmt.Errorf("el kernel que está corriendo (%s) no tiene sus módulos en %s: se actualizó el kernel en esta sesión. Reiniciá desde el ISO y volvé a correr cactus sin actualizar el sistema live", release, modulesRoot)
+	}
+	for _, m := range []string{"vfat", "btrfs"} {
+		if err := modprobe(m); err != nil {
+			return fmt.Errorf("no se pudo cargar el módulo %s del kernel (%v). Reiniciá desde el ISO y volvé a correr cactus", m, err)
+		}
+	}
+	return nil
+}

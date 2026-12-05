@@ -174,12 +174,12 @@ func TestFreshNeedsDiskUserAndPassword(t *testing.T) {
 func TestPasswordFlow(t *testing.T) {
 	m := moveTo(freshModel(), fieldPassword)
 	m = press(m, "enter")
-	m = typeText(m, "123")
+	m = typeText(m, "12")
 	m = press(m, "enter")
 	if m.inputErr == "" || m.screen != screenText {
-		t.Fatal("una contraseña corta tiene que dar error")
+		t.Fatal("una contraseña de menos de 3 caracteres tiene que dar error")
 	}
-	m = press(m, "backspace", "backspace", "backspace")
+	m = press(m, "backspace", "backspace")
 	m = typeText(m, "secreta1")
 	m = press(m, "enter")
 	m = typeText(m, "otra-cosa")

@@ -253,6 +253,11 @@ func installFresh(ctx context.Context, dryRun, verbose bool) error {
 		if !system.UEFI() {
 			return fmt.Errorf("esta máquina arrancó en modo BIOS: cactus necesita UEFI")
 		}
+		release, _ := os.ReadFile("/proc/sys/kernel/osrelease")
+		modprobe := func(name string) error { return exec.Command("modprobe", name).Run() }
+		if err := system.KernelModules("/usr/lib/modules", strings.TrimSpace(string(release)), modprobe); err != nil {
+			return err
+		}
 	}
 	disks, err := system.Disks(system.BootDevice())
 	if err != nil && !dryRun {
