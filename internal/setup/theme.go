@@ -191,6 +191,8 @@ func terminalColors(e Env, term string, p theme.Palette) ([]string, error) {
 	case "kitty":
 		file = filepath.Join(dir, "cactus.conf")
 		var b strings.Builder
+		// Cerrar la ventana sin preguntar (kitty avisa si hay algo corriendo).
+		b.WriteString("confirm_os_window_close 0\n")
 		fmt.Fprintf(&b, "background %s\nforeground %s\ncursor %s\nselection_background %s\n", p.Background, p.Foreground, p.Cursor, p.Selection)
 		for i, c := range p.ANSI {
 			fmt.Fprintf(&b, "color%d %s\n", i, c)

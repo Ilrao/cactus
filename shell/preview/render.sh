@@ -77,6 +77,7 @@ notch-bluetooth||NotchState.open("bluetooth", null);
 notch-volume||NotchState.open("volume", null);
 notch-system||NotchState.open("system", null);
 bar-island||Config.bar = { mode: "island" };
+bar-bottom-panel||Config.bar = { position: "bottom" }; NotchState.open("calendar", null, 1000);
 osd-volume||OsdState.ready = true; OsdState.show("volume", 45, "45%");
 osd-brightness||OsdState.ready = true; OsdState.show("brightness", 80, "80%");
 osd-layout||OsdState.ready = true; OsdState.show("layout", 0, "Teclado: Inglés (US)");

@@ -25,8 +25,9 @@ Item {
     readonly property color fgDim: root.inNotch ? Theme.notchFgDim : Theme.c.textDim
     readonly property int fontSize: Theme.pixel ? 18 : 13
 
-    // Despliega (o pliega) un panel del notch en esta pantalla.
+    // Despliega (o pliega) un panel del notch en esta pantalla. Sin notch
+    // (barra abajo), el panel sale sobre este módulo.
     function openPanel(id) {
-        NotchState.toggle(id, root.screen);
+        NotchState.toggle(id, root.screen, root.mapToItem(null, root.width / 2, 0).x);
     }
 }

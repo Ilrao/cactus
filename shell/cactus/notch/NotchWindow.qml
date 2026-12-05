@@ -9,7 +9,8 @@ import qs.notifications
 // El panel que se despliega desde el notch: arriba lo mismo que el notch de
 // la barra (que queda tapado) y abajo el panel elegido en NotchState:
 // notificaciones, calendario, reproductor, Wi-Fi, Bluetooth, sonido o
-// sistema. Un clic afuera o Esc lo cierra.
+// sistema. Con la barra abajo (o sin notch), una tarjeta pegada a la barra
+// sobre el módulo tocado. Un clic afuera o Esc lo cierra.
 PanelWindow {
     id: win
 
@@ -44,10 +45,16 @@ PanelWindow {
     WlrLayershell.keyboardFocus: win.open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     WlrLayershell.namespace: "cactus-notch"
 
+    // Con la barra arriba y notch, el panel sale del notch. Si no (barra
+    // abajo o sin notch), es una tarjeta pegada a la barra, sobre el módulo
+    // que se tocó.
+    readonly property bool attached: BarCatalog.notch
+    readonly property bool atBottom: BarCatalog.position === "bottom"
+
     Reveal {
         id: reveal
         open: win.open
-        distance: -12
+        distance: !win.attached && win.atBottom ? 12 : -12
     }
 
     MouseArea {
@@ -55,39 +62,61 @@ PanelWindow {
         onClicked: NotchState.close()
     }
 
-    NotchShape {
-        id: notch
+    Item {
+        id: frame
 
-        readonly property real contentWidth: Math.max(head.implicitWidth - flare * 2, loader.item ? loader.item.implicitWidth + 32 : 0)
-        readonly property real headHeight: BarCatalog.height
+        readonly property real flare: win.attached ? notch.flare : 0
+        readonly property real headHeight: win.attached ? BarCatalog.height : 0
+        readonly property real contentWidth: Math.max(win.attached ? head.implicitWidth - notch.flare * 2 : 0, loader.item ? loader.item.implicitWidth + 32 : 0)
+        // Centrado donde está el notch de la barra o el módulo tocado (o en
+        // el medio), sin salirse de la pantalla.
+        readonly property real centerX: {
+            if (win.attached)
+                return NotchState.centers[win.modelData?.name ?? ""] ?? parent.width / 2;
+            return NotchState.anchorX >= 0 ? NotchState.anchorX : parent.width / 2;
+        }
 
         focus: win.open
         Keys.onEscapePressed: NotchState.close()
 
-        // Centrado donde está el notch de la barra (o en el medio), sin
-        // salirse de la pantalla.
-        readonly property real centerX: NotchState.centers[win.modelData?.name ?? ""] ?? parent.width / 2
-        x: Math.round(Math.max(0, Math.min(parent.width - width, centerX - width / 2)))
+        x: Math.round(Math.max(win.attached ? 0 : 8, Math.min(parent.width - width - (win.attached ? 0 : 8), centerX - width / 2)))
+        y: win.attached ? 0 : (win.atBottom ? parent.height - BarCatalog.height - 8 - height : BarCatalog.height + 8)
         width: contentWidth + flare * 2
-        height: headHeight + (loader.item ? loader.item.implicitHeight + 18 : 0)
+        height: headHeight + (loader.item ? loader.item.implicitHeight + (win.attached ? 18 : 32) : 0)
         opacity: reveal.opacity
         transform: Translate {
-            y: Math.min(0, reveal.shift)
+            y: win.attached ? Math.min(0, reveal.shift) : reveal.shift
+        }
+
+        NotchShape {
+            id: notch
+            visible: win.attached
+            anchors.fill: parent
+        }
+
+        Rectangle {
+            visible: !win.attached
+            anchors.fill: parent
+            radius: Theme.radius(24)
+            color: Theme.notch
+            border.width: Theme.border
+            border.color: Theme.c.outline
         }
 
         // Que un clic adentro no lo cierre.
         MouseArea {
-            x: notch.flare
-            width: parent.width - notch.flare * 2
+            x: frame.flare
+            width: parent.width - frame.flare * 2
             height: parent.height
         }
 
         // Lo mismo que el notch de la barra, en el mismo lugar.
         NotchBar {
             id: head
+            visible: win.attached
             anchors.horizontalCenter: parent.horizontalCenter
             width: implicitWidth
-            height: notch.headHeight
+            height: frame.headHeight
             barWindow: win
             screen: win.modelData
             zones: BarCatalog.mode === "island" ? ["left", "center", "right"] : ["center"]
@@ -96,9 +125,9 @@ PanelWindow {
 
         Loader {
             id: loader
-            x: notch.flare + 16
-            y: notch.headHeight
-            width: notch.contentWidth - 32
+            x: frame.flare + 16
+            y: win.attached ? frame.headHeight : 16
+            width: frame.contentWidth - 32
             sourceComponent: ({
                     notifications: notificationsPanel,
                     calendar: calendarPanel,

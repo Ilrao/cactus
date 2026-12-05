@@ -58,6 +58,9 @@ func TestThemeStepFlow(t *testing.T) {
 	if !strings.HasSuffix(w.Current(), "cactus-desierto-cactus-pixel.png") {
 		t.Fatalf("fondo: %q", w.Current())
 	}
+	if !strings.Contains(read(t, filepath.Join(e.ConfigDir, "kitty", "cactus.conf")), "confirm_os_window_close 0") {
+		t.Fatal("kitty tiene que cerrar sin preguntar")
+	}
 	if !strings.Contains(read(t, filepath.Join(e.ConfigDir, "kitty", "cactus.conf")), "#1F1D36") {
 		t.Fatal("colores de kitty")
 	}

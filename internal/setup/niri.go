@@ -119,8 +119,8 @@ window-rule {
 window-rule {
     match app-id=r#"^(com\.mitchellh\.ghostty|foot|footclient|kitty|Alacritty)$"#
     open-floating true
-    default-column-width { proportion 0.6; }
-    default-window-height { proportion 0.65; }
+    default-column-width { proportion 0.3; }
+    default-window-height { proportion 0.33; }
 }
 
 // Tuna y las herramientas de cactus (instalar paquetes…) se abren en una
