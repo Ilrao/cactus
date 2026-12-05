@@ -24,6 +24,7 @@ type Input struct {
 	Keyboard system.Keyboard
 	Timezone string
 	Packages []string // paquetes de los repos oficiales
+	Kernels  []string // kernels a instalar (nil: linux)
 	// PostInstall son comandos de shell que corren dentro del sistema nuevo
 	// (como root, en chroot) al terminar.
 	PostInstall []string
@@ -122,7 +123,7 @@ func Build(in Input, newID func() string) (config, creds []byte, err error) {
 			}},
 		},
 		"hostname":        in.Hostname,
-		"kernels":         []string{"linux"},
+		"kernels":         kernels(in.Kernels),
 		"locale_config":   map[string]any{"kb_layout": in.Keyboard.Console, "sys_lang": in.Locale, "sys_enc": "UTF-8"},
 		"network_config":  map[string]any{"type": "nm"},
 		"ntp":             true,
@@ -145,6 +146,13 @@ func Build(in Input, newID func() string) (config, creds []byte, err error) {
 		return nil, nil, err
 	}
 	return config, creds, nil
+}
+
+func kernels(k []string) []string {
+	if len(k) == 0 {
+		return []string{"linux"}
+	}
+	return k
 }
 
 // marshal escribe JSON indentado sin escapar <, > y &, que aparecen en los
