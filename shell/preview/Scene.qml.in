@@ -5,6 +5,7 @@ import qs.theme
 import qs.bar
 import qs.dock
 import qs.launcher
+import qs.notifications
 
 Rectangle {
     id: root
@@ -40,11 +41,22 @@ Rectangle {
         anchors.fill: parent
     }
 
-    // Variantes con el launcher abierto: modo y búsqueda los pone render.sh.
-    Component.onCompleted: if ("@MODE@" !== "") {
-        LauncherState.mode = "@MODE@";
-        LauncherState.query = "@QUERY@";
-        LauncherState.open = true;
+    Toasts {
+        anchors.top: parent.top
+        anchors.topMargin: 72
+        anchors.right: parent.right
+        anchors.rightMargin: 16
+        width: implicitWidth
+        height: implicitHeight
+    }
+
+    Center {
+        anchors.fill: parent
+    }
+
+    // Estado inicial de cada variante (lo pone render.sh).
+    Component.onCompleted: {
+        @SETUP@
     }
 
     Timer {

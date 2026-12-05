@@ -5,6 +5,7 @@ import Quickshell.Services.UPower
 import qs.theme
 import qs.config
 import qs.common
+import qs.notifications
 
 // Volumen (rueda para cambiarlo, clic para silenciar), batería y el botón
 // de Tuna.
@@ -62,6 +63,26 @@ Row {
             color: (root.battery?.percentage ?? 1) < 0.15 ? Theme.c.accent2 : Theme.c.text
             font.family: Theme.fontBody
             font.pixelSize: Theme.fontSize
+        }
+    }
+
+    // Campanita: cantidad de notificaciones; abre el centro.
+    Pill {
+        padding: 14
+
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: Notifs.dnd ? "No molestar" : (Notifs.all.length > 0 ? Notifs.all.length + (Notifs.all.length === 1 ? " aviso" : " avisos") : "Sin avisos")
+            color: Notifs.all.length > 0 && !Notifs.dnd ? Theme.c.accent : Theme.c.textDim
+            font.family: Theme.fontBody
+            font.pixelSize: Theme.fontSize
+
+            MouseArea {
+                anchors.fill: parent
+                anchors.margins: -10
+                cursorShape: Qt.PointingHandCursor
+                onClicked: Notifs.centerOpen = !Notifs.centerOpen
+            }
         }
     }
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Vista previa de cactushell sin Quickshell ni Wayland.
 #
-# Renderiza los QML reales de la barra, el dock y el launcher (también
-# buscando paquetes) con Qt 6 en modo sin
+# Renderiza los QML reales de la barra, el dock, el launcher (también
+# buscando paquetes) y las notificaciones con Qt 6 en modo sin
 # pantalla, con las partes de Quickshell reemplazadas por simulaciones
 # (mocks/) que traen datos de ejemplo: 4 escritorios, 3 ventanas abiertas,
 # volumen al 42 % y batería al 82 %. Los íconos son genéricos.
@@ -53,7 +53,7 @@ done
 # propiedades de capa son de Wayland (layer-shell) y no existen fuera de
 # Quickshell.
 for f in "$work"/qs/*/*.qml; do
-  awk '/^    anchors \{$/{skip=1; next} skip && /^    \}$/{skip=0; next} !skip' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+  awk '/^    (anchors|margins) \{$/{skip=1; next} skip && /^    \}$/{skip=0; next} !skip' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
   sed -i '/^    anchors\.\(top\|bottom\|left\|right\): true$/d; /^    WlrLayershell\./d' "$f"
 done
 
@@ -67,21 +67,26 @@ for pair in m3-expressive:cactus-noche pixel-art:cactus-pixel; do
 {"pinned":[{"id":"com.mitchellh.ghostty","name":"Ghostty"},{"id":"zen","name":"Zen Browser"},{"id":"org.gnome.Nautilus","name":"Archivos"},{"id":"code-oss","name":"Code - OSS"}],"cactus":"cactus","tuna":["cactus","tuna"],"tunaChat":["cactus","tuna","chat"],"tunaVoice":["cactus","tuna","voice"],"pkgInstall":["cactus","pkg","install"]}
 JSON
 
-  rm -rf "$work/mocks"
-  cp -r "$here/mocks" "$work/mocks"
-  sed -i "s|@CONFIG@|$cfg|; s|@ICONS@|$here/icons|" "$work/mocks/Quickshell/QuickshellGlobal.qml"
-  sed -i "s|@DATA@|$here/data|" "$work/mocks/Quickshell/Io/Process.qml"
-  # escena|modo del launcher|búsqueda (sin modo: launcher cerrado)
-  for variant in "||" "launcher|all|android" "packages|packages|zen browser"; do
-    IFS='|' read -r name mode query <<<"$variant"
+  # escena|notificaciones de ejemplo|estado inicial (JS)
+  while IFS='|' read -r name notifs setup; do
+    rm -rf "$work/mocks"
+    cp -r "$here/mocks" "$work/mocks"
+    sed -i "s|@CONFIG@|$cfg|; s|@ICONS@|$here/icons|; s|@NOTIFS@|$notifs|" "$work/mocks/Quickshell/QuickshellGlobal.qml"
+    sed -i "s|@DATA@|$here/data|" "$work/mocks/Quickshell/Io/Process.qml"
     png="$out/cactushell-$style.png"
     [[ -n $name ]] && png="$out/cactushell-$name-$style.png"
-    sed "s|@OUT@|$png|; s|@FONTS@|$fonts|g; s|@MODE@|$mode|; s|@QUERY@|$query|" "$here/Scene.qml.in" > "$work/scene.qml"
+    sed "s|@OUT@|$png|; s|@FONTS@|$fonts|g; s|@SETUP@|$setup|" "$here/Scene.qml.in" > "$work/scene.qml"
 
     LANG=es_AR.UTF-8 QT_SCALE_FACTOR=2 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software \
       QML_XHR_ALLOW_FILE_READ=1 XDG_RUNTIME_DIR="$work" \
       timeout 60 "$qml" -I "$work/mocks" -I "$work" "$work/scene.qml" 2>&1 | grep -v propagateSizeHints || true
     [[ -s $png ]] || { echo "no se generó $png" >&2; exit 1; }
     echo "$png"
-  done
+  done <<'VARIANTS'
+||
+launcher||LauncherState.mode = "all"; LauncherState.query = "android"; LauncherState.open = true;
+packages||LauncherState.mode = "packages"; LauncherState.query = "zen browser"; LauncherState.open = true;
+notifications|1|
+notifications-center|1|Notifs.centerOpen = true;
+VARIANTS
 done

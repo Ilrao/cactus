@@ -41,6 +41,7 @@ func TestNiriDefaults(t *testing.T) {
 		`Mod+W hotkey-overlay-title="Elegir fondo de pantalla" { spawn "/usr/bin/cactus" "wallpaper" "pick"; }`,
 		`spawn-at-startup "/usr/bin/cactus" "wallpaper" "restore"`,
 		`Mod+M { maximize-column; }`,
+		`Mod+N hotkey-overlay-title="Notificaciones" { spawn "qs" "-c" "cactus" "ipc" "call" "notifications" "toggle"; }`,
 		`Mod+T hotkey-overlay-title="Escribirle a Tuna" { spawn "ghostty" "--class=dev.cactus.tuna" "-e" "/usr/bin/cactus" "tuna"; }`,
 		`Mod+Shift+T hotkey-overlay-title="Hablarle a Tuna" { spawn "ghostty" "--class=dev.cactus.tuna" "-e" "/usr/bin/cactus" "tuna" "voice"; }`,
 		`match app-id=r#"^dev\.cactus\.(tuna|tool)$"#`,
