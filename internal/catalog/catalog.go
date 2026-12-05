@@ -5,6 +5,8 @@
 // Las que necesitan XWayland quedan afuera.
 package catalog
 
+import "slices"
+
 // Source dice de dónde sale un paquete.
 type Source int
 
@@ -255,6 +257,20 @@ func DriverPackages(g GPU) []Package {
 		return repo("mesa", "vulkan-radeon") // mesa ya trae la aceleración de video (VA-API)
 	case GPUNvidia:
 		return repo("nvidia-open", "nvidia-utils", "egl-wayland")
+	}
+	return nil
+}
+
+// OllamaGPUPackages devuelve el motor de Ollama para la placa de video: el
+// paquete ollama solo usa el procesador. Va uno solo, el de la placa más
+// rápida: NVIDIA con CUDA; AMD e Intel con Vulkan (ROCm solo anda en
+// algunas placas de AMD y pesa varios GB más).
+func OllamaGPUPackages(gpus []GPU) []Package {
+	switch {
+	case slices.Contains(gpus, GPUNvidia):
+		return repo("ollama-cuda")
+	case slices.Contains(gpus, GPUAMD), slices.Contains(gpus, GPUIntel):
+		return repo("ollama-vulkan")
 	}
 	return nil
 }

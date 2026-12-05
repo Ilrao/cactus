@@ -102,6 +102,10 @@ spawn-at-startup "{{.CactusBin}}" "wallpaper" "restore"
 // Luces RGB como quedaron en el panel (sin OpenRGB no hace nada).
 spawn-at-startup "{{.CactusBin}}" "rgb" "restore"
 
+// Modelo local de Tuna cargado en la GPU desde el arranque (solo con
+// provider = "ollama" en tuna.toml; si no, no hace nada).
+spawn-at-startup "{{.CactusBin}}" "tuna" "warm"
+
 window-rule {
     geometry-corner-radius {{.Radius}}
     clip-to-geometry true

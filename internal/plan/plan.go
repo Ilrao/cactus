@@ -82,6 +82,10 @@ func Build(sel Selection, d distro.Info, gpus []catalog.GPU) Plan {
 			}
 		}
 	}
+	// El modelo local de Tuna en la GPU (los drivers no lo traen, ni chwd).
+	if has(sel["tuna"], "local") || has(sel["tuna"], "both") {
+		add(catalog.OllamaGPUPackages(gpus))
+	}
 	if has(sel["tuna"], "claude") || has(sel["tuna"], "both") {
 		p.Notes = append(p.Notes, "La API key de Claude se carga después con cactus tuna.")
 	}

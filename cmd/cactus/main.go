@@ -58,6 +58,7 @@ Uso:
   cactus tuna say <texto>     Lee un texto con la voz de Tuna
   cactus tuna wake on|off     Prende o apaga la palabra de activación "Tuna"
   cactus tuna listen          Escucha "Tuna" (lo corre el servicio cactus-tuna-listen)
+  cactus tuna warm            Carga el modelo local en la GPU (lo corre Niri al iniciar)
   cactus display [status]     Monitores: modo, escala, VRR, HDR
   cactus display set <m> <o> <v>  Cambia y guarda mode (2560x1440@143.998), scale, transform,
                               vrr (on, on-demand, off), bpc, position (X,Y o auto) o power (on/off)
