@@ -43,7 +43,7 @@ type item struct {
 }
 
 // ConfirmWord es lo que hay que escribir para confirmar que se borra el disco.
-const ConfirmWord = "borrar"
+const ConfirmWord = "erase"
 
 // Result es lo que devuelve la TUI al cerrarse.
 type Result struct {

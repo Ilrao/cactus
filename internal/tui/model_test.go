@@ -273,7 +273,7 @@ func TestFreshConfirmNeedsWord(t *testing.T) {
 	if m.Result().Confirmed {
 		t.Fatal("sin escribir la palabra no se confirma")
 	}
-	m = typeText(m, "borrar")
+	m = typeText(m, "erase")
 	m = press(m, "enter")
 	res := m.Result()
 	if !res.Confirmed || res.Password != "secreta1" || res.Selection["username"][0] != "ana" {
