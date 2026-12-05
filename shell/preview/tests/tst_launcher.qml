@@ -4,6 +4,7 @@
 import QtQuick
 import QtTest
 import qs.launcher
+import qs.theme
 
 Item {
     id: top
@@ -18,6 +19,12 @@ Item {
     TestCase {
         name: "Launcher"
         when: windowShown
+
+        // Un error de JS en las filas (como "Cannot read property 'selected'
+        // of undefined") hace fallar la prueba.
+        function init() {
+            failOnWarning(/TypeError|ReferenceError/);
+        }
 
         function rows() {
             const out = [];
@@ -48,8 +55,10 @@ Item {
                 LauncherState.query = q;
                 wait(80);
                 compare(launcher.selected, 0, "con «" + q + "» la primera tiene que quedar elegida");
-                const r = rows();
+                const r = rows().filter(x => x.visible);
                 verify(r.length > 0 && r[0].current, "la primera fila se ve elegida");
+                compare(r.filter(x => x.current).length, 1, "una sola fila elegida");
+                verify(Qt.colorEqual(r[0].color, Theme.c.accent), "la elegida va con el color de acento");
             }
         }
 
@@ -65,6 +74,23 @@ Item {
             mouseMove(top, p.x, p.y);
             wait(50);
             compare(launcher.selected, 1);
+        }
+
+        // Las flechas mueven la marca y no se va de la lista.
+        function test_keys_move_selection() {
+            LauncherState.mode = "apps";
+            LauncherState.query = "";
+            LauncherState.open = true;
+            wait(300);
+            launcher.selected = 0;
+            keyClick(Qt.Key_Down);
+            keyClick(Qt.Key_Down);
+            compare(launcher.selected, 2);
+            for (let k = 0; k < 5; k++)
+                keyClick(Qt.Key_Up);
+            compare(launcher.selected, 0);
+            const r = rows().filter(x => x.visible);
+            verify(r[0].current && !r[1].current);
         }
     }
 }

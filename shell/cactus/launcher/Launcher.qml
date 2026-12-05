@@ -54,9 +54,13 @@ PanelWindow {
         }
     ]
     readonly property var results: Search.results(LauncherState.query, LauncherState.mode)
-    property int selected: 0
+    // La fila elegida es la actual de la lista: las filas la leen con
+    // ListView.isCurrentItem y no con el id de la ventana (en Quickshell,
+    // `win` llegó a valer undefined dentro de las filas y la marca no se
+    // veía).
+    property alias selected: list.currentIndex
 
-    onResultsChanged: selected = 0
+    onResultsChanged: selected = results.length > 0 ? 0 : -1
     function prime() {
         input.text = LauncherState.query;
         input.forceActiveFocus();
@@ -315,10 +319,14 @@ PanelWindow {
                 clip: true
                 interactive: contentHeight > height
                 model: win.results
-                currentIndex: win.selected
                 spacing: 4
                 highlightMoveDuration: Theme.animMs
-                onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
+                onCurrentIndexChanged: if (currentIndex >= 0)
+                    positionViewAtIndex(currentIndex, ListView.Contain)
+
+                // Clic en una fila.
+                signal activated(int i)
+                onActivated: i => win.run(i)
 
                 section.property: "section"
                 section.delegate: Text {
@@ -339,7 +347,7 @@ PanelWindow {
 
                     required property var modelData
                     required property int index
-                    readonly property bool current: index === win.selected
+                    readonly property bool current: ListView.isCurrentItem
 
                     width: list.width
                     height: Theme.pixel ? 54 : 60
@@ -432,9 +440,9 @@ PanelWindow {
                         // Solo si el mouse se mueve: al escribir, las filas nuevas
                         // aparecen debajo del mouse quieto y no tienen que robarle
                         // la marca a la primera.
-                        onPositionChanged: if (win.selected !== row.index)
-                            win.selected = row.index
-                        onClicked: win.run(row.index)
+                        onPositionChanged: if (row.ListView.view.currentIndex !== row.index)
+                            row.ListView.view.currentIndex = row.index
+                        onClicked: row.ListView.view.activated(row.index)
                     }
                 }
             }
