@@ -12,6 +12,7 @@ import qs.lock
 import qs.panel
 import qs.power
 import qs.polkit
+import qs.greeter
 
 Rectangle {
     id: root
@@ -98,6 +99,21 @@ Rectangle {
 
         LockScreen {
             anchors.fill: parent
+        }
+    }
+
+    // Pantalla de inicio (en Quickshell la abre greetd con greeter.qml).
+    property bool greeterPreview: false
+
+    Rectangle {
+        visible: root.greeterPreview
+        anchors.fill: parent
+        color: Theme.c.bg
+
+        LockScreen {
+            anchors.fill: parent
+            auth: GreeterState
+            greeter: true
         }
     }
 

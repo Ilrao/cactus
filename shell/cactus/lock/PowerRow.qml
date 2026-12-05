@@ -1,9 +1,14 @@
 import QtQuick
 
 Row {
+    id: row
+
+    property var auth: LockState
+
     spacing: 12
 
     PowerButton {
+        auth: row.auth
         action: "suspend"
         label: "Suspender"
         confirmLabel: "Suspender"
@@ -11,6 +16,7 @@ Row {
     }
 
     PowerButton {
+        auth: row.auth
         action: "reboot"
         label: "Reiniciar"
         confirmLabel: "¿Reiniciar?"
@@ -18,6 +24,7 @@ Row {
     }
 
     PowerButton {
+        auth: row.auth
         action: "poweroff"
         label: "Apagar"
         confirmLabel: "¿Apagar?"

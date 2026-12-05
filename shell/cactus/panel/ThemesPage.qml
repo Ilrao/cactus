@@ -29,9 +29,12 @@ Page {
     property bool applyTerminal: true
     property bool applyApps: true
     property bool applyRGB: true
+    // La pantalla de inicio: copiar el tema ahí pide la contraseña (es del
+    // sistema), así que se elige cada vez y no se guarda.
+    property bool applyGreeter: false
 
     readonly property var chosenPalette: palettes.find(p => p.name === paletteId) ?? null
-    readonly property bool dirty: !!current && (styleId !== current.style || paletteId !== current.palette || applyTerminal !== current.applyTerminal || applyApps !== current.applyApps || applyRGB !== current.applyRGB)
+    readonly property bool dirty: !!current && (styleId !== current.style || paletteId !== current.palette || applyTerminal !== current.applyTerminal || applyApps !== current.applyApps || applyRGB !== current.applyRGB || applyGreeter)
 
     Process {
         id: lister
@@ -100,8 +103,27 @@ Page {
             root.message = code === 0 ? "" : (runnerErr.text.trim().split("\n").pop() || "No se pudo aplicar.");
             if (code === 0)
                 Theme.discardPreview();
+            if (code === 0 && root.applyGreeter) {
+                root.message = "Pasando el tema a la pantalla de inicio…";
+                greeterRunner.running = true;
+            }
             lister.running = true;
             wallLister.running = true;
+        }
+    }
+
+    // cactus greeter update: copia el tema a la pantalla de inicio (pide la
+    // contraseña con el diálogo de polkit).
+    Process {
+        id: greeterRunner
+        command: [Config.cactus, "greeter", "update"]
+        stderr: StdioCollector {
+            id: greeterErr
+        }
+        onExited: code => {
+            root.applyGreeter = false;
+            root.messageIsError = code !== 0;
+            root.message = code === 0 ? "" : "La pantalla de inicio no cambió: " + (greeterErr.text.trim().split("\n").pop() || "se canceló.");
         }
     }
 
@@ -133,6 +155,7 @@ Page {
         root.applyTerminal = c.applyTerminal;
         root.applyApps = c.applyApps;
         root.applyRGB = c.applyRGB;
+        root.applyGreeter = false;
         Theme.discardPreview();
     }
 
@@ -510,6 +533,10 @@ Page {
                     {
                         id: "rgb",
                         label: "Luces RGB"
+                    },
+                    {
+                        id: "greeter",
+                        label: "Pantalla de inicio"
                     }
                 ]
 
@@ -517,7 +544,12 @@ Page {
                     id: target
 
                     required property var modelData
-                    readonly property bool on: modelData.id === "terminal" ? root.applyTerminal : (modelData.id === "apps" ? root.applyApps : root.applyRGB)
+                    readonly property bool on: ({
+                            terminal: root.applyTerminal,
+                            apps: root.applyApps,
+                            rgb: root.applyRGB,
+                            greeter: root.applyGreeter
+                        })[modelData.id]
 
                     width: targetLabel.implicitWidth + 36
                     height: 36
@@ -556,8 +588,10 @@ Page {
                                 root.applyTerminal = !root.applyTerminal;
                             else if (target.modelData.id === "apps")
                                 root.applyApps = !root.applyApps;
-                            else
+                            else if (target.modelData.id === "rgb")
                                 root.applyRGB = !root.applyRGB;
+                            else
+                                root.applyGreeter = !root.applyGreeter;
                         }
                     }
                 }
@@ -566,7 +600,7 @@ Page {
 
         Text {
             width: parent.width
-            text: "La shell y Niri cambian siempre. Con Terminal y tmux marcado, también cambian en el momento las terminales que ya están abiertas."
+            text: "La shell y Niri cambian siempre. Con Terminal y tmux marcado, también cambian en el momento las terminales que ya están abiertas. Pantalla de inicio pide tu contraseña."
             color: Theme.c.textDim
             font.family: Theme.fontBody
             font.pixelSize: Theme.pixel ? 19 : 13

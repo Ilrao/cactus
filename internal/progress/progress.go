@@ -63,7 +63,14 @@ func Existing(repo, aur, local, setupSteps int) *Tracker {
 
 // Fresh es la instalación limpia con archinstall.
 func Fresh() *Tracker {
-	return New(Phase{"archinstall", "Preparando el disco", 1})
+	return New(
+		Phase{"archinstall", "Preparando el disco", 0.6},
+		// cactus finish, dentro del sistema nuevo.
+		Phase{"aur", "Compilando paquetes de AUR", 0.15},
+		Phase{"repo", "Instalando paquetes", 0.08},
+		Phase{"root", "Configurando el sistema", 0.02},
+		Phase{"setup", "Configurando tu usuario", 0.15},
+	)
 }
 
 var (
@@ -168,7 +175,9 @@ func (t *Tracker) archinstall(line string) {
 		if strings.HasPrefix(line, s.prefix) {
 			t.setTotal(s.percent)
 			t.label = s.label
-			if s.percent >= 100 {
+			// Termina todo solo si archinstall era lo último (sin cactus
+			// finish después).
+			if s.percent >= 100 && t.current == len(t.phases)-1 {
 				t.done = true
 			}
 			return

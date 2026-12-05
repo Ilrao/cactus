@@ -9,9 +9,12 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"os/user"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
+	"syscall"
 
 	"github.com/Ilrao/cactus/internal/catalog"
 	"github.com/Ilrao/cactus/internal/distro"
@@ -125,6 +128,14 @@ type Options struct {
 	// pedido). El primer aviso que imprime el paso de root marca que ya se
 	// autenticó.
 	BeforeAuth func()
+	// Direct: cactus ya corre como root (cactus finish, dentro del sistema
+	// nuevo en la instalación limpia). El paso de root corre directo, sin
+	// pkexec ni snapshots (no hay nada que deshacer en un sistema recién
+	// instalado), y lo que se compila lo compila BuildAs.
+	Direct bool
+	// BuildAs es el usuario que compila los paquetes de AUR cuando cactus
+	// corre como root (makepkg no compila como root).
+	BuildAs *user.User
 }
 
 // RootScript arma lo que corre como root, en orden: el aviso de que ya se
@@ -171,6 +182,11 @@ func Execute(ctx context.Context, p Plan, rootScript string, out io.Writer, o Op
 		return err
 	}
 	defer os.RemoveAll(dir)
+	if o.BuildAs != nil {
+		if err := chownTo(dir, o.BuildAs); err != nil {
+			return err
+		}
+	}
 
 	var files []string
 	if n := len(p.AUR) + len(p.Local); n > 0 {
@@ -181,7 +197,7 @@ func Execute(ctx context.Context, p Plan, rootScript string, out io.Writer, o Op
 		fmt.Fprintf(out, "%s steps %d\n", Marker, n)
 		build := func(name string, pkgbuild []byte) error {
 			fmt.Fprintf(out, "%s step Compilando %s\n", Marker, name)
-			built, err := BuildPackage(ctx, out, filepath.Join(dir, name), name, pkgbuild)
+			built, err := BuildPackageAs(ctx, out, filepath.Join(dir, name), name, pkgbuild, o.BuildAs)
 			if err != nil {
 				return fmt.Errorf("%s: %w", name, err)
 			}
@@ -205,6 +221,14 @@ func Execute(ctx context.Context, p Plan, rootScript string, out io.Writer, o Op
 		}
 	}
 
+	if o.Direct {
+		c := exec.CommandContext(ctx, "bash", "-c", p.RootScript(rootScript, files))
+		c.Stdout, c.Stderr = out, out
+		if err := c.Run(); err != nil {
+			return fmt.Errorf("instalación como root: %w", err)
+		}
+		return nil
+	}
 	if o.BeforeAuth != nil {
 		o.BeforeAuth()
 	}
@@ -221,12 +245,29 @@ func Execute(ctx context.Context, p Plan, rootScript string, out io.Writer, o Op
 // revisa dependencias (-d): los paquetes del catálogo son binarios ya
 // compilados, y pacman -U instala sus dependencias después.
 func BuildPackage(ctx context.Context, out io.Writer, dir, name string, pkgbuild []byte) ([]string, error) {
+	return BuildPackageAs(ctx, out, dir, name, pkgbuild, nil)
+}
+
+// BuildPackageAs es BuildPackage como otro usuario (as), para cuando
+// cactus corre como root. Con as nil, como el usuario actual.
+func BuildPackageAs(ctx context.Context, out io.Writer, dir, name string, pkgbuild []byte, as *user.User) ([]string, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return nil, err
 	}
+	if as != nil {
+		if err := chownTo(dir, as); err != nil {
+			return nil, err
+		}
+	}
+	asUser := func(c *exec.Cmd) *exec.Cmd {
+		if as != nil {
+			c.SysProcAttr, c.Env = Credential(as)
+		}
+		return c
+	}
 	run := func(c *exec.Cmd) error {
 		c.Dir, c.Stdout, c.Stderr = dir, out, out
-		return c.Run()
+		return asUser(c).Run()
 	}
 	if pkgbuild == nil {
 		if err := run(exec.CommandContext(ctx, "git", "clone", "--depth", "1", "https://aur.archlinux.org/"+name+".git", ".")); err != nil {
@@ -234,11 +275,15 @@ func BuildPackage(ctx context.Context, out io.Writer, dir, name string, pkgbuild
 		}
 	} else if err := os.WriteFile(filepath.Join(dir, "PKGBUILD"), pkgbuild, 0o644); err != nil {
 		return nil, err
+	} else if as != nil {
+		if err := chownTo(filepath.Join(dir, "PKGBUILD"), as); err != nil {
+			return nil, err
+		}
 	}
 	if err := run(exec.CommandContext(ctx, "makepkg", "--nodeps", "--noconfirm", "--cleanbuild", "--force")); err != nil {
 		return nil, fmt.Errorf("makepkg: %w", err)
 	}
-	c := exec.CommandContext(ctx, "makepkg", "--packagelist")
+	c := asUser(exec.CommandContext(ctx, "makepkg", "--packagelist"))
 	c.Dir = dir
 	list, err := c.Output()
 	if err != nil {
@@ -297,4 +342,49 @@ func Load(path string) (Selection, error) {
 		return nil, fmt.Errorf("%s está dañado: %w", path, err)
 	}
 	return s, nil
+}
+
+// Credential arma lo necesario para correr un programa como otro usuario
+// desde root: sus ids y grupos, y un entorno con su HOME.
+func Credential(u *user.User) (*syscall.SysProcAttr, []string) {
+	uid, _ := strconv.ParseUint(u.Uid, 10, 32)
+	gid, _ := strconv.ParseUint(u.Gid, 10, 32)
+	var groups []uint32
+	if ids, err := u.GroupIds(); err == nil {
+		for _, id := range ids {
+			if g, err := strconv.ParseUint(id, 10, 32); err == nil {
+				groups = append(groups, uint32(g))
+			}
+		}
+	}
+	attr := &syscall.SysProcAttr{Credential: &syscall.Credential{Uid: uint32(uid), Gid: uint32(gid), Groups: groups}}
+	env := []string{
+		"HOME=" + u.HomeDir,
+		"USER=" + u.Username,
+		"LOGNAME=" + u.Username,
+		"PATH=" + u.HomeDir + "/.local/bin:/usr/local/bin:/usr/bin:/bin",
+		"LANG=" + firstNonEmpty(os.Getenv("LANG"), "C.UTF-8"),
+	}
+	return attr, env
+}
+
+func firstNonEmpty(v ...string) string {
+	for _, s := range v {
+		if s != "" {
+			return s
+		}
+	}
+	return ""
+}
+
+// chownTo deja path (y lo que tenga adentro) a nombre de u.
+func chownTo(path string, u *user.User) error {
+	uid, _ := strconv.Atoi(u.Uid)
+	gid, _ := strconv.Atoi(u.Gid)
+	return filepath.Walk(path, func(p string, _ os.FileInfo, err error) error {
+		if err != nil {
+			return err
+		}
+		return os.Lchown(p, uid, gid)
+	})
 }

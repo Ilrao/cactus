@@ -5,8 +5,12 @@ import (
 	"strings"
 	"testing"
 
+	"bytes"
+	"context"
 	"github.com/Ilrao/cactus/internal/catalog"
 	"github.com/Ilrao/cactus/internal/distro"
+	"os"
+	"path/filepath"
 )
 
 var arch = distro.Info{ID: "arch", Family: distro.FamilyArch, Supported: true}
@@ -156,5 +160,23 @@ func TestBuildLocalPackages(t *testing.T) {
 	}
 	if !slices.Contains(p.Repo, "base-devel") {
 		t.Fatal("makepkg necesita base-devel")
+	}
+}
+
+// Con Direct (cactus ya es root, en cactus finish) el script de root corre
+// directo con bash, sin pkexec.
+func TestExecuteDirect(t *testing.T) {
+	dir := t.TempDir()
+	mark := filepath.Join(dir, "corrio")
+	var out bytes.Buffer
+	err := Execute(context.Background(), Plan{}, "touch "+mark+" && echo hola", &out, Options{Direct: true})
+	if err != nil {
+		t.Fatal(err, out.String())
+	}
+	if _, err := os.Stat(mark); err != nil || !strings.Contains(out.String(), "hola") {
+		t.Fatalf("no corrió el script: %s", out.String())
+	}
+	if err := Execute(context.Background(), Plan{}, "exit 3", &bytes.Buffer{}, Options{Direct: true}); err == nil {
+		t.Fatal("un script que falla tiene que dar error")
 	}
 }

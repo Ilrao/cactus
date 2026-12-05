@@ -53,6 +53,7 @@ func TestNiriDefaults(t *testing.T) {
 		`geometry-corner-radius 16`,
 		`active-color "#9DD59A"`,
 		"always-center-single-column",
+		`spawn-at-startup "/usr/bin/cactus" "setup" "--pending"`,
 		"Mod+WheelScrollDown       cooldown-ms=150 { focus-workspace-down; }",
 		"Mod+WheelScrollUp         cooldown-ms=150 { focus-workspace-up; }",
 		"Mod+WheelScrollRight      cooldown-ms=150 { focus-column-right; }",
@@ -379,5 +380,29 @@ func TestVoiceStepUsesConfiguredVoice(t *testing.T) {
 	}
 	if !strings.Contains(strings.Join(acts, "\n"), "cactus tuna voice set") {
 		t.Fatalf("tiene que avisar que la voz no está: %v", acts)
+	}
+}
+
+// La pantalla de cactus: el script de root deja tuigreet de respaldo y
+// GreeterScript corre cactus greeter install con el usuario y el teclado.
+func TestRootScriptCactusGreeter(t *testing.T) {
+	sel := plan.Selection{"login": {"cactus"}, "keyboard": {"latam"}}
+	script, notes := RootScript(sel, "sddm")
+	if !strings.Contains(script, "systemctl enable --force greetd.service") || !strings.Contains(script, "--cmd niri-session") {
+		t.Fatalf("script:\n%s", script)
+	}
+	if len(notes) != 1 || !strings.Contains(notes[0], "la de cactus") {
+		t.Fatalf("notas: %v", notes)
+	}
+	if got := GreeterScript(sel, "/home/ana/.local/bin/cactus", "ana"); got != `'/home/ana/.local/bin/cactus' greeter install --user 'ana' --keyboard 'latam'` {
+		t.Fatalf("GreeterScript: %s", got)
+	}
+	if GreeterScript(plan.Selection{"login": {"tuigreet"}}, "/x/cactus", "ana") != "" {
+		t.Fatal("con tuigreet no se instala la de cactus")
+	}
+	// En la instalación limpia no hay usuario ni binario: queda tuigreet y
+	// cactus-continue la instala en el primer inicio.
+	if GreeterScript(sel, "", "") != "" {
+		t.Fatal("sin binario no hay nada que correr")
 	}
 }

@@ -220,10 +220,13 @@ var Categories = []Category{
 		Title: "Pantalla de inicio",
 		Help:  "Donde ponés tu usuario y contraseña al prender la compu. Si ya tenés otra, se reemplaza.",
 		Options: []Option{
+			// La de cactus: el diseño del bloqueo, con Niri y Quickshell (que ya
+			// están). tuigreet queda de respaldo si no arranca.
+			{ID: "cactus", Label: "cactus", Desc: "Con el diseño de tu tema (el del bloqueo), elegís usuario y entrás a Niri", Packages: repo("greetd", "greetd-tuigreet")},
 			{ID: "tuigreet", Label: "tuigreet", Desc: "Liviana, en modo texto, y entra directo a Niri", Packages: repo("greetd", "greetd-tuigreet")},
 			{ID: "none", Label: "Ninguna", Desc: "Entrás por la consola y abrís Niri con niri-session"},
 		},
-		Defaults: []string{"tuigreet"},
+		Defaults: []string{"cactus"},
 	},
 	{
 		ID:    "hardware",
