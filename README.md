@@ -20,10 +20,10 @@ Tiene tres partes:
 El comando es el mismo para las dos formas de instalar; `install.sh` se da cuenta solo de si está en el ISO o en un sistema instalado:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Oarrrr/cactus/main/install.sh | bash
+curl -fsSL https://oarrrr.github.io/cactus/install.sh | bash
 ```
 
-Para probar otra rama, la rama va dos veces: en la URL (el script que se baja) y en `CACTUS_REF` (el código que el script clona y compila, y el que después usa `cactus-continue`):
+Es el mismo `install.sh` del repo, publicado en el sitio de la documentación (`docs/install.sh`). Para probar otra rama, la rama va dos veces: en la URL (el script que se baja) y en `CACTUS_REF` (el código que el script clona y compila, y el que después usa `cactus-continue`):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Oarrrr/cactus/<rama>/install.sh | CACTUS_REF=<rama> bash

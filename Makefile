@@ -23,3 +23,4 @@ preview:
 # Todas las capturas de la documentación: cactushell y el instalador.
 docs: preview
 	scripts/docs-shots.sh
+	cp install.sh docs/install.sh
