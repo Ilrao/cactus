@@ -110,6 +110,8 @@ panel-dock||PanelState.show("dock");
 panel-search||PanelState.show("display"); root.later = () => { panel.startSearch("fon"); };
 dock-large||Config.dockSize = "large";
 panel-bar||PanelState.show("bar");
+power||PowerState.show(); PowerState.selected = 1;
+power-confirm||PowerState.show(); PowerState.choose(4);
 panel-barmodules||PanelState.show("barmodules"); root.later = () => { const p = root.findPage(); p.selected = "network"; };
 bar-modules||Config.bar = { layout: { left: [["launcher"], ["workspaces"], ["media"]], center: [["clock"]], right: [["system"], ["bluetooth", "microphone", "network", "volume", "battery"], ["settings", "power"], ["tuna"]] }, options: { clock: { seconds: true }, workspaces: { numbers: true }, media: { artist: false }, bluetooth: { name: false }, network: { name: false } } };
 bar-solid||Config.bar = { style: "solid", layout: { left: [["workspaces"], ["media"]], center: [["clock"]], right: [["tray", "network", "volume", "battery", "notifications"], ["tuna"]] } };

@@ -10,6 +10,7 @@ import qs.launcher
 import qs.notifications
 import qs.lock
 import qs.panel
+import qs.power
 
 Rectangle {
     id: root
@@ -75,6 +76,10 @@ Rectangle {
 
     Panel {
         id: panel
+        anchors.fill: parent
+    }
+
+    PowerMenu {
         anchors.fill: parent
     }
 

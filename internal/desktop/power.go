@@ -32,8 +32,12 @@ func powerByLabel(label string) (powerAction, bool) {
 	return powerAction{}, false
 }
 
-// PowerMenu muestra el menú de energía y ejecuta lo elegido.
+// PowerMenu muestra el menú de energía de cactushell. Si la shell no
+// corre, usa uno de texto (fuzzel) y ejecuta lo elegido.
 func PowerMenu(ctx context.Context, palette theme.Palette) error {
+	if _, err := ShellIPC(ctx, "power", "toggle"); err == nil {
+		return nil
+	}
 	labels := make([]string, len(powerActions))
 	for i, a := range powerActions {
 		labels[i] = a.Label
