@@ -79,6 +79,9 @@ func runTuna(ctx context.Context, args []string) error {
 	onTool := func(name string, input json.RawMessage) {
 		fmt.Fprintln(os.Stderr, dim("  › "+describeTool(name, input)))
 	}
+	if len(args) == 1 && args[0] == "warm" {
+		return warmTuna(ctx, cfg)
+	}
 	cactus := setup.SystemEnv(home).CactusBin
 
 	// newSession arma una sesión del proveedor configurado. Con la pantalla
@@ -91,7 +94,7 @@ func runTuna(ctx context.Context, args []string) error {
 			s.Locked = locked
 			return s
 		}
-		local := func() tuna.Session { return tuna.NewOllamaSession(agent, cfg.OllamaURL, cfg.OllamaModel) }
+		local := func() tuna.Session { return tuna.NewOllamaSession(agent, cfg) }
 		switch cfg.Provider {
 		case "claude-code":
 			return claude()
@@ -160,6 +163,25 @@ func runTuna(ctx context.Context, args []string) error {
 			ask(text)
 		}
 	}
+}
+
+// warmTuna carga el modelo local en la GPU (lo corre Niri al iniciar la
+// sesión), así el primer pedido no espera a que se cargue. Con Claude como
+// proveedor no hace nada: el modelo ocuparía la GPU sin usarse.
+func warmTuna(ctx context.Context, cfg tuna.Config) error {
+	if cfg.Provider != "ollama" {
+		fmt.Println("Tuna usa Claude (provider = \"" + cfg.Provider + "\" en tuna.toml): no hace falta cargar el modelo local")
+		return nil
+	}
+	if !cfg.OllamaPreload {
+		fmt.Println("La carga al iniciar está apagada (ollama_preload = false en tuna.toml)")
+		return nil
+	}
+	if err := tuna.WarmOllama(ctx, cfg, 2*time.Minute); err != nil {
+		return fmt.Errorf("no se pudo cargar %s: %w", cfg.OllamaModel, err)
+	}
+	fmt.Println(cfg.OllamaModel + " quedó cargado en la GPU")
+	return nil
 }
 
 // voiceTurn escucha un pedido, se lo pasa a Tuna y lee la respuesta.

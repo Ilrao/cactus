@@ -124,7 +124,7 @@ cactus tuna            # conversación
 
 También se abre con `Super+T` en una ventana flotante.
 
-**Con la voz:** `Super+Shift+T` (o `cactus tuna voice`) escucha tu pedido; cuando hacés silencio deja de grabar, lo transcribe con whisper.cpp y Tuna responde en voz alta con Piper (voz rioplatense `es_AR-daniela`). Todo el audio se procesa en tu máquina. `cactus setup` descarga los modelos (unos 530 MB) en `~/.local/share/cactus/voice`. Para probar la voz: `cactus tuna say "hola"`.
+**Con la voz:** `Ctrl+Espacio` o `Super+Shift+T` (o `cactus tuna voice`) escucha tu pedido; cuando hacés silencio deja de grabar, lo transcribe con whisper.cpp y Tuna responde en voz alta con Piper (voz rioplatense `es_AR-daniela`). Todo el audio se procesa en tu máquina. `cactus setup` descarga los modelos (unos 530 MB) en `~/.local/share/cactus/voice`. Para probar la voz: `cactus tuna say "hola"`.
 
 **Cambiarle la voz:** `cactus tuna voice list` muestra las voces en español de Piper; `cactus tuna voice set es_MX-ald-medium` la cambia (y la descarga si falta). Cómo habla se ajusta con `cactus tuna voice style --speed 1.15 --noise-scale 0.7 --noise-w 0.9` (velocidad, entonación y ritmo; `--speaker` elige el locutor en voces que traen varios). Todo queda en `tuna.toml` (`voice`, `voice_speed`, …), que también acepta la ruta a un `.onnx` propio.
 
@@ -164,7 +164,7 @@ cactus snapshot undo 42
 
 ### Atajos de tmux
 
-Son los de [Omarchy](https://github.com/basecamp/omarchy) (licencia MIT). Los colores de la barra, los bordes y la selección siguen al tema: están en `~/.config/tmux/cactus-colors.conf` y, al aplicar un tema con "Terminal" marcado, se recargan en el tmux abierto sin cerrar nada. El prefijo es `Ctrl+Espacio` (`Ctrl+B` también funciona).
+Son los de [Omarchy](https://github.com/basecamp/omarchy) (licencia MIT). Los colores de la barra, los bordes y la selección siguen al tema: están en `~/.config/tmux/cactus-colors.conf` y, al aplicar un tema con "Terminal" marcado, se recargan en el tmux abierto sin cerrar nada. El prefijo es `Ctrl+B` (no `Ctrl+Espacio` como en Omarchy: en cactus esa tecla es para hablarle a Tuna).
 
 | Atajo | Acción |
 |---|---|
@@ -190,7 +190,7 @@ Las terminales (Ghostty, Foot, Kitty y Alacritty) se abren flotantes, en el medi
 | `Super+V` | Pasar la ventana de flotante a mosaico o al revés |
 | `Super+Espacio` | Launcher |
 | `Super+T` | Escribirle a Tuna |
-| `Super+Shift+T` | Hablarle a Tuna (responde en voz alta) |
+| `Ctrl+Espacio` o `Super+Shift+T` | Hablarle a Tuna (responde en voz alta) |
 | `Super+B` | Navegador |
 | `Super+F` | Archivos |
 | `Super+N` | Centro de notificaciones |

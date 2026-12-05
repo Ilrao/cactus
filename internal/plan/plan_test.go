@@ -66,6 +66,36 @@ func TestBuildSkipDrivers(t *testing.T) {
 	}
 }
 
+// Con modelo local, Ollama va con el motor de la placa de video (el paquete
+// ollama solo usa el procesador), también en CachyOS.
+func TestBuildOllamaGPU(t *testing.T) {
+	for _, c := range []struct {
+		tuna string
+		d    distro.Info
+		gpus []catalog.GPU
+		want string
+	}{
+		{"both", arch, []catalog.GPU{catalog.GPUNvidia}, "ollama-cuda"},
+		{"local", cachy, []catalog.GPU{catalog.GPUIntel, catalog.GPUNvidia}, "ollama-cuda"},
+		{"local", arch, []catalog.GPU{catalog.GPUIntel, catalog.GPUAMD}, "ollama-vulkan"},
+		{"both", arch, []catalog.GPU{catalog.GPUIntel}, "ollama-vulkan"},
+		{"local", arch, nil, ""},
+		{"claude", arch, []catalog.GPU{catalog.GPUNvidia}, ""},
+	} {
+		sel := Defaults()
+		sel["tuna"] = []string{c.tuna}
+		var got []string
+		for _, pk := range Build(sel, c.d, c.gpus).Repo {
+			if strings.HasPrefix(pk, "ollama-") {
+				got = append(got, pk)
+			}
+		}
+		if strings.Join(got, ",") != c.want {
+			t.Errorf("%s %s %v: %v, se esperaba %q", c.tuna, c.d.ID, c.gpus, got, c.want)
+		}
+	}
+}
+
 func countOf(list []string, v string) int {
 	n := 0
 	for _, x := range list {

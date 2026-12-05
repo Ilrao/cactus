@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -34,23 +35,22 @@ type ollamaMessage struct {
 
 // OllamaSession conversa con un modelo local por la API de Ollama.
 type OllamaSession struct {
-	agent    *Agent
-	url      string
-	model    string
-	tools    []map[string]any
-	messages []ollamaMessage
-	http     *http.Client
+	agent     *Agent
+	url       string
+	model     string
+	keepAlive any // número o duración, como lo espera keep_alive
+	think     bool
+	tools     []map[string]any
+	messages  []ollamaMessage
+	http      *http.Client
 }
 
-func NewOllamaSession(agent *Agent, url, model string) *OllamaSession {
-	if url == "" {
-		url = DefaultOllamaURL
-	}
-	if model == "" {
-		model = DefaultOllamaModel
-	}
+// NewOllamaSession usa el modelo, la dirección y las opciones de tuna.toml.
+func NewOllamaSession(agent *Agent, cfg Config) *OllamaSession {
+	url, model := ollamaTarget(cfg)
 	s := &OllamaSession{
-		agent: agent, url: strings.TrimRight(url, "/"), model: model,
+		agent: agent, url: url, model: model,
+		keepAlive: keepAliveValue(cfg.OllamaKeepAlive), think: cfg.OllamaThink,
 		messages: []ollamaMessage{{Role: "system", Content: agent.System}},
 		http:     &http.Client{Timeout: 5 * time.Minute},
 	}
@@ -70,7 +70,10 @@ func NewOllamaSession(agent *Agent, url, model string) *OllamaSession {
 func (s *OllamaSession) Provider() string { return "Ollama (" + s.model + ")" }
 
 func (s *OllamaSession) chat(ctx context.Context) (ollamaMessage, error) {
-	body, err := json.Marshal(map[string]any{"model": s.model, "messages": s.messages, "tools": s.tools, "stream": false})
+	body, err := json.Marshal(map[string]any{
+		"model": s.model, "messages": s.messages, "tools": s.tools, "stream": false,
+		"keep_alive": s.keepAlive, "think": s.think,
+	})
 	if err != nil {
 		return ollamaMessage{}, err
 	}
@@ -118,6 +121,68 @@ func (s *OllamaSession) Send(ctx context.Context, text string) (string, error) {
 		}
 	}
 	return "", fmt.Errorf("Tuna hizo %d pasos sin terminar; cortó para no seguir dando vueltas", s.agent.maxSteps())
+}
+
+func ollamaTarget(cfg Config) (url, model string) {
+	url, model = strings.TrimRight(cfg.OllamaURL, "/"), cfg.OllamaModel
+	if url == "" {
+		url = DefaultOllamaURL
+	}
+	if model == "" {
+		model = DefaultOllamaModel
+	}
+	return url, model
+}
+
+// keepAliveValue pasa ollama_keep_alive a lo que entiende Ollama: un número
+// de segundos ("-1" es para siempre) o una duración como "30m". Ollama no
+// acepta "-1" como texto, así que los números van como números.
+func keepAliveValue(v string) any {
+	if v == "" {
+		v = DefaultOllamaKeepAlive
+	}
+	if n, err := strconv.ParseFloat(v, 64); err == nil {
+		return n
+	}
+	return v
+}
+
+// WarmOllama carga el modelo en la GPU sin preguntarle nada (un pedido
+// vacío a /api/generate), con el mismo keep_alive que las conversaciones.
+// Si Ollama todavía no arrancó (al iniciar la sesión puede pasar), reintenta
+// hasta wait.
+func WarmOllama(ctx context.Context, cfg Config, wait time.Duration) error {
+	url, model := ollamaTarget(cfg)
+	body, err := json.Marshal(map[string]any{"model": model, "keep_alive": keepAliveValue(cfg.OllamaKeepAlive)})
+	if err != nil {
+		return err
+	}
+	client := &http.Client{Timeout: 5 * time.Minute}
+	deadline := time.Now().Add(wait)
+	for {
+		req, err := http.NewRequestWithContext(ctx, http.MethodPost, url+"/api/generate", bytes.NewReader(body))
+		if err != nil {
+			return err
+		}
+		req.Header.Set("Content-Type", "application/json")
+		resp, err := client.Do(req)
+		if err == nil {
+			data, _ := io.ReadAll(resp.Body)
+			resp.Body.Close()
+			if resp.StatusCode != http.StatusOK {
+				return fmt.Errorf("Ollama respondió %s: %s", resp.Status, strings.TrimSpace(string(data)))
+			}
+			return nil
+		}
+		if ctx.Err() != nil || time.Now().After(deadline) {
+			return fmt.Errorf("no se pudo hablar con Ollama en %s: %w", url, err)
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(2 * time.Second):
+		}
+	}
 }
 
 // stripThink saca el bloque <think>…</think> que algunos modelos locales

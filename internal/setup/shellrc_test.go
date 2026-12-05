@@ -123,6 +123,7 @@ func TestShellConfigSyntax(t *testing.T) {
 		{"bash", ".config/cactus/shell/bashrc"},
 		{"fish", ".config/omf/themes/cactus/fish_prompt.fish"},
 		{"fish", ".config/fish/conf.d/omf.fish"},
+		{"fish", ".config/fish/conf.d/cactus-path.fish"},
 	} {
 		bin, err := exec.LookPath(c.shell)
 		if err != nil {
@@ -139,6 +140,44 @@ func TestShellConfigSyntax(t *testing.T) {
 		}
 		if out, err := exec.Command(bin, "-n", filepath.Join(e.Home, c.file)).CombinedOutput(); err != nil {
 			t.Errorf("%s -n %s: %v\n%s", c.shell, c.file, err, out)
+		}
+	}
+}
+
+// Las tres shells suman ~/.local/bin (donde está cactus) al PATH una sola
+// vez, aunque el archivo se cargue de nuevo; bash también sin terminal.
+func TestShellConfigLocalBinPath(t *testing.T) {
+	for _, c := range []struct{ shell, file, script string }{
+		{"bash", ".config/cactus/shell/bashrc", `source "$1"; source "$1"; printf %s "$PATH"`},
+		{"zsh", ".config/cactus/shell/zshrc", `source "$1"; source "$1"; printf %s "$PATH"`},
+		{"fish", ".config/fish/conf.d/cactus-path.fish", `source $argv[1]; source $argv[1]; string join : $PATH`},
+	} {
+		bin, err := exec.LookPath(c.shell)
+		if err != nil {
+			t.Logf("%s no está instalada: no se prueba", c.shell)
+			continue
+		}
+		e, _ := testEnv(t, plan.Selection{"shell": {c.shell}})
+		e.Clone = func(_ context.Context, _, dst string) error {
+			write(t, filepath.Join(dst, "init.fish"), "")
+			return nil
+		}
+		if _, err := shellConfigStep(context.Background(), e); err != nil {
+			t.Fatal(err)
+		}
+		args := []string{"-c", c.script, c.shell, filepath.Join(e.Home, c.file)}
+		if c.shell == "fish" {
+			args = []string{"--no-config", "-c", c.script, filepath.Join(e.Home, c.file)}
+		}
+		cmd := exec.Command(bin, args...)
+		cmd.Env = []string{"HOME=" + e.Home, "PATH=/usr/local/bin:/usr/bin"}
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("%s: %v\n%s", c.shell, err, out)
+		}
+		want := e.Home + "/.local/bin:/usr/local/bin:/usr/bin"
+		if got := strings.TrimSuffix(string(out), "\n"); got != want {
+			t.Errorf("%s: PATH = %q, se esperaba %q", c.shell, got, want)
 		}
 	}
 }
