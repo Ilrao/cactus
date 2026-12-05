@@ -50,7 +50,7 @@ func (m Model) View() string {
 }
 
 func (m Model) header(t theme) string {
-	logo := lipgloss.NewStyle().Foreground(t.accent).Render(strings.Join(t.logo, "\n"))
+	logo := renderLogo(t)
 	name := m.distro.Name
 	if name == "" {
 		name = "tu sistema"
@@ -195,5 +195,33 @@ func (m Model) viewConfirm(t theme) string {
 		lines = append(lines, "", lipgloss.NewStyle().Foreground(t.accent2).Width(w).Render(n))
 	}
 	lines = append(lines, "", dim.Render("Para instalar se usa pkexec: te va a pedir tu contraseña. Nada se ejecuta con sudo."))
+	return strings.Join(lines, "\n")
+}
+
+// renderLogo dibuja logoPixels con medios bloques: el píxel de arriba va
+// como color de letra de "▀" y el de abajo como fondo.
+func renderLogo(t theme) string {
+	var lines []string
+	for y := 0; y+1 < len(logoPixels); y += 2 {
+		top, bottom := []rune(logoPixels[y]), []rune(logoPixels[y+1])
+		var b strings.Builder
+		for x := range top {
+			tc, tok := t.logoColors[top[x]]
+			bc, bok := t.logoColors[bottom[x]]
+			switch {
+			case tok && bok && tc == bc:
+				b.WriteString(lipgloss.NewStyle().Foreground(tc).Render("█"))
+			case tok && bok:
+				b.WriteString(lipgloss.NewStyle().Foreground(tc).Background(bc).Render("▀"))
+			case tok:
+				b.WriteString(lipgloss.NewStyle().Foreground(tc).Render("▀"))
+			case bok:
+				b.WriteString(lipgloss.NewStyle().Foreground(bc).Render("▄"))
+			default:
+				b.WriteString(" ")
+			}
+		}
+		lines = append(lines, b.String())
+	}
 	return strings.Join(lines, "\n")
 }

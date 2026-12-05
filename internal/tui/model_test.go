@@ -128,3 +128,22 @@ func TestCursorWraps(t *testing.T) {
 		t.Fatalf("cursor = %d", m.cursor)
 	}
 }
+
+func TestLogoShape(t *testing.T) {
+	if len(logoPixels)%2 != 0 {
+		t.Fatal("el logo necesita una cantidad par de filas")
+	}
+	for i, row := range logoPixels {
+		if len(row) != len(logoPixels[0]) {
+			t.Fatalf("la fila %d tiene otro ancho", i)
+		}
+		for _, r := range row {
+			if _, ok := m3Theme.logoColors[r]; r != '.' && !ok {
+				t.Fatalf("color sin definir: %q", r)
+			}
+			if _, ok := pixelTheme.logoColors[r]; r != '.' && !ok {
+				t.Fatalf("color sin definir en Pixel Art: %q", r)
+			}
+		}
+	}
+}

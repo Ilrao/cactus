@@ -5,19 +5,19 @@ import "github.com/charmbracelet/lipgloss"
 // theme es el aspecto de la TUI. Sigue al estilo elegido en el instalador:
 // al cambiar de Material 3 Expressive a Pixel Art, la TUI cambia con él.
 type theme struct {
-	border   lipgloss.Border
-	accent   lipgloss.Color // títulos, logo, valores elegidos
-	accent2  lipgloss.Color // avisos
-	text     lipgloss.Color
-	dim      lipgloss.Color
-	selBg    lipgloss.Color
-	selFg    lipgloss.Color
-	marker   string // prefijo de la fila seleccionada
-	radioOn  string
-	radioOff string
-	checkOn  string
-	checkOff string
-	logo     []string
+	border     lipgloss.Border
+	accent     lipgloss.Color // títulos, logo, valores elegidos
+	accent2    lipgloss.Color // avisos
+	text       lipgloss.Color
+	dim        lipgloss.Color
+	selBg      lipgloss.Color
+	selFg      lipgloss.Color
+	marker     string // prefijo de la fila seleccionada
+	radioOn    string
+	radioOff   string
+	checkOn    string
+	checkOff   string
+	logoColors map[rune]lipgloss.Color // color de cada letra de logoPixels
 }
 
 var m3Theme = theme{
@@ -33,11 +33,11 @@ var m3Theme = theme{
 	radioOff: "○",
 	checkOn:  "◼",
 	checkOff: "◻",
-	logo: []string{
-		"   ▄▄   ",
-		"▄  ██  ▄",
-		"▀▄▄██▄▄▀",
-		"   ██   ",
+	logoColors: map[rune]lipgloss.Color{
+		'G': "#7FBF7C", // cuerpo
+		'L': "#C8F0C2", // brillo
+		'P': "#FFB1C8", // flor
+		'S': "#3A4B39", // suelo
 	},
 }
 
@@ -54,12 +54,34 @@ var pixelTheme = theme{
 	radioOff: "[ ]",
 	checkOn:  "[x]",
 	checkOff: "[ ]",
-	logo: []string{
-		"   ██   ",
-		"█  ██  █",
-		"████████",
-		"   ██   ",
+	logoColors: map[rune]lipgloss.Color{
+		'G': "#5FBF5F",
+		'L': "#A6E36F",
+		'P': "#FF6F91",
+		'S': "#3F3B66",
 	},
+}
+
+// logoPixels es el cactus del encabezado, un carácter por píxel ('.' es
+// vacío). Se dibuja con medios bloques: cada línea de la terminal muestra
+// dos filas de píxeles, así que la cantidad de filas tiene que ser par.
+var logoPixels = []string{
+	"......PP.....",
+	"......LG.....",
+	".....GLGG....",
+	".....GLGG....",
+	"..G..GLGG....",
+	".GLG.GLGG....",
+	".GLG.GLGG..G.",
+	".GLG.GLGG.GLG",
+	".GLGGGLGG.GLG",
+	"..GGGGLGG.GLG",
+	".....GLGGGGLG",
+	".....GLGGGGG.",
+	".....GLGG....",
+	".....GLGG....",
+	"..SSSSSSSSS..",
+	".SSSSSSSSSSS.",
 }
 
 func themeFor(style string) theme {
