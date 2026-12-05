@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import qs.theme
 import qs.config
 import qs.common
+import qs.polkit
 
 // Launcher: busca apps, acciones de cactus y le pregunta a Tuna.
 // Flechas para moverse, Enter para abrir, Tab para cambiar de filtro,
@@ -53,6 +54,14 @@ PanelWindow {
             label: "Tuna"
         }
     ]
+    // Mientras instala un paquete con el launcher abierto, la contraseña de
+    // polkit se pide acá (InstallJob) y no en la ventana de polkit.
+    Binding {
+        target: PolkitState
+        property: "inLauncher"
+        value: Packages.busy && LauncherState.open
+    }
+
     readonly property var results: Search.results(LauncherState.query, LauncherState.mode)
     // La fila elegida es la actual de la lista: las filas la leen con
     // ListView.isCurrentItem y no con el id de la ventana (en Quickshell,
@@ -315,7 +324,9 @@ PanelWindow {
                 id: list
 
                 width: parent.width
-                height: Math.min(contentHeight, 440)
+                // Con una instalación en curso, la lista deja lugar para el
+                // aviso (y para la contraseña, si la está pidiendo).
+                height: Math.min(contentHeight, job.asking ? 150 : job.active ? 280 : 440)
                 clip: true
                 interactive: contentHeight > height
                 model: win.results
@@ -348,6 +359,8 @@ PanelWindow {
                     required property var modelData
                     required property int index
                     readonly property bool current: ListView.isCurrentItem
+                    // Un paquete: a la derecha va su botón (Instalar, En curso…, Instalado).
+                    readonly property bool isPkg: row.modelData.pkg !== undefined
 
                     width: list.width
                     height: Theme.pixel ? 54 : 60
@@ -410,8 +423,8 @@ PanelWindow {
 
                             Text {
                                 visible: text !== ""
-                                // Deja lugar para la etiqueta de la derecha (AUR, instalado, Enter).
-                                width: list.width - 150 - (hint.visible ? hint.implicitWidth + 24 : 0)
+                                // Deja lugar para la etiqueta y el botón de la derecha.
+                                width: list.width - 150 - (hint.visible ? hint.implicitWidth + 24 : 0) - (action.visible ? action.width + 12 : 0)
                                 elide: Text.ElideRight
                                 text: row.modelData.subtitle
                                 color: row.current ? Theme.c.onAccent : Theme.c.textDim
@@ -425,9 +438,9 @@ PanelWindow {
                         id: hint
                         visible: row.current || (row.modelData.badge ?? "") !== ""
                         anchors.verticalCenter: parent.verticalCenter
-                        anchors.right: parent.right
-                        anchors.rightMargin: 18
-                        text: [row.modelData.badge ?? "", row.current && row.modelData.run ? "Enter" : ""].filter(s => s !== "").join("    ")
+                        anchors.right: row.isPkg ? action.left : parent.right
+                        anchors.rightMargin: row.isPkg ? 12 : 18
+                        text: [row.modelData.badge ?? "", row.current && row.modelData.run && !row.isPkg ? "Enter" : ""].filter(s => s !== "").join("    ")
                         color: row.current ? Theme.c.onAccent : Theme.c.textDim
                         font.family: Theme.fontBody
                         font.pixelSize: Theme.pixel ? 18 : 13
@@ -443,6 +456,48 @@ PanelWindow {
                         onPositionChanged: if (row.ListView.view.currentIndex !== row.index)
                             row.ListView.view.currentIndex = row.index
                         onClicked: row.ListView.view.activated(row.index)
+                    }
+
+                    // Instalar, En curso…, Instalado o X11 (no se instala).
+                    Rectangle {
+                        id: action
+
+                        readonly property string kind: !row.isPkg ? "" : row.modelData.x11 ? "x11" : (row.modelData.installed || (Packages.phase === "done" && Packages.job === row.modelData.pkg)) ? "installed" : (Packages.busy && Packages.job === row.modelData.pkg) ? "busy" : "install"
+                        readonly property bool canInstall: kind === "install" && !Packages.busy
+
+                        visible: row.isPkg
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12
+                        width: actionLabel.implicitWidth + 28
+                        height: Theme.pixel ? 32 : 34
+                        radius: Theme.radius(17)
+                        color: kind === "install" ? (row.current ? Theme.c.onAccent : Theme.c.accent) : kind === "installed" ? (row.current ? Theme.c.onAccent : Theme.c.surfaceHighest) : "transparent"
+                        opacity: kind === "install" && Packages.busy ? 0.45 : 1
+                        border.width: Theme.pixel && kind === "install" ? 2 : 0
+                        border.color: Theme.c.outline
+
+                        Text {
+                            id: actionLabel
+                            anchors.centerIn: parent
+                            text: ({
+                                    install: "Instalar",
+                                    installed: "Instalado",
+                                    busy: "En curso…",
+                                    x11: "X11"
+                                })[action.kind] ?? ""
+                            color: action.kind === "install" ? (row.current ? Theme.c.accent : Theme.c.onAccent) : action.kind === "installed" ? (row.current ? Theme.c.accent : Theme.c.text) : (row.current ? Theme.c.onAccent : Theme.c.accent)
+                            font.family: Theme.fontBody
+                            font.pixelSize: Theme.pixel ? 18 : 13
+                            font.weight: Font.DemiBold
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            enabled: action.canInstall
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: Packages.install(row.modelData.pkg)
+                        }
                     }
                 }
             }
@@ -468,10 +523,15 @@ PanelWindow {
                 font.pixelSize: Theme.pixel ? 20 : 14
             }
 
+            InstallJob {
+                id: job
+                width: parent.width
+            }
+
             Text {
                 width: parent.width
                 horizontalAlignment: Text.AlignRight
-                text: "↑↓ moverse    Enter abrir    Tab filtros    Esc cerrar"
+                text: job.asking ? "Enter autoriza    Esc cancela" : LauncherState.mode === "packages" ? (Packages.busy ? "Instalando con pkexec · la contraseña la pide polkit" : "↑↓ moverse    Enter instala    Tab filtros    Esc cerrar") : "↑↓ moverse    Enter abrir    Tab filtros    Esc cerrar"
                 color: Theme.c.textDim
                 font.family: Theme.fontBody
                 font.pixelSize: Theme.pixel ? 16 : 12

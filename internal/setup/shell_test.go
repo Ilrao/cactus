@@ -56,9 +56,6 @@ func TestCactushellStep(t *testing.T) {
 	if strings.Join(cfg.Tuna, " ") != "ghostty --class=dev.cactus.tuna -e /usr/bin/cactus tuna" {
 		t.Fatalf("tuna: %v", cfg.Tuna)
 	}
-	if strings.Join(cfg.PkgInstall, " ") != "ghostty --class=dev.cactus.tool -e /usr/bin/cactus pkg install" {
-		t.Fatalf("pkgInstall: %v", cfg.PkgInstall)
-	}
 	if strings.Join(cfg.TunaChat, " ") != "ghostty --class=dev.cactus.tuna -e /usr/bin/cactus tuna chat" || cfg.Cactus != "/usr/bin/cactus" {
 		t.Fatalf("tunaChat: %v, cactus: %q", cfg.TunaChat, cfg.Cactus)
 	}

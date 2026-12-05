@@ -18,6 +18,7 @@ QtObject {
         if (c.includes("niri")) return "outputs.json";
         if (c.includes("fans")) return "fans.json";
         if (c.includes("rgb")) return "rgb.json";
+        if (c.includes("pkg install")) return "install.jsonl";
         return "packages.json";
     }
     // running: true puede llegar antes que command: se espera a que el
@@ -29,7 +30,12 @@ QtObject {
         const x = new XMLHttpRequest();
         x.open("GET", "file://@DATA@/" + fixture(), false);
         x.send();
-        if (stdout) {
+        if (stdout && stdout.read !== undefined) {
+            // SplitParser: una línea por vez.
+            for (const line of x.responseText.split("\n"))
+                if (line !== "")
+                    stdout.read(line);
+        } else if (stdout) {
             // Las rutas de las miniaturas apuntan a la carpeta de datos.
             stdout.text = x.responseText.split("{{DATA}}").join("@DATA@");
             stdout.streamFinished();

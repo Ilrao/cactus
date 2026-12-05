@@ -202,10 +202,6 @@ Singleton {
         if (mode === "packages") {
             for (const p of Packages.results) {
                 const tags = [p.source === "aur" ? "AUR" : p.repo];
-                if (p.installed)
-                    tags.push("instalado");
-                if (p.x11)
-                    tags.push("X11");
                 out.push({
                     section: "Paquetes",
                     title: p.name,
@@ -213,8 +209,14 @@ Singleton {
                     icon: "",
                     symbol: p.source === "aur" ? "deployed_code_account" : "package_2",
                     badge: tags.join(", "),
-                    // Los instalados y los de X11 no hacen nada al elegirlos.
-                    run: p.installed || p.x11 ? null : () => Quickshell.execDetached(Config.pkgInstall.concat([p.name]))
+                    // Se instala ahí mismo (Packages.install): sin terminal y
+                    // con el launcher abierto. Los instalados y los de X11 no
+                    // hacen nada al elegirlos.
+                    keepOpen: true,
+                    pkg: p.name,
+                    installed: p.installed,
+                    x11: p.x11,
+                    run: p.installed || p.x11 ? null : () => Packages.install(p.name)
                 });
             }
         } else if (mode === "all" && q.length >= 2) {

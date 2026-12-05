@@ -44,8 +44,6 @@ type shellConfig struct {
 	Tuna      []string    `json:"tuna"`
 	TunaChat  []string    `json:"tunaChat"`
 	TunaVoice []string    `json:"tunaVoice"`
-	// PkgInstall abre la ventana flotante que instala un paquete.
-	PkgInstall []string `json:"pkgInstall"`
 	// Tool es cactus en la terminal flotante; el panel le suma los argumentos.
 	Tool []string `json:"tool"`
 	// LockAfterMinutes es el tiempo sin uso hasta bloquear la pantalla; 0 no bloquea.
@@ -85,7 +83,6 @@ func shellConfigFor(e Env) shellConfig {
 	cfg.Tuna = inTerminalApp(term, TunaAppID, bin, "tuna")
 	cfg.TunaChat = inTerminalApp(term, TunaAppID, bin, "tuna", "chat")
 	cfg.TunaVoice = inTerminalApp(term, TunaAppID, bin, "tuna", "voice")
-	cfg.PkgInstall = inTerminalApp(term, ToolAppID, bin, "pkg", "install")
 	cfg.Tool = inTerminalApp(term, ToolAppID, bin)
 	cfg.LockAfterMinutes = defaultLockAfterMinutes
 	cfg.DockMode, cfg.DockSize, cfg.Animations = "always", "medium", true

@@ -5,6 +5,8 @@ import QtQuick
 import QtTest
 import qs.launcher
 import qs.theme
+import qs.polkit
+import Quickshell
 
 Item {
     id: top
@@ -91,6 +93,62 @@ Item {
             compare(launcher.selected, 0);
             const r = rows().filter(x => x.visible);
             verify(r[0].current && !r[1].current);
+        }
+
+        function find(pred) {
+            function walk(it) {
+                if (pred(it))
+                    return it;
+                for (let k = 0; k < it.children.length; k++) {
+                    const r = walk(it.children[k]);
+                    if (r)
+                        return r;
+                }
+                return null;
+            }
+            return walk(launcher);
+        }
+
+        // Instalar un paquete: sin terminal, el avance en el launcher y la
+        // fila pasa a Instalado.
+        function test_install_from_row() {
+            Packages.dismiss();
+            LauncherState.mode = "packages";
+            LauncherState.query = "zen browser";
+            LauncherState.open = true;
+            Packages.search("zen browser");
+            tryVerify(() => Packages.results.length > 0, 3000, "hay paquetes");
+            wait(300);
+            const button = find(it => it.text === "Instalar" && it.visible);
+            verify(button !== null, "hay un botón Instalar");
+            mouseClick(button);
+            tryCompare(Packages, "phase", "done", 2000);
+            verify(find(it => it.text === Packages.job + " instalado" && it.visible) !== null, "el aviso dice que se instaló");
+            verify(Packages.results.find(p => p.name === Packages.job).installed, "la fila queda como instalada");
+            Packages.dismiss();
+        }
+
+        // Mientras instala con el launcher abierto, la contraseña se pide ahí
+        // y no en la ventana de polkit.
+        function test_password_in_launcher() {
+            LauncherState.mode = "packages";
+            LauncherState.open = true;
+            Packages.job = "scrcpy";
+            Packages.percent = 0;
+            Packages.phase = "running";
+            Quickshell.previewPolkit = "ask";
+            wait(300);
+            verify(PolkitState.inLauncher, "la pide el launcher");
+            const title = find(it => it.text === "Se necesita autorización" && it.visible);
+            verify(title !== null, "el formulario está en el launcher");
+            verify(find(it => typeof it.text === "string" && it.text.startsWith("Para instalar scrcpy como administrador") && it.visible) !== null, "dice qué instala");
+            const close = find(it => it.text === "Cancelar" && it.visible);
+            mouseClick(close);
+            compare(Quickshell.previewPolkit, "", "Cancelar corta el pedido");
+            Packages.phase = "";
+            LauncherState.open = false;
+            wait(50);
+            verify(!PolkitState.inLauncher, "con el launcher cerrado la pide la ventana de polkit");
         }
     }
 }

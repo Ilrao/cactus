@@ -45,11 +45,13 @@ for pair in m3-expressive:cactus-noche pixel-art:cactus-pixel; do
   mkdir -p "$cfg/cactus"
   printf 'style = "%s"\npalette = "%s"\n' "$style" "$palette" > "$cfg/cactus/theme.toml"
   cat > "$cfg/cactus/shell.json" <<'JSON'
-{"pinned":[{"id":"com.mitchellh.ghostty","name":"Ghostty"},{"id":"zen","name":"Zen Browser"},{"id":"org.gnome.Nautilus","name":"Archivos"},{"id":"code-oss","name":"Code - OSS"}],"cactus":"cactus","tuna":["cactus","tuna"],"tunaChat":["cactus","tuna","chat"],"tunaVoice":["cactus","tuna","voice"],"pkgInstall":["cactus","pkg","install"]}
+{"pinned":[{"id":"com.mitchellh.ghostty","name":"Ghostty"},{"id":"zen","name":"Zen Browser"},{"id":"org.gnome.Nautilus","name":"Archivos"},{"id":"code-oss","name":"Code - OSS"}],"cactus":"cactus","tuna":["cactus","tuna"],"tunaChat":["cactus","tuna","chat"],"tunaVoice":["cactus","tuna","voice"]}
 JSON
 
   # escena|notificaciones de ejemplo|estado inicial (JS)
   while IFS='|' read -r name notifs setup; do
+    # ONLY="launcher|packages" renderiza solo esas escenas.
+    [[ -n ${ONLY:-} && ! $name =~ ^(${ONLY})$ ]] && continue
     preview_mocks "$work" "$cfg" "$style" "$notifs"
     png="$out/cactushell-$style.png"
     [[ -n $name ]] && png="$out/cactushell-$name-$style.png"
@@ -64,6 +66,8 @@ JSON
 ||
 launcher||LauncherState.mode = "all"; LauncherState.query = "android"; LauncherState.open = true;
 packages||LauncherState.mode = "packages"; LauncherState.query = "zen browser"; LauncherState.open = true;
+packages-auth||LauncherState.mode = "packages"; LauncherState.query = "zen browser"; LauncherState.open = true; Packages.job = "zen-browser-bin"; Packages.phase = "running"; Quickshell.previewPolkit = "ask";
+packages-progress||LauncherState.mode = "packages"; LauncherState.query = "zen browser"; LauncherState.open = true; Packages.job = "zen-browser-bin"; Packages.phase = "running"; Packages.percent = 46; Packages.label = "Bajando zen-browser-bin"; Packages.log = ["resolving dependencies...", "Packages (1) zen-browser-bin-1.2.1-1", "zen-browser-bin-1.2.1-1-x86_64 downloading..."];
 notifications|1|
 notifications-center|1|Notifs.centerOpen = true;
 lock|1|root.lockPreview = true; LockState.input = "cactus26";

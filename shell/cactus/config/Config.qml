@@ -16,7 +16,6 @@ Singleton {
     property var tuna: ["cactus", "tuna"]
     property var tunaChat: ["cactus", "tuna", "chat"]
     property var tunaVoice: ["cactus", "tuna", "voice"]
-    property var pkgInstall: ["cactus", "pkg", "install"]
     // cactus en una terminal flotante, para lo que pide escribir algo.
     property var tool: ["foot", "--app-id=dev.cactus.tool", "cactus"]
     property int lockAfterMinutes: 10
@@ -96,7 +95,6 @@ Singleton {
                 root.tuna = cfg.tuna ?? root.tuna;
                 root.tunaChat = cfg.tunaChat ?? root.tunaChat;
                 root.tunaVoice = cfg.tunaVoice ?? root.tunaVoice;
-                root.pkgInstall = cfg.pkgInstall ?? root.pkgInstall;
                 root.tool = cfg.tool ?? root.tool;
                 root.lockAfterMinutes = cfg.lockAfterMinutes ?? root.lockAfterMinutes;
                 root.dockMode = ["always", "auto", "hidden"].includes(cfg.dockMode) ? cfg.dockMode : "always";

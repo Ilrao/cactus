@@ -19,6 +19,10 @@ Singleton {
     // Hay un pedido que todavía no terminó.
     readonly property bool pending: agent.isActive && root.flow !== null && !root.flow.isCompleted
 
+    // El launcher lo pone en true mientras instala un paquete y está abierto:
+    // la contraseña se pide en su ventana y AuthDialog no aparece.
+    property bool inLauncher: false
+
     PolkitAgent {
         id: agent
     }
