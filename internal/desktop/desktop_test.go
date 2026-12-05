@@ -1,6 +1,8 @@
 package desktop
 
 import (
+	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
@@ -34,6 +36,50 @@ func TestLockArgsUsePalette(t *testing.T) {
 	}
 	if strings.Contains(args, "#") {
 		t.Fatal("swaylock espera colores sin #")
+	}
+}
+
+func TestLockPrefersShell(t *testing.T) {
+	origIPC, origSway := ShellIPC, swaylock
+	defer func() { ShellIPC, swaylock = origIPC, origSway }()
+
+	var calls []string
+	swayRan := false
+	swaylock = func(context.Context, ...string) error { swayRan = true; return nil }
+
+	ShellIPC = func(_ context.Context, target, fn string) (string, error) {
+		calls = append(calls, target+" "+fn)
+		return "", nil
+	}
+	if err := Lock(context.Background(), "cactus-noche"); err != nil {
+		t.Fatal(err)
+	}
+	if swayRan || strings.Join(calls, ",") != "lock lock" {
+		t.Fatalf("con la shell corriendo: llamadas %v, swaylock %v", calls, swayRan)
+	}
+
+	ShellIPC = func(context.Context, string, string) (string, error) {
+		return "", errors.New("No running instances")
+	}
+	if err := Lock(context.Background(), "cactus-noche"); err != nil {
+		t.Fatal(err)
+	}
+	if !swayRan {
+		t.Fatal("sin la shell tendría que usar swaylock")
+	}
+}
+
+func TestLockedAsksShell(t *testing.T) {
+	orig := ShellIPC
+	defer func() { ShellIPC = orig }()
+	ShellIPC = func(_ context.Context, target, fn string) (string, error) {
+		if target != "lock" || fn != "isLocked" {
+			t.Fatalf("llamada %s %s", target, fn)
+		}
+		return "true", nil
+	}
+	if !Locked(context.Background()) {
+		t.Fatal("la shell dice que está bloqueada")
 	}
 }
 

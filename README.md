@@ -52,6 +52,7 @@ La shell de escritorio, hecha con [Quickshell](https://quickshell.org) (QML). Po
 - **Launcher** (`Super+Espacio`): busca apps (sin importar tildes), acciones de cactus (bloquear, fondo, energía, voz de Tuna, snapshot) y ofrece preguntarle a Tuna lo que escribiste. El filtro **Paquetes** busca mientras escribís en los repos oficiales y en AUR, como Omarchy, y Enter instala el elegido (con pkexec; los de AUR con paru o yay). Los paquetes de X11 se muestran pero no se instalan. Filtros con Tab, flechas para moverse, Enter para abrir, Esc o clic afuera para cerrar. El botón del micrófono le habla a Tuna.
 
 - **Notificaciones:** cactushell es el servidor de notificaciones (no hace falta mako ni dunst). Las nuevas aparecen arriba a la derecha y se van solas a los 6 segundos (o cuando diga la app; con el mouse encima se quedan; las críticas no se van solas). Quedan en el **centro de notificaciones** (`Super+N` o el contador de la barra), con **No molestar**, que silencia los avisos salvo los críticos, y **Limpiar todo**.
+- **Pantalla de bloqueo** (`Super+L` o `cactus lock`): usa el protocolo de bloqueo de Wayland (el mismo que swaylock), así que si la shell se cierra la sesión sigue bloqueada. Muestra la hora, la fecha, tu usuario (y tu foto si tenés `~/.face`), cuántas notificaciones hay sin mostrar su contenido, la batería y botones para suspender, reiniciar y apagar (reiniciar y apagar piden un segundo clic). La contraseña la verifica PAM (`lock/pam/password.conf`, solo `pam_unix`: por ahora sin huella). Se bloquea sola después de 10 minutos sin uso, salvo que algo lo impida (un video, por ejemplo); se cambia con `lockAfterMinutes` en `~/.config/cactus/shell.json` (0 lo apaga; `setup` respeta tu valor). "Suspender" del menú de energía bloquea antes de suspender. Si cactushell no está corriendo, `cactus lock` usa swaylock.
 
 Sigue el tema de `~/.config/cactus/theme.toml` (Material 3 Expressive o Pixel Art) y cambia en el momento si el archivo cambia. `cactus setup` la instala en `~/.config/quickshell/cactus` (esa carpeta se rehace en cada `setup`), guarda las apps del dock en `~/.config/cactus/shell.json` y baja sus tipografías (Roboto Flex, VT323 y Press Start 2P, licencia OFL). Niri la arranca con `qs -c cactus`.
 
@@ -158,7 +159,7 @@ Para ver cómo queda cactushell sin Quickshell ni Wayland:
 make preview
 ```
 
-Renderiza la barra, el dock, el launcher y las notificaciones reales con Qt 6, con las partes de Quickshell simuladas (`shell/preview/mocks`), y guarda las capturas de los dos estilos en `docs/capturas/`. Necesita el runtime de QML de Qt 6 con QtQuick y el plugin de SVG (en Arch: `qt6-declarative qt6-svg`).
+Renderiza la barra, el dock, el launcher, las notificaciones y la pantalla de bloqueo reales con Qt 6, con las partes de Quickshell simuladas (`shell/preview/mocks`), y guarda las capturas de los dos estilos en `docs/capturas/`. Necesita el runtime de QML de Qt 6 con QtQuick y el plugin de SVG (en Arch: `qt6-declarative qt6-svg`).
 
 Para probar el instalador sin instalar nada, en cualquier distro:
 

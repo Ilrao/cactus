@@ -2,6 +2,7 @@ package desktop
 
 import (
 	"context"
+	"os/exec"
 	"strings"
 
 	"github.com/Ilrao/cactus/internal/theme"
@@ -31,11 +32,35 @@ func lockArgs(p theme.Palette) []string {
 	}
 }
 
-// Lock bloquea la pantalla con swaylock y los colores del tema.
+// ShellIPC llama a una función de cactushell (`qs -c cactus ipc call ...`)
+// y devuelve lo que responde. Falla si la shell no está corriendo.
+var ShellIPC = func(ctx context.Context, target, function string) (string, error) {
+	out, err := exec.CommandContext(ctx, "qs", "-c", "cactus", "ipc", "call", target, function).Output()
+	return strings.TrimSpace(string(out)), err
+}
+
+// swaylock se puede reemplazar en las pruebas.
+var swaylock = func(ctx context.Context, args ...string) error {
+	return run(ctx, "swaylock", args...)
+}
+
+// Lock bloquea la pantalla con la de cactushell. Si la shell no está
+// corriendo, usa swaylock con los colores del tema.
 func Lock(ctx context.Context, palette string) error {
+	if _, err := ShellIPC(ctx, "lock", "lock"); err == nil {
+		return nil
+	}
 	p, ok := theme.Palettes[palette]
 	if !ok {
 		p = theme.Palettes["cactus-noche"]
 	}
-	return run(ctx, "swaylock", lockArgs(p)...)
+	return swaylock(ctx, lockArgs(p)...)
+}
+
+// Locked informa si la pantalla está bloqueada, por cactushell o por swaylock.
+func Locked(ctx context.Context) bool {
+	if out, err := ShellIPC(ctx, "lock", "isLocked"); err == nil && out == "true" {
+		return true
+	}
+	return exec.CommandContext(ctx, "pgrep", "-x", "swaylock").Run() == nil
 }

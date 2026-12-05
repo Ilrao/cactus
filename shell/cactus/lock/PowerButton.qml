@@ -1,0 +1,49 @@
+import QtQuick
+import qs.theme
+
+// Suspender, reiniciar o apagar. Reiniciar y apagar piden confirmación.
+Item {
+    id: root
+
+    required property string action
+    required property string label
+    required property string confirmLabel
+
+    readonly property bool armed: LockState.armed === action
+
+    implicitWidth: text.implicitWidth + (Theme.pixel ? 32 : 40)
+    implicitHeight: Theme.pixel ? 44 : 48
+
+    Rectangle {
+        visible: Theme.pixel
+        x: Theme.shadowOffset / 2
+        y: Theme.shadowOffset / 2
+        width: parent.width
+        height: parent.height
+        color: Theme.c.shadow
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        radius: Theme.radius(height / 2)
+        color: root.armed ? Theme.c.accent2 : (Theme.pixel ? Theme.c.surface : Theme.c.surfaceHigh)
+        border.width: Theme.border
+        border.color: Theme.c.outline
+    }
+
+    Text {
+        id: text
+        anchors.centerIn: parent
+        text: root.armed ? root.confirmLabel : root.label
+        color: root.armed ? Theme.c.onAccent : Theme.c.text
+        font.family: Theme.fontBody
+        font.pixelSize: Theme.pixel ? 22 : 15
+        font.weight: Font.Medium
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.PointingHandCursor
+        onClicked: LockState.power(root.action)
+    }
+}

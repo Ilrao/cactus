@@ -1,11 +1,13 @@
-// Escena de la vista previa. La barra y el dock son los componentes reales
-// de cactushell; el fondo es solo contexto. Lo completa render.sh.
+// Escena de la vista previa. La barra, el dock, el launcher, las
+// notificaciones y el bloqueo son los componentes reales de cactushell; el
+// fondo es solo contexto. Lo completa render.sh.
 import QtQuick
 import qs.theme
 import qs.bar
 import qs.dock
 import qs.launcher
 import qs.notifications
+import qs.lock
 
 Rectangle {
     id: root
@@ -52,6 +54,19 @@ Rectangle {
 
     Center {
         anchors.fill: parent
+    }
+
+    // En Quickshell va dentro de WlSessionLockSurface, una por pantalla.
+    property bool lockPreview: false
+
+    Rectangle {
+        visible: root.lockPreview
+        anchors.fill: parent
+        color: Theme.c.bg
+
+        LockScreen {
+            anchors.fill: parent
+        }
     }
 
     // Estado inicial de cada variante (lo pone render.sh).

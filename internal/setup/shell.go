@@ -42,7 +42,12 @@ type shellConfig struct {
 	TunaVoice []string    `json:"tunaVoice"`
 	// PkgInstall abre la ventana flotante que instala un paquete.
 	PkgInstall []string `json:"pkgInstall"`
+	// LockAfterMinutes es el tiempo sin uso hasta bloquear la pantalla; 0 no bloquea.
+	LockAfterMinutes int `json:"lockAfterMinutes"`
 }
+
+// defaultLockAfterMinutes es el bloqueo por inactividad si el usuario no eligió otro.
+const defaultLockAfterMinutes = 10
 
 func shellConfigFor(e Env) shellConfig {
 	cfg := shellConfig{}
@@ -66,7 +71,23 @@ func shellConfigFor(e Env) shellConfig {
 	cfg.TunaChat = inTerminalApp(term, TunaAppID, bin, "tuna", "chat")
 	cfg.TunaVoice = inTerminalApp(term, TunaAppID, bin, "tuna", "voice")
 	cfg.PkgInstall = inTerminalApp(term, ToolAppID, bin, "pkg", "install")
+	cfg.LockAfterMinutes = defaultLockAfterMinutes
 	return cfg
+}
+
+// keepUserSettings conserva lo que el usuario cambió a mano en shell.json
+// (por ahora, los minutos hasta el bloqueo).
+func keepUserSettings(path string, cfg *shellConfig) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return
+	}
+	var old struct {
+		LockAfterMinutes *int `json:"lockAfterMinutes"`
+	}
+	if json.Unmarshal(b, &old) == nil && old.LockAfterMinutes != nil && *old.LockAfterMinutes >= 0 {
+		cfg.LockAfterMinutes = *old.LockAfterMinutes
+	}
 }
 
 // Tipografías del diseño (Google Fonts, licencia OFL).
@@ -101,11 +122,13 @@ func cactushellStep(ctx context.Context, e Env) ([]string, error) {
 	}
 	out := []string{"cactushell en " + e.rel(dir)}
 
-	b, err := json.MarshalIndent(shellConfigFor(e), "", "  ")
+	cfgPath := filepath.Join(e.ConfigDir, "cactus", "shell.json")
+	cfg := shellConfigFor(e)
+	keepUserSettings(cfgPath, &cfg)
+	b, err := json.MarshalIndent(cfg, "", "  ")
 	if err != nil {
 		return out, err
 	}
-	cfgPath := filepath.Join(e.ConfigDir, "cactus", "shell.json")
 	if _, err := writeFile(cfgPath, string(b)+"\n"); err != nil {
 		return out, err
 	}

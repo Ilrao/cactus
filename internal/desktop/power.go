@@ -47,5 +47,18 @@ func PowerMenu(ctx context.Context, palette string) error {
 	if a.Cmd == nil {
 		return Lock(ctx, palette)
 	}
+	if a.Label == "Suspender" {
+		return Suspend(ctx)
+	}
 	return run(ctx, a.Cmd[0], a.Cmd[1:]...)
+}
+
+// Suspend bloquea la pantalla y suspende. cactushell espera a que el
+// compositor confirme el bloqueo, así al volver no se ve el escritorio ni
+// por un instante. Sin la shell, suspende directo.
+func Suspend(ctx context.Context) error {
+	if _, err := ShellIPC(ctx, "lock", "suspend"); err == nil {
+		return nil
+	}
+	return run(ctx, "systemctl", "suspend")
 }

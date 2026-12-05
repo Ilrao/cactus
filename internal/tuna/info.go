@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/Ilrao/cactus/internal/desktop"
 )
 
 var (
@@ -71,7 +73,9 @@ func systemInfo(ctx context.Context, kind string) (string, error) {
 	return "", fmt.Errorf("consulta desconocida: %q", kind)
 }
 
-// ScreenLocked informa si la pantalla está bloqueada (swaylock corriendo).
+// ScreenLocked informa si la pantalla está bloqueada (la de cactushell o swaylock).
 func ScreenLocked() bool {
-	return exec.Command("pgrep", "-x", "swaylock").Run() == nil
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	return desktop.Locked(ctx)
 }

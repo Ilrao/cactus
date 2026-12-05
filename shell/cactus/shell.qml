@@ -5,6 +5,7 @@ import Quickshell
 import qs.bar
 import qs.dock
 import qs.launcher
+import qs.lock
 import qs.notifications
 
 ShellRoot {
@@ -25,4 +26,8 @@ ShellRoot {
     Launcher {}
     Toasts {}
     Center {}
+
+    // Los singletons se crean al usarlos por primera vez: esta referencia
+    // carga el bloqueo al iniciar, para que responda al IPC y a la inactividad.
+    readonly property var lock: LockState
 }

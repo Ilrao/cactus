@@ -80,7 +80,7 @@ var Base = repo(
 	"brightnessctl", // teclas de brillo
 	"playerctl",     // teclas de música
 	"tmux",          // la terminal de Mod+Enter abre dentro de tmux
-	"swaylock",      // bloqueo de pantalla hasta que esté el de cactushell
+	"swaylock",      // bloqueo de respaldo si cactushell no está corriendo
 	"swaybg",        // fondo de pantalla
 	"snapper",       // snapshots de btrfs antes de cambios grandes
 	"snap-pac",      // snapshot automático antes y después de cada instalación de paquetes

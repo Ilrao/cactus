@@ -31,7 +31,7 @@ func TestCactushellStep(t *testing.T) {
 		t.Fatal(err)
 	}
 	dir := filepath.Join(e.ConfigDir, "quickshell", "cactus")
-	for _, f := range []string{"shell.qml", "theme/Theme.qml", "bar/Bar.qml", "dock/Dock.qml", "common/Pill.qml"} {
+	for _, f := range []string{"shell.qml", "theme/Theme.qml", "bar/Bar.qml", "dock/Dock.qml", "common/Pill.qml", "lock/LockState.qml", "lock/pam/password.conf"} {
 		if _, err := os.Stat(filepath.Join(dir, f)); err != nil {
 			t.Errorf("falta %s", f)
 		}
@@ -61,6 +61,9 @@ func TestCactushellStep(t *testing.T) {
 	if strings.Join(cfg.TunaChat, " ") != "ghostty --class=dev.cactus.tuna -e /usr/bin/cactus tuna chat" || cfg.Cactus != "/usr/bin/cactus" {
 		t.Fatalf("tunaChat: %v, cactus: %q", cfg.TunaChat, cfg.Cactus)
 	}
+	if cfg.LockAfterMinutes != 10 {
+		t.Fatalf("lockAfterMinutes: %d", cfg.LockAfterMinutes)
+	}
 	if downloads != 3 || refreshed != 1 {
 		t.Fatalf("tipografías: %d descargas, %d fc-cache", downloads, refreshed)
 	}
@@ -73,6 +76,16 @@ func TestCactushellStep(t *testing.T) {
 	}
 	if downloads != 3 {
 		t.Error("las tipografías se bajan una sola vez")
+	}
+
+	// Si el usuario cambió los minutos del bloqueo (o lo apagó con 0), se respeta.
+	cfgPath := filepath.Join(e.ConfigDir, "cactus", "shell.json")
+	os.WriteFile(cfgPath, []byte(`{"lockAfterMinutes": 0}`), 0o644)
+	cactushellStep(context.Background(), e)
+	cfg = shellConfig{}
+	json.Unmarshal([]byte(read(t, cfgPath)), &cfg)
+	if cfg.LockAfterMinutes != 0 || len(cfg.Pinned) != 3 {
+		t.Fatalf("después de rehacer: lockAfterMinutes %d, fijadas %d", cfg.LockAfterMinutes, len(cfg.Pinned))
 	}
 }
 
