@@ -52,6 +52,7 @@ func TestNiriDefaults(t *testing.T) {
 		`active-color "#9DD59A"`,
 		`polkit-kde-authentication-agent-1`,
 		"always-center-single-column",
+		"match app-id=r#\"^(com\\.mitchellh\\.ghostty|foot|footclient|kitty|Alacritty)$\"#\n    open-floating true\n    default-column-width { proportion 0.6; }\n    default-window-height { proportion 0.65; }",
 		`Mod+D hotkey-overlay-title="Mostrar u ocultar el dock" { spawn "qs" "-c" "cactus" "ipc" "call" "dock" "toggle"; }`,
 	} {
 		if !strings.Contains(cfg, want) {

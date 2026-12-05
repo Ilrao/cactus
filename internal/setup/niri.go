@@ -107,6 +107,15 @@ window-rule {
     clip-to-geometry true
 }
 
+// Las terminales se abren flotantes, en el medio de la pantalla (Niri
+// centra las ventanas flotantes nuevas). Mod+V las pasa al mosaico.
+window-rule {
+    match app-id=r#"^(com\.mitchellh\.ghostty|foot|footclient|kitty|Alacritty)$"#
+    open-floating true
+    default-column-width { proportion 0.6; }
+    default-window-height { proportion 0.65; }
+}
+
 // Tuna y las herramientas de cactus (instalar paquetes…) se abren en una
 // ventana flotante.
 window-rule {

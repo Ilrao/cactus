@@ -163,9 +163,12 @@ Son los de [Omarchy](https://github.com/basecamp/omarchy) (licencia MIT). Los co
 
 ### Atajos de Niri
 
+Las terminales (Ghostty, Foot, Kitty y Alacritty) se abren flotantes, en el medio de la pantalla; `Super+V` pasa una al mosaico y la vuelve a hacer flotante. Cuando un escritorio tiene una sola ventana en el mosaico, queda centrada.
+
 | Atajo | Acción |
 |---|---|
-| `Super+Enter` | Terminal con tmux (siempre vuelve a la sesión `main`) |
+| `Super+Enter` | Terminal con tmux (siempre vuelve a la sesión `main`), flotante y centrada |
+| `Super+V` | Pasar la ventana de flotante a mosaico o al revés |
 | `Super+Espacio` | Launcher |
 | `Super+T` | Escribirle a Tuna |
 | `Super+Shift+T` | Hablarle a Tuna (responde en voz alta) |
