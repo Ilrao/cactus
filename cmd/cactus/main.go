@@ -30,7 +30,7 @@ Uso:
   cactus doctor               Revisa la distro, la sesión Wayland y las dependencias
   cactus install [--dry-run]  Abre el instalador; con --dry-run solo muestra qué instalaría
                               Desde el ISO de Arch hace una instalación limpia (disco, usuario…);
-                              con --limpia se puede ver ese modo en cualquier lado junto a --dry-run
+                              con --fresh se puede ver ese modo en cualquier lado junto a --dry-run
   cactus setup                Vuelve a aplicar la configuración (shell, Wayland, tema)
   cactus themes               Lista los estilos de tema disponibles
   cactus tuna                 Habla con Tuna (todavía no implementado)
@@ -90,12 +90,12 @@ func doctor() error {
 func install(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("install", flag.ContinueOnError)
 	dryRun := fs.Bool("dry-run", false, "mostrar qué se instalaría sin instalar nada")
-	forceFresh := fs.Bool("limpia", false, "mostrar la instalación limpia aunque no se esté en el ISO (solo con --dry-run)")
+	forceFresh := fs.Bool("fresh", false, "mostrar la instalación limpia aunque no se esté en el ISO (solo con --dry-run)")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
 	if *forceFresh && !*dryRun {
-		return fmt.Errorf("--limpia solo se puede usar con --dry-run; la instalación limpia real se hace desde el ISO de Arch")
+		return fmt.Errorf("--fresh solo se puede usar con --dry-run; la instalación limpia real se hace desde el ISO de Arch")
 	}
 	if system.LiveISO() || *forceFresh {
 		return installFresh(ctx, *dryRun)
@@ -199,7 +199,7 @@ func installFresh(ctx context.Context, dryRun bool) error {
 	build := func(s plan.Selection) plan.Plan {
 		p := plan.Build(s, info, gpus)
 		if len(p.AUR) > 0 {
-			p.Notes = append(p.Notes, "Los paquetes de AUR se instalan en el primer inicio con cactus-continuar.")
+			p.Notes = append(p.Notes, "Los paquetes de AUR se instalan en el primer inicio con cactus-continue.")
 		}
 		return p
 	}
@@ -232,7 +232,7 @@ func installFresh(ctx context.Context, dryRun bool) error {
 	if err := fresh.Run(ctx, cfgPath, credsPath); err != nil {
 		return fmt.Errorf("archinstall falló: %w", err)
 	}
-	fmt.Println("\nArch Linux quedó instalado. Reiniciá, entrá con tu usuario y ejecutá cactus-continuar para terminar.")
+	fmt.Println("\nArch Linux quedó instalado. Reiniciá, entrá con tu usuario y ejecutá cactus-continue para terminar.")
 	return nil
 }
 
@@ -241,7 +241,7 @@ func selectionPath() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(dir, "cactus", "seleccion.json"), nil
+	return filepath.Join(dir, "cactus", "selection.json"), nil
 }
 
 // runSetup vuelve a aplicar la configuración con la selección guardada.

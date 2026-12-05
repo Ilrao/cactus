@@ -18,8 +18,8 @@ func themeStep(_ context.Context, e Env) ([]string, error) {
 	pal := theme.DefaultPalette(style)
 
 	var out []string
-	cfg := filepath.Join(e.ConfigDir, "cactus", "tema.toml")
-	changed, err := writeFile(cfg, fmt.Sprintf("# Tema de cactus. Lo lee cactushell.\nestilo = %q\npaleta = %q\n", style, pal.Name))
+	cfg := filepath.Join(e.ConfigDir, "cactus", "theme.toml")
+	changed, err := writeFile(cfg, fmt.Sprintf("# Tema de cactus. Lo lee cactushell.\nstyle = %q\npalette = %q\n", style, pal.Name))
 	if err != nil {
 		return nil, err
 	}

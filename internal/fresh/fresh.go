@@ -65,7 +65,7 @@ func Input(sel plan.Selection, password string, p plan.Plan, disks []system.Disk
 }
 
 // postInstall deja la selección guardada en el home del usuario y un
-// comando, cactus-continuar, para instalar lo que falta (AUR y la
+// comando, cactus-continue, para instalar lo que falta (AUR y la
 // configuración) después de reiniciar.
 func postInstall(user string, sel plan.Selection) ([]string, error) {
 	if err := archinstall.ValidUsername(user); err != nil {
@@ -79,19 +79,19 @@ func postInstall(user string, sel plan.Selection) ([]string, error) {
 	script := strings.Join([]string{
 		"set -e",
 		"install -d -m 755 " + home + "/.config/cactus",
-		"cat > " + home + "/.config/cactus/seleccion.json <<'CACTUS_EOF'",
+		"cat > " + home + "/.config/cactus/selection.json <<'CACTUS_EOF'",
 		string(b),
 		"CACTUS_EOF",
 		"chown -R " + user + ":" + user + " " + home + "/.config",
-		"cat > /usr/local/bin/cactus-continuar <<'CACTUS_EOF'",
+		"cat > /usr/local/bin/cactus-continue <<'CACTUS_EOF'",
 		"#!/usr/bin/env bash",
 		"# Termina la instalación de cactus: paquetes de AUR y configuración.",
 		"curl -fsSL " + BootstrapURL + " | bash",
 		"CACTUS_EOF",
-		"chmod 755 /usr/local/bin/cactus-continuar",
+		"chmod 755 /usr/local/bin/cactus-continue",
 		"cat > /etc/profile.d/cactus.sh <<'CACTUS_EOF'",
 		`if [ ! -x "$HOME/.local/bin/cactus" ] && [ -t 1 ]; then`,
-		`  echo "Para terminar de instalar cactus, ejecutá: cactus-continuar"`,
+		`  echo "Para terminar de instalar cactus, ejecutá: cactus-continue"`,
 		"fi",
 		"CACTUS_EOF",
 	}, "\n")

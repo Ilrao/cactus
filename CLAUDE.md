@@ -1,6 +1,7 @@
 # Cactus: reglas del proyecto
 
 ## Reglas duras
+- **Comandos en inglés.** Subcomandos, flags, scripts instalados, nombres de archivos de configuración y sus claves van en inglés. Los textos que ve el usuario en la interfaz van en español.
 - **Solo Wayland.** Todo lo que se instale, configure o ejecute tiene que funcionar sobre Wayland. No se agrega nada de X11. La única excepción es que el dueño del proyecto lo pida en MAYÚSCULAS ("X11").
 - **Los commits no mencionan IA.** Ningún mensaje de commit, PR ni changelog lleva referencias a IA, asistentes ni coautoría (nada de `Co-Authored-By` de ningún modelo ni enlaces de sesión).
 

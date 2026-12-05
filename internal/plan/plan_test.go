@@ -70,7 +70,7 @@ func countOf(list []string, v string) int {
 }
 
 func TestSaveLoad(t *testing.T) {
-	path := t.TempDir() + "/cactus/seleccion.json"
+	path := t.TempDir() + "/cactus/selection.json"
 	want := Defaults()
 	if err := Save(want, path); err != nil {
 		t.Fatal(err)

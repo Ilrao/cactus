@@ -197,8 +197,8 @@ func TestGhosttyAndKitty(t *testing.T) {
 		if !strings.Contains(read(t, filepath.Join(e.ConfigDir, term, cfg)), "cactus.conf") {
 			t.Errorf("%s: falta el include", term)
 		}
-		if !strings.Contains(read(t, filepath.Join(e.ConfigDir, "cactus", "tema.toml")), `estilo = "m3-expressive"`) {
-			t.Errorf("%s: tema.toml sin estilo", term)
+		if !strings.Contains(read(t, filepath.Join(e.ConfigDir, "cactus", "theme.toml")), `style = "m3-expressive"`) {
+			t.Errorf("%s: theme.toml sin estilo", term)
 		}
 	}
 }

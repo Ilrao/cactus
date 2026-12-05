@@ -23,12 +23,12 @@ Hay dos formas:
 curl -fsSL https://raw.githubusercontent.com/Ilrao/cactus/main/install.sh | bash
 ```
 
-**Instalación limpia desde el ISO de Arch:** el instalador pide idioma, teclado, zona horaria, disco, nombre del equipo, usuario y contraseña, y usa `archinstall` para instalar Arch con btrfs (con subvolúmenes listos para snapshots), systemd-boot y NetworkManager. Necesita una máquina UEFI. Antes de borrar el disco hay que escribir `borrar` para confirmar. Al reiniciar, `cactus-continuar` instala lo que falta (paquetes de AUR y la configuración).
+**Instalación limpia desde el ISO de Arch:** el instalador pide idioma, teclado, zona horaria, disco, nombre del equipo, usuario y contraseña, y usa `archinstall` para instalar Arch con btrfs (con subvolúmenes listos para snapshots), systemd-boot y NetworkManager. Necesita una máquina UEFI. Antes de borrar el disco hay que escribir `borrar` para confirmar. Al reiniciar, `cactus-continue` instala lo que falta (paquetes de AUR y la configuración).
 
 Para ver ese modo sin tocar nada:
 
 ```bash
-go run ./cmd/cactus install --dry-run --limpia
+go run ./cmd/cactus install --dry-run --fresh
 ```
 
 ## Después de instalar

@@ -26,7 +26,7 @@ func TestInputAndFiles(t *testing.T) {
 	if in.Keyboard.Console != "la-latin1" || in.Username != "ana" || len(in.PostInstall) != 1 {
 		t.Fatalf("got %+v", in)
 	}
-	if !strings.Contains(in.PostInstall[0], "/home/ana/.config/cactus/seleccion.json") || strings.Contains(in.PostInstall[0], "secreta123") {
+	if !strings.Contains(in.PostInstall[0], "/home/ana/.config/cactus/selection.json") || strings.Contains(in.PostInstall[0], "secreta123") {
 		t.Fatal("el script posterior tiene que guardar la selección y nunca la contraseña")
 	}
 
