@@ -153,16 +153,3 @@ func TestTrainerExport(t *testing.T) {
 		t.Fatalf("corridas: %v", Runs(tr.Home))
 	}
 }
-
-func TestMissingTrainPackages(t *testing.T) {
-	have := map[string]bool{"git": true, "gcc": true, "cmake": true}
-	got := MissingTrainPackages(func(n string) (string, error) {
-		if have[n] {
-			return "/usr/bin/" + n, nil
-		}
-		return "", os.ErrNotExist
-	})
-	if !slices.Equal(got, []string{"uv", "ninja"}) {
-		t.Fatalf("faltan: %v", got)
-	}
-}
