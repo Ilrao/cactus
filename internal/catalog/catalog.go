@@ -86,7 +86,8 @@ var Base = repo(
 	"niri",                     // compositor
 	"xdg-desktop-portal-gnome", // portales (capturas, selector de archivos)
 	"polkit",
-	"polkit-kde-agent", // diálogo de contraseña para pkexec
+	// El diálogo de contraseña para pkexec es el agente de polkit de
+	// cactushell (qs.polkit): no hace falta polkit-kde-agent.
 	"pipewire",
 	"pipewire-pulse", // sonido para las apps que hablan PulseAudio (navegadores, etc.)
 	"wireplumber",

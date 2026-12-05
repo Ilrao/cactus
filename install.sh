@@ -25,7 +25,10 @@ die() { printf 'cactus: %s\n' "$*" >&2; exit 1; }
 # usuario y no tiene ese problema.
 as_root() {
   local agent="" fifo rc=0 me=$BASHPID # el padre de pkexec
-  if command -v pkttyagent >/dev/null && { : </dev/tty; } 2>/dev/null; then
+  # Con cactushell corriendo, su ventana pide la contraseña: no hace falta.
+  if [[ $(qs -c cactus ipc call polkit registered 2>/dev/null) == true ]]; then
+    :
+  elif command -v pkttyagent >/dev/null && { : </dev/tty; } 2>/dev/null; then
     fifo=$(mktemp -u)
     if mkfifo -m 600 "$fifo"; then
       pkttyagent --process "$me" --notify-fd 3 3>"$fifo" </dev/tty >/dev/null 2>&1 &

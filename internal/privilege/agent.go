@@ -1,13 +1,24 @@
 package privilege
 
 import (
+	"context"
 	"io"
 	"os"
 	"os/exec"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 )
+
+// shellAgent dice si cactushell es el agente de polkit de la sesión (su
+// ventana pide la contraseña). Variable para las pruebas.
+var shellAgent = func() bool {
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	out, err := exec.CommandContext(ctx, "qs", "-c", "cactus", "ipc", "call", "polkit", "registered").Output()
+	return err == nil && strings.TrimSpace(string(out)) == "true"
+}
 
 // ttyAgent arranca pkttyagent para este proceso si hay una terminal, y
 // devuelve la función que lo para.
@@ -18,8 +29,14 @@ import (
 // pkexec es setuid y el que verifica la contraseña lo ve como root. pkttyagent
 // corre como el usuario y no tiene ese problema. Registrado para este
 // proceso (el padre de pkexec), es el que atiende el pedido, en la terminal.
+//
+// Si cactushell está corriendo y es el agente de la sesión, no hace falta:
+// la contraseña se pide en su ventana.
 func ttyAgent() (stop func()) {
 	noop := func() {}
+	if shellAgent() {
+		return noop
+	}
 	tty, err := os.OpenFile("/dev/tty", os.O_RDWR, 0)
 	if err != nil {
 		return noop // sin terminal: queda el diálogo gráfico

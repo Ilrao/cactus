@@ -52,7 +52,6 @@ func TestNiriDefaults(t *testing.T) {
 		`open-floating true`,
 		`geometry-corner-radius 16`,
 		`active-color "#9DD59A"`,
-		`polkit-kde-authentication-agent-1`,
 		"always-center-single-column",
 		"Mod+WheelScrollDown       cooldown-ms=150 { focus-workspace-down; }",
 		"Mod+WheelScrollUp         cooldown-ms=150 { focus-workspace-up; }",
@@ -67,6 +66,9 @@ func TestNiriDefaults(t *testing.T) {
 	}
 	if strings.Contains(cfg, "variant") {
 		t.Error("latam no lleva variante")
+	}
+	if strings.Contains(cfg, "polkit-kde") {
+		t.Error("el agente de polkit es el de cactushell: polkit-kde-agent no tiene que arrancar")
 	}
 	if n := strings.Count(cfg, "Mod+L "); n != 1 {
 		t.Errorf("Mod+L tiene que estar una sola vez (bloqueo), está %d", n)
