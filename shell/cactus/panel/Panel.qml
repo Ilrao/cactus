@@ -224,6 +224,8 @@ PanelWindow {
                     return "FansPage.qml";
                 case "rgb":
                     return "RgbPage.qml";
+                case "themes":
+                    return "ThemesPage.qml";
                 default:
                     return "DisplayPage.qml";
                 }

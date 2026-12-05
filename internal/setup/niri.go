@@ -266,11 +266,15 @@ func NiriConfig(e Env) (string, error) {
 		TunaVoice: inTerminalApp(term, TunaAppID, bin, "tuna", "voice"),
 	}
 
-	if theme.Style(first(e.chosen("style"))) == theme.PixelArt {
-		p := theme.Palettes["cactus-pixel"]
-		d.Gaps, d.Ring, d.Radius, d.Accent, d.Inactive = 8, 4, 0, p.Cursor, p.Selection
+	style, pal := theme.Current(e.themePath())
+	if _, ok := theme.LoadSettings(e.themePath()); !ok && first(e.chosen("style")) != "" {
+		style = theme.Style(first(e.chosen("style")))
+		pal = theme.DefaultPalette(style)
+	}
+	if style == theme.PixelArt {
+		d.Gaps, d.Ring, d.Radius, d.Accent, d.Inactive = 8, 4, 0, pal.Shell.Accent, pal.Shell.SurfaceHigh
 	} else {
-		d.Gaps, d.Ring, d.Radius, d.Accent, d.Inactive = 12, 3, 16, "#9DD59A", "#30362F"
+		d.Gaps, d.Ring, d.Radius, d.Accent, d.Inactive = 12, 3, 16, pal.Shell.Accent, pal.Shell.SurfaceHighest
 	}
 	if b, ok := browserCmd[first(e.chosen("browser"))]; ok {
 		d.Browser, d.HasBrowser = b, true

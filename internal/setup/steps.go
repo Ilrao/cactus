@@ -133,6 +133,19 @@ func SystemEnv(home string) Env {
 			cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
 			return cmd.Run()
 		},
+		Gsettings: func(ctx context.Context, args ...string) error {
+			if _, err := exec.LookPath("gsettings"); err != nil {
+				return err
+			}
+			return exec.CommandContext(ctx, "gsettings", args...).Run()
+		},
+		Cactus: func(ctx context.Context, args ...string) error {
+			out, err := exec.CommandContext(ctx, cactusBin(), args...).CombinedOutput()
+			if err != nil {
+				return fmt.Errorf("%v: %s", err, strings.TrimSpace(string(out)))
+			}
+			return nil
+		},
 		CurrentShell: func() (string, error) {
 			u, err := user.Current()
 			if err != nil {

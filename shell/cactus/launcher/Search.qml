@@ -95,6 +95,13 @@ Singleton {
             command: [Config.cactus, "lock"]
         },
         {
+            title: "Cambiar el tema",
+            subtitle: "Estilo y paleta de colores",
+            glyph: "T",
+            extra: "tema theme paleta colores estilo pixel material oscuro claro",
+            command: panel("themes")
+        },
+        {
             title: "Elegir fondo de pantalla",
             subtitle: "Mod+W",
             glyph: "F",

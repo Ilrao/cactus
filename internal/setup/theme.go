@@ -3,34 +3,153 @@ package setup
 import (
 	"context"
 	"fmt"
+	"math"
 	"path/filepath"
 	"strings"
 
+	"github.com/Ilrao/cactus/internal/desktop"
 	"github.com/Ilrao/cactus/internal/theme"
 )
 
-// themeStep guarda el tema elegido y aplica sus colores a la terminal.
-func themeStep(_ context.Context, e Env) ([]string, error) {
-	style := theme.MaterialExpressive
-	if s := e.chosen("style"); len(s) > 0 {
-		style = theme.Style(s[0])
-	}
-	pal := theme.DefaultPalette(style)
+// themePath es ~/.config/cactus/theme.toml.
+func (e Env) themePath() string { return filepath.Join(e.ConfigDir, "cactus", "theme.toml") }
 
+// wallpapers arma el manejo de fondos con las carpetas del usuario.
+func (e Env) wallpapers() desktop.Wallpapers {
+	return desktop.Wallpapers{
+		Dir:        filepath.Join(e.Home, "Pictures", "Wallpapers"),
+		BuiltinDir: filepath.Join(e.DataDir, "cactus", "wallpapers"),
+		State:      filepath.Join(e.ConfigDir, "cactus", "wallpaper"),
+	}
+}
+
+// ResolvePalette devuelve la paleta del tema; la de "Del fondo" sale de los
+// colores del fondo actual (si no hay fondo, la del estilo).
+func ResolvePalette(e Env, s theme.Settings) theme.Palette {
+	if s.Palette != theme.FromWallpaper {
+		return theme.Resolve(e.themePath(), s)
+	}
+	if seed, err := theme.SeedFromImage(e.wallpapers().Current()); err == nil {
+		return theme.FromColor(seed)
+	}
+	return theme.DefaultPalette(s.Style)
+}
+
+// themeStep aplica el tema de theme.toml (lo elige el panel de control;
+// la primera vez sale del estilo del instalador): la paleta para la shell,
+// el fondo propio, la terminal, las apps GTK y las luces.
+func themeStep(ctx context.Context, e Env) ([]string, error) {
 	var out []string
-	cfg := filepath.Join(e.ConfigDir, "cactus", "theme.toml")
-	changed, err := writeFile(cfg, fmt.Sprintf("# Tema de cactus. Lo lee cactushell.\nstyle = %q\npalette = %q\n", style, pal.Name))
-	if err != nil {
-		return nil, err
+	path := e.themePath()
+	s, ok := theme.LoadSettings(path)
+	if !ok {
+		if st := e.chosen("style"); len(st) > 0 {
+			s.Style = theme.Style(st[0])
+			s.Palette = theme.DefaultPalette(s.Style).Name
+		}
+		if err := s.Save(path); err != nil {
+			return nil, err
+		}
+		out = append(out, "Tema guardado en "+e.rel(path))
 	}
-	out = append(out, done(changed, "Tema guardado en "+e.rel(cfg), "El tema ya estaba guardado")...)
+	pal := ResolvePalette(e, s)
+	if err := theme.SaveResolved(path, pal); err != nil {
+		return out, err
+	}
+	out = append(out, "Paleta "+pal.Label)
 
-	term := e.chosen("terminal")
-	if len(term) == 0 {
-		return out, nil
+	// Fondo: la primera vez, uno propio de cactus; después, si el elegido
+	// es propio, sigue a la paleta (salvo con "Del fondo", que sale de él).
+	w := e.wallpapers()
+	if w.Current() == "" {
+		design := desktop.Designs[0]
+		if s.Style == theme.PixelArt {
+			design = desktop.Designs[1]
+		}
+		bg := w.BuiltinPath(design, pal)
+		if err := desktop.Generate(design, pal.Shell, bg); err != nil {
+			return out, err
+		}
+		if err := w.Choose(bg); err != nil {
+			return out, err
+		}
+		out = append(out, "Fondo de pantalla: "+design.Label)
+	} else if s.Palette != theme.FromWallpaper {
+		changed, err := w.FollowPalette(pal)
+		if err != nil {
+			return out, err
+		}
+		if changed {
+			out = append(out, "Fondo de pantalla con los colores de la paleta")
+		}
 	}
-	acts, err := terminalColors(e, term[0], pal)
-	return append(out, acts...), err
+
+	if term := e.chosen("terminal"); s.ApplyTerminal && len(term) > 0 {
+		acts, err := terminalColors(e, term[0], pal)
+		out = append(out, acts...)
+		if err != nil {
+			return out, err
+		}
+	}
+	if s.ApplyApps && e.Gsettings != nil {
+		scheme := "prefer-dark"
+		if pal.Light {
+			scheme = "prefer-light"
+		}
+		// Las apps GTK (y los navegadores, a través del portal) siguen el
+		// modo oscuro o claro y el color de acento.
+		if err := e.Gsettings(ctx, "set", "org.gnome.desktop.interface", "color-scheme", scheme); err == nil {
+			out = append(out, "Apps en modo "+map[bool]string{true: "claro", false: "oscuro"}[pal.Light])
+		}
+		if err := e.Gsettings(ctx, "set", "org.gnome.desktop.interface", "accent-color", GnomeAccent(pal.Shell.Accent)); err == nil {
+			out = append(out, "Color de acento de las apps: "+GnomeAccent(pal.Shell.Accent))
+		}
+	}
+	if s.ApplyRGB && e.Cactus != nil {
+		// Solo cambia las luces si están en "Seguir el tema".
+		if err := e.Cactus(ctx, "rgb", "restore"); err != nil {
+			out = append(out, "No se pudieron actualizar las luces: "+err.Error())
+		}
+	}
+	return out, nil
+}
+
+// GnomeAccent elige el color de acento de GNOME más parecido.
+func GnomeAccent(hex string) string {
+	c, err := theme.ParseHex(hex)
+	if err != nil {
+		return "green"
+	}
+	h, sat, _ := c.HSL()
+	if sat < 0.15 {
+		return "slate"
+	}
+	accents := []struct {
+		name string
+		hue  float64
+	}{{"red", 355}, {"orange", 28}, {"yellow", 48}, {"green", 125}, {"teal", 180}, {"blue", 213}, {"purple", 275}, {"pink", 330}}
+	best, dist := "green", 361.0
+	for _, a := range accents {
+		d := math.Abs(h - a.hue)
+		if d > 180 {
+			d = 360 - d
+		}
+		if d < dist {
+			best, dist = a.name, d
+		}
+	}
+	return best
+}
+
+// ApplyTheme aplica el tema guardado: el paso de tema y Niri (bordes y
+// colores de las ventanas). Lo usa `cactus theme set`.
+func ApplyTheme(ctx context.Context, e Env) []Report {
+	var out []Report
+	for _, s := range []Step{{Name: "Tema", Run: themeStep}, {Name: "Niri", Run: niriStep}} {
+		acts, err := s.Run(ctx, e)
+		out = append(out, Report{Step: s.Name, Actions: acts, Err: err})
+	}
+	return out
 }
 
 func hex(c string) string { return strings.TrimPrefix(c, "#") }

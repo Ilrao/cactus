@@ -17,14 +17,14 @@ Item {
         y: root.height * 0.78
         width: root.width
         height: root.height * 0.22
-        color: "#2A2547"
+        color: Theme.c.decor
     }
 
     Rectangle {
         y: root.height * 0.87
         width: root.width
         height: root.height * 0.13
-        color: "#332D57"
+        color: Theme.c.decor2
     }
 
     Column {

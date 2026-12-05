@@ -34,7 +34,9 @@ Uso:
                               Desde el ISO de Arch hace una instalación limpia (disco, usuario…);
                               con --fresh se puede ver ese modo en cualquier lado junto a --dry-run
   cactus setup                Vuelve a aplicar la configuración (shell, Wayland, tema)
-  cactus themes               Lista los estilos de tema disponibles
+  cactus theme [list]         Estilos y paletas, y el tema actual
+  cactus theme set [--style s] [--palette p]  Cambia el tema y lo aplica (shell, Niri,
+                              terminal, apps GTK y luces; --terminal/--apps/--rgb on|off)
   cactus pkg search <texto>   Busca paquetes en los repos oficiales y en AUR
   cactus pkg install <paq>    Instala un paquete (con pkexec; los de AUR con paru o yay)
   cactus snapshot list        Muestra los snapshots del sistema
@@ -43,6 +45,7 @@ Uso:
   cactus power-menu           Menú de energía (Mod+Esc)
   cactus lock                 Bloquea la pantalla (Mod+L)
   cactus wallpaper pick       Elige el fondo de pantalla (Mod+W)
+  cactus wallpaper list       Los fondos propios de cactus y los de ~/Pictures/Wallpapers
   cactus wallpaper restore    Vuelve a poner el último fondo elegido
   cactus wallpaper set <img>  Pone una imagen de fondo
   cactus tuna [pedido]        Habla con Tuna; sin pedido abre una conversación (Mod+T)
@@ -84,15 +87,13 @@ func main() {
 	case "lock":
 		err = desktop.Lock(context.Background(), currentPalette())
 	case "wallpaper":
-		err = wallpaper(context.Background(), os.Args[2:])
+		err = wallpaperCmd(context.Background(), os.Args[2:])
 	case "pkg":
 		err = pkgCmd(context.Background(), os.Args[2:])
 	case "snapshot":
 		err = snapshotCmd(context.Background(), os.Args[2:])
-	case "themes":
-		for _, s := range theme.Styles {
-			fmt.Println(s)
-		}
+	case "theme", "themes":
+		err = themeCmd(context.Background(), os.Args[2:])
 	case "display":
 		err = displayCmd(context.Background(), os.Args[2:])
 	case "fans":
@@ -357,33 +358,9 @@ func configDir() string {
 	return dir
 }
 
-func currentPalette() string {
-	_, p := theme.Current(filepath.Join(configDir(), "cactus", "theme.toml"))
-	return p.Name
-}
-
-func wallpaper(ctx context.Context, args []string) error {
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return err
-	}
-	w := desktop.Wallpapers{
-		Dir:   filepath.Join(home, "Pictures", "Wallpapers"),
-		State: filepath.Join(configDir(), "cactus", "wallpaper"),
-	}
-	switch {
-	case len(args) == 1 && args[0] == "pick":
-		return w.Pick(ctx)
-	case len(args) == 1 && args[0] == "restore":
-		return w.Restore()
-	case len(args) == 2 && args[0] == "set":
-		abs, err := filepath.Abs(args[1])
-		if err != nil {
-			return err
-		}
-		return w.Set(abs)
-	}
-	return fmt.Errorf("uso: cactus wallpaper pick | restore | set <imagen>")
+func currentPalette() theme.Palette {
+	_, p := theme.Current(themePath())
+	return p
 }
 
 func printPlan(p plan.Plan) {

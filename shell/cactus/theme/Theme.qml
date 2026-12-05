@@ -4,14 +4,39 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Colores, formas y letras según el tema de ~/.config/cactus/theme.toml.
-// Si el archivo cambia, la shell se actualiza en el momento.
+// Colores, formas y letras según el tema: el estilo sale de
+// ~/.config/cactus/theme.toml y los colores de palette.json (la paleta ya
+// resuelta, también la de "Del fondo"). Si cambian, la shell se actualiza
+// en el momento. El panel de Temas puede mostrar otro tema de prueba con
+// preview() hasta aplicarlo o descartarlo.
 Singleton {
     id: root
 
-    property string style: "m3-expressive"
+    property string savedStyle: "m3-expressive"
     property string paletteName: ""
+    property var savedColors: null
+    property bool savedLight: false
+
+    // Vista previa del panel de Temas.
+    property string previewStyle: ""
+    property var previewColors: null
+    property bool previewLight: false
+    readonly property bool previewing: previewStyle !== "" || previewColors !== null
+
+    readonly property string style: previewStyle || savedStyle
     readonly property bool pixel: style === "pixel-art"
+    readonly property bool light: previewColors ? previewLight : savedLight
+
+    function preview(style, colors, light) {
+        root.previewStyle = style;
+        root.previewColors = colors;
+        root.previewLight = light;
+    }
+
+    function discardPreview() {
+        root.previewStyle = "";
+        root.previewColors = null;
+    }
 
     readonly property var palettes: ({
             "cactus-noche": {
@@ -27,7 +52,9 @@ Singleton {
                 onAccentContainer: "#B8F0B3",
                 accent2: "#FFB1C8",
                 outline: "#4A5547",
-                shadow: "#000000"
+                shadow: "#000000",
+                decor: "#16211A",
+                decor2: "#1A261D"
             },
             "cactus-pixel": {
                 bg: "#1F1D36",
@@ -42,10 +69,13 @@ Singleton {
                 onAccentContainer: "#A6E36F",
                 accent2: "#FF6F91",
                 outline: "#14121E",
-                shadow: "#0C0B14"
+                shadow: "#0C0B14",
+                decor: "#2A2547",
+                decor2: "#332D57"
             }
         })
-    readonly property var c: palettes[paletteName] ?? palettes[pixel ? "cactus-pixel" : "cactus-noche"]
+    // Sin palette.json (antes del primer cactus setup), la del estilo.
+    readonly property var c: previewColors ?? savedColors ?? palettes[paletteName] ?? palettes[pixel ? "cactus-pixel" : "cactus-noche"]
 
     // Letras: Roboto Flex en Material 3 Expressive; VT323 y Press Start 2P en Pixel Art.
     readonly property string fontBody: pixel ? "VT323" : "Roboto Flex"
@@ -67,16 +97,33 @@ Singleton {
             if (!m)
                 continue;
             if (m[1] === "style")
-                root.style = m[2];
+                root.savedStyle = m[2];
             else if (m[1] === "palette")
                 root.paletteName = m[2];
         }
     }
 
+    readonly property string dir: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/cactus"
+
     FileView {
-        path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/cactus/theme.toml"
+        path: root.dir + "/theme.toml"
         watchChanges: true
         onFileChanged: reload()
         onLoaded: root.parse(text())
+    }
+
+    FileView {
+        path: root.dir + "/palette.json"
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                const p = JSON.parse(text());
+                if (p.shell && p.shell.bg) {
+                    root.savedColors = p.shell;
+                    root.savedLight = !!p.light;
+                }
+            } catch (e) {}
+        }
     }
 }

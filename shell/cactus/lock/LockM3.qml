@@ -19,7 +19,7 @@ Item {
         width: root.height * 0.75
         height: width
         radius: width / 2
-        color: "#16211A"
+        color: Theme.c.decor
     }
 
     Rectangle {
@@ -28,7 +28,7 @@ Item {
         width: root.height * 0.62
         height: root.height * 0.55
         radius: height / 2
-        color: "#1A261D"
+        color: Theme.c.decor2
     }
 
     Column {

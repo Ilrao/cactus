@@ -51,7 +51,7 @@ func TestLockPrefersShell(t *testing.T) {
 		calls = append(calls, target+" "+fn)
 		return "", nil
 	}
-	if err := Lock(context.Background(), "cactus-noche"); err != nil {
+	if err := Lock(context.Background(), theme.Palettes["cactus-noche"]); err != nil {
 		t.Fatal(err)
 	}
 	if swayRan || strings.Join(calls, ",") != "lock lock" {
@@ -61,7 +61,7 @@ func TestLockPrefersShell(t *testing.T) {
 	ShellIPC = func(context.Context, string, string) (string, error) {
 		return "", errors.New("No running instances")
 	}
-	if err := Lock(context.Background(), "cactus-noche"); err != nil {
+	if err := Lock(context.Background(), theme.Palettes["cactus-noche"]); err != nil {
 		t.Fatal(err)
 	}
 	if !swayRan {

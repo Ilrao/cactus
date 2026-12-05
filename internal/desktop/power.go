@@ -3,6 +3,8 @@ package desktop
 import (
 	"context"
 	"fmt"
+
+	"github.com/Ilrao/cactus/internal/theme"
 )
 
 // powerAction es una opción del menú de energía.
@@ -31,7 +33,7 @@ func powerByLabel(label string) (powerAction, bool) {
 }
 
 // PowerMenu muestra el menú de energía y ejecuta lo elegido.
-func PowerMenu(ctx context.Context, palette string) error {
+func PowerMenu(ctx context.Context, palette theme.Palette) error {
 	labels := make([]string, len(powerActions))
 	for i, a := range powerActions {
 		labels[i] = a.Label

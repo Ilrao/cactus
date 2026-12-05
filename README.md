@@ -60,9 +60,26 @@ La shell de escritorio, hecha con [Quickshell](https://quickshell.org) (QML). Po
   - **Energía:** perfil Ahorro, Equilibrado o Rendimiento (power-profiles-daemon; no se activa si usás TLP o tuned), batería y minutos hasta el bloqueo automático.
   - **Coolers:** temperaturas de CPU, GPU y líquido, y ventiladores con sus rpm. Con CoolerControl, además, los modos que armes en su app (por ejemplo Silencioso y Rendimiento) se eligen desde acá; las curvas se editan en CoolerControl. Sin él, se leen los sensores del kernel.
   - **RGB:** efecto (fijo, respiración, arcoíris o apagado) y color para todos los dispositivos de OpenRGB, o **Seguir el tema**, que usa el color de acento de la paleta. Lo elegido se vuelve a aplicar al iniciar la sesión.
+  - **Temas** (también `Super+W`, que baja directo a los fondos): el **estilo** (Material 3 Expressive o Pixel Art), la **paleta** (Cactus noche, Desierto, Flor de tuna, Oasis, Cactus pixel, Cactus día, que es clara, y **Del fondo**, que saca los colores del fondo de pantalla) y el **fondo**. Elegir un estilo o una paleta cambia toda la shell de prueba; **Aplicar tema** lo guarda y lo lleva también a Niri (bordes de las ventanas), la terminal, las apps GTK y los navegadores (modo oscuro o claro y color de acento) y las luces RGB, según lo que marques en "Aplicar también a". Cerrar el panel sin aplicar lo descarta. Los fondos son dos propios de cactus (Formas y Desierto pixel), que se dibujan con los colores de la paleta y cambian con ella, más las imágenes de `~/Pictures/Wallpapers`.
 - **Pantalla de bloqueo** (`Super+L` o `cactus lock`): usa el protocolo de bloqueo de Wayland (el mismo que swaylock), así que si la shell se cierra la sesión sigue bloqueada. Muestra la hora, la fecha, tu usuario (y tu foto si tenés `~/.face`), cuántas notificaciones hay sin mostrar su contenido, la batería y botones para suspender, reiniciar y apagar (reiniciar y apagar piden un segundo clic). La contraseña la verifica PAM (`lock/pam/password.conf`, solo `pam_unix`: por ahora sin huella). Se bloquea sola después de 10 minutos sin uso, salvo que algo lo impida (un video, por ejemplo); se cambia en el panel de control (Energía) o con `lockAfterMinutes` en `~/.config/cactus/shell.json` (0 lo apaga; `setup` respeta tu valor). "Suspender" del menú de energía bloquea antes de suspender. Si cactushell no está corriendo, `cactus lock` usa swaylock.
 
-Sigue el tema de `~/.config/cactus/theme.toml` (Material 3 Expressive o Pixel Art) y cambia en el momento si el archivo cambia. `cactus setup` la instala en `~/.config/quickshell/cactus` (esa carpeta se rehace en cada `setup`), guarda las apps del dock en `~/.config/cactus/shell.json` y baja sus tipografías (Roboto Flex, VT323 y Press Start 2P, licencia OFL). Niri la arranca con `qs -c cactus`.
+Sigue el tema de `~/.config/cactus/theme.toml` (estilo y paleta) con los colores de `palette.json`, y cambia en el momento si los archivos cambian. `cactus setup` la instala en `~/.config/quickshell/cactus` (esa carpeta se rehace en cada `setup`), guarda las apps del dock en `~/.config/cactus/shell.json` y baja sus tipografías (Roboto Flex, VT323 y Press Start 2P, licencia OFL). Niri la arranca con `qs -c cactus`.
+
+### Temas y fondos
+
+```bash
+cactus theme
+```
+
+```bash
+cactus theme set --style pixel-art --palette oasis
+```
+
+```bash
+cactus wallpaper list
+```
+
+`cactus theme set` guarda el tema y lo aplica; `--terminal`, `--apps` y `--rgb` (`on` u `off`) eligen a qué más se aplica. `--palette fondo` saca los colores del fondo actual, y con esa paleta, cambiar de fondo con `cactus wallpaper set` también cambia los colores. `cactus setup` respeta el tema elegido.
 
 ### Monitores
 
@@ -145,7 +162,7 @@ Son los de [Omarchy](https://github.com/basecamp/omarchy) (licencia MIT), con lo
 | `Super+S` | Panel de control |
 | `Super+Esc` | Menú de energía (bloquear, suspender, cerrar sesión, reiniciar, apagar) |
 | `Super+L` | Bloquear la pantalla |
-| `Super+W` | Elegir fondo de pantalla (de `~/Pictures/Wallpapers`) |
+| `Super+W` | Elegir fondo de pantalla (panel de control, Temas) |
 | `Super+Shift+S` | Captura de una zona |
 | `Super+Q` | Cerrar ventana |
 | `Super+Flechas` | Moverse entre ventanas |

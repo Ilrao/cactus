@@ -111,8 +111,8 @@ func rgbPath() string {
 }
 
 func themeAccent() string {
-	_, p := theme.Current(filepath.Join(configDir(), "cactus", "theme.toml"))
-	return strings.TrimPrefix(p.Cursor, "#")
+	_, p := theme.Current(themePath())
+	return strings.TrimPrefix(p.Shell.Accent, "#")
 }
 
 // rgbCmd: cactus rgb status [--json] | set <efecto> [color] | theme | restore.

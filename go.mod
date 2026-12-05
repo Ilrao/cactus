@@ -8,6 +8,7 @@ require (
 	github.com/charmbracelet/lipgloss v1.1.1
 	github.com/charmbracelet/x/term v0.2.2
 	github.com/sblinch/kdl-go v0.0.0-20260121213736-8b7053306ca6
+	golang.org/x/image v0.29.0
 )
 
 require (

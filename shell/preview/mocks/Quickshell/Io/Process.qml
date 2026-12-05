@@ -12,6 +12,8 @@ QtObject {
         const c = (command ?? []).join(" ");
         if (c.includes("brightnessctl")) return "brightness.txt";
         if (c.includes("display")) return "display.json";
+        if (c.includes("theme")) return "themes-@STYLE@.json";
+        if (c.includes("wallpaper")) return "wallpapers-@STYLE@.json";
         if (c.includes("niri")) return "outputs.json";
         if (c.includes("fans")) return "fans.json";
         if (c.includes("rgb")) return "rgb.json";
@@ -27,7 +29,8 @@ QtObject {
         x.open("GET", "file://@DATA@/" + fixture(), false);
         x.send();
         if (stdout) {
-            stdout.text = x.responseText;
+            // Las rutas de las miniaturas apuntan a la carpeta de datos.
+            stdout.text = x.responseText.split("{{DATA}}").join("@DATA@");
             stdout.streamFinished();
         }
         running = false;

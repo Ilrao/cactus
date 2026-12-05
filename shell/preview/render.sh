@@ -72,7 +72,7 @@ JSON
     rm -rf "$work/mocks"
     cp -r "$here/mocks" "$work/mocks"
     sed -i "s|@CONFIG@|$cfg|; s|@ICONS@|$here/icons|; s|@NOTIFS@|$notifs|" "$work/mocks/Quickshell/QuickshellGlobal.qml"
-    sed -i "s|@DATA@|$here/data|" "$work/mocks/Quickshell/Io/Process.qml"
+    sed -i "s|@DATA@|$here/data|g; s|@STYLE@|$style|g" "$work/mocks/Quickshell/Io/Process.qml"
     png="$out/cactushell-$style.png"
     [[ -n $name ]] && png="$out/cactushell-$name-$style.png"
     sed "s|@OUT@|$png|; s|@FONTS@|$fonts|g; s|@SETUP@|$setup|" "$here/Scene.qml.in" > "$work/scene.qml"
@@ -98,6 +98,10 @@ panel-bluetooth||PanelState.show("bluetooth");
 panel-power||PanelState.show("power");
 panel-fans||PanelState.show("fans");
 panel-rgb||PanelState.show("rgb");
+panel-themes||PanelState.show("themes");
+panel-themes-preview||PanelState.show("themes"); root.later = () => { const p = root.findPage(); p.paletteId = "desierto"; };
+panel-themes-light||PanelState.show("themes"); root.later = () => { const p = root.findPage(); p.paletteId = "cactus-dia"; };
+panel-wallpapers||PanelState.showWallpapers();
 lock-error|1|root.lockPreview = true; LockState.message = "Contraseña incorrecta."; LockState.messageIsError = true;
 VARIANTS
 done

@@ -44,6 +44,10 @@ type Env struct {
 	Download func(ctx context.Context, url, dst string) error
 	// CoolerControl es el daemon de los coolers (nil = el local).
 	CoolerControl *fans.CoolerControl
+	// Gsettings cambia preferencias de GNOME (modo oscuro, acento); nil si no hay.
+	Gsettings func(ctx context.Context, args ...string) error
+	// Cactus corre un comando de cactus (por ejemplo rgb restore); nil = no.
+	Cactus func(ctx context.Context, args ...string) error
 }
 
 // Step es un paso de configuración. Devuelve qué hizo, para mostrarlo.

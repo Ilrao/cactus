@@ -46,13 +46,9 @@ var swaylock = func(ctx context.Context, args ...string) error {
 
 // Lock bloquea la pantalla con la de cactushell. Si la shell no está
 // corriendo, usa swaylock con los colores del tema.
-func Lock(ctx context.Context, palette string) error {
+func Lock(ctx context.Context, p theme.Palette) error {
 	if _, err := ShellIPC(ctx, "lock", "lock"); err == nil {
 		return nil
-	}
-	p, ok := theme.Palettes[palette]
-	if !ok {
-		p = theme.Palettes["cactus-noche"]
 	}
 	return swaylock(ctx, lockArgs(p)...)
 }
