@@ -1,0 +1,32 @@
+# PKGBUILD de cactus para Ski (https://github.com/ilyamiro/Ski), que todavía
+# no está en AUR. Instala el binario oficial del release y verifica su suma.
+# En Wayland, Ski solo carga las bibliotecas de Wayland y EGL; las de X11
+# las abre únicamente si no hay Wayland, así que no son dependencias.
+pkgname=ski-bin
+pkgver=0.7.6
+pkgrel=2
+pkgdesc='Gestor de archivos rápido y cómodo de teclado, hecho en Rust'
+arch=('x86_64')
+url='https://github.com/ilyamiro/Ski'
+license=('MIT')
+depends=('wayland' 'libxkbcommon' 'libglvnd' 'fontconfig' 'xdg-utils' 'gcc-libs' 'glibc')
+optdepends=(
+  'ffmpeg: miniaturas de videos'
+  '7zip: abrir archivos comprimidos 7z'
+  'libarchive: abrir otros archivos comprimidos'
+  'shared-mime-info: reconocer tipos de archivo'
+  'gvfs: papelera y unidades de red'
+)
+provides=('ski')
+conflicts=('ski')
+source=("https://github.com/ilyamiro/Ski/releases/download/v${pkgver}/ski-${pkgver}-x86_64-linux.tar.gz")
+sha256sums=('00ef7502bb2549e6dc8e7a4df2668d54a921333a8ee7f2c1eff6f36e47ba9eaf')
+
+package() {
+  cp -a "${srcdir}/usr" "${pkgdir}/"
+  # org.freedesktop.FileManager1 ("Mostrar en carpeta") también lo traen
+  # Nautilus, Thunar y otros gestores, y pacman no instala dos paquetes con
+  # el mismo archivo. cactus lo pone en ~/.local/share/dbus-1/services
+  # cuando Ski es el gestor elegido (ahí tiene prioridad sobre el sistema).
+  rm "${pkgdir}/usr/share/dbus-1/services/org.freedesktop.FileManager1.service"
+}

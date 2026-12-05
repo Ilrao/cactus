@@ -1,0 +1,161 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Services.Greetd
+import Quickshell.Services.UPower
+
+// Pantalla de inicio de cactus (greeter de greetd). Tiene lo mismo que
+// LockState (input, busy, message, user, submit, power…), así usa el diseño
+// del bloqueo: LockScreen con auth: GreeterState. Los usuarios salen de
+// /etc/passwd y el último que entró se recuerda en /var/lib/cactus-greeter.
+Singleton {
+    id: root
+
+    property string input: ""
+    property bool busy: false
+    property string message: ""
+    property bool messageIsError: false
+    property string armed: ""
+
+    // [{ name, display }]: los usuarios que pueden entrar.
+    property var users: []
+    property int userIndex: 0
+    readonly property string user: root.users[root.userIndex]?.name ?? ""
+    readonly property bool canSwitch: root.users.length > 1
+    readonly property string face: root.user ? "file:///var/lib/AccountsService/icons/" + root.user : ""
+
+    // La sesión que se abre al entrar.
+    property var session: ["niri-session"]
+
+    readonly property var battery: UPower.displayDevice
+    readonly property string batteryText: {
+        const b = root.battery;
+        if (!b || !b.isLaptopBattery)
+            return "";
+        const charging = b.state === UPowerDeviceState.Charging;
+        return (charging ? "Cargando " : "Batería ") + Math.round(b.percentage * 100) + " %";
+    }
+
+    readonly property string stateDir: "/var/lib/cactus-greeter"
+    property string lastUser: ""
+
+    // Usuarios de verdad: uid de 1000 a 59999 y una shell con la que se
+    // pueda entrar.
+    function parsePasswd(text) {
+        const out = [];
+        for (const line of text.split("\n")) {
+            const f = line.split(":");
+            if (f.length < 7)
+                continue;
+            const uid = Number(f[2]);
+            if (uid < 1000 || uid >= 60000 || /(nologin|false)$/.test(f[6]))
+                continue;
+            out.push({
+                name: f[0],
+                display: (f[4] || "").split(",")[0] || f[0]
+            });
+        }
+        return out;
+    }
+
+    function pickLast() {
+        const i = root.users.findIndex(u => u.name === root.lastUser);
+        root.userIndex = i >= 0 ? i : 0;
+    }
+
+    function switchUser(step) {
+        if (root.busy || root.users.length === 0)
+            return;
+        root.userIndex = (root.userIndex + step + root.users.length) % root.users.length;
+        root.input = "";
+        root.message = "";
+    }
+
+    function submit() {
+        if (root.busy || root.input === "" || root.user === "")
+            return;
+        root.busy = true;
+        root.message = "";
+        Greetd.createSession(root.user);
+    }
+
+    function fail(text) {
+        root.busy = false;
+        root.input = "";
+        root.message = text;
+        root.messageIsError = true;
+    }
+
+    // Reiniciar y apagar piden un segundo clic; suspender no.
+    function power(action) {
+        if (action !== "suspend" && root.armed !== action) {
+            root.armed = action;
+            disarm.restart();
+            return;
+        }
+        root.armed = "";
+        root.input = "";
+        Quickshell.execDetached(["systemctl", action]);
+    }
+
+    Timer {
+        id: disarm
+        interval: 4000
+        onTriggered: root.armed = ""
+    }
+
+    Connections {
+        target: Greetd
+
+        // greetd pregunta (la contraseña): se responde con lo escrito.
+        function onAuthMessage(message, error, responseRequired, echoResponse) {
+            if (responseRequired) {
+                Greetd.respond(root.input);
+            } else if (error) {
+                root.message = message;
+                root.messageIsError = true;
+            } else {
+                root.message = message;
+                root.messageIsError = false;
+            }
+        }
+
+        function onAuthFailure(message) {
+            Greetd.cancelSession();
+            root.fail("Contraseña incorrecta.");
+        }
+
+        function onError(error) {
+            Greetd.cancelSession();
+            root.fail("No se pudo iniciar sesión: " + error);
+        }
+
+        // Contraseña correcta: se recuerda el usuario y se abre Niri (la
+        // pantalla de inicio se cierra sola).
+        function onReadyToLaunch() {
+            lastFile.setText(root.user + "\n");
+            root.message = "Entrando…";
+            root.messageIsError = false;
+            Greetd.launch(root.session);
+        }
+    }
+
+    FileView {
+        path: "/etc/passwd"
+        onLoaded: {
+            root.users = root.parsePasswd(text());
+            root.pickLast();
+        }
+    }
+
+    FileView {
+        id: lastFile
+        path: root.stateDir + "/last-user"
+        onLoaded: {
+            root.lastUser = text().trim();
+            root.pickLast();
+        }
+    }
+}

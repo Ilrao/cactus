@@ -1,0 +1,2 @@
+module Quickshell.WindowManager
+singleton WindowManager 1.0 WindowManager.qml

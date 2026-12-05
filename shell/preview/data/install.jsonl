@@ -1,0 +1,9 @@
+{"event":"start","name":"scrcpy","source":"repo"}
+{"event":"log","text":"resolving dependencies..."}
+{"event":"log","text":"Packages (1) scrcpy-3.1-1"}
+{"event":"progress","percent":12,"label":"Instalando"}
+{"event":"log","text":"scrcpy-3.1-1-x86_64 downloading..."}
+{"event":"progress","percent":35,"label":"Bajando scrcpy"}
+{"event":"log","text":"(1/1) installing scrcpy"}
+{"event":"progress","percent":100,"label":"Instalando scrcpy"}
+{"event":"done","name":"scrcpy"}

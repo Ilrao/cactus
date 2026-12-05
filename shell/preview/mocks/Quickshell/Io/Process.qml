@@ -1,0 +1,49 @@
+import QtQml
+// Simulación: en vez de ejecutar el comando, devuelve una respuesta guardada
+// en shell/preview/data según el comando (búsqueda de paquetes real de AUR,
+// brillo, monitores, coolers y RGB).
+QtObject {
+    property var command
+    property bool running
+    property QtObject stdout
+    property QtObject stderr
+    signal exited(int exitCode)
+    function fixture() {
+        const c = (command ?? []).join(" ");
+        if (c.includes("/proc/stat")) return "proc.txt";
+        if (c.includes("weather")) return "weather.json";
+        if (c.includes("event-stream")) return "event-stream.jsonl";
+        if (c.includes("watch-capslock")) return "capslock.txt";
+        if (c.includes("brightnessctl")) return "brightness.txt";
+        if (c.includes("display")) return "display.json";
+        if (c.includes("theme")) return "themes-@STYLE@.json";
+        if (c.includes("wallpaper")) return "wallpapers-@STYLE@.json";
+        if (c.includes("niri")) return "outputs.json";
+        if (c.includes("fans")) return "fans.json";
+        if (c.includes("rgb")) return "rgb.json";
+        if (c.includes("pkg install")) return "install.jsonl";
+        return "packages.json";
+    }
+    // running: true puede llegar antes que command: se espera a que el
+    // objeto esté completo.
+    property bool ready: false
+    Component.onCompleted: { ready = true; if (running) run(); }
+    onRunningChanged: if (running && ready) run();
+    function run() {
+        const x = new XMLHttpRequest();
+        x.open("GET", "file://@DATA@/" + fixture(), false);
+        x.send();
+        if (stdout && stdout.read !== undefined) {
+            // SplitParser: una línea por vez.
+            for (const line of x.responseText.split("\n"))
+                if (line !== "")
+                    stdout.read(line);
+        } else if (stdout) {
+            // Las rutas de las miniaturas apuntan a la carpeta de datos.
+            stdout.text = x.responseText.split("{{DATA}}").join("@DATA@");
+            stdout.streamFinished();
+        }
+        running = false;
+        exited(0);
+    }
+}

@@ -1,0 +1,116 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/Oarrrr/cactus/internal/weather"
+)
+
+// osdCmd: lo que cactushell no puede saber sola y muestra en el OSD (el
+// cartelito de abajo con el volumen, el brillo, el teclado y Bloq Mayús).
+//
+//	cactus osd brightness up|down   cambia el brillo y avisa a la shell
+//	cactus osd watch-capslock       imprime on/off cada vez que cambia Bloq Mayús
+func osdCmd(ctx context.Context, args []string) error {
+	if len(args) == 0 {
+		return fmt.Errorf("uso: cactus osd brightness up|down | watch-capslock")
+	}
+	switch args[0] {
+	case "brightness":
+		if len(args) != 2 || (args[1] != "up" && args[1] != "down") {
+			return fmt.Errorf("uso: cactus osd brightness up|down")
+		}
+		step := "+5%"
+		if args[1] == "down" {
+			step = "5%-"
+		}
+		out, err := exec.CommandContext(ctx, "brightnessctl", "--class=backlight", "-m", "set", step).Output()
+		if err != nil {
+			return err
+		}
+		if pct, ok := brightnessPercent(string(out)); ok {
+			// Sin la shell corriendo no hay OSD: no es un error.
+			exec.CommandContext(ctx, "qs", "-c", "cactus", "ipc", "call", "osd", "brightness", pct).Run()
+		}
+		return nil
+	case "watch-capslock":
+		return watchCapsLock(ctx, os.Stdout, capsLockLEDs, 250*time.Millisecond)
+	}
+	return fmt.Errorf("uso: cactus osd brightness up|down | watch-capslock")
+}
+
+// brightnessPercent saca el porcentaje de la salida de `brightnessctl -m`
+// (dispositivo,clase,actual,porcentaje%,máximo).
+func brightnessPercent(out string) (string, bool) {
+	f := strings.Split(strings.TrimSpace(strings.Split(out, "\n")[0]), ",")
+	if len(f) < 4 || !strings.HasSuffix(f[3], "%") {
+		return "", false
+	}
+	return strings.TrimSuffix(f[3], "%"), true
+}
+
+// capsLockLEDs son los LED de Bloq Mayús de los teclados conectados.
+var capsLockLEDs = func() []string {
+	m, _ := filepath.Glob("/sys/class/leds/*::capslock/brightness")
+	return m
+}
+
+// watchCapsLock imprime "on" u "off" al empezar y cada vez que cambia. El
+// kernel no avisa los cambios de los LED, así que se lee cada `every`.
+func watchCapsLock(ctx context.Context, out *os.File, leds func() []string, every time.Duration) error {
+	last := ""
+	for {
+		state := "off"
+		for _, p := range leds() {
+			if b, err := os.ReadFile(p); err == nil && strings.TrimSpace(string(b)) != "0" {
+				state = "on"
+				break
+			}
+		}
+		if state != last {
+			fmt.Fprintln(out, state)
+			last = state
+		}
+		select {
+		case <-ctx.Done():
+			return nil
+		case <-time.After(every):
+		}
+	}
+}
+
+// weatherCmd: cactus weather [--json] [lugar]. Sin lugar, el de la IP.
+func weatherCmd(ctx context.Context, args []string) error {
+	asJSON := false
+	var rest []string
+	for _, a := range args {
+		if a == "--json" {
+			asJSON = true
+		} else {
+			rest = append(rest, a)
+		}
+	}
+	r, err := weather.Get(ctx, strings.Join(rest, " "), time.Now())
+	if asJSON {
+		out := map[string]any{"report": r}
+		if err != nil {
+			out = map[string]any{"error": err.Error()}
+		}
+		return json.NewEncoder(os.Stdout).Encode(out)
+	}
+	if err != nil {
+		return err
+	}
+	fmt.Printf("%s: %d° (%s), sensación %d°\n", r.Place, r.Temp, r.Desc, r.Feels)
+	for _, d := range r.Days {
+		fmt.Printf("  %-4s %d° / %d°\n", d.Label, d.Max, d.Min)
+	}
+	return nil
+}

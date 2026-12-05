@@ -1,0 +1,265 @@
+package voice
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"strings"
+)
+
+// Config dice dónde están los modelos y en qué idioma se habla.
+type Config struct {
+	WhisperModel string // archivo ggml de whisper.cpp para los pedidos
+	WakeModel    string // modelo más chico y rápido para detectar "Tuna"
+	PiperVoice   string // archivo .onnx de Piper (con su .onnx.json al lado)
+	Style        Style  // velocidad, entonación y locutor
+	Language     string // "es"
+}
+
+// Modelos que descarga cactus setup.
+const (
+	WhisperModelName = "ggml-small.bin"
+	WhisperModelURL  = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin"
+	WakeModelName    = "ggml-base.bin"
+	WakeModelURL     = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin"
+)
+
+// Dir es donde se guardan los modelos de voz.
+func Dir(home string) string { return filepath.Join(home, ".local", "share", "cactus", "voice") }
+
+// DefaultConfig usa los modelos que descarga cactus setup y la voz de
+// Piper por defecto, sin ajustes.
+func DefaultConfig(home string) Config {
+	d := Dir(home)
+	return Config{
+		WhisperModel: filepath.Join(d, WhisperModelName),
+		WakeModel:    filepath.Join(d, WakeModelName),
+		PiperVoice:   VoicePath(home, DefaultVoice),
+		Language:     "es",
+	}
+}
+
+// ErrNoSpeech indica que no se escuchó a nadie hablar.
+var ErrNoSpeech = errors.New("no escuché nada")
+
+// Record graba del micrófono hasta que el usuario termina de hablar.
+// Devuelve audio s16le mono a 16 kHz.
+func Record(ctx context.Context) ([]byte, error) {
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "parecord", "--raw", "--format=s16le", "--rate=16000", "--channels=1")
+	out, err := cmd.StdoutPipe()
+	if err != nil {
+		return nil, err
+	}
+	if err := cmd.Start(); err != nil {
+		return nil, fmt.Errorf("no se pudo grabar (¿está instalado libpulse?): %w", err)
+	}
+	pcm, err := listen(out, NewVAD())
+	cancel()
+	_ = cmd.Wait()
+	return pcm, err
+}
+
+// listen lee cuadros hasta que el VAD dice basta.
+func listen(r io.Reader, v *VAD) ([]byte, error) {
+	var pcm bytes.Buffer
+	frame := make([]byte, frameLen*2)
+	for {
+		if _, err := io.ReadFull(r, frame); err != nil {
+			if v.HeardSpeech() {
+				return pcm.Bytes(), nil
+			}
+			return nil, fmt.Errorf("se cortó la grabación: %w", err)
+		}
+		pcm.Write(frame)
+		switch v.Feed(frame) {
+		case Done, TooLong:
+			return pcm.Bytes(), nil
+		case NoSpeech:
+			return nil, ErrNoSpeech
+		}
+	}
+}
+
+// findBin devuelve el primer programa de la lista que esté instalado.
+func findBin(names ...string) (string, error) {
+	for _, n := range names {
+		if p, err := exec.LookPath(n); err == nil {
+			return p, nil
+		}
+	}
+	return "", fmt.Errorf("no está instalado ninguno de: %s", strings.Join(names, ", "))
+}
+
+// Transcribe pasa el audio a texto con whisper.cpp y el modelo de pedidos.
+func Transcribe(ctx context.Context, cfg Config, pcm []byte) (string, error) {
+	return TranscribeWith(ctx, cfg, cfg.WhisperModel, "", pcm)
+}
+
+// TranscribeWith usa el modelo dado. prompt orienta a whisper sobre
+// palabras que probablemente aparezcan (por ejemplo "Tuna").
+func TranscribeWith(ctx context.Context, cfg Config, model, prompt string, pcm []byte) (string, error) {
+	bin, err := findBin("whisper-cli", "whisper-cpp")
+	if err != nil {
+		return "", err
+	}
+	if _, err := os.Stat(model); err != nil {
+		return "", fmt.Errorf("falta el modelo de whisper en %s: corré cactus setup", model)
+	}
+	f, err := os.CreateTemp("", "cactus-voz-*.wav")
+	if err != nil {
+		return "", err
+	}
+	defer os.Remove(f.Name())
+	if err := WriteWAV(f, pcm, SampleRate); err != nil {
+		f.Close()
+		return "", err
+	}
+	f.Close()
+
+	out, err := exec.CommandContext(ctx, bin, whisperArgs(cfg.Language, model, prompt, f.Name())...).Output()
+	if err != nil {
+		return "", fmt.Errorf("whisper falló: %w", err)
+	}
+	return cleanTranscript(string(out)), nil
+}
+
+func whisperArgs(lang, model, prompt, wav string) []string {
+	if lang == "" {
+		lang = "es"
+	}
+	args := []string{"-m", model, "-f", wav, "-l", lang, "--no-timestamps", "--no-prints"}
+	if prompt != "" {
+		args = append(args, "--prompt", prompt)
+	}
+	return args
+}
+
+var bracketed = regexp.MustCompile(`\[[^\]]*\]|\([^)]*\)`)
+
+// cleanTranscript junta las líneas y saca marcas como [música] o (risas).
+func cleanTranscript(s string) string {
+	s = bracketed.ReplaceAllString(s, " ")
+	return strings.Join(strings.Fields(s), " ")
+}
+
+// Speak lee un texto en voz alta con Piper y lo reproduce con PipeWire.
+func Speak(ctx context.Context, cfg Config, text string) error {
+	text = speakable(text)
+	if text == "" {
+		return nil
+	}
+	bin, err := findPiper()
+	if err != nil {
+		return err
+	}
+	if _, err := os.Stat(cfg.PiperVoice); err != nil {
+		return fmt.Errorf("falta la voz de Piper en %s: corré cactus setup o elegí otra con cactus tuna voice set", cfg.PiperVoice)
+	}
+	f, err := os.CreateTemp("", "cactus-tuna-*.wav")
+	if err != nil {
+		return err
+	}
+	f.Close()
+	defer os.Remove(f.Name())
+
+	cmd := exec.CommandContext(ctx, bin, piperArgs(cfg, f.Name())...)
+	cmd.Stdin = strings.NewReader(text)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		msg := strings.TrimSpace(string(out))
+		if strings.Contains(msg, "single codepoint") || strings.Contains(msg, "one codepoint") {
+			return fmt.Errorf("esta voz necesita Piper 1.5 o más y tenés el 1.2: corré cactus tuna voice install-piper")
+		}
+		return fmt.Errorf("piper falló: %v: %s", err, msg)
+	}
+	return exec.CommandContext(ctx, "pw-play", f.Name()).Run()
+}
+
+// PlayWAV reproduce un WAV en memoria (por ejemplo el pitido).
+func PlayWAV(ctx context.Context, wav []byte) error {
+	f, err := os.CreateTemp("", "cactus-sonido-*.wav")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(f.Name())
+	if _, err := f.Write(wav); err != nil {
+		f.Close()
+		return err
+	}
+	f.Close()
+	return exec.CommandContext(ctx, "pw-play", f.Name()).Run()
+}
+
+// Microphone abre el micrófono como flujo continuo s16le mono a 16 kHz.
+func Microphone(ctx context.Context) (io.ReadCloser, error) {
+	cmd := exec.CommandContext(ctx, "parecord", "--raw", "--format=s16le", "--rate=16000", "--channels=1")
+	out, err := cmd.StdoutPipe()
+	if err != nil {
+		return nil, err
+	}
+	if err := cmd.Start(); err != nil {
+		return nil, fmt.Errorf("no se pudo abrir el micrófono: %w", err)
+	}
+	return &procReader{ReadCloser: out, cmd: cmd}, nil
+}
+
+type procReader struct {
+	io.ReadCloser
+	cmd *exec.Cmd
+}
+
+func (p *procReader) Close() error {
+	_ = p.cmd.Process.Kill()
+	_ = p.ReadCloser.Close()
+	_ = p.cmd.Wait()
+	return nil
+}
+
+// findPiper busca Piper. En Arch "piper" puede ser otro programa (el de
+// configurar mouses), así que solo se acepta si entiende --model.
+func findPiper() (string, error) {
+	if p, err := exec.LookPath("piper-tts"); err == nil {
+		return p, nil
+	}
+	if p, err := exec.LookPath("piper"); err == nil {
+		help, _ := exec.Command(p, "--help").CombinedOutput()
+		if strings.Contains(string(help), "--model") {
+			return p, nil
+		}
+	}
+	return "", errors.New("Piper no está instalado (paquete piper-tts-whl: corré cactus install)")
+}
+
+var (
+	mdLink  = regexp.MustCompile(`\[([^\]]+)\]\([^)]+\)`)
+	mdMarks = strings.NewReplacer("**", "", "__", "", "`", "", "#", "", "*", "", "> ", "")
+)
+
+// speakable saca el formato que no se puede leer en voz alta.
+func speakable(s string) string {
+	s = mdLink.ReplaceAllString(s, "$1")
+	s = mdMarks.Replace(s)
+	var b strings.Builder
+	for _, l := range strings.Split(s, "\n") {
+		l = strings.TrimSpace(strings.TrimLeft(strings.TrimSpace(l), "-•"))
+		if l == "" {
+			continue
+		}
+		if b.Len() > 0 {
+			if strings.ContainsAny(b.String()[b.Len()-1:], ".!?:;,") {
+				b.WriteString(" ")
+			} else {
+				b.WriteString(". ")
+			}
+		}
+		b.WriteString(l)
+	}
+	return b.String()
+}

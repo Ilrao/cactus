@@ -1,0 +1,145 @@
+// Escena de la vista previa. La barra, el dock, el launcher, las
+// notificaciones y el bloqueo son los componentes reales de cactushell; el
+// fondo es solo contexto. Lo completa render.sh.
+import QtQuick
+import qs.theme
+import qs.config
+import qs.bar
+import qs.dock
+import qs.launcher
+import qs.notifications
+import qs.lock
+import qs.panel
+import qs.power
+import qs.polkit
+import qs.greeter
+import qs.notch
+import qs.osd
+import qs.common
+
+Rectangle {
+    id: root
+    width: 1440
+    height: 900
+    color: Theme.c.bg
+
+    // Tipografías del diseño, cargadas sin instalarlas en el sistema.
+    FontLoader { source: "file://@FONTS@/RobotoFlex.ttf" }
+    FontLoader { source: "file://@FONTS@/VT323-Regular.ttf" }
+    FontLoader { source: "file://@FONTS@/PressStart2P-Regular.ttf" }
+    FontLoader { source: "file://@FONTS@/MaterialSymbolsRounded.ttf" }
+    FontLoader { source: "file://@FONTS@/MaterialSymbolsSharp.ttf" }
+
+    Rectangle { visible: !Theme.pixel; x: -140; y: 360; width: 640; height: 640; radius: 320; color: Theme.c.decor }
+    Rectangle { visible: !Theme.pixel; x: 1010; y: -120; width: 540; height: 480; radius: 240; color: Theme.c.decor2 }
+    Rectangle { visible: Theme.pixel; y: 704; width: parent.width; height: 196; color: Theme.c.decor }
+    Rectangle { visible: Theme.pixel; y: 784; width: parent.width; height: 116; color: Theme.c.decor2 }
+
+    Bar {
+        modelData: ({ name: "DP-1" })
+        width: parent.width
+        height: implicitHeight
+    }
+
+    Dock {
+        modelData: ({ name: "DP-1" })
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        width: implicitWidth
+        height: implicitHeight
+    }
+
+    Launcher {
+        anchors.fill: parent
+    }
+
+    Toasts {
+        anchors.top: parent.top
+        anchors.topMargin: 72
+        anchors.right: parent.right
+        anchors.rightMargin: 16
+        width: implicitWidth
+        height: implicitHeight
+    }
+
+    Osd {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 84
+        width: implicitWidth
+        height: implicitHeight
+    }
+
+    NotchWindow {
+        modelData: ({ name: "DP-1" })
+        anchors.fill: parent
+    }
+
+    // Para pasos que necesitan el contenido ya armado (desplazar una página).
+    property var later: null
+    Timer {
+        interval: 700
+        running: true
+        onTriggered: if (root.later)
+            root.later()
+    }
+
+    function findPage() {
+        return panel.currentPage;
+    }
+
+    Panel {
+        id: panel
+        anchors.fill: parent
+    }
+
+    PowerMenu {
+        anchors.fill: parent
+    }
+
+    AuthDialog {
+        anchors.fill: parent
+    }
+
+    // En Quickshell va dentro de WlSessionLockSurface, una por pantalla.
+    property bool lockPreview: false
+
+    Rectangle {
+        visible: root.lockPreview
+        anchors.fill: parent
+        color: Theme.c.bg
+
+        LockScreen {
+            anchors.fill: parent
+        }
+    }
+
+    // Pantalla de inicio (en Quickshell la abre greetd con greeter.qml).
+    property bool greeterPreview: false
+
+    Rectangle {
+        visible: root.greeterPreview
+        anchors.fill: parent
+        color: Theme.c.bg
+
+        LockScreen {
+            anchors.fill: parent
+            auth: GreeterState
+            greeter: true
+        }
+    }
+
+    // Estado inicial de cada variante (lo pone render.sh).
+    Component.onCompleted: {
+        @SETUP@
+    }
+
+    Timer {
+        interval: 1500
+        running: true
+        onTriggered: root.grabToImage(r => {
+            r.saveToFile("@OUT@");
+            Qt.quit();
+        }, Qt.size(root.width * 2, root.height * 2))
+    }
+}
