@@ -65,7 +65,7 @@ Además, como root y con un solo pedido de contraseña, configura la pantalla de
 
 La shell de escritorio, hecha con [Quickshell](https://quickshell.org) (QML). Por ahora tiene:
 
-- **Barra:** se arma con módulos en tres zonas (izquierda, centro y derecha), agrupados en píldoras. De entrada: escritorios de Niri (el activo es una píldora ancha; clic para ir), reloj, bandeja del sistema, red, volumen (rueda para cambiarlo, clic para silenciar), batería si hay, notificaciones y el botón de Tuna. Además se pueden agregar: micrófono, Bluetooth, multimedia (lo que suena, con sus controles), uso del procesador y la memoria, y botones de launcher, Ajustes y energía. Cada módulo tiene sus opciones (mostrar el porcentaje, el nombre de la red, la fecha, los segundos…). Va arriba o abajo, en píldoras o con fondo de lado a lado, y se puede esconder hasta llevar el mouse al borde.
+- **Barra:** se arma con módulos en tres zonas (izquierda, centro y derecha), agrupados en píldoras. De entrada: escritorios de Niri (el activo es una píldora ancha; clic para ir), reloj, bandeja del sistema, red, volumen (rueda para cambiarlo, clic para silenciar), batería si hay, notificaciones y el botón de Tuna. Además se pueden agregar: micrófono, Bluetooth, multimedia (lo que suena, con sus controles y la tapa del disco de fondo), uso del procesador y la memoria, y botones de launcher, Ajustes y energía. Cada módulo tiene sus opciones (mostrar el porcentaje, el nombre de la red, la fecha, los segundos…). Va arriba o abajo, en píldoras o con fondo de lado a lado, con el alto que elijas (de 40 a 80 px), y se puede esconder hasta llevar el mouse al borde.
 - **Dock:** las apps que elegiste en el instalador más las que están abiertas, con un punto en las que corren. Clic abre la app o trae su ventana; el último botón abre el launcher. Se puede dejar siempre a la vista, en **automático** (aparece al llevar el mouse al borde de abajo y no les saca lugar a las ventanas) u **oculto**: se elige en Ajustes → Dock, y `Super+D` lo muestra u oculta en cualquier momento.
 - **Íconos y animaciones:** los íconos son [Material Symbols](https://fonts.google.com/icons) (redondeados en Material 3 Expressive, rectos en Pixel Art). Ajustes, el launcher, las notificaciones y el dock entran y salen con una transición: con rebote en Material, por cuadros en Pixel Art. Se apagan en Ajustes → Dock.
 - **Launcher** (`Super+Espacio`): busca apps (sin importar tildes), acciones de cactus (bloquear, fondo, energía, voz de Tuna, snapshot) y ofrece preguntarle a Tuna lo que escribiste. El filtro **Paquetes** busca mientras escribís en los repos oficiales y en AUR, como Omarchy, y Enter instala el elegido (con pkexec; los de AUR con paru o yay). Los paquetes de X11 se muestran pero no se instalan. Filtros con Tab, flechas para moverse, Enter para abrir, Esc o clic afuera para cerrar. El botón del micrófono le habla a Tuna.
@@ -124,7 +124,18 @@ cactus tuna            # conversación
 
 También se abre con `Super+T` en una ventana flotante.
 
-**Con la voz:** `Super+Shift+T` (o `cactus tuna voice`) escucha tu pedido; cuando hacés silencio deja de grabar, lo transcribe con whisper.cpp y Tuna responde en voz alta con Piper (voz rioplatense `es_AR-daniela`). Todo el audio se procesa en tu máquina. `cactus setup` descarga los modelos (unos 530 MB) en `~/.local/share/cactus/voice`. Para probar la voz: `cactus tuna say "hola"`.
+**Con la voz:** `Ctrl+Espacio` o `Super+Shift+T` (o `cactus tuna voice`) escucha tu pedido; cuando hacés silencio deja de grabar, lo transcribe con whisper.cpp y Tuna responde en voz alta con Piper (voz rioplatense `es_AR-daniela`). Todo el audio se procesa en tu máquina. `cactus setup` descarga los modelos (unos 530 MB) en `~/.local/share/cactus/voice`. Para probar la voz: `cactus tuna say "hola"`.
+
+**Cambiarle la voz:** `cactus tuna voice list` muestra las voces en español de Piper; `cactus tuna voice set es_MX-ald-medium` la cambia (y la descarga si falta). Cómo habla se ajusta con `cactus tuna voice style --speed 1.15 --noise-scale 0.7 --noise-w 0.9` (velocidad, entonación y ritmo; `--speaker` elige el locutor en voces que traen varios). Todo queda en `tuna.toml` (`voice`, `voice_speed`, …), que también acepta la ruta a un `.onnx` propio.
+
+**Entrenar una voz propia** (tuya o de alguien que esté de acuerdo):
+
+```bash
+cactus tuna voice record mi-voz   # muestra frases para leer; Enter graba y Enter corta
+cactus tuna voice train mi-voz    # afina una voz de Piper con esas grabaciones y la deja elegida
+```
+
+`record` sigue donde quedaste; con 50 frases ya se puede entrenar y con las 110 queda mejor. `train` instala lo que falte (git, uv, cmake, ninja), arma un entorno de PyTorch en `~/.local/share/cactus/voice/train` (uv elige CUDA, ROCm o CPU), baja una voz de partida (`--base ald` o `davefx`, unos 850 MB) y entrena (`--epochs 1000`; con una placa de video tarda unas horas, en el procesador días). Si lo cortás con Ctrl+C, volvé a correrlo para seguir, o usá lo que hay con `cactus tuna voice export mi-voz`. También acepta tus grabaciones con `--dataset <carpeta>` (con `wavs/` y `metadata.csv` como `archivo.wav|texto`).
 
 **Diciendo "Tuna":** si en el instalador elegiste la palabra de activación, un servicio (`cactus-tuna-listen`) escucha el micrófono y se activa cuando una frase empieza con "Tuna" ("Tuna, abrime Firefox", "che, Tuna, ¿qué hora es?"). Si decís solo "Tuna", suena un pitido y te escucha el pedido. Usa un modelo de whisper más chico (`base`) para detectar la palabra y el más preciso para el pedido. Se prende y apaga con `cactus tuna wake on|off`.
 
@@ -153,7 +164,7 @@ cactus snapshot undo 42
 
 ### Atajos de tmux
 
-Son los de [Omarchy](https://github.com/basecamp/omarchy) (licencia MIT). Los colores de la barra, los bordes y la selección siguen al tema: están en `~/.config/tmux/cactus-colors.conf` y, al aplicar un tema con "Terminal" marcado, se recargan en el tmux abierto sin cerrar nada. El prefijo es `Ctrl+Espacio` (`Ctrl+B` también funciona).
+Son los de [Omarchy](https://github.com/basecamp/omarchy) (licencia MIT). Los colores de la barra, los bordes y la selección siguen al tema: están en `~/.config/tmux/cactus-colors.conf` y, al aplicar un tema con "Terminal" marcado, se recargan en el tmux abierto sin cerrar nada. El prefijo es `Ctrl+B` (no `Ctrl+Espacio` como en Omarchy: en cactus esa tecla es para hablarle a Tuna).
 
 | Atajo | Acción |
 |---|---|
@@ -179,7 +190,7 @@ Las terminales (Ghostty, Foot, Kitty y Alacritty) se abren flotantes, en el medi
 | `Super+V` | Pasar la ventana de flotante a mosaico o al revés |
 | `Super+Espacio` | Launcher |
 | `Super+T` | Escribirle a Tuna |
-| `Super+Shift+T` | Hablarle a Tuna (responde en voz alta) |
+| `Ctrl+Espacio` o `Super+Shift+T` | Hablarle a Tuna (responde en voz alta) |
 | `Super+B` | Navegador |
 | `Super+F` | Archivos |
 | `Super+N` | Centro de notificaciones |

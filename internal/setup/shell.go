@@ -174,7 +174,7 @@ func cactushellStep(ctx context.Context, e Env) ([]string, error) {
 
 	download := e.Download
 	if download == nil {
-		download = httpDownload
+		download = Download
 	}
 	fontDir := filepath.Join(e.DataDir, "fonts", "cactus")
 	added := 0

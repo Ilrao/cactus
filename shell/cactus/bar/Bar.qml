@@ -22,7 +22,7 @@ PanelWindow {
         left: true
         right: true
     }
-    implicitHeight: bar.solid ? 56 : 64
+    implicitHeight: BarCatalog.height
     exclusiveZone: bar.autohide ? 0 : implicitHeight
     color: "transparent"
 

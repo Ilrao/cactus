@@ -10,6 +10,7 @@ import (
 
 	"github.com/Ilrao/cactus/internal/plan"
 	"github.com/Ilrao/cactus/internal/theme"
+	"github.com/Ilrao/cactus/internal/tuna"
 	kdl "github.com/sblinch/kdl-go"
 )
 
@@ -46,6 +47,7 @@ func TestNiriDefaults(t *testing.T) {
 		`Mod+N hotkey-overlay-title="Notificaciones" { spawn "qs" "-c" "cactus" "ipc" "call" "notifications" "toggle"; }`,
 		`Mod+T hotkey-overlay-title="Escribirle a Tuna" { spawn "ghostty" "--class=dev.cactus.tuna" "-e" "/usr/bin/cactus" "tuna"; }`,
 		`Mod+Shift+T hotkey-overlay-title="Hablarle a Tuna" { spawn "ghostty" "--class=dev.cactus.tuna" "-e" "/usr/bin/cactus" "tuna" "voice"; }`,
+		`Ctrl+Space repeat=false hotkey-overlay-title="Hablarle a Tuna" { spawn "ghostty" "--class=dev.cactus.tuna" "-e" "/usr/bin/cactus" "tuna" "voice"; }`,
 		`match app-id=r#"^dev\.cactus\.(tuna|tool)$"#`,
 		`open-floating true`,
 		`geometry-corner-radius 16`,
@@ -157,7 +159,7 @@ func TestTmuxConfig(t *testing.T) {
 	}
 	main := filepath.Join(e.ConfigDir, "tmux", "tmux.conf")
 	cfg := read(t, filepath.Join(e.ConfigDir, "tmux", "cactus.conf"))
-	for _, want := range []string{"set -g prefix C-Space", "bind -n M-Enter split-window", "bind q source-file " + main, "Omarchy"} {
+	for _, want := range []string{"set -g prefix C-b", "bind -n M-Enter split-window", "bind q source-file " + main, "Omarchy"} {
 		if !strings.Contains(cfg, want) {
 			t.Errorf("falta %q", want)
 		}
@@ -340,5 +342,36 @@ func TestNiriRemovesFirstStartLine(t *testing.T) {
 	got := read(t, main)
 	if strings.Contains(got, "cactus-continue") || !strings.Contains(got, "prefer-no-csd") || !strings.Contains(got, niriInclude) {
 		t.Fatalf("config.kdl:\n%s", got)
+	}
+}
+
+// La voz que se baja es la de tuna.toml; una entrenada no se baja.
+func TestVoiceStepUsesConfiguredVoice(t *testing.T) {
+	e, _ := testEnv(t, plan.Selection{"voice": {"on"}})
+	var urls []string
+	e.Download = func(_ context.Context, url, dst string) error {
+		urls = append(urls, url)
+		os.MkdirAll(filepath.Dir(dst), 0o755)
+		return os.WriteFile(dst, []byte("x"), 0o644)
+	}
+	conf := filepath.Join(e.ConfigDir, "cactus", "tuna.toml")
+	if err := tuna.SetConfigValue(conf, "voice", "es_MX-ald-medium"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := voiceStep(context.Background(), e); err != nil {
+		t.Fatal(err)
+	}
+	if len(urls) != 3 || !strings.HasSuffix(urls[1], "/es/es_MX/ald/medium/es_MX-ald-medium.onnx") {
+		t.Fatalf("descargas: %v", urls)
+	}
+
+	urls = nil
+	tuna.SetConfigValue(conf, "voice", "mi-voz")
+	acts, _ := voiceStep(context.Background(), e)
+	if len(urls) != 0 {
+		t.Fatalf("una voz entrenada no se descarga: %v", urls)
+	}
+	if !strings.Contains(strings.Join(acts, "\n"), "cactus tuna voice set") {
+		t.Fatalf("tiene que avisar que la voz no está: %v", acts)
 	}
 }

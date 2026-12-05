@@ -19,10 +19,11 @@ const tmuxConfig = `# Generado por cactus. No lo edites: se regenera con cactus 
 # Atajos basados en la configuración de tmux de Omarchy (MIT,
 # Copyright (c) David Heinemeier Hansson).
 
-# Prefijo: Ctrl+Espacio (Ctrl+B también funciona)
-set -g prefix C-Space
-set -g prefix2 C-b
-bind C-Space send-prefix
+# Prefijo: Ctrl+B. Ctrl+Espacio (el de Omarchy) no llega: en Niri es
+# "Hablarle a Tuna".
+set -g prefix C-b
+set -g prefix2 None
+bind C-b send-prefix
 
 # Recargar la configuración
 bind q source-file {{MAIN}} \; display "Configuración recargada"

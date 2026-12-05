@@ -138,7 +138,7 @@ Singleton {
         },
         {
             title: "Hablarle a Tuna",
-            subtitle: "Mod+Shift+T",
+            subtitle: "Ctrl+Espacio o Mod+Shift+T",
             symbol: "mic",
             extra: "voz tuna hablar microfono",
             command: Config.tunaVoice

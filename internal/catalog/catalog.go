@@ -5,6 +5,8 @@
 // Las que necesitan XWayland quedan afuera.
 package catalog
 
+import "slices"
+
 // Source dice de dónde sale un paquete.
 type Source int
 
@@ -18,6 +20,9 @@ const (
 type Package struct {
 	Name   string
 	Source Source
+	// Replaces son paquetes viejos que choca con este y se sacan antes de
+	// instalarlo (pacman -U --noconfirm no los saca solo).
+	Replaces []string
 }
 
 func repo(names ...string) []Package {
@@ -43,6 +48,9 @@ func local(names ...string) []Package {
 	}
 	return out
 }
+
+// piper es Piper 1.8 desde el wheel oficial; reemplaza a piper-tts-bin (1.2).
+var piper = Package{Name: "piper-tts-whl", Source: Local, Replaces: []string{"piper-tts-bin"}}
 
 // Option es una elección dentro de una categoría.
 type Option struct {
@@ -200,8 +208,8 @@ var Categories = []Category{
 		Title: "Voz de Tuna",
 		Help:  "Reconocimiento y síntesis de voz, todo local. La palabra de activación deja el micrófono escuchando, pero el audio nunca sale de tu compu.",
 		Options: []Option{
-			{ID: "on", Label: "Con atajo", Desc: "Super+Shift+T para hablarle; Whisper escucha y Piper responde", Packages: append(repo("whisper-cpp"), aur("piper-tts-bin")...)},
-			{ID: "wake", Label: "Con atajo y diciendo \"Tuna\"", Desc: "Además, se activa cuando decís su nombre", Packages: append(repo("whisper-cpp"), aur("piper-tts-bin")...)},
+			{ID: "on", Label: "Con atajo", Desc: "Ctrl+Espacio para hablarle; Whisper escucha y Piper responde", Packages: append(repo("whisper-cpp"), piper)},
+			{ID: "wake", Label: "Con atajo y diciendo \"Tuna\"", Desc: "Además, se activa cuando decís su nombre", Packages: append(repo("whisper-cpp"), piper)},
 			{ID: "off", Label: "Desactivada", Desc: "Solo texto"},
 		},
 		Defaults: []string{"on"},
@@ -255,6 +263,20 @@ func DriverPackages(g GPU) []Package {
 		return repo("mesa", "vulkan-radeon") // mesa ya trae la aceleración de video (VA-API)
 	case GPUNvidia:
 		return repo("nvidia-open", "nvidia-utils", "egl-wayland")
+	}
+	return nil
+}
+
+// OllamaGPUPackages devuelve el motor de Ollama para la placa de video: el
+// paquete ollama solo usa el procesador. Va uno solo, el de la placa más
+// rápida: NVIDIA con CUDA; AMD e Intel con Vulkan (ROCm solo anda en
+// algunas placas de AMD y pesa varios GB más).
+func OllamaGPUPackages(gpus []GPU) []Package {
+	switch {
+	case slices.Contains(gpus, GPUNvidia):
+		return repo("ollama-cuda")
+	case slices.Contains(gpus, GPUAMD), slices.Contains(gpus, GPUIntel):
+		return repo("ollama-vulkan")
 	}
 	return nil
 }

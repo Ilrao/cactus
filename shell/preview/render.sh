@@ -76,6 +76,7 @@ JSON
     sed -i "s|@CONFIG@|$cfg|; s|@ICONS@|$here/icons|; s|@NOTIFS@|$notifs|" "$work/mocks/Quickshell/QuickshellGlobal.qml"
     sed -i "s|@ICONS@|$here/icons|g" "$work/mocks/Quickshell/Services/SystemTray/SystemTray.qml"
     sed -i "s|@DATA@|$here/data|g; s|@STYLE@|$style|g" "$work/mocks/Quickshell/Io/Process.qml"
+    sed -i "s|@DATA@|$here/data|g" "$work/mocks/Quickshell/Services/Mpris/Mpris.qml"
     png="$out/cactushell-$style.png"
     [[ -n $name ]] && png="$out/cactushell-$name-$style.png"
     sed "s|@OUT@|$png|; s|@FONTS@|$fonts|g; s|@SETUP@|$setup|" "$here/Scene.qml.in" > "$work/scene.qml"
@@ -112,6 +113,8 @@ panel-bar||PanelState.show("bar");
 panel-barmodules||PanelState.show("barmodules"); root.later = () => { const p = root.findPage(); p.selected = "network"; };
 bar-modules||Config.bar = { layout: { left: [["launcher"], ["workspaces"], ["media"]], center: [["clock"]], right: [["system"], ["bluetooth", "microphone", "network", "volume", "battery"], ["settings", "power"], ["tuna"]] }, options: { clock: { seconds: true }, workspaces: { numbers: true }, media: { artist: false }, bluetooth: { name: false }, network: { name: false } } };
 bar-solid||Config.bar = { style: "solid", layout: { left: [["workspaces"], ["media"]], center: [["clock"]], right: [["tray", "network", "volume", "battery", "notifications"], ["tuna"]] } };
+bar-small||Config.bar = { height: 40, layout: { left: [["launcher"], ["workspaces"], ["media"]], center: [["clock"]], right: [["network", "volume", "battery"], ["tuna"]] } };
+bar-tall||Config.bar = { height: 80, layout: { left: [["launcher"], ["workspaces"], ["media"]], center: [["clock"]], right: [["network", "volume", "battery"], ["tuna"]] } };
 lock-error|1|root.lockPreview = true; LockState.message = "Contraseña incorrecta."; LockState.messageIsError = true;
 VARIANTS
 done

@@ -19,10 +19,12 @@ func TestBuildDefaults(t *testing.T) {
 			t.Errorf("falta %s en %v", want, p.Repo)
 		}
 	}
-	for _, want := range []string{"zen-browser-bin", "piper-tts-bin"} {
-		if !slices.Contains(p.AUR, want) {
-			t.Errorf("falta %s en AUR %v", want, p.AUR)
-		}
+	if !slices.Contains(p.AUR, "zen-browser-bin") {
+		t.Errorf("falta zen-browser-bin en AUR %v", p.AUR)
+	}
+	// Piper 1.8 sale del wheel oficial y saca al piper-tts-bin viejo.
+	if !slices.Contains(p.Local, "piper-tts-whl") || !slices.Equal(p.Replace, []string{"piper-tts-bin"}) {
+		t.Errorf("Piper: local %v, reemplaza %v", p.Local, p.Replace)
 	}
 	// Ski es el gestor de archivos por defecto: paquete propio de cactus.
 	if !slices.Contains(p.Local, "ski-bin") || slices.Contains(p.Repo, "nautilus") {
@@ -64,6 +66,36 @@ func TestBuildSkipDrivers(t *testing.T) {
 	}
 }
 
+// Con modelo local, Ollama va con el motor de la placa de video (el paquete
+// ollama solo usa el procesador), también en CachyOS.
+func TestBuildOllamaGPU(t *testing.T) {
+	for _, c := range []struct {
+		tuna string
+		d    distro.Info
+		gpus []catalog.GPU
+		want string
+	}{
+		{"both", arch, []catalog.GPU{catalog.GPUNvidia}, "ollama-cuda"},
+		{"local", cachy, []catalog.GPU{catalog.GPUIntel, catalog.GPUNvidia}, "ollama-cuda"},
+		{"local", arch, []catalog.GPU{catalog.GPUIntel, catalog.GPUAMD}, "ollama-vulkan"},
+		{"both", arch, []catalog.GPU{catalog.GPUIntel}, "ollama-vulkan"},
+		{"local", arch, nil, ""},
+		{"claude", arch, []catalog.GPU{catalog.GPUNvidia}, ""},
+	} {
+		sel := Defaults()
+		sel["tuna"] = []string{c.tuna}
+		var got []string
+		for _, pk := range Build(sel, c.d, c.gpus).Repo {
+			if strings.HasPrefix(pk, "ollama-") {
+				got = append(got, pk)
+			}
+		}
+		if strings.Join(got, ",") != c.want {
+			t.Errorf("%s %s %v: %v, se esperaba %q", c.tuna, c.d.ID, c.gpus, got, c.want)
+		}
+	}
+}
+
 func countOf(list []string, v string) int {
 	n := 0
 	for _, x := range list {
@@ -92,11 +124,12 @@ func TestSaveLoad(t *testing.T) {
 }
 
 func TestRootScriptOrder(t *testing.T) {
-	p := Plan{Repo: []string{"niri", "tmux"}}
+	p := Plan{Repo: []string{"niri", "tmux"}, Replace: []string{"piper-tts-bin"}}
 	s := p.RootScript("systemctl enable greetd", []string{"/tmp/b/ski-bin-0.7.6-1-x86_64.pkg.tar.zst", "/tmp/it's.pkg"})
 	want := []string{
 		"echo '::cactus:: phase repo'",
 		"pacman -S --needed --noconfirm niri tmux",
+		"if pacman -Q 'piper-tts-bin' >/dev/null 2>&1; then pacman -Rdd --noconfirm 'piper-tts-bin'; fi",
 		`pacman -U --needed --noconfirm '/tmp/b/ski-bin-0.7.6-1-x86_64.pkg.tar.zst' '/tmp/it'\''s.pkg'`,
 		"echo '::cactus:: phase root'",
 		"systemctl enable greetd",

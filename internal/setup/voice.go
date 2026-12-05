@@ -8,22 +8,51 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/Ilrao/cactus/internal/tuna"
 	"github.com/Ilrao/cactus/internal/voice"
 )
 
-// voiceFiles son los modelos que necesita la voz de Tuna. Con la palabra
-// de activación se suma un modelo más chico y rápido para detectarla.
-func voiceFiles(home string, wake bool) [][2]string {
+// voiceFiles son los modelos que necesita la voz de Tuna: whisper y la voz
+// de Piper elegida en tuna.toml, si es del catálogo (una entrenada o un
+// .onnx propio ya están en disco). Con la palabra de activación se suma un
+// modelo más chico y rápido para detectarla.
+func voiceFiles(home, voiceName string, wake bool) [][2]string {
 	d := voice.Dir(home)
-	files := [][2]string{
-		{voice.WhisperModelURL, filepath.Join(d, voice.WhisperModelName)},
-		{voice.PiperVoiceURL, filepath.Join(d, voice.PiperVoiceName)},
-		{voice.PiperVoiceURL + ".json", filepath.Join(d, voice.PiperVoiceName+".json")},
-	}
+	files := [][2]string{{voice.WhisperModelURL, filepath.Join(d, voice.WhisperModelName)}}
+	files = append(files, VoiceDownloads(home, voiceName)...)
 	if wake {
 		files = append(files, [2]string{voice.WakeModelURL, filepath.Join(d, voice.WakeModelName)})
 	}
 	return files
+}
+
+// VoiceDownloads son el .onnx y el .onnx.json de una voz del catálogo
+// (nada si no es del catálogo).
+func VoiceDownloads(home, name string) [][2]string {
+	if name == "" {
+		name = voice.DefaultVoice
+	}
+	v, ok := voice.FindVoice(name)
+	if !ok {
+		return nil
+	}
+	onnx := voice.VoicePath(home, v.ID)
+	return [][2]string{{v.URL(), onnx}, {v.URL() + ".json", onnx + ".json"}}
+}
+
+// DownloadVoice baja una voz del catálogo si falta y dice qué bajó.
+func DownloadVoice(ctx context.Context, home, name string) ([]string, error) {
+	var out []string
+	for _, f := range VoiceDownloads(home, name) {
+		if _, err := os.Stat(f[1]); err == nil {
+			continue
+		}
+		if err := Download(ctx, f[0], f[1]); err != nil {
+			return out, fmt.Errorf("no se pudo descargar %s: %w", filepath.Base(f[1]), err)
+		}
+		out = append(out, f[1])
+	}
+	return out, nil
 }
 
 // WakeUnitName es el servicio de systemd del usuario que escucha "Tuna".
@@ -86,10 +115,11 @@ func voiceStep(ctx context.Context, e Env) ([]string, error) {
 	}
 	download := e.Download
 	if download == nil {
-		download = httpDownload
+		download = Download
 	}
+	cfg := tuna.LoadConfig(filepath.Join(e.ConfigDir, "cactus", "tuna.toml"))
 	var out []string
-	for _, f := range voiceFiles(e.Home, wake) {
+	for _, f := range voiceFiles(e.Home, cfg.Voice, wake) {
 		if _, err := os.Stat(f[1]); err == nil {
 			continue
 		}
@@ -100,6 +130,9 @@ func voiceStep(ctx context.Context, e Env) ([]string, error) {
 	}
 	if len(out) == 0 {
 		out = []string{"Los modelos de voz ya estaban descargados"}
+	}
+	if p := cfg.VoiceConfig(e.Home).PiperVoice; !fileExists(p) {
+		out = append(out, "Aviso: la voz de tuna.toml ("+cfg.Voice+") no está en "+e.rel(p)+"; elegí otra con cactus tuna voice set")
 	}
 	if e.SystemctlUser != nil {
 		msg, err := EnableWake(ctx, e, wake)
@@ -113,9 +146,9 @@ func voiceStep(ctx context.Context, e Env) ([]string, error) {
 	return out, nil
 }
 
-// httpDownload baja un archivo a un .part y lo renombra al terminar, así
-// una descarga cortada no deja un modelo roto.
-func httpDownload(ctx context.Context, url, dst string) error {
+// Download baja un archivo a un .part y lo renombra al terminar, así una
+// descarga cortada no deja un modelo roto.
+func Download(ctx context.Context, url, dst string) error {
 	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
 		return err
 	}
@@ -146,4 +179,9 @@ func httpDownload(ctx context.Context, url, dst string) error {
 		return err
 	}
 	return os.Rename(tmp, dst)
+}
+
+func fileExists(path string) bool {
+	_, err := os.Stat(path)
+	return err == nil
 }

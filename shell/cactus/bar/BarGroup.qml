@@ -1,4 +1,5 @@
 import QtQuick
+import qs.theme
 import qs.common
 
 // Un grupo de módulos de la barra: una píldora con los módulos adentro. Un
@@ -14,6 +15,9 @@ Item {
     property bool flat: false
 
     readonly property bool bare: root.ids.length === 1 && (BarCatalog.module(root.ids[0])?.bare ?? false)
+    // Un módulo con fondo propio, solo en su píldora: la llena dejando un
+    // borde finito (más el borde de 4 px en Pixel Art).
+    readonly property bool fills: root.ids.length === 1 && slots.count > 0 && (slots.itemAt(0)?.item?.fillsPill ?? false)
 
     visible: root.bare ? (single.item?.shown ?? false) : pill.contentWidth > 0
     implicitWidth: root.bare ? single.implicitWidth : pill.implicitWidth
@@ -46,9 +50,12 @@ Item {
         id: pill
         visible: !root.bare
         flat: root.flat
+        fixedHeight: BarCatalog.pillHeight
+        padding: root.fills ? Theme.border + 4 : 16
         anchors.verticalCenter: parent.verticalCenter
 
         Repeater {
+            id: slots
             model: root.bare ? [] : root.ids
 
             delegate: Loader {

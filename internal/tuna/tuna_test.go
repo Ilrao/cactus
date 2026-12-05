@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -11,6 +12,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 func writeDesktop(t *testing.T, dir, id, body string) {
@@ -164,12 +166,19 @@ func TestOllamaLoop(t *testing.T) {
 	calls := 0
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var req struct {
-			Model    string          `json:"model"`
-			Messages []ollamaMessage `json:"messages"`
-			Tools    []any           `json:"tools"`
+			Model     string          `json:"model"`
+			Messages  []ollamaMessage `json:"messages"`
+			Tools     []any           `json:"tools"`
+			KeepAlive json.RawMessage `json:"keep_alive"`
+			Think     *bool           `json:"think"`
 		}
 		json.NewDecoder(r.Body).Decode(&req)
 		calls++
+		// El modelo queda en la GPU (-1 como número: Ollama no acepta "-1")
+		// y no "piensa" antes de responder.
+		if string(req.KeepAlive) != "-1" || req.Think == nil || *req.Think {
+			t.Errorf("keep_alive %s, think %v", req.KeepAlive, req.Think)
+		}
 		if calls == 1 {
 			if req.Messages[0].Role != "system" || len(req.Tools) != 4 {
 				t.Errorf("primer pedido: %+v", req)
@@ -187,7 +196,7 @@ func TestOllamaLoop(t *testing.T) {
 
 	f := &fakeSys{apps: testApps(t)}
 	a := testAgent(t, f)
-	s := NewOllamaSession(a, srv.URL, "qwen3:8b")
+	s := NewOllamaSession(a, LoadConfig(filepath.Join(t.TempDir(), "no")).withOllama(srv.URL))
 	reply, err := s.Send(context.Background(), "Che, abrime Android Studio")
 	if err != nil || reply != "Dale, ahí te lo abrí." {
 		t.Fatalf("%q %v", reply, err)
@@ -208,8 +217,74 @@ func TestConfig(t *testing.T) {
 	if c.Provider != "claude-code" || c.ClaudeModel != "" || c.OllamaModel != DefaultOllamaModel {
 		t.Fatalf("%+v", c)
 	}
-	if LoadConfig(filepath.Join(t.TempDir(), "no")).Provider != "auto" {
-		t.Fatal("por defecto auto")
+	if c.OllamaKeepAlive != "-1" || c.OllamaThink || !c.OllamaPreload {
+		t.Fatalf("opciones de Ollama del archivo nuevo: %+v", c)
+	}
+	d := LoadConfig(filepath.Join(t.TempDir(), "no"))
+	if d.Provider != "auto" || d.OllamaKeepAlive != "-1" || d.OllamaThink || !d.OllamaPreload {
+		t.Fatalf("por defecto: %+v", d)
+	}
+	os.WriteFile(p, []byte("ollama_keep_alive = \"30m\"\nollama_think = true\nollama_preload = false\n"), 0o644)
+	c = LoadConfig(p)
+	if c.OllamaKeepAlive != "30m" || !c.OllamaThink || c.OllamaPreload {
+		t.Fatalf("%+v", c)
+	}
+}
+
+func (c Config) withOllama(url string) Config {
+	c.OllamaURL = url
+	return c
+}
+
+func TestKeepAliveValue(t *testing.T) {
+	for in, want := range map[string]string{"": "-1", "-1": "-1", "0": "0", "3600": "3600", "30m": `"30m"`, "2h": `"2h"`} {
+		b, _ := json.Marshal(keepAliveValue(in))
+		if string(b) != want {
+			t.Errorf("%q → %s, se esperaba %s", in, b, want)
+		}
+	}
+}
+
+// WarmOllama espera a que Ollama arranque y le pide cargar el modelo.
+func TestWarmOllama(t *testing.T) {
+	var got map[string]any
+	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/generate" {
+			t.Errorf("ruta %s", r.URL.Path)
+		}
+		json.NewDecoder(r.Body).Decode(&got)
+		io.WriteString(w, `{"done":true}`)
+	}))
+	// Ollama todavía no escucha: el primer intento falla y se reintenta.
+	addr := srv.Listener.Addr().String()
+	srv.Listener.Close()
+	cfg := LoadConfig(filepath.Join(t.TempDir(), "no")).withOllama("http://" + addr)
+	go func() {
+		time.Sleep(500 * time.Millisecond)
+		l, err := net.Listen("tcp", addr)
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		srv.Listener = l
+		srv.Start()
+	}()
+	defer func() {
+		if srv.Listener != nil {
+			srv.Close()
+		}
+	}()
+	if err := WarmOllama(context.Background(), cfg, 10*time.Second); err != nil {
+		t.Fatal(err)
+	}
+	if got["model"] != DefaultOllamaModel || got["keep_alive"] != float64(-1) || len(got) != 2 {
+		t.Fatalf("pedido: %v", got)
+	}
+
+	// Sin Ollama, se rinde al pasar el tiempo de espera.
+	cfg.OllamaURL = "http://127.0.0.1:1"
+	if err := WarmOllama(context.Background(), cfg, 0); err == nil {
+		t.Fatal("sin Ollama tiene que fallar")
 	}
 }
 
@@ -232,5 +307,58 @@ func TestShellArgsSnapshots(t *testing.T) {
 	}
 	if got := shellArgs("pacman -S --needed foo", true); strings.Join(got, " ") != "pkexec bash -c pacman -S --needed foo" {
 		t.Fatalf("pacman ya tiene snap-pac: %q", got)
+	}
+}
+
+func TestVoiceConfig(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "tuna.toml")
+	os.WriteFile(p, []byte(DefaultConfigFile("auto")), 0o644)
+	c := LoadConfig(p)
+	if c.Voice != "" || c.VoiceSpeed != 1 || c.VoiceNoiseScale != 0 {
+		t.Fatalf("por defecto: %+v", c)
+	}
+	vc := c.VoiceConfig("/home/ana")
+	if vc.PiperVoice != "/home/ana/.local/share/cactus/voice/es_AR-daniela-high.onnx" || vc.Style.Speaker != "" {
+		t.Fatalf("voz por defecto: %+v", vc)
+	}
+
+	for k, v := range map[string]string{"voice": "es_ES-sharvard-medium", "voice_speed": "1.15", "voice_noise_w": "0.9"} {
+		if err := SetConfigValue(p, k, v); err != nil {
+			t.Fatal(err)
+		}
+	}
+	text, _ := os.ReadFile(p)
+	if !strings.Contains(string(text), `voice = "es_ES-sharvard-medium"`) || !strings.Contains(string(text), "voice_speed = 1.15\n") ||
+		strings.Count(string(text), "voice_speed =") != 1 || !strings.Contains(string(text), "# Velocidad") {
+		t.Fatalf("tuna.toml:\n%s", text)
+	}
+	c = LoadConfig(p)
+	vc = c.VoiceConfig("/home/ana")
+	// Sharvard tiene dos locutores: sin elegir, va el hombre (0).
+	if c.VoiceSpeed != 1.15 || c.VoiceNoiseW != 0.9 || vc.Style.Speaker != "0" || !strings.HasSuffix(vc.PiperVoice, "/es_ES-sharvard-medium.onnx") {
+		t.Fatalf("%+v %+v", c, vc)
+	}
+	SetConfigValue(p, "voice_speaker", "1")
+	if LoadConfig(p).VoiceConfig("/h").Style.Speaker != "1" {
+		t.Fatal("el locutor elegido gana")
+	}
+	if c.Provider != "auto" || c.OllamaModel != DefaultOllamaModel {
+		t.Fatalf("no tiene que tocar lo demás: %+v", c)
+	}
+}
+
+// Un tuna.toml de antes (sin la sección de voz) la recibe explicada.
+func TestSetConfigValueOldFile(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "tuna.toml")
+	os.WriteFile(p, []byte("# mío\nprovider = \"ollama\"\n"), 0o644)
+	if err := SetConfigValue(p, "voice", "mi-voz"); err != nil {
+		t.Fatal(err)
+	}
+	text, _ := os.ReadFile(p)
+	if !strings.HasPrefix(string(text), "# mío\nprovider = \"ollama\"\n") || strings.Count(string(text), "\nvoice = ") != 1 || !strings.Contains(string(text), `voice = "mi-voz"`) {
+		t.Fatalf("tuna.toml:\n%s", text)
+	}
+	if c := LoadConfig(p); c.Provider != "ollama" || c.Voice != "mi-voz" || c.VoiceSpeed != 1 {
+		t.Fatalf("%+v", c)
 	}
 }

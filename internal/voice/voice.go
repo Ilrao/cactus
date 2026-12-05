@@ -18,6 +18,7 @@ type Config struct {
 	WhisperModel string // archivo ggml de whisper.cpp para los pedidos
 	WakeModel    string // modelo más chico y rápido para detectar "Tuna"
 	PiperVoice   string // archivo .onnx de Piper (con su .onnx.json al lado)
+	Style        Style  // velocidad, entonación y locutor
 	Language     string // "es"
 }
 
@@ -27,20 +28,19 @@ const (
 	WhisperModelURL  = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin"
 	WakeModelName    = "ggml-base.bin"
 	WakeModelURL     = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin"
-	PiperVoiceName   = "es_AR-daniela-high.onnx"
-	PiperVoiceURL    = "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_AR/daniela/high/es_AR-daniela-high.onnx"
 )
 
 // Dir es donde se guardan los modelos de voz.
 func Dir(home string) string { return filepath.Join(home, ".local", "share", "cactus", "voice") }
 
-// DefaultConfig usa los modelos que descarga cactus setup.
+// DefaultConfig usa los modelos que descarga cactus setup y la voz de
+// Piper por defecto, sin ajustes.
 func DefaultConfig(home string) Config {
 	d := Dir(home)
 	return Config{
 		WhisperModel: filepath.Join(d, WhisperModelName),
 		WakeModel:    filepath.Join(d, WakeModelName),
-		PiperVoice:   filepath.Join(d, PiperVoiceName),
+		PiperVoice:   VoicePath(home, DefaultVoice),
 		Language:     "es",
 	}
 }
@@ -161,7 +161,7 @@ func Speak(ctx context.Context, cfg Config, text string) error {
 		return err
 	}
 	if _, err := os.Stat(cfg.PiperVoice); err != nil {
-		return fmt.Errorf("falta la voz de Piper en %s: corré cactus setup", cfg.PiperVoice)
+		return fmt.Errorf("falta la voz de Piper en %s: corré cactus setup o elegí otra con cactus tuna voice set", cfg.PiperVoice)
 	}
 	f, err := os.CreateTemp("", "cactus-tuna-*.wav")
 	if err != nil {
@@ -170,7 +170,7 @@ func Speak(ctx context.Context, cfg Config, text string) error {
 	f.Close()
 	defer os.Remove(f.Name())
 
-	cmd := exec.CommandContext(ctx, bin, "--model", cfg.PiperVoice, "--output_file", f.Name())
+	cmd := exec.CommandContext(ctx, bin, piperArgs(cfg, f.Name())...)
 	cmd.Stdin = strings.NewReader(text)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return fmt.Errorf("piper falló: %v: %s", err, strings.TrimSpace(string(out)))
@@ -230,7 +230,7 @@ func findPiper() (string, error) {
 			return p, nil
 		}
 	}
-	return "", errors.New("Piper no está instalado (paquete piper-tts-bin)")
+	return "", errors.New("Piper no está instalado (paquete piper-tts-whl: corré cactus install)")
 }
 
 var (

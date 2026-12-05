@@ -4,7 +4,7 @@ import qs.config
 import qs.common
 import qs.bar
 
-// Barra → General: dónde va, cómo se ve y si se esconde.
+// Barra → General: dónde va, cómo se ve, qué alto tiene y si se esconde.
 Page {
     id: root
 
@@ -50,6 +50,32 @@ Page {
             ]
             current: BarCatalog.style
             onPicked: id => Config.setBar("style", id)
+        }
+    }
+
+    SettingsRow {
+        icon: "height"
+        title: "Alto"
+        description: BarCatalog.height + " px"
+
+        Slider {
+            width: 220
+            value: (BarCatalog.height - BarCatalog.minHeight) / (BarCatalog.maxHeight - BarCatalog.minHeight)
+            // De a 2 px; la barra cambia en vivo y se guarda al soltar.
+            onMoved: v => {
+                const px = BarCatalog.minHeight + Math.round(v * (BarCatalog.maxHeight - BarCatalog.minHeight) / 2) * 2;
+                BarCatalog.draftHeight = px;
+                saveHeight.restart();
+            }
+        }
+
+        Timer {
+            id: saveHeight
+            interval: 400
+            onTriggered: {
+                Config.setBar("height", BarCatalog.draftHeight);
+                BarCatalog.draftHeight = 0;
+            }
         }
     }
 

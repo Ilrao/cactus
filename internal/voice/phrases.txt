@@ -1,0 +1,110 @@
+Hola, soy Tuna. ¿En qué te puedo dar una mano?
+Listo, ya te abrí el navegador.
+Son las cuatro y cuarto de la tarde.
+Te quedan dos horas de batería, más o menos.
+¿Querés que baje el volumen un poco?
+Ahí te puse el tema que estabas escuchando ayer.
+No encontré ningún archivo con ese nombre.
+La computadora se va a reiniciar en un minuto.
+Uy, eso no lo pude hacer. ¿Probamos de otra forma?
+Mañana va a estar nublado, con algo de viento del sur.
+Che, ¿te acordás de dónde guardaste las fotos del viaje?
+El paquete se instaló sin problemas.
+Actualicé el sistema: eran treinta y ocho paquetes.
+La red de tu casa anda bien, pero el wifi está flojo en la cocina.
+Ya está, cerré todas las ventanas.
+¿Te leo las notificaciones que llegaron?
+Tenés tres mensajes sin leer y un recordatorio.
+El ventilador está girando rápido porque el procesador está caliente.
+Cambié el tema a cactus noche, que es más oscuro.
+Me quedé sin conexión, así que respondo con el modelo local.
+Perdón, no te escuché bien. ¿Me lo repetís?
+La descarga va por la mitad; falta poco.
+Bueno, vamos de a una cosa por vez.
+¿Abro la terminal o preferís el gestor de archivos?
+Guardé el documento en la carpeta de descargas.
+El disco tiene lugar de sobra, no te preocupes.
+Hoy es jueves veintidós de agosto.
+Hay un monitor nuevo conectado a la derecha.
+Bajé el brillo para que no te canse la vista.
+¿Querés que lo deje así o lo vuelvo para atrás?
+El café se toma caliente y la charla, despacito.
+Mi abuela hacía unas empanadas que no tenían comparación.
+En el barrio todos se conocen, y el almacenero sabe tu nombre.
+Llovió toda la noche y las calles amanecieron brillando.
+El colectivo pasó de largo y tuve que esperar el siguiente.
+Ayer fuimos a la cancha y salimos campeones del grito.
+La plaza estaba llena de chicos jugando a la pelota.
+Compré pan, queso y un poco de dulce de leche.
+El tren llegó tarde, como casi todos los lunes.
+Los domingos se hace asado y se juntan los primos.
+Pasame la sal, por favor, que esto está medio soso.
+La luna se veía enorme detrás de los edificios.
+Mi perro ladra cada vez que pasa el cartero.
+Se cortó la luz justo cuando empezaba la película.
+Vamos a dar una vuelta por la costanera antes de que oscurezca.
+El mate está lavado; cambiá la yerba, dale.
+Hace un frío que pela y no encuentro la bufanda.
+Ella toca la guitarra desde que tenía doce años.
+El libro tenía las hojas amarillas y olía a viejo.
+Los pájaros cantan temprano, antes de que salga el sol.
+¡Qué lindo día para salir a caminar!
+¿Viste el partido de anoche? ¡Qué golazo!
+¡No lo puedo creer, ganamos en el último minuto!
+¿A qué hora sale el próximo vuelo para Córdoba?
+¿Cuánto sale un kilo de tomates en la verdulería?
+¡Ojo con el escalón, que está flojo!
+¿Me prestás el cargador un ratito?
+¡Uf, por fin terminamos la mudanza!
+¿Y si lo dejamos para mañana?
+¡Feliz cumpleaños! Que la pases bárbaro.
+Primero se calienta el agua, sin que llegue a hervir.
+Después se agrega la harina de a poco, revolviendo siempre.
+Para llegar, doblás en la segunda a la izquierda y seguís derecho.
+La reunión se pasó para el martes a las diez.
+El número de pedido es cuatro, siete, nueve, dos.
+Quedan quince minutos para que cierre el negocio.
+Doscientos cincuenta gramos de manteca y tres huevos.
+El precio subió un diez por ciento desde el mes pasado.
+Nació en mil novecientos noventa y seis, en Rosario.
+La temperatura máxima va a ser de veintiocho grados.
+El jardín se llenó de flores amarillas en primavera.
+Un gato gris dormía al sol sobre el techo de chapa.
+El río venía crecido y marrón después de la tormenta.
+Las montañas tenían nieve en la punta todo el año.
+En el desierto, los cactus guardan agua para los días secos.
+El viento levantaba polvo en la ruta vacía.
+Una tortuga cruzó el camino sin ningún apuro.
+Las olas rompían contra las piedras con fuerza.
+El bosque olía a tierra mojada y a hojas secas.
+Una nube oscura tapó el sol de golpe.
+Jorge y Ximena viajaron juntos hasta Jujuy.
+Llevá el paraguas, que se viene el chaparrón.
+Ya llegué; estoy esperando en la puerta.
+El chico se cayó de la bicicleta, pero no se hizo nada.
+El ñandú corría por el campo, rápido como el viento.
+Yo no fui, fue el gato, te lo juro.
+Quiero un helado de chocolate y otro de frutilla.
+Pedro pagó la cuenta y se fue sin saludar.
+Zapatos, zapatillas y ojotas, todo en el mismo cajón.
+Chau, nos vemos la semana que viene.
+Guille arregló la ventana con un poco de cinta y paciencia.
+El examen fue más fácil de lo que pensaba.
+Excelente, eso es exactamente lo que buscaba.
+Hubo un accidente en la autopista y el tránsito está lento.
+El kiosco de la esquina abre las veinticuatro horas.
+Ahora mismo no tengo esa información, pero la busco.
+Me parece que te conviene reiniciar el programa.
+Fijate si el cable está bien enchufado.
+Lo importante es que funcione; lo lindo viene después.
+Si querés, te lo explico paso a paso.
+Apagué el micrófono mientras te respondía.
+La pantalla está bloqueada, así que solo te digo la hora.
+Encontré tres canciones con esa palabra en el título.
+Esa aplicación no funciona bien en Wayland, mejor probemos otra.
+Te dejo un aviso cuando termine de compilar.
+Ya sé, ya sé, debería haber hecho una copia de seguridad.
+Mirá vos, no sabía que se podía hacer eso.
+Dale, arranquemos con lo más urgente.
+Tranqui, que esto se arregla en un segundo.
+Bueno, eso es todo por ahora. ¡Que tengas un buen día!

@@ -24,6 +24,24 @@ import (
 // oficial, en ~/.local/share/omf, para que "omf install" pueda escribir ahí.
 const OhMyFishURL = "https://github.com/oh-my-fish/oh-my-fish"
 
+// localBinPath suma ~/.local/bin al PATH (una sola vez, aunque se cargue de
+// nuevo): ahí compila cactus install.sh, y Arch no lo pone en el PATH. Sirve
+// tal cual para bash y zsh; va antes de cualquier "return" para que también
+// lo vea bash sin terminal (ssh compu cactus …).
+const localBinPath = `# Programas del usuario: ahí está cactus. Arch no pone ~/.local/bin en el PATH.
+case ":$PATH:" in
+  *":$HOME/.local/bin:"*) ;;
+  *) export PATH="$HOME/.local/bin:$PATH" ;;
+esac
+`
+
+// fishPath es lo mismo para fish, en conf.d (se carga siempre).
+const fishPath = `# Generado por cactus (cactus setup lo rehace): programas del usuario en el
+# PATH, ahí está cactus. Arch no pone ~/.local/bin en el PATH.
+contains -- $HOME/.local/bin $PATH
+or set -gx PATH $HOME/.local/bin $PATH
+`
+
 const zshTheme = `# Tema de cactus para oh-my-zsh: como "ys", pero en una sola línea.
 #   # usuario at compu in ~/carpeta on git:rama o [17:26:39] $
 # "o" en verde: sin cambios; "x" en rojo: con cambios sin guardar en git.
@@ -52,6 +70,7 @@ const zshrcTemplate = `# Generado por cactus (cactus setup lo rehace): oh-my-zsh
 #   ZSH_THEME="robbyrussell"
 #   plugins=(git docker)
 
+` + localBinPath + `
 # oh-my-zsh (paquete oh-my-zsh-git; lo actualiza pacman). Si ya lo cargaste
 # por tu cuenta en ~/.zshrc, no se carga dos veces.
 if (( ! $+functions[omz] )) && [[ -r /usr/share/oh-my-zsh/oh-my-zsh.sh ]]; then
@@ -86,6 +105,7 @@ fi
 const bashrcContent = `# Generado por cactus (cactus setup lo rehace): oh-my-bash, autocompletado
 # y el prompt de cactus. Se carga desde ~/.bashrc.
 
+` + localBinPath + `
 [[ $- == *i* ]] || return
 
 # oh-my-bash (paquete oh-my-bash-git; lo actualiza pacman), sin tema: el
@@ -249,9 +269,10 @@ func fishConfig(ctx context.Context, e Env) ([]string, error) {
 	theme := filepath.Join(e.ConfigDir, "omf", "themes", "cactus")
 	changed := false
 	for path, content := range map[string]string{
-		filepath.Join(e.ConfigDir, "fish", "conf.d", "omf.fish"): omfConf,
-		filepath.Join(theme, "fish_prompt.fish"):                 fishPrompt,
-		filepath.Join(theme, "fish_greeting.fish"):               fishGreeting,
+		filepath.Join(e.ConfigDir, "fish", "conf.d", "omf.fish"):         omfConf,
+		filepath.Join(e.ConfigDir, "fish", "conf.d", "cactus-path.fish"): fishPath,
+		filepath.Join(theme, "fish_prompt.fish"):                         fishPrompt,
+		filepath.Join(theme, "fish_greeting.fish"):                       fishGreeting,
 	} {
 		c, err := writeFile(path, content)
 		if err != nil {

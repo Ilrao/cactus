@@ -12,10 +12,12 @@ Item {
     property color color: Theme.c.surface
     // Sin fondo ni sombra (la barra entera ya tiene fondo).
     property bool flat: false
+    // Alto fijo (la barra lo elige según su alto); 0 = según el contenido.
+    property int fixedHeight: 0
     readonly property real contentWidth: row.implicitWidth
 
     implicitWidth: row.implicitWidth + padding * 2
-    implicitHeight: Math.max(row.implicitHeight + padding, 44)
+    implicitHeight: fixedHeight > 0 ? fixedHeight : Math.max(row.implicitHeight + padding, 44)
 
     Rectangle {
         visible: Theme.pixel && !root.flat
