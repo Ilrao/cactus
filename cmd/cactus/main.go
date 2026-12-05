@@ -113,7 +113,13 @@ func install(ctx context.Context, args []string) error {
 	}
 
 	gpus := hardware.GPUs()
-	build := func(s plan.Selection) plan.Plan { return plan.Build(s, info, gpus) }
+	dm := setup.CurrentDisplayManager()
+	build := func(s plan.Selection) plan.Plan {
+		p := plan.Build(s, info, gpus)
+		_, notes := setup.RootScript(s, dm)
+		p.Notes = append(p.Notes, notes...)
+		return p
+	}
 
 	// Si viene de una instalación limpia, arranca con lo que se eligió ahí.
 	initial := plan.Defaults()
@@ -139,7 +145,8 @@ func install(ctx context.Context, args []string) error {
 		return nil
 	}
 
-	if err := plan.Execute(ctx, p, os.Stdout); err != nil {
+	rootScript, _ := setup.RootScript(res.Selection, dm)
+	if err := plan.Execute(ctx, p, rootScript, os.Stdout); err != nil {
 		return err
 	}
 	if path, err := selectionPath(); err == nil {
@@ -203,7 +210,8 @@ func installFresh(ctx context.Context, dryRun bool) error {
 	}
 
 	p := build(res.Selection)
-	in, err := fresh.Input(res.Selection, res.Password, p, disks)
+	rootScript, _ := setup.RootScript(res.Selection, "")
+	in, err := fresh.Input(res.Selection, res.Password, p, disks, rootScript)
 	if err != nil {
 		return err
 	}

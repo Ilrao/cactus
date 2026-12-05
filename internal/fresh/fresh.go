@@ -21,7 +21,9 @@ import (
 const BootstrapURL = "https://raw.githubusercontent.com/Ilrao/cactus/main/install.sh"
 
 // Input arma la entrada de archinstall a partir de la selección.
-func Input(sel plan.Selection, password string, p plan.Plan, disks []system.Disk) (archinstall.Input, error) {
+// rootScript son comandos extra que corren como root dentro del sistema
+// nuevo, como la configuración de la pantalla de inicio.
+func Input(sel plan.Selection, password string, p plan.Plan, disks []system.Disk, rootScript string) (archinstall.Input, error) {
 	get := func(k string) string {
 		if v := sel[k]; len(v) > 0 {
 			return v[0]
@@ -45,6 +47,9 @@ func Input(sel plan.Selection, password string, p plan.Plan, disks []system.Disk
 	post, err := postInstall(user, sel)
 	if err != nil {
 		return archinstall.Input{}, err
+	}
+	if rootScript != "" {
+		post = append(post, "set -e\n"+rootScript)
 	}
 	return archinstall.Input{
 		Disk:        disk,

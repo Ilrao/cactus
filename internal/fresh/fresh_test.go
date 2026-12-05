@@ -19,7 +19,7 @@ func TestInputAndFiles(t *testing.T) {
 	sel["username"] = []string{"ana"}
 	disks := []system.Disk{{Path: "/dev/vda", SizeBytes: 64e9, SectorSize: 512}}
 
-	in, err := Input(sel, "secreta123", plan.Plan{Repo: []string{"niri"}}, disks)
+	in, err := Input(sel, "secreta123", plan.Plan{Repo: []string{"niri"}}, disks, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -47,7 +47,22 @@ func TestInputAndFiles(t *testing.T) {
 func TestInputUnknownDisk(t *testing.T) {
 	sel := plan.Defaults()
 	sel["disk"] = []string{"/dev/sdz"}
-	if _, err := Input(sel, "x", plan.Plan{}, nil); err == nil {
+	if _, err := Input(sel, "x", plan.Plan{}, nil, ""); err == nil {
 		t.Fatal("debería fallar con un disco que no existe")
+	}
+}
+
+func TestInputAddsRootScript(t *testing.T) {
+	sel := plan.Defaults()
+	sel["disk"] = []string{"/dev/vda"}
+	sel["keyboard"] = []string{"us"}
+	sel["username"] = []string{"ana"}
+	disks := []system.Disk{{Path: "/dev/vda", SizeBytes: 64e9}}
+	in, err := Input(sel, "secreta123", plan.Plan{}, disks, "systemctl enable --force greetd.service")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(in.PostInstall) != 2 || !strings.Contains(in.PostInstall[1], "greetd") {
+		t.Fatalf("post: %v", in.PostInstall)
 	}
 }

@@ -39,6 +39,29 @@ El instalador configura solo, sin root:
 - Variables para que las apps usen Wayland (`~/.config/environment.d`).
 - Flags de Wayland para VS Code y Brave, y un acceso directo de Android Studio con su modo Wayland nativo.
 - El tema elegido y sus colores en la terminal.
+- Niri: teclado, atajos, colores y bordes según el estilo (en `~/.config/niri/cactus.kdl`, incluido al final de tu `config.kdl`). Necesita Niri 25.11 o más nuevo.
+
+Además, como root y con un solo pedido de contraseña, configura la pantalla de inicio: greetd con tuigreet, que entra directo a Niri.
+
+### Atajos de Niri
+
+| Atajo | Acción |
+|---|---|
+| `Super+Enter` | Terminal |
+| `Super+Espacio` | Buscar apps |
+| `Super+B` | Navegador |
+| `Super+E` | Archivos |
+| `Super+Q` | Cerrar ventana |
+| `Super+Flechas` o `Super+H/J/K/L` | Moverse entre ventanas |
+| `Super+Ctrl+Flechas` | Mover la ventana |
+| `Super+1…9` | Ir a un escritorio |
+| `Super+Ctrl+1…9` | Mandar la ventana a un escritorio |
+| `Super+O` | Vista general |
+| `Super+F` / `Super+Shift+F` | Maximizar / pantalla completa |
+| `Super+R` | Cambiar el ancho de la columna |
+| `Imprimir` | Captura de pantalla |
+| `Super+Shift+/` | Ver todos los atajos |
+| `Super+Shift+E` | Cerrar sesión |
 
 cactus no pisa tu configuración: escribe sus propios archivos y los incluye desde la tuya. Para volver a aplicarla:
 

@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"sort"
+	"strings"
 
 	"github.com/Ilrao/cactus/internal/catalog"
 	"github.com/Ilrao/cactus/internal/distro"
@@ -94,13 +95,22 @@ func AURHelper() string {
 	return ""
 }
 
-// Execute instala el plan. Todo lo que necesita root pasa por pkexec.
-func Execute(ctx context.Context, p Plan, out io.Writer) error {
+// Execute instala el plan. Los paquetes de los repos y rootScript (la
+// configuración del sistema) corren juntos como root, con un solo pedido de
+// contraseña por pkexec. Después se instalan los de AUR como usuario.
+func Execute(ctx context.Context, p Plan, rootScript string, out io.Writer) error {
+	var script []string
+	script = append(script, "set -e")
 	if len(p.Repo) > 0 {
 		fmt.Fprintf(out, "Instalando %d paquetes de los repos oficiales…\n", len(p.Repo))
-		args := append([]string{"-S", "--needed", "--noconfirm"}, p.Repo...)
-		if err := privilege.Run(ctx, "pacman", args...); err != nil {
-			return fmt.Errorf("pacman: %w", err)
+		script = append(script, "pacman -S --needed --noconfirm "+strings.Join(p.Repo, " "))
+	}
+	if rootScript != "" {
+		script = append(script, rootScript)
+	}
+	if len(script) > 1 {
+		if err := privilege.RunScript(ctx, strings.Join(script, "\n")); err != nil {
+			return fmt.Errorf("instalación como root: %w", err)
 		}
 	}
 	if len(p.AUR) > 0 {

@@ -17,3 +17,6 @@
 - **Privilegios:** nada de `sudo`. Todo lo que necesite root se pide con `pkexec`, y el usuario nunca tiene que ejecutar `sudo` a mano.
 - **Temas:** un tema es un estilo más una paleta. Estilos iniciales: Material 3 Expressive y Pixel Art.
 - **Hardware:** RGB con OpenRGB y ventiladores con CoolerControl, integrados en el panel de cactushell.
+- **Pantalla de inicio:** greetd con tuigreet (modo texto) que abre `niri-session`.
+- **Niri:** cactus escribe `~/.config/niri/cactus.kdl` y agrega `include "cactus.kdl"` al final del `config.kdl` del usuario (requiere Niri 25.11+). La sintaxis sale de `resources/default-config.kdl` del repo de Niri.
+- **Pasos como root:** se agrupan en un solo `pkexec bash -c` para pedir la contraseña una vez.

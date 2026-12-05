@@ -73,6 +73,9 @@ var Base = repo(
 	"pipewire",
 	"wireplumber",
 	"git",
+	"fuzzel",        // buscador de apps hasta que esté el launcher de cactushell
+	"brightnessctl", // teclas de brillo
+	"playerctl",     // teclas de música
 )
 
 // Categories es el catálogo completo, en el orden en que se muestra.
@@ -175,6 +178,16 @@ var Categories = []Category{
 			{ID: "off", Label: "Desactivada", Desc: "Solo texto"},
 		},
 		Defaults: []string{"on"},
+	},
+	{
+		ID:    "login",
+		Title: "Pantalla de inicio",
+		Help:  "Donde ponés tu usuario y contraseña al prender la compu. Si ya tenés otra, se reemplaza.",
+		Options: []Option{
+			{ID: "tuigreet", Label: "tuigreet", Desc: "Liviana, en modo texto, y entra directo a Niri", Packages: repo("greetd", "greetd-tuigreet")},
+			{ID: "none", Label: "Ninguna", Desc: "Entrás por la consola y abrís Niri con niri-session"},
+		},
+		Defaults: []string{"tuigreet"},
 	},
 	{
 		ID:    "drivers",

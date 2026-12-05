@@ -8,6 +8,7 @@ require (
 	github.com/charmbracelet/bubbles v1.0.1
 	github.com/charmbracelet/bubbletea v1.3.11
 	github.com/charmbracelet/lipgloss v1.1.1
+	github.com/sblinch/kdl-go v0.0.0-20260121213736-8b7053306ca6
 )
 
 require (

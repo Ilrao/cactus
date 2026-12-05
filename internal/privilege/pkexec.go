@@ -36,3 +36,20 @@ func Run(ctx context.Context, name string, args ...string) error {
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
 	return cmd.Run()
 }
+
+// RunScript ejecuta un script de bash como root con un solo pedido de
+// contraseña. Se usa para agrupar pasos (instalar paquetes, configurar
+// servicios) y no pedir la contraseña varias veces.
+func RunScript(ctx context.Context, script string) error {
+	pk, err := exec.LookPath("pkexec")
+	if err != nil {
+		return ErrNoPkexec
+	}
+	bash, err := exec.LookPath("bash")
+	if err != nil {
+		return err
+	}
+	cmd := exec.CommandContext(ctx, pk, bash, "-c", script)
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+	return cmd.Run()
+}

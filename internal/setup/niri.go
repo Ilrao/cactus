@@ -1,0 +1,266 @@
+package setup
+
+import (
+	"context"
+	"path/filepath"
+	"strings"
+	"text/template"
+
+	"github.com/Ilrao/cactus/internal/system"
+	"github.com/Ilrao/cactus/internal/theme"
+)
+
+// niriInclude es la línea que cactus agrega al final de config.kdl. Como
+// en Niri los include son posicionales, lo de cactus pisa lo que esté antes
+// y lo que el usuario escriba después pisa a cactus.
+const niriInclude = `include "cactus.kdl"`
+
+const niriConfigHeader = `// Tu configuración de Niri.
+// cactus guarda la suya en cactus.kdl; lo que escribas debajo del include
+// tiene prioridad sobre lo de cactus.
+`
+
+type niriData struct {
+	XKB, Variant         string
+	Gaps, Ring, Radius   int
+	Accent, Inactive     string
+	Terminal, Browser    []string
+	Files                []string
+	HasFiles, HasBrowser bool
+}
+
+var niriTemplate = template.Must(template.New("niri").Funcs(template.FuncMap{
+	"args": func(a []string) string {
+		q := make([]string, len(a))
+		for i, s := range a {
+			q[i] = `"` + strings.ReplaceAll(s, `"`, `\"`) + `"`
+		}
+		return strings.Join(q, " ")
+	},
+}).Parse(`// Generado por cactus. No lo edites: se regenera con cactus setup.
+// Para cambiar algo, escribilo en config.kdl debajo de la línea include.
+
+input {
+    keyboard {
+        xkb {
+            layout "{{.XKB}}"
+{{- if .Variant}}
+            variant "{{.Variant}}"
+{{- end}}
+        }
+        numlock
+    }
+    touchpad {
+        tap
+        natural-scroll
+    }
+}
+
+layout {
+    gaps {{.Gaps}}
+    center-focused-column "never"
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+    default-column-width { proportion 0.5; }
+    focus-ring {
+        width {{.Ring}}
+        active-color "{{.Accent}}"
+        inactive-color "{{.Inactive}}"
+    }
+    border {
+        off
+    }
+}
+
+prefer-no-csd
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+screenshot-path "~/Pictures/Screenshots/%Y-%m-%d %H-%M-%S.png"
+
+// Agente de polkit: muestra el diálogo de contraseña cuando cactus usa pkexec.
+spawn-at-startup "/usr/lib/polkit-kde-authentication-agent-1"
+
+window-rule {
+    geometry-corner-radius {{.Radius}}
+    clip-to-geometry true
+}
+
+binds {
+    Mod+Shift+Slash { show-hotkey-overlay; }
+
+    Mod+Return hotkey-overlay-title="Abrir la terminal" { spawn {{args .Terminal}}; }
+    Mod+Space hotkey-overlay-title="Buscar apps" { spawn "fuzzel"; }
+{{- if .HasBrowser}}
+    Mod+B hotkey-overlay-title="Abrir el navegador" { spawn {{args .Browser}}; }
+{{- end}}
+{{- if .HasFiles}}
+    Mod+E hotkey-overlay-title="Abrir archivos" { spawn {{args .Files}}; }
+{{- end}}
+    Mod+Q repeat=false { close-window; }
+
+    Mod+Left  { focus-column-left; }
+    Mod+Down  { focus-window-down; }
+    Mod+Up    { focus-window-up; }
+    Mod+Right { focus-column-right; }
+    Mod+H     { focus-column-left; }
+    Mod+J     { focus-window-down; }
+    Mod+K     { focus-window-up; }
+    Mod+L     { focus-column-right; }
+
+    Mod+Ctrl+Left  { move-column-left; }
+    Mod+Ctrl+Down  { move-window-down; }
+    Mod+Ctrl+Up    { move-window-up; }
+    Mod+Ctrl+Right { move-column-right; }
+    Mod+Ctrl+H     { move-column-left; }
+    Mod+Ctrl+J     { move-window-down; }
+    Mod+Ctrl+K     { move-window-up; }
+    Mod+Ctrl+L     { move-column-right; }
+
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+    Mod+Ctrl+1 { move-column-to-workspace 1; }
+    Mod+Ctrl+2 { move-column-to-workspace 2; }
+    Mod+Ctrl+3 { move-column-to-workspace 3; }
+    Mod+Ctrl+4 { move-column-to-workspace 4; }
+    Mod+Ctrl+5 { move-column-to-workspace 5; }
+    Mod+Ctrl+6 { move-column-to-workspace 6; }
+    Mod+Ctrl+7 { move-column-to-workspace 7; }
+    Mod+Ctrl+8 { move-column-to-workspace 8; }
+    Mod+Ctrl+9 { move-column-to-workspace 9; }
+
+    Mod+O repeat=false { toggle-overview; }
+    Mod+R { switch-preset-column-width; }
+    Mod+F { maximize-column; }
+    Mod+Shift+F { fullscreen-window; }
+    Mod+C { center-column; }
+    Mod+V { toggle-window-floating; }
+    Mod+Minus { set-column-width "-10%"; }
+    Mod+Equal { set-column-width "+10%"; }
+
+    Print { screenshot; }
+    Ctrl+Print { screenshot-screen; }
+    Alt+Print { screenshot-window; }
+
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05+ -l 1.0"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05-"; }
+    XF86AudioMute        allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
+    XF86AudioPlay        allow-when-locked=true { spawn-sh "playerctl play-pause"; }
+    XF86AudioPrev        allow-when-locked=true { spawn-sh "playerctl previous"; }
+    XF86AudioNext        allow-when-locked=true { spawn-sh "playerctl next"; }
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "+5%"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "5%-"; }
+
+    Mod+Shift+E { quit; }
+    Mod+Shift+P { power-off-monitors; }
+}
+`))
+
+// browserCmd y filesCmd traducen la elección del instalador al comando.
+var browserCmd = map[string][]string{
+	"zen":     {"zen-browser"},
+	"firefox": {"firefox"},
+	"brave":   {"brave"},
+}
+
+var guiFilesCmd = map[string]string{"nautilus": "nautilus", "thunar": "thunar"}
+
+// inTerminal arma el comando para abrir un programa de consola en la
+// terminal elegida.
+func inTerminal(term string, prog ...string) []string {
+	switch term {
+	case "foot":
+		return append([]string{"foot"}, prog...)
+	case "kitty":
+		return append([]string{"kitty"}, prog...)
+	default: // ghostty y alacritty usan -e
+		return append([]string{term, "-e"}, prog...)
+	}
+}
+
+// NiriConfig genera cactus.kdl para la selección.
+func NiriConfig(e Env) (string, error) {
+	kb, ok := system.KeyboardByID(first(e.chosen("keyboard")))
+	if !ok {
+		kb, _ = system.KeyboardByID("us")
+	}
+	term := first(e.chosen("terminal"))
+	if term == "" {
+		term = "foot"
+	}
+	d := niriData{XKB: kb.XKB, Variant: kb.Variant, Terminal: []string{term}}
+
+	if theme.Style(first(e.chosen("style"))) == theme.PixelArt {
+		p := theme.Palettes["cactus-pixel"]
+		d.Gaps, d.Ring, d.Radius, d.Accent, d.Inactive = 8, 4, 0, p.Cursor, p.Selection
+	} else {
+		d.Gaps, d.Ring, d.Radius, d.Accent, d.Inactive = 12, 3, 16, "#9DD59A", "#30362F"
+	}
+	if b, ok := browserCmd[first(e.chosen("browser"))]; ok {
+		d.Browser, d.HasBrowser = b, true
+	}
+	switch f := first(e.chosen("files")); {
+	case guiFilesCmd[f] != "":
+		d.Files, d.HasFiles = []string{guiFilesCmd[f]}, true
+	case f == "yazi":
+		d.Files, d.HasFiles = inTerminal(term, "yazi"), true
+	}
+
+	var b strings.Builder
+	if err := niriTemplate.Execute(&b, d); err != nil {
+		return "", err
+	}
+	return b.String(), nil
+}
+
+// niriStep escribe cactus.kdl y lo incluye al final de config.kdl.
+func niriStep(_ context.Context, e Env) ([]string, error) {
+	cfg, err := NiriConfig(e)
+	if err != nil {
+		return nil, err
+	}
+	dir := filepath.Join(e.ConfigDir, "niri")
+	path := filepath.Join(dir, "cactus.kdl")
+	changed, err := writeFile(path, cfg)
+	if err != nil {
+		return nil, err
+	}
+	out := done(changed, "Atajos, teclado y colores en "+e.rel(path), e.rel(path)+" ya estaba al día")
+
+	main := filepath.Join(dir, "config.kdl")
+	created, err := createIfMissing(main, niriConfigHeader+"\n"+niriInclude+"\n")
+	if err != nil {
+		return out, err
+	}
+	if created {
+		return append(out, "Creado "+e.rel(main)), nil
+	}
+	added, err := ensureLine(main, niriInclude, false)
+	if err != nil {
+		return out, err
+	}
+	if added {
+		out = append(out, "Incluido al final de "+e.rel(main)+": lo de cactus pisa lo que había antes")
+	}
+	return out, nil
+}
+
+func first(v []string) string {
+	if len(v) == 0 {
+		return ""
+	}
+	return v[0]
+}
