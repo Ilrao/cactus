@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Bootstrap de cactus:
-#   curl -fsSL https://raw.githubusercontent.com/Oarrrr/cactus/main/install.sh | bash
+#   curl -fsSL https://oarrrr.github.io/cactus/install.sh | bash
+#
+# (docs/install.sh es una copia de este archivo para el sitio: make docs la
+# actualiza y TestDocsInstallScript revisa que sean iguales.)
 #
 # Para probar otra rama: CACTUS_REF=<rama> antes de bash, y bajar el script
 # de esa rama (la URL lleva la rama en vez de main).
