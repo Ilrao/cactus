@@ -84,7 +84,7 @@ Rectangle {
 
             Text {
                 width: parent.width
-                text: "Tuna duerme: con la pantalla bloqueada solo te dice la hora, la batería y qué suena, y maneja la música."
+                text: I18n.tr("Tuna duerme: con la pantalla bloqueada solo te dice la hora, la batería y qué suena, y maneja la música.")
                 color: Theme.c.textDim
                 font.family: Theme.fontBody
                 font.pixelSize: Theme.pixel ? 19 : 13
@@ -107,7 +107,7 @@ Rectangle {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.min(implicitWidth, root.width - face.width - 94)
-                    text: root.player ? (root.player.trackTitle || "Sin título") + (root.player.trackArtist ? " · " + root.player.trackArtist : "") : ""
+                    text: root.player ? (root.player.trackTitle || I18n.tr("Sin título")) + (root.player.trackArtist ? " · " + root.player.trackArtist : "") : ""
                     color: Theme.c.text
                     font.family: Theme.fontBody
                     font.pixelSize: Theme.pixel ? 19 : 13

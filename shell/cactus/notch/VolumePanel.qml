@@ -73,7 +73,7 @@ Item {
 
                 icon: list.deviceIcon(modelData, list.isSink)
                 label: list.label(modelData)
-                detail: inUse ? "En uso" : ""
+                detail: inUse ? I18n.tr("En uso") : ""
                 highlighted: inUse
                 onClicked: if (!inUse)
                     list.use(modelData, list.isSink)
@@ -88,6 +88,7 @@ Item {
         font.pixelSize: Theme.pixel ? 16 : 11
         font.weight: Font.Medium
         font.letterSpacing: Theme.pixel ? 0 : 0.6
+        font.capitalization: Font.AllUppercase
     }
 
     Column {
@@ -101,7 +102,7 @@ Item {
 
         NotchSlider {
             visible: !!root.sink?.audio
-            label: "Salida"
+            label: I18n.tr("Salida")
             value: root.sink?.audio?.volume ?? 0
             muted: root.sink?.audio?.muted ?? false
             onMoved: v => root.sink.audio.volume = v
@@ -113,7 +114,7 @@ Item {
             spacing: 6
 
             Caption {
-                text: "SALIDAS"
+                text: I18n.tr("Salidas")
             }
 
             Devices {
@@ -125,7 +126,7 @@ Item {
 
         NotchSlider {
             visible: !!root.source?.audio
-            label: "Micrófono"
+            label: I18n.tr("Micrófono")
             value: root.source?.audio?.volume ?? 0
             muted: root.source?.audio?.muted ?? false
             onMoved: v => root.source.audio.volume = v
@@ -136,7 +137,7 @@ Item {
             spacing: 6
 
             Caption {
-                text: "ENTRADAS"
+                text: I18n.tr("Entradas")
             }
 
             Devices {
@@ -148,14 +149,15 @@ Item {
 
             Caption {
                 visible: root.inputs.length === 0
-                text: "No hay ningún micrófono conectado"
+                text: I18n.tr("No hay ningún micrófono conectado")
                 font.weight: Font.Normal
                 font.letterSpacing: 0
+                font.capitalization: Font.MixedCase
             }
         }
 
         NotchButton {
-            text: "Configuración de sonido"
+            text: I18n.tr("Configuración de sonido")
             onClicked: {
                 NotchState.close();
                 PanelState.show("sound");

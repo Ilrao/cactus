@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
+import qs.common
 
 // Búsqueda de paquetes de los repos oficiales y de AUR para el launcher, y
 // su instalación. Busca con `cactus pkg search --json` un rato después de
@@ -35,7 +36,7 @@ Singleton {
         root.job = name;
         root.phase = "running";
         root.percent = 0;
-        root.label = "Esperando autorización";
+        root.label = I18n.tr("Esperando autorización");
         root.log = [];
         root.message = "";
         installer.command = [Config.cactus, "pkg", "install", "--json", name];
@@ -84,7 +85,7 @@ Singleton {
                 root.job = "";
             } else {
                 root.phase = "error";
-                root.message = e.message ?? "No se pudo instalar.";
+                root.message = e.message ?? I18n.tr("No se pudo instalar.");
             }
             break;
         }
@@ -112,7 +113,7 @@ Singleton {
             // Salió sin avisar cómo terminó.
             root.phase = code === 0 ? "done" : "error";
             if (code !== 0)
-                root.message = "No se pudo instalar " + root.job + ".";
+                root.message = I18n.tr("No se pudo instalar %1.").arg(root.job);
         }
     }
 
@@ -149,7 +150,7 @@ Singleton {
                     r = JSON.parse(text);
                 } catch (e) {
                     root.loading = false;
-                    root.error = "No se pudieron buscar paquetes.";
+                    root.error = I18n.tr("No se pudieron buscar paquetes.");
                     return;
                 }
                 if (r.query !== root.query)

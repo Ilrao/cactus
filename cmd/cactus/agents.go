@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/oarpy/cactus/internal/agents"
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 func agentsEnv() (agents.Env, error) {
@@ -51,12 +52,13 @@ func agentsCmd(ctx context.Context, args []string) error {
 			}
 			return "-"
 		}
-		fmt.Printf("%-12s %-20s %-10s %-4s %s\n", "ID", "AGENTE", "INSTALADO", "KIT", "MEMORIA")
+		fmt.Printf("%-12s %-20s %-10s %-4s %s\n", "ID", i18n.T("AGENTE"), i18n.T("INSTALADO"), "KIT", i18n.T("MEMORIA"))
+		si := i18n.T("sí")
 		for _, s := range st {
-			fmt.Printf("%-12s %-20s %-10s %-4s %s\n", s.ID, s.Label, yes(s.Installed, "sí"), yes(s.Kit, "sí"), yes(s.Memory, "sí"))
+			fmt.Printf("%-12s %-20s %-10s %-4s %s\n", s.ID, s.Label, yes(s.Installed, si), yes(s.Kit, si), yes(s.Memory, si))
 		}
 		if _, err := exec.LookPath(agents.EngramBin); err != nil {
-			fmt.Println("\nEngram no está instalado: cactus pkg install engram-bin")
+			fmt.Println("\n" + i18n.T("Engram no está instalado: cactus pkg install engram-bin"))
 		}
 		return nil
 	case "apply":
@@ -68,14 +70,14 @@ func agentsCmd(ctx context.Context, args []string) error {
 				}
 			}
 			if len(ids) == 0 {
-				return fmt.Errorf("no hay agentes de código instalados (se ven con cactus agents list)")
+				return i18n.New("no hay agentes de código instalados (se ven con cactus agents list)")
 			}
 		}
 		acts, err := agents.ApplyAll(ctx, e, ids)
 		for _, l := range acts {
-			fmt.Println("•", l)
+			fmt.Println("•", i18n.T(l))
 		}
 		return err
 	}
-	return fmt.Errorf("uso: cactus agents [list [--json]] | apply [agente…]")
+	return i18n.New("uso: cactus agents [list [--json]] | apply [agente…]")
 }

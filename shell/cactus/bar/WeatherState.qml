@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
+import qs.common
 
 // El clima (de `cactus weather --json`, que lo guarda media hora): el
 // módulo Clima y el pronóstico del calendario.
@@ -23,7 +24,8 @@ Singleton {
 
     Process {
         id: fetch
-        command: [Config.cactus, "weather", "--json"]
+        // La descripción, en el idioma de la interfaz.
+        command: [Config.cactus, "weather", "--json", "--lang", I18n.language]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
@@ -32,6 +34,15 @@ Singleton {
                         root.report = r.report;
                 } catch (e) {}
             }
+        }
+    }
+
+    // Al cambiar de idioma, se vuelve a pedir (con la descripción traducida).
+    Connections {
+        target: I18n
+        function onLanguageChanged() {
+            if (root.watchers > 0 && Config.loaded)
+                fetch.running = true;
         }
     }
 

@@ -8,6 +8,7 @@ import (
 	"os/user"
 
 	"github.com/oarpy/cactus/internal/greeter"
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/privilege"
 	"github.com/oarpy/cactus/internal/setup"
 )
@@ -16,18 +17,18 @@ import (
 // root de cactus install) o update (pide la contraseña y lo corre).
 func greeterCmd(ctx context.Context, args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("uso: cactus greeter update | install --user <usuario> [--keyboard <id>]")
+		return i18n.New("uso: cactus greeter update | install --user <usuario> [--keyboard <id>]")
 	}
 	fl := flag.NewFlagSet("greeter "+args[0], flag.ContinueOnError)
-	name := fl.String("user", "", "usuario del que se copian el tema y las tipografías")
-	kb := fl.String("keyboard", "", "teclado (ID de cactus, por ejemplo latam)")
+	name := fl.String("user", "", i18n.T("usuario del que se copian el tema y las tipografías"))
+	kb := fl.String("keyboard", "", i18n.T("teclado (ID de cactus, por ejemplo latam)"))
 	if err := fl.Parse(args[1:]); err != nil {
 		return err
 	}
 	switch args[0] {
 	case "install":
 		if os.Geteuid() != 0 {
-			return fmt.Errorf("cactus greeter install corre como root: usá cactus greeter update")
+			return i18n.New("cactus greeter install corre como root: usá cactus greeter update")
 		}
 		fonts := make([]greeter.Font, len(setup.ShellFonts))
 		for i, f := range setup.ShellFonts {
@@ -38,7 +39,7 @@ func greeterCmd(ctx context.Context, args []string) error {
 		}
 		done, err := greeter.Install(ctx, greeter.Options{User: *name, Keyboard: *kb, Fonts: fonts})
 		for _, d := range done {
-			fmt.Println("✓", d)
+			fmt.Println("✓", i18n.T(d))
 		}
 		return err
 	case "update":
@@ -59,5 +60,5 @@ func greeterCmd(ctx context.Context, args []string) error {
 		}
 		return privilege.Run(ctx, exe, cmd...)
 	}
-	return fmt.Errorf("no conozco cactus greeter %s", args[0])
+	return i18n.Errorf("no conozco cactus greeter %s", args[0])
 }

@@ -15,7 +15,7 @@ BarModule {
         if (BarCatalog.option("system", "ram"))
             out.push(["RAM", SystemStats.ram, Math.round(SystemStats.ram * 100) + "%", SystemStats.ram > 0.9]);
         if (BarCatalog.option("system", "temp") && SystemStats.temp >= 0)
-            out.push(["TEMP", SystemStats.temp / 100, Math.round(SystemStats.temp) + "°", SystemStats.temp > 85]);
+            out.push([I18n.tr("TEMP"), SystemStats.temp / 100, Math.round(SystemStats.temp) + "°", SystemStats.temp > 85]);
         return out;
     }
 

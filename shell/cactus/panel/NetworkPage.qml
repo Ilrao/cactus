@@ -7,17 +7,17 @@ import qs.common
 Page {
     id: root
 
-    title: "Red"
+    title: I18n.tr("Red")
     subtitle: {
         switch (Networking.connectivity) {
         case NetworkConnectivity.Full:
-            return "Conectado a Internet";
+            return I18n.tr("Conectado a Internet");
         case NetworkConnectivity.Portal:
-            return "La red pide iniciar sesión en el navegador";
+            return I18n.tr("La red pide iniciar sesión en el navegador");
         case NetworkConnectivity.Limited:
-            return "Conectado, pero sin Internet";
+            return I18n.tr("Conectado, pero sin Internet");
         case NetworkConnectivity.None:
-            return "Sin conexión";
+            return I18n.tr("Sin conexión");
         default:
             return "";
         }
@@ -77,20 +77,20 @@ Page {
 
     function stateText(n) {
         if (n.state === ConnectionState.Connecting)
-            return "Conectando…";
+            return I18n.tr("Conectando…");
         if (n.state === ConnectionState.Disconnecting)
-            return "Desconectando…";
+            return I18n.tr("Desconectando…");
         if (n.connected)
-            return "Conectada";
+            return I18n.tr("Conectada");
         if (root.failed === n.name)
-            return "No se pudo conectar";
-        return n.known ? "Guardada" : (root.secured(n) ? "Con contraseña" : "Abierta");
+            return I18n.tr("No se pudo conectar");
+        return n.known ? I18n.tr("Guardada") : (root.secured(n) ? I18n.tr("Con contraseña") : I18n.tr("Abierta"));
     }
 
     Text {
         visible: Networking.backend === NetworkBackendType.None
         width: parent.width
-        text: "Para manejar la red desde acá hace falta NetworkManager."
+        text: I18n.tr("Para manejar la red desde acá hace falta NetworkManager.")
         color: Theme.c.textDim
         font.family: Theme.fontBody
         font.pixelSize: Theme.pixel ? 22 : 15
@@ -100,7 +100,7 @@ Page {
     Card {
         visible: root.wired.length > 0
         width: parent.width
-        title: "Cable"
+        title: I18n.tr("Cable")
         icon: "lan"
 
         Repeater {
@@ -111,7 +111,7 @@ Page {
                 width: parent.width
                 icon: "lan"
                 title: modelData.name
-                detail: modelData.connected ? "Conectado" : "Desconectado"
+                detail: modelData.connected ? I18n.tr("Conectado") : I18n.tr("Desconectado")
                 highlighted: modelData.connected
             }
         }
@@ -122,7 +122,7 @@ Page {
         width: parent.width
         title: "Wi-Fi"
         icon: "wifi"
-        subtitle: !Networking.wifiEnabled ? "Apagado" : (root.networks.length === 0 ? "Buscando redes…" : root.networks.length + " redes")
+        subtitle: !Networking.wifiEnabled ? I18n.tr("Apagado") : (root.networks.length === 0 ? I18n.tr("Buscando redes…") : I18n.n(root.networks.length, "%1 red", "%1 redes"))
 
         Repeater {
             model: root.networks
@@ -160,12 +160,12 @@ Page {
 
                     Button {
                         visible: net.modelData.known && !net.modelData.connected
-                        text: "Olvidar"
+                        text: I18n.tr("Olvidar")
                         onClicked: net.modelData.forget()
                     }
 
                     Button {
-                        text: net.modelData.connected ? "Desconectar" : "Conectar"
+                        text: net.modelData.connected ? I18n.tr("Desconectar") : I18n.tr("Conectar")
                         filled: !net.modelData.connected
                         enabled: !net.modelData.stateChanging
                         onClicked: {
@@ -212,7 +212,7 @@ Page {
                             visible: psk.text === ""
                             anchors.verticalCenter: parent.verticalCenter
                             x: 18
-                            text: "Contraseña de " + net.modelData.name
+                            text: I18n.tr("Contraseña de %1").arg(net.modelData.name)
                             color: Theme.c.textDim
                             font.family: Theme.fontBody
                             font.pixelSize: Theme.pixel ? 22 : 15
@@ -221,7 +221,7 @@ Page {
 
                     Button {
                         id: join
-                        text: "Conectar"
+                        text: I18n.tr("Conectar")
                         filled: true
                         enabled: psk.text.length >= 8
                         onClicked: {

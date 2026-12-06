@@ -14,6 +14,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // Kind agrupa las temperaturas para las tarjetas del panel.
@@ -102,7 +104,7 @@ var hwmonKinds = map[string]Kind{
 	"nvme": KindDisk, "drivetemp": KindDisk,
 }
 
-var hwmonNames = map[Kind]string{KindCPU: "CPU", KindGPU: "GPU", KindDisk: "Disco"}
+var hwmonNames = map[Kind]string{KindCPU: "CPU", KindGPU: "GPU", KindDisk: i18n.M("Disco")}
 
 func readFile(path string) string {
 	b, err := os.ReadFile(path)
@@ -124,7 +126,7 @@ func readHwmon(root string) ([]Temp, []Fan) {
 		if !ok {
 			kind = KindOther
 		}
-		device := hwmonNames[kind]
+		device := i18n.T(hwmonNames[kind])
 		if device == "" {
 			device = chip
 		}
@@ -153,7 +155,7 @@ func readHwmon(root string) ([]Temp, []Fan) {
 			n := sensorIndex(in)
 			label := readFile(strings.TrimSuffix(in, "_input") + "_label")
 			if label == "" {
-				label = "Ventilador " + strconv.Itoa(n)
+				label = i18n.Tf("Ventilador %d", n)
 			}
 			duty := -1.0
 			if pwm, err := strconv.Atoi(readFile(filepath.Join(dir, "pwm"+strconv.Itoa(n)))); err == nil {

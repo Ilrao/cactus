@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cactus · a desktop for Arch and CachyOS</title>
+<meta name="description" content="cactus: a Wayland desktop layer for Arch Linux and CachyOS, with Niri, the cactushell shell and Tuna, an agent that helps you on your computer.">
+<link rel="icon" href="../assets/cactus.svg">
+<link rel="alternate" hreflang="es" href="https://oarpy.github.io/cactus/">
+<link rel="alternate" hreflang="en" href="https://oarpy.github.io/cactus/en/">
+<link rel="alternate" hreflang="pt" href="https://oarpy.github.io/cactus/pt/">
+<link rel="alternate" hreflang="ja" href="https://oarpy.github.io/cactus/ja/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,600;8..144,700&family=JetBrains+Mono:wght@400;600&family=VT323&family=Press+Start+2P&family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;600&family=Archivo+Black&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#"><img src="../assets/cactus.svg" alt="">cactus</a>
+  <nav>
+    <a href="#instalar">Install</a>
+    <a href="#instalador">Installer</a>
+    <a href="#barra">Bar</a>
+    <a href="#launcher">Launcher</a>
+    <a href="#capturas">Screenshots</a>
+    <a href="#notificaciones">Notifications</a>
+    <a href="#ajustes">Settings</a>
+    <a href="#temas">Themes</a>
+    <a href="#tuna">Tuna</a>
+    <a href="#atajos">Shortcuts</a>
+    <a href="#comandos">Commands</a>
+  </nav>
+  <span class="spacer"></span>
+  <div class="toggle" role="group" aria-label="Screenshot style">
+    <button data-style="m3" aria-pressed="true">Material 3</button>
+    <button data-style="pixel" aria-pressed="false">Pixel Art</button>
+    <button data-style="bento" aria-pressed="false">Bento</button>
+    <button data-style="brutal" aria-pressed="false">Neo-brutalism</button>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <a href="../" hreflang="es" lang="es">ES</a>
+    <a href="../en/" hreflang="en" lang="en" aria-current="page">EN</a>
+    <a href="../pt/" hreflang="pt" lang="pt">PT</a>
+    <a href="../ja/" hreflang="ja" lang="ja">JA</a>
+  </div>
+  <a class="gh" href="https://github.com/oarpy/cactus">GitHub</a>
+</header>
+
+<main>
+<div class="hero">
+  <img class="logo" src="../assets/cactus.svg" alt="The cactus logo, in pixel art">
+  <h1>cactus</h1>
+  <p class="lead">A desktop layer for <strong>Arch Linux</strong> and <strong>CachyOS</strong>: Niri, a custom shell built with Quickshell, and Tuna, an agent that does things on your computer when you ask. Wayland only, and never <code>sudo</code>.</p>
+  <div class="install" id="instalar">
+    <code id="cmd-install">curl -fsSL https://oarpy.github.io/cactus/install.sh | bash</code>
+    <button class="copy" data-target="cmd-install">Copy</button>
+  </div>
+  <div class="actions">
+    <a class="button filled" href="#instalador">How to install</a>
+    <a class="button" href="https://github.com/oarpy/cactus/blob/main/docs/probar-en-vm.md">Try it in a VM</a>
+    <a class="button" href="https://github.com/oarpy/cactus">Code</a>
+  </div>
+  <figure><img data-shot="cactushell" src="../capturas/cactushell-m3-expressive.png" alt="The desktop: bar with a notch, dock and a wallpaper that follows the palette" loading="lazy"><figcaption>The desktop: bar with a notch, dock and a wallpaper that follows the palette</figcaption></figure>
+</div>
+
+<section id="partes">
+  <h2>What's inside</h2>
+  <p class="sub">Three parts installed together, on top of an existing distro or from the ISO.</p>
+  <div class="cards">
+    <div class="card"><span class="tag">Installer</span><h3>cactus install</h3><p>A TUI that detects the distro, lets you pick a shell, terminal, browser, file manager, IDEs and extras, and installs everything asking for your password only once. From the ISO it does a clean install with archinstall.</p></div>
+    <div class="card"><span class="tag">Desktop</span><h3>cactushell</h3><p>The shell on top of Niri: bar with a notch, dock, launcher, notifications, OSD, lock screen, login screen, power menu, password prompt and Settings. Material 3 Expressive or Pixel Art.</p></div>
+    <div class="card"><span class="tag">Agent</span><h3>Tuna</h3><p>You ask it for things in Spanish, by text or voice, and it does them: open apps, change the volume, move windows, install packages. With Claude Code (your subscription) or a local model with Ollama.</p></div>
+  </div>
+  <ul>
+    <li><strong>Wayland only:</strong> no X11; the launcher won't even install X11 packages.</li>
+    <li><strong>Never <code>sudo</code>:</strong> anything that needs root is requested with <code>pkexec</code>, in a shell window or in the terminal.</li>
+    <li><strong>Snapshots:</strong> with btrfs, snapper and snap-pac take one before and after every install; <code>cactus snapshot undo</code> reverts it.</li>
+  </ul>
+</section>
+
+<section id="instalador">
+  <h2>Installer</h2>
+  <p class="sub">The same command works for both ways of installing: <code>install.sh</code> figures out on its own whether it's running on the ISO or on an installed system.</p>
+  <ul>
+    <li><strong>On an installed Arch or CachyOS:</strong> run it as your user. It first builds the AUR packages, then installs everything with a single <code>pkexec</code>, and finally configures your user.</li>
+    <li><strong>Clean install from the Arch or CachyOS ISO:</strong> run it as root. It asks for language, keyboard, time zone, disk, hostname, user and password, and uses archinstall with btrfs and systemd-boot (UEFI only). You have to type <code>erase</code> to confirm the disk gets wiped. Before rebooting it finishes everything inside the new system, so it's ready when you log in. From the CachyOS ISO you get a full CachyOS, with its optimized repos and its kernel.</li>
+    <li><strong>While it installs</strong>, the cactus fills with color from bottom to top with the percentage; <kbd>d</kbd> shows the details.</li>
+  </ul>
+  <div class="gallery terminal"><figure><img data-m3="../capturas/tui-menu-m3.png" data-pixel="../capturas/tui-menu-pixel.png" src="../capturas/tui-menu-m3.png" alt="The menu: everything comes with an option already selected" loading="lazy"><figcaption>The menu: everything comes with an option already selected</figcaption></figure><figure><img src="../capturas/tui-picker-terminal.png" alt="Picking the terminal" loading="lazy"><figcaption>Picking the terminal</figcaption></figure><figure><img src="../capturas/tui-picker-ide.png" alt="Editors and IDEs (you can pick several)" loading="lazy"><figcaption>Editors and IDEs (you can pick several)</figcaption></figure><figure><img src="../capturas/tui-picker-tuna.png" alt="How to use Tuna" loading="lazy"><figcaption>How to use Tuna</figcaption></figure><figure><img src="../capturas/tui-picker-style-pixel.png" alt="The style changes the TUI instantly" loading="lazy"><figcaption>The style changes the TUI instantly</figcaption></figure><figure><img src="../capturas/tui-confirm.png" alt="Summary before installing" loading="lazy"><figcaption>Summary before installing</figcaption></figure></div>
+  <h3>Clean install</h3>
+  <div class="gallery terminal"><figure><img src="../capturas/tui-fresh-menu.png" alt="From the ISO: language, keyboard, time zone, disk and user" loading="lazy"><figcaption>From the ISO: language, keyboard, time zone, disk and user</figcaption></figure><figure><img src="../capturas/tui-fresh-timezone.png" alt="Time zone, with search" loading="lazy"><figcaption>Time zone, with search</figcaption></figure><figure><img src="../capturas/tui-fresh-disk.png" alt="The disk that will be wiped" loading="lazy"><figcaption>The disk that will be wiped</figcaption></figure><figure><img src="../capturas/tui-fresh-user.png" alt="The user" loading="lazy"><figcaption>The user</figcaption></figure><figure><img src="../capturas/tui-progress-m3-expressive.png" alt="Installing, in Material 3" loading="lazy"><figcaption>Installing, in Material 3</figcaption></figure><figure><img src="../capturas/tui-progress-pixel-art.png" alt="Installing, in Pixel Art" loading="lazy"><figcaption>Installing, in Pixel Art</figcaption></figure></div>
+</section>
+
+<section id="barra">
+  <h2>Bar and notch</h2>
+  <p class="sub">Pills on the sides and, in the middle, a notch attached to the edge with the time and weather. Or <strong>Single notch</strong>, with everything inside.</p>
+  <p>Hovering over the notch shows the full date. The default modules are launcher, workspaces, media, time, weather, notifications, tray, system (CPU, RAM and temperature), keyboard, network, Bluetooth, volume, battery, switch layout, power and Tuna; you can also add microphone and Settings. It goes at the top or bottom, as pills or with a background stripe, at the height you choose, and it can auto-hide. When you switch workspaces, the workspaces explode into sparks, stretch like jelly, bounce or go through a portal (pick one in Settings → Bar).</p>
+  <div class="gallery wide"><figure><img data-shot="cactushell-bar-modules" src="../capturas/cactushell-bar-modules-m3-expressive.png" alt="Full bar" loading="lazy"><figcaption>Full bar</figcaption></figure><figure><img data-shot="cactushell-bar-island" src="../capturas/cactushell-bar-island-m3-expressive.png" alt="Single notch" loading="lazy"><figcaption>Single notch</figcaption></figure><figure><img data-shot="cactushell-bar-solid" src="../capturas/cactushell-bar-solid-m3-expressive.png" alt="Solid style: a background stripe" loading="lazy"><figcaption>Solid style: a background stripe</figcaption></figure><figure><img data-shot="cactushell-bar-small" src="../capturas/cactushell-bar-small-m3-expressive.png" alt="Short bar" loading="lazy"><figcaption>Short bar</figcaption></figure><figure><img data-shot="cactushell-bar-tall" src="../capturas/cactushell-bar-tall-m3-expressive.png" alt="Tall bar" loading="lazy"><figcaption>Tall bar</figcaption></figure></div>
+  <h3>Control center</h3>
+  <p><kbd>Super</kbd>+<kbd>A</kbd> or the bar button opens the control center, in tiles: the time and weather, Tuna (with a field to ask it something), music, Wi-Fi, Bluetooth, Do Not Disturb and Performance, volume and brightness, the system, workspaces and notifications. It follows whichever style you pick.</p>
+  <div class="gallery wide"><figure><img data-shot="cactushell-notch-control" src="../capturas/cactushell-notch-control-m3-expressive.png" alt="Control center" loading="lazy"><figcaption>Control center</figcaption></figure></div>
+  <h3>Drop-down panels</h3>
+  <p>Clicking the time, music, system, network, Bluetooth or volume drops its panel down from the notch. With the bar at the bottom, it appears attached to the bar, above the module you clicked.</p>
+  <div class="gallery wide"><figure><img data-shot="cactushell-notch-calendar" src="../capturas/cactushell-notch-calendar-m3-expressive.png" alt="Calendar with the forecast" loading="lazy"><figcaption>Calendar with the forecast</figcaption></figure><figure><img data-shot="cactushell-notch-media" src="../capturas/cactushell-notch-media-m3-expressive.png" alt="Player" loading="lazy"><figcaption>Player</figcaption></figure><figure><img data-shot="cactushell-notch-network" src="../capturas/cactushell-notch-network-m3-expressive.png" alt="Wi-Fi" loading="lazy"><figcaption>Wi-Fi</figcaption></figure><figure><img data-shot="cactushell-notch-bluetooth" src="../capturas/cactushell-notch-bluetooth-m3-expressive.png" alt="Bluetooth" loading="lazy"><figcaption>Bluetooth</figcaption></figure><figure><img data-shot="cactushell-notch-volume" src="../capturas/cactushell-notch-volume-m3-expressive.png" alt="Sound" loading="lazy"><figcaption>Sound</figcaption></figure><figure><img data-shot="cactushell-notch-system" src="../capturas/cactushell-notch-system-m3-expressive.png" alt="System" loading="lazy"><figcaption>System</figcaption></figure><figure><img data-shot="cactushell-bar-bottom-panel" src="../capturas/cactushell-bar-bottom-panel-m3-expressive.png" alt="With the bar at the bottom, the panel opens above the module" loading="lazy"><figcaption>With the bar at the bottom, the panel opens above the module</figcaption></figure><figure><img data-shot="cactushell-bar-island-bottom" src="../capturas/cactushell-bar-island-bottom-m3-expressive.png" alt="Single notch at the bottom: the panel grows upward" loading="lazy"><figcaption>Single notch at the bottom: the panel grows upward</figcaption></figure></div>
+  <h3>A live notch</h3>
+  <p>With no panel open, the notch shows what's going on without grabbing your keyboard: Tuna listening (the waveform follows your voice), thinking and answering, a launcher install with its progress and, for a few seconds, whatever just started playing. Clicking the music opens the player.</p>
+  <div class="gallery wide"><figure><img data-shot="cactushell-tuna-listening" src="../capturas/cactushell-tuna-listening-m3-expressive.png" alt="Tuna is listening" loading="lazy"><figcaption>Tuna is listening</figcaption></figure><figure><img data-shot="cactushell-tuna-thinking" src="../capturas/cactushell-tuna-thinking-m3-expressive.png" alt="Tuna thinking and what it's doing" loading="lazy"><figcaption>Tuna thinking and what it's doing</figcaption></figure><figure><img data-shot="cactushell-tuna-answer" src="../capturas/cactushell-tuna-answer-m3-expressive.png" alt="The answer, with Undo" loading="lazy"><figcaption>The answer, with Undo</figcaption></figure><figure><img data-shot="cactushell-notch-install" src="../capturas/cactushell-notch-install-m3-expressive.png" alt="An install in progress" loading="lazy"><figcaption>An install in progress</figcaption></figure><figure><img data-shot="cactushell-notch-music" src="../capturas/cactushell-notch-music-m3-expressive.png" alt="What just started playing" loading="lazy"><figcaption>What just started playing</figcaption></figure></div>
+</section>
+
+<section id="launcher">
+  <h2>Launcher and packages</h2>
+  <p class="sub"><kbd>Super</kbd>+<kbd>Space</kbd>: apps, cactus actions, packages and Tuna.</p>
+  <p>Search is accent-insensitive; Tab switches filters. <strong>Ask Tuna</strong> shows the answer right there, with Undo if it changed something and the option to keep the conversation going. In <strong>Packages</strong> it searches the official repos and the AUR as you type, and each result has its own <strong>Install</strong> button: it installs right there, without opening a terminal. The password is asked inside the launcher; below you see the progress bar, the status and pacman's log in Spanish, which stays visible when it's done.</p>
+  <div class="gallery wide"><figure><img data-shot="cactushell-launcher" src="../capturas/cactushell-launcher-m3-expressive.png" alt="Searching apps" loading="lazy"><figcaption>Searching apps</figcaption></figure><figure><img data-shot="cactushell-packages" src="../capturas/cactushell-packages-m3-expressive.png" alt="Packages from the repos and the AUR" loading="lazy"><figcaption>Packages from the repos and the AUR</figcaption></figure><figure><img data-shot="cactushell-packages-auth" src="../capturas/cactushell-packages-auth-m3-expressive.png" alt="The password, in the launcher" loading="lazy"><figcaption>The password, in the launcher</figcaption></figure><figure><img data-shot="cactushell-packages-progress" src="../capturas/cactushell-packages-progress-m3-expressive.png" alt="Installing, no terminal, with the log" loading="lazy"><figcaption>Installing, no terminal, with the log</figcaption></figure><figure><img data-shot="cactushell-packages-done" src="../capturas/cactushell-packages-done-m3-expressive.png" alt="Installed: the log stays visible" loading="lazy"><figcaption>Installed: the log stays visible</figcaption></figure><figure><img data-shot="cactushell-launcher-tuna" src="../capturas/cactushell-launcher-tuna-m3-expressive.png" alt="Tuna's answer, in the launcher" loading="lazy"><figcaption>Tuna's answer, in the launcher</figcaption></figure></div>
+</section>
+
+<section id="capturas">
+  <h2>Screenshots and recording</h2>
+  <p class="sub">Take a screenshot or record the screen, and choose whether it goes to a file, the clipboard or both.</p>
+  <p><kbd>Print</kbd> (or the bar button) dims the screen and opens the options bar: Screenshot or Record; Region (drag to draw it, and from inside to move it), Window (the one under the mouse) or Screen; File, Clipboard or Both; a 3, 5 or 10 second timer, the pointer in the image and, when recording, the microphone or the computer's audio. <kbd>Enter</kbd> captures, <kbd>C</kbd> copies, <kbd>S</kbd> saves and <kbd>Tab</kbd> switches modes. While recording, the notch shows the time with Stop and the bar shows an indicator that also stops it (<kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> starts and ends it). At the end, a card shows the thumbnail with Edit (satty), Copy, Folder, Make GIF or Delete. grim takes it, wf-recorder records it and wl-copy copies it, all on Wayland; folders and formats are in Settings → Screenshots.</p>
+  <div class="gallery wide"><figure><img data-shot="cactushell-capture" src="../capturas/cactushell-capture-m3-expressive.png" alt="Choosing a region" loading="lazy"><figcaption>Choosing a region</figcaption></figure><figure><img data-shot="cactushell-capture-record" src="../capturas/cactushell-capture-record-m3-expressive.png" alt="Recording, with the microphone" loading="lazy"><figcaption>Recording, with the microphone</figcaption></figure><figure><img data-shot="cactushell-capture-recording" src="../capturas/cactushell-capture-recording-m3-expressive.png" alt="Recording: the time in the notch and the bar" loading="lazy"><figcaption>Recording: the time in the notch and the bar</figcaption></figure><figure><img data-shot="cactushell-capture-result" src="../capturas/cactushell-capture-result-m3-expressive.png" alt="The screenshot, saved and copied" loading="lazy"><figcaption>The screenshot, saved and copied</figcaption></figure><figure><img data-shot="cactushell-capture-result-video" src="../capturas/cactushell-capture-result-video-m3-expressive.png" alt="The recording, with Make GIF" loading="lazy"><figcaption>The recording, with Make GIF</figcaption></figure><figure><img data-shot="cactushell-panel-capture" src="../capturas/cactushell-panel-capture-m3-expressive.png" alt="Settings → Screenshots" loading="lazy"><figcaption>Settings → Screenshots</figcaption></figure></div>
+</section>
+
+<section id="notificaciones">
+  <h2>Notifications and OSD</h2>
+  <p class="sub">cactushell is the notification server: no need for mako or dunst.</p>
+  <p>Alerts appear at the top right and go away on their own (critical ones stay). The notification center drops down from the notch (<kbd>Super</kbd>+<kbd>N</kbd> or the bell), with Do Not Disturb and Clear all. The OSD appears at the bottom when you change the volume, brightness, keyboard layout or Caps Lock.</p>
+  <div class="gallery wide"><figure><img data-shot="cactushell-notifications" src="../capturas/cactushell-notifications-m3-expressive.png" alt="Pop-up alerts" loading="lazy"><figcaption>Pop-up alerts</figcaption></figure><figure><img data-shot="cactushell-notifications-center" src="../capturas/cactushell-notifications-center-m3-expressive.png" alt="Notification center" loading="lazy"><figcaption>Notification center</figcaption></figure><figure><img data-shot="cactushell-osd-volume" src="../capturas/cactushell-osd-volume-m3-expressive.png" alt="Volume OSD" loading="lazy"><figcaption>Volume OSD</figcaption></figure><figure><img data-shot="cactushell-osd-brightness" src="../capturas/cactushell-osd-brightness-m3-expressive.png" alt="Brightness OSD" loading="lazy"><figcaption>Brightness OSD</figcaption></figure><figure><img data-shot="cactushell-osd-layout" src="../capturas/cactushell-osd-layout-m3-expressive.png" alt="Keyboard layout change" loading="lazy"><figcaption>Keyboard layout change</figcaption></figure></div>
+</section>
+
+<section id="ajustes">
+  <h2>Settings</h2>
+  <p class="sub"><kbd>Super</kbd>+<kbd>S</kbd>. A sidebar with the sections and a search box: just start typing to filter.</p>
+  <p><strong>Bar</strong> has the general layout, a preview with the real bar, where each module goes (drag them or move them with buttons) and the design of each module. <strong>Display</strong> handles brightness, resolution, refresh rate, scale, rotation, position, VRR and HDR; risky changes revert on their own unless you confirm. There are also Themes and wallpapers, Dock, Network, Bluetooth, Sound, Power, Fans (CoolerControl) and RGB (OpenRGB).</p>
+  <div class="gallery wide"><figure><img data-shot="cactushell-panel-bar" src="../capturas/cactushell-panel-bar-m3-expressive.png" alt="Bar: general layout" loading="lazy"><figcaption>Bar: general layout</figcaption></figure><figure><img data-shot="cactushell-panel-bar-modules" src="../capturas/cactushell-panel-bar-modules-m3-expressive.png" alt="Bar: module placement" loading="lazy"><figcaption>Bar: module placement</figcaption></figure><figure><img data-shot="cactushell-panel-bar-styles" src="../capturas/cactushell-panel-bar-styles-m3-expressive.png" alt="Bar: module design" loading="lazy"><figcaption>Bar: module design</figcaption></figure><figure><img data-shot="cactushell-panel-display" src="../capturas/cactushell-panel-display-m3-expressive.png" alt="Display" loading="lazy"><figcaption>Display</figcaption></figure><figure><img data-shot="cactushell-panel-display-monitor" src="../capturas/cactushell-panel-display-monitor-m3-expressive.png" alt="Display: one monitor" loading="lazy"><figcaption>Display: one monitor</figcaption></figure><figure><img data-shot="cactushell-panel-display-confirm" src="../capturas/cactushell-panel-display-confirm-m3-expressive.png" alt="Display: reverts on its own" loading="lazy"><figcaption>Display: reverts on its own</figcaption></figure><figure><img data-shot="cactushell-panel-themes" src="../capturas/cactushell-panel-themes-m3-expressive.png" alt="Themes" loading="lazy"><figcaption>Themes</figcaption></figure><figure><img data-shot="cactushell-panel-wallpapers" src="../capturas/cactushell-panel-wallpapers-m3-expressive.png" alt="Wallpapers" loading="lazy"><figcaption>Wallpapers</figcaption></figure><figure><img data-shot="cactushell-panel-capture" src="../capturas/cactushell-panel-capture-m3-expressive.png" alt="Screenshots" loading="lazy"><figcaption>Screenshots</figcaption></figure><figure><img data-shot="cactushell-panel-dock" src="../capturas/cactushell-panel-dock-m3-expressive.png" alt="Dock" loading="lazy"><figcaption>Dock</figcaption></figure><figure><img data-shot="cactushell-panel-language" src="../capturas/cactushell-panel-language-m3-expressive.png" alt="Language: Spanish, English, Portuguese or Japanese, without restarting" loading="lazy"><figcaption>Language: Spanish, English, Portuguese or Japanese, without restarting</figcaption></figure><figure><img data-shot="cactushell-panel-network" src="../capturas/cactushell-panel-network-m3-expressive.png" alt="Network" loading="lazy"><figcaption>Network</figcaption></figure><figure><img data-shot="cactushell-panel-bluetooth" src="../capturas/cactushell-panel-bluetooth-m3-expressive.png" alt="Bluetooth" loading="lazy"><figcaption>Bluetooth</figcaption></figure><figure><img data-shot="cactushell-panel-sound" src="../capturas/cactushell-panel-sound-m3-expressive.png" alt="Sound" loading="lazy"><figcaption>Sound</figcaption></figure><figure><img data-shot="cactushell-panel-power" src="../capturas/cactushell-panel-power-m3-expressive.png" alt="Power" loading="lazy"><figcaption>Power</figcaption></figure><figure><img data-shot="cactushell-panel-fans" src="../capturas/cactushell-panel-fans-m3-expressive.png" alt="Fans" loading="lazy"><figcaption>Fans</figcaption></figure><figure><img data-shot="cactushell-panel-rgb" src="../capturas/cactushell-panel-rgb-m3-expressive.png" alt="RGB" loading="lazy"><figcaption>RGB</figcaption></figure><figure><img data-shot="cactushell-panel-search" src="../capturas/cactushell-panel-search-m3-expressive.png" alt="Search" loading="lazy"><figcaption>Search</figcaption></figure></div>
+</section>
+
+<section id="temas">
+  <h2>Themes</h2>
+  <p class="sub">A theme is a style plus a palette. The button at the top switches every screenshot on this page between the four styles.</p>
+  <ul>
+    <li><strong>Material 3 Expressive:</strong> rounded shapes, Roboto Flex and bouncy animations.</li>
+    <li><strong>Pixel Art:</strong> hard edges, 4 px shadows, 8-bit fonts and frame-by-frame animations.</li>
+    <li><strong>Bento:</strong> everything in tiles of different sizes, like a dashboard: rounder corners, thin borders, Space Grotesk and Inter.</li>
+    <li><strong>Neo-brutalism:</strong> thick borders, hard shadows with no blur, flat colors, Archivo Black and Space Grotesk. It comes with <strong>Papel</strong>, a light cream palette with black, lime and pink.</li>
+  </ul>
+  <div class="palettes"><div class="palette"><span style="background:#0F1510"></span><span style="background:#9DD59A"></span><span style="background:#FFB1C8"></span>Cactus noche</div><div class="palette"><span style="background:#2A1F1A"></span><span style="background:#F2C48D"></span><span style="background:#E9A3A0"></span>Desierto</div><div class="palette"><span style="background:#2A1520"></span><span style="background:#FFB1C8"></span><span style="background:#F6D26B"></span>Flor de tuna</div><div class="palette"><span style="background:#121D22"></span><span style="background:#8FD3E8"></span><span style="background:#C7E89A"></span>Oasis</div><div class="palette"><span style="background:#1F1D36"></span><span style="background:#A6E36F"></span><span style="background:#FF6F91"></span>Cactus pixel</div><div class="palette"><span style="background:#F6FBF1"></span><span style="background:#3B6939"></span><span style="background:#9C4462"></span>Cactus día (light)</div><div class="palette"><span style="background:#221A16"></span><span style="background:#E0662B"></span><span style="background:#3355FF"></span>From wallpaper (taken from your wallpaper)</div></div>
+  <p>Everything applies as soon as you click it, no button: the style, palette and wallpaper change the shell and Niri instantly, and also the terminal (including open ones), tmux, GTK apps, browsers, RGB lights and the login screen, depending on what's checked in "Also apply to". "From wallpaper" takes the colors from your wallpaper. The cactus wallpapers are drawn with the palette's colors.</p>
+  <div class="gallery wide"><figure><img data-shot="cactushell-panel-themes-preview" src="../capturas/cactushell-panel-themes-preview-m3-expressive.png" alt="Trying another palette" loading="lazy"><figcaption>Trying another palette</figcaption></figure><figure><img data-shot="cactushell-panel-themes-light" src="../capturas/cactushell-panel-themes-light-m3-expressive.png" alt="Cactus día, the light palette" loading="lazy"><figcaption>Cactus día, the light palette</figcaption></figure><figure><img data-shot="cactushell-panel-themes-apply" src="../capturas/cactushell-panel-themes-apply-m3-expressive.png" alt="Also apply to: applies as soon as you click it" loading="lazy"><figcaption>Also apply to: applies as soon as you click it</figcaption></figure><figure><img data-shot="cactushell-dock-large" src="../capturas/cactushell-dock-large-m3-expressive.png" alt="Large dock" loading="lazy"><figcaption>Large dock</figcaption></figure></div>
+</section>
+
+<section id="bloqueo">
+  <h2>Lock, login and power</h2>
+  <p>The <strong>lock screen</strong> (<kbd>Super</kbd>+<kbd>L</kbd>) uses the Wayland lock protocol: if the shell crashes, the session stays locked. With the screen locked you only see how many notifications there are, never their content, and Tuna sleeps: it only tells you the time, the battery and what's playing. The <strong>login screen</strong> has the same design, with your theme; if it fails to start, it falls back to tuigreet. The <strong>power menu</strong> (<kbd>Super</kbd>+<kbd>Esc</kbd>) asks for a second Enter to log out, reboot or power off. And when something needs root, the polkit <strong>password prompt</strong> is a shell card.</p>
+  <div class="gallery wide"><figure><img data-shot="cactushell-lock" src="../capturas/cactushell-lock-m3-expressive.png" alt="Lock screen" loading="lazy"><figcaption>Lock screen</figcaption></figure><figure><img data-shot="cactushell-lock-error" src="../capturas/cactushell-lock-error-m3-expressive.png" alt="Wrong password" loading="lazy"><figcaption>Wrong password</figcaption></figure><figure><img data-shot="cactushell-greeter" src="../capturas/cactushell-greeter-m3-expressive.png" alt="Login screen" loading="lazy"><figcaption>Login screen</figcaption></figure><figure><img data-shot="cactushell-greeter-error" src="../capturas/cactushell-greeter-error-m3-expressive.png" alt="Login screen: error" loading="lazy"><figcaption>Login screen: error</figcaption></figure><figure><img data-shot="cactushell-power" src="../capturas/cactushell-power-m3-expressive.png" alt="Power menu" loading="lazy"><figcaption>Power menu</figcaption></figure><figure><img data-shot="cactushell-power-confirm" src="../capturas/cactushell-power-confirm-m3-expressive.png" alt="Confirming power off" loading="lazy"><figcaption>Confirming power off</figcaption></figure><figure><img data-shot="cactushell-polkit" src="../capturas/cactushell-polkit-m3-expressive.png" alt="Password prompt" loading="lazy"><figcaption>Password prompt</figcaption></figure><figure><img data-shot="cactushell-polkit-error" src="../capturas/cactushell-polkit-error-m3-expressive.png" alt="Password rejected" loading="lazy"><figcaption>Password rejected</figcaption></figure></div>
+</section>
+
+<section id="tuna">
+  <h2>Tuna</h2>
+  <p class="sub">cactus's assistant: you ask it for things in Spanish and it does them on your computer.</p>
+  <pre class="block">cactus tuna "che, abrime android studio"
+cactus tuna            # conversation (Super+T)
+cactus tuna voice      # by voice (Ctrl+Space)</pre>
+  <ul>
+    <li><strong>With Claude or local:</strong> it uses your subscription through Claude Code, or a local model with Ollama (with an NVIDIA, AMD or Intel GPU). If you pick both, the local one kicks in when there's no connection.</li>
+    <li><strong>Voice, all on your machine:</strong> whisper.cpp transcribes and Piper answers in a Rioplatense Spanish voice. It's activated with <kbd>Ctrl</kbd>+<kbd>Space</kbd> or by saying "Tuna".</li>
+    <li><strong>Your own voice:</strong> <code>cactus tuna voice record</code> records sentences and <code>cactus tuna voice train</code> trains a voice with them (only from someone who agrees to it).</li>
+    <li><strong>It has a face:</strong> a prickly pear in pixel art with your palette's colors. It listens, thinks, talks (it moves its mouth), gets happy when it's done and sleeps when the screen is locked. You see it in the notch, the launcher, notifications and the lock screen.</li>
+    <li><strong>It can be undone:</strong> whatever it does as root is wrapped between two snapshots. When it answers it offers <strong>Undo</strong>, which takes the system back to how it was before that request (<code>cactus tuna undo</code>, with a single password).</li>
+    <li><strong>With the screen locked</strong> it can only read the time, battery and music, and control the volume and the player.</li>
+  </ul>
+</section>
+
+<section id="agentes">
+  <h2>Coding agents</h2>
+  <p class="sub">Pick whichever agents you want in the installer; each one arrives knowing how cactus works, with shared memory.</p>
+  <pre class="block">cactus agents              # status of each agent
+cactus agents apply        # installs or updates the kit</pre>
+  <ul>
+    <li><strong>The popular ones:</strong> Claude Code, Codex, Gemini CLI, OpenCode, Qwen Code, GitHub Copilot CLI and Kiro CLI. Each with your own account.</li>
+    <li><strong>Orchestrator:</strong> each agent's global instructions explain the system (Wayland only, pkexec, snapshots) and how to split work among subagents, verify and remember.</li>
+    <li><strong>cactus subagents and skills:</strong> research, system administration, the desktop, packages and review; skills for Niri, Wayland, themes, cactushell, AUR and hardware.</li>
+    <li><strong>Memory with Engram:</strong> Gentleman Programming's persistent memory, shared by all agents and by Tuna.</li>
+  </ul>
+</section>
+
+<section id="atajos">
+  <h2>Keyboard shortcuts</h2>
+  <p class="sub">The Niri shortcuts cactus sets up (<kbd>Super</kbd> is the Windows key).</p>
+  <div class="table-wrap"><table><tr><th>Shortcut</th><th>What it does</th></tr><tr><td><kbd>Super</kbd>+<kbd>Space</kbd></td><td>Launcher: apps, actions, packages and Tuna</td></tr><tr><td><kbd>Super</kbd>+<kbd>Enter</kbd></td><td>Terminal (floating, centered)</td></tr><tr><td><kbd>Super</kbd>+<kbd>T</kbd></td><td>Type to Tuna</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>Space</kbd> · <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd></td><td>Talk to Tuna</td></tr><tr><td><kbd>Super</kbd>+<kbd>N</kbd></td><td>Notification center</td></tr><tr><td><kbd>Super</kbd>+<kbd>S</kbd></td><td>Settings</td></tr><tr><td><kbd>Super</kbd>+<kbd>A</kbd></td><td>Control center</td></tr><tr><td><kbd>Super</kbd>+<kbd>W</kbd></td><td>Wallpapers</td></tr><tr><td><kbd>Super</kbd>+<kbd>D</kbd></td><td>Show or hide the dock</td></tr><tr><td><kbd>Super</kbd>+<kbd>L</kbd></td><td>Lock the screen</td></tr><tr><td><kbd>Super</kbd>+<kbd>Esc</kbd></td><td>Power menu</td></tr><tr><td><kbd>Super</kbd>+<kbd>B</kbd> · <kbd>Super</kbd>+<kbd>F</kbd></td><td>Browser · file manager</td></tr><tr><td><kbd>Super</kbd>+<kbd>Q</kbd></td><td>Close the window</td></tr><tr><td><kbd>Super</kbd>+<kbd>V</kbd></td><td>Floating or tiled window</td></tr><tr><td><kbd>Super</kbd>+<kbd>O</kbd></td><td>Niri overview</td></tr><tr><td><kbd>Super</kbd>+<kbd>arrows</kbd></td><td>Move between windows</td></tr><tr><td><kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>arrows</kbd></td><td>Move the window</td></tr><tr><td><kbd>Super</kbd>+<kbd>1…9</kbd> · <kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>1…9</kbd></td><td>Go to a workspace · send the window there</td></tr><tr><td><kbd>Super</kbd>+<kbd>wheel</kbd></td><td>Up/down: workspaces · left/right (or Shift): windows</td></tr><tr><td><kbd>Super</kbd>+<kbd>R</kbd> · <kbd>Super</kbd>+<kbd>M</kbd> · <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd></td><td>Column width · maximize · fullscreen</td></tr><tr><td><kbd>Super</kbd>+<kbd>C</kbd> · <kbd>Super</kbd>+<kbd>−</kbd> · <kbd>Super</kbd>+<kbd>=</kbd></td><td>Center the column · narrower · wider</td></tr><tr><td><kbd>Print</kbd> · <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></td><td>Screenshots: region, window or screen, to a file or the clipboard</td></tr><tr><td><kbd>Shift</kbd>+<kbd>Print</kbd> · <kbd>Alt</kbd>+<kbd>Print</kbd></td><td>The whole screen to the clipboard · the focused window</td></tr><tr><td><kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd></td><td>Record the screen or stop recording</td></tr><tr><td><kbd>Media keys</kbd></td><td>Volume, microphone, music and brightness (with the OSD)</td></tr><tr><td><kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>/</kbd></td><td>All shortcuts</td></tr></table></div>
+</section>
+
+<section id="comandos">
+  <h2>Commands</h2>
+  <p class="sub">Everything can also be done from the terminal; <code>cactus help</code> lists them all.</p>
+  <h3>Install and configure</h3><div class='table-wrap'><table><tr><td><code>cactus install [--dry-run]</code></td><td>Opens the installer; from the ISO it does a clean install</td></tr><tr><td><code>cactus setup</code></td><td>Reapplies the configuration (shell, Wayland, theme)</td></tr><tr><td><code>cactus update [--ref rama] [--greeter]</code></td><td>Downloads the latest version, builds it and applies it (no reinstall)</td></tr><tr><td><code>cactus doctor</code></td><td>Checks the distro, the Wayland session and dependencies</td></tr><tr><td><code>cactus greeter update</code></td><td>Applies your theme to the login screen</td></tr></table></div><h3>Desktop</h3><div class='table-wrap'><table><tr><td><code>cactus theme [list] · cactus theme set --style s --palette p</code></td><td>Styles and palettes; changes the theme and applies it</td></tr><tr><td><code>cactus wallpaper pick|list|set &lt;img&gt;|restore</code></td><td>Wallpapers</td></tr><tr><td><code>cactus display [status] · set &lt;m&gt; &lt;opción&gt; &lt;valor&gt; · reset &lt;m&gt;</code></td><td>Monitors: mode, scale, rotation, VRR, position</td></tr><tr><td><code>cactus lock · cactus power-menu</code></td><td>Lock · power menu</td></tr><tr><td><code>cactus shell</code></td><td>Runs cactushell with its log (Niri uses it)</td></tr><tr><td><code>cactus weather [lugar]</code></td><td>Weather from wttr.in</td></tr><tr><td><code>cactus capture [record]</code></td><td>Opens the screenshot picker, or the recording one (if already recording, it stops)</td></tr><tr><td><code>cactus capture screen|window</code></td><td>The focused screen to the clipboard · the focused window</td></tr><tr><td><code>cactus capture set &lt;clave&gt; &lt;valor&gt;</code></td><td>Folders, formats, frame rate, audio and destination for screenshots (capture.toml)</td></tr></table></div><h3>Packages and system</h3><div class='table-wrap'><table><tr><td><code>cactus pkg search &lt;texto&gt; · cactus pkg install &lt;paquete&gt;</code></td><td>Searches and installs from the repos and the AUR (no X11)</td></tr><tr><td><code>cactus snapshot list|create [desc]|undo &lt;n&gt;</code></td><td>btrfs snapshots with snapper</td></tr><tr><td><code>cactus fans [status] · mode &lt;nombre&gt; · connect</code></td><td>Temperatures and fans (CoolerControl)</td></tr><tr><td><code>cactus rgb [status] · set &lt;efecto&gt; [color] · theme</code></td><td>RGB lights (OpenRGB)</td></tr></table></div><h3>Tuna</h3><div class='table-wrap'><table><tr><td><code>cactus tuna [pedido] · cactus tuna chat</code></td><td>Talk to Tuna by text</td></tr><tr><td><code>cactus tuna undo</code></td><td>Undo what the last request changed as root</td></tr><tr><td><code>cactus tuna voice · cactus tuna say &lt;texto&gt;</code></td><td>By voice · read a text out loud</td></tr><tr><td><code>cactus tuna voice list|set|style</code></td><td>Pick the voice and how it speaks</td></tr><tr><td><code>cactus tuna voice record|import|train &lt;nombre&gt;</code></td><td>Record and train your own voice</td></tr><tr><td><code>cactus tuna wake on|off</code></td><td>Activate with the word &quot;Tuna&quot;</td></tr></table></div><h3>Coding agents</h3><div class='table-wrap'><table><tr><td><code>cactus agents [list] [--json]</code></td><td>The agents, and whether they have the cactus kit and memory</td></tr><tr><td><code>cactus agents apply [agente…]</code></td><td>Installs or updates the orchestrator, skills, subagents and Engram</td></tr></table></div>
+</section>
+
+<section id="desarrollo">
+  <h2>For developers</h2>
+  <pre class="block">go test ./...                 # tests (including the UI ones, if Qt is available)
+make preview                  # cactushell screenshots in docs/capturas
+scripts/docs-shots.sh         # installer screenshots
+scripts/cactus-vm.sh iso      # a VM for the clean install</pre>
+  <p>The screenshots on this page come from the real shell and installer: the QML is rendered with Qt headless and with Quickshell mocked, and the TUI is drawn with its own colors. The <a href="https://github.com/oarpy/cactus/blob/main/docs/probar-en-vm.md">Try it in a VM</a> guide (in Spanish) explains how to do a clean install end to end.</p>
+</section>
+</main>
+
+<footer>
+  cactus · MIT license · <a href="https://github.com/oarpy/cactus">github.com/oarpy/cactus</a><br>
+  Material Symbols icons (Apache 2.0) · Roboto Flex, VT323 and Press Start 2P fonts (OFL)
+</footer>
+
+<div class="viewer" role="dialog" aria-label="Enlarged screenshot"><img alt=""><p></p></div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

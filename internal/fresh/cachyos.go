@@ -7,6 +7,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // Instalación limpia desde el ISO de CachyOS: cactus deja un CachyOS
@@ -84,7 +86,7 @@ func cachyRepoBlock(level string) string {
 // repositorios optimizados agregados antes de [cachyos].
 func CachyPacmanConf(base, level string) (string, error) {
 	if !regexp.MustCompile(`(?m)^\[cachyos\]\s*$`).MatchString(base) {
-		return "", fmt.Errorf("el pacman.conf del ISO no tiene el repositorio [cachyos]")
+		return "", i18n.New("el pacman.conf del ISO no tiene el repositorio [cachyos]")
 	}
 	block := cachyRepoBlock(level)
 	first := strings.SplitN(block, "\n", 2)[0] // por ejemplo "[cachyos-v3]"

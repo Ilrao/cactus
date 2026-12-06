@@ -8,6 +8,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"time"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // shellLogPath es donde queda lo que imprime cactushell.
@@ -51,7 +53,7 @@ func shellCmd(ctx context.Context, args []string) error {
 	// Una sola cactushell: dos a la vez se pelean el bloqueo, el agente de
 	// polkit y las notificaciones (y el registro).
 	if shellRunning(ctx) {
-		fmt.Println("cactushell ya está corriendo.")
+		fmt.Println(i18n.T("cactushell ya está corriendo."))
 		return nil
 	}
 	path := shellLogPath()
@@ -95,5 +97,5 @@ func superviseShell(ctx context.Context, log io.Writer, run func(io.Writer) erro
 		wait = min(wait*2, 30*time.Second)
 	}
 	fmt.Fprintln(log, "--- cactushell no arranca: revisá los errores de arriba")
-	return fmt.Errorf("cactushell no arranca: mirá %s", shellLogPath())
+	return i18n.Errorf("cactushell no arranca: mirá %s", shellLogPath())
 }

@@ -7,20 +7,20 @@ import qs.common
 Page {
     id: root
 
-    title: "Dock y animaciones"
-    subtitle: "Cómo se muestra el dock y las transiciones de la shell"
+    title: I18n.tr("Dock y animaciones")
+    subtitle: I18n.tr("Cómo se muestra el dock y las transiciones de la shell")
 
     SettingsRow {
         icon: "dock_to_bottom"
-        title: "Mostrar el dock"
+        title: I18n.tr("Mostrar el dock")
         description: {
             switch (Config.dockMode) {
             case "auto":
-                return "Aparece al llevar el mouse al borde de abajo y se va solo. Las ventanas usan todo el alto.";
+                return I18n.tr("Aparece al llevar el mouse al borde de abajo y se va solo. Las ventanas usan todo el alto.");
             case "hidden":
-                return "No se muestra. Las apps se abren con el launcher (Mod+Espacio).";
+                return I18n.tr("No se muestra. Las apps se abren con el launcher (Mod+Espacio).");
             default:
-                return "Siempre a la vista, con su lugar reservado abajo.";
+                return I18n.tr("Siempre a la vista, con su lugar reservado abajo.");
             }
         }
 
@@ -28,15 +28,15 @@ Page {
             options: [
                 {
                     id: "always",
-                    label: "Siempre"
+                    label: I18n.tr("Siempre")
                 },
                 {
                     id: "auto",
-                    label: "Automático"
+                    label: I18n.tr("Automático")
                 },
                 {
                     id: "hidden",
-                    label: "Oculto"
+                    label: I18n.tr("Oculto")
                 }
             ]
             current: Config.dockMode
@@ -47,23 +47,23 @@ Page {
     SettingsRow {
         opacity: Config.dockMode === "hidden" ? 0.5 : 1
         icon: "apps"
-        title: "Tamaño de los íconos"
-        description: "Qué tan grandes se ven las apps en el dock"
+        title: I18n.tr("Tamaño de los íconos")
+        description: I18n.tr("Qué tan grandes se ven las apps en el dock")
 
         Segmented {
             enabled: Config.dockMode !== "hidden"
             options: [
                 {
                     id: "small",
-                    label: "Chico"
+                    label: I18n.tr("Chico")
                 },
                 {
                     id: "medium",
-                    label: "Mediano"
+                    label: I18n.tr("Mediano")
                 },
                 {
                     id: "large",
-                    label: "Grande"
+                    label: I18n.tr("Grande")
                 }
             ]
             current: Config.dockSize
@@ -83,7 +83,7 @@ Page {
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            text: "Mod+D muestra u oculta el dock en cualquier momento."
+            text: I18n.tr("Mod+D muestra u oculta el dock en cualquier momento.")
             color: Theme.c.textDim
             font.family: Theme.fontBody
             font.pixelSize: Theme.pixel ? 20 : 13

@@ -6,11 +6,11 @@ package privilege
 
 import (
 	"context"
-	"errors"
-	"fmt"
 	"io"
 	"os"
 	"os/exec"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // HelperPath es el binario privilegiado que declara la política
@@ -19,7 +19,14 @@ import (
 const HelperPath = "/usr/lib/cactus/cactus-helper"
 
 // ErrNoPkexec indica que pkexec no está instalado.
-var ErrNoPkexec = errors.New("pkexec no está instalado: hace falta el paquete polkit")
+var ErrNoPkexec error = noPkexecError{}
+
+// noPkexecError traduce el mensaje al mostrarlo (no al arrancar).
+type noPkexecError struct{}
+
+func (noPkexecError) Error() string {
+	return i18n.T("pkexec no está instalado: hace falta el paquete polkit")
+}
 
 // Run ejecuta name con args como root a través de pkexec.
 // pkexec necesita la ruta absoluta del programa y limpia el entorno, así que
@@ -38,7 +45,7 @@ func RunTo(ctx context.Context, out io.Writer, name string, args ...string) erro
 	}
 	abs, err := exec.LookPath(name)
 	if err != nil {
-		return fmt.Errorf("no se encontró %s: %w", name, err)
+		return i18n.Errorf("no se encontró %s: %w", name, err)
 	}
 	cmd := exec.CommandContext(ctx, pk, append([]string{abs}, args...)...)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, out, out

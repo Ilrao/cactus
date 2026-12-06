@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/plan"
 	snap "github.com/oarpy/cactus/internal/snapshot"
 )
@@ -52,9 +53,9 @@ func RootScript(sel plan.Selection, currentDM string) (script string, notes []st
 	if currentDM != "" && currentDM != "greetd" {
 		name := "tuigreet"
 		if has(sel["login"], "cactus") {
-			name = "la de cactus"
+			name = i18n.T("la de cactus")
 		}
-		notes = append(notes, "Se reemplaza la pantalla de inicio "+currentDM+" por "+name+".")
+		notes = append(notes, i18n.Tf("Se reemplaza la pantalla de inicio %s por %s.", currentDM, name))
 	}
 	return strings.Join(lines, "\n"), notes
 }
@@ -81,6 +82,14 @@ func hardwareServices(sel plan.Selection) []string {
 		// El paquete trae las reglas de udev y carga i2c-dev al arrancar; el
 		// servicio deja a OpenRGB detectando los dispositivos una sola vez.
 		lines = append(lines, "modprobe i2c-dev 2>/dev/null || true", enableService("openrgb.service"))
+	}
+	if has(sel["hardware"], "facecam") {
+		// El paquete carga v4l2loopback en cada arranque con sus opciones
+		// (/dev/video10, «Facecam Virtual»); acá se carga ya, salvo que esté
+		// cargado con otras (por ejemplo, de OBS): ese queda hasta reiniciar.
+		// Dentro del chroot de la instalación limpia no se puede: queda para
+		// el arranque.
+		lines = append(lines, "if [ ! -d /sys/module/v4l2loopback ]; then modprobe v4l2loopback 2>/dev/null || true; fi")
 	}
 	return lines
 }

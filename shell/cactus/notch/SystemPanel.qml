@@ -15,16 +15,16 @@ Item {
     Component.onDestruction: SystemStats.unwatch()
 
     readonly property var rows: {
-        const out = [["Procesador", SystemStats.cpu, Math.round(SystemStats.cpu * 100) + "%"], ["Memoria", SystemStats.ram, Math.round(SystemStats.ram * 100) + "%"]];
+        const out = [[I18n.tr("Procesador"), SystemStats.cpu, Math.round(SystemStats.cpu * 100) + "%"], [I18n.tr("Memoria"), SystemStats.ram, Math.round(SystemStats.ram * 100) + "%"]];
         if (SystemStats.temp >= 0)
-            out.push(["Temperatura", SystemStats.temp / 100, Math.round(SystemStats.temp) + " °C"]);
-        out.push(["Disco /", SystemStats.disk, Math.round(SystemStats.disk * 100) + "%"]);
+            out.push([I18n.tr("Temperatura"), SystemStats.temp / 100, Math.round(SystemStats.temp) + " °C"]);
+        out.push([I18n.tr("Disco /"), SystemStats.disk, Math.round(SystemStats.disk * 100) + "%"]);
         return out;
     }
 
     function uptime(s) {
         const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
-        return h > 0 ? h + " h " + m + " min" : m + " min";
+        return h > 0 ? I18n.tr("%1 h %2 min").arg(h).arg(m) : I18n.tr("%1 min").arg(m);
     }
 
     Column {
@@ -33,7 +33,7 @@ Item {
         spacing: 10
 
         NotchHeader {
-            text: "Sistema"
+            text: I18n.tr("Sistema")
         }
 
         Repeater {
@@ -85,7 +85,7 @@ Item {
             width: parent.width
             leftPadding: 4
             wrapMode: Text.Wrap
-            text: "Encendido hace " + root.uptime(SystemStats.uptime) + (SystemStats.load ? " · carga " + SystemStats.load : "")
+            text: (SystemStats.load ? I18n.tr("Encendido hace %1 · carga %2").arg(root.uptime(SystemStats.uptime)).arg(SystemStats.load) : I18n.tr("Encendido hace %1").arg(root.uptime(SystemStats.uptime)))
             color: Theme.notchFgDim
             font.family: Theme.fontBody
             font.pixelSize: Theme.pixel ? 16 : 11

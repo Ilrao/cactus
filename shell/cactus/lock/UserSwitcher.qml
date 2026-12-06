@@ -56,7 +56,7 @@ Row {
 
     Text {
         anchors.verticalCenter: parent.verticalCenter
-        text: "Cambiar de usuario (" + ((root.auth.userIndex ?? 0) + 1) + " de " + (root.auth.users ?? []).length + ")"
+        text: I18n.tr("Cambiar de usuario (%1 de %2)").arg((root.auth.userIndex ?? 0) + 1).arg((root.auth.users ?? []).length)
         color: Theme.c.textDim
         font.family: Theme.fontBody
         font.pixelSize: Theme.pixel ? 20 : 14

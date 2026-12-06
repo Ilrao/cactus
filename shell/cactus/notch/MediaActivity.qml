@@ -53,7 +53,7 @@ Item {
 
             Text {
                 width: parent.width
-                text: root.player?.trackTitle || "Sin título"
+                text: root.player?.trackTitle || I18n.tr("Sin título")
                 color: Theme.notchFg
                 font.family: Theme.fontDisplay
                 font.pixelSize: Theme.pixel ? 11 : 16

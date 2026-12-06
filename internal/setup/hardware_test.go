@@ -82,3 +82,30 @@ func TestShellScript(t *testing.T) {
 		t.Fatal("con bash no hay que cambiar nada")
 	}
 }
+
+func TestFacecamStep(t *testing.T) {
+	e, _ := testEnv(t, plan.Selection{"hardware": {"facecam"}})
+	var calls []string
+	e.SystemctlUser = func(_ context.Context, args ...string) error {
+		calls = append(calls, strings.Join(args, " "))
+		return nil
+	}
+	acts, err := facecamStep(context.Background(), e)
+	if err != nil || len(acts) != 1 || !strings.Contains(acts[0], "Facecam Virtual") {
+		t.Fatalf("%v %v", acts, err)
+	}
+	if strings.Join(calls, "; ") != "daemon-reload; enable --now "+FacecamUnit {
+		t.Fatalf("systemctl --user: %v", calls)
+	}
+
+	none, _ := testEnv(t, plan.Selection{"hardware": {"fans"}})
+	none.SystemctlUser = func(context.Context, ...string) error { t.Fatal("sin la Facecam no toca systemd"); return nil }
+	if acts, err := facecamStep(context.Background(), none); acts != nil || err != nil {
+		t.Fatal("sin elegir la Facecam no hace nada")
+	}
+
+	root, _ := RootScript(plan.Selection{"hardware": {"facecam"}}, "")
+	if !strings.Contains(root, "modprobe v4l2loopback") {
+		t.Fatalf("el script de root carga v4l2loopback:\n%s", root)
+	}
+}

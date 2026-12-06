@@ -1,13 +1,14 @@
 package voice
 
 import (
-	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // Voice es una voz de Piper que cactus sabe descargar.
@@ -113,7 +114,7 @@ var voiceName = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,39}$`)
 // guiones; así no pisa una del catálogo ni sale de su carpeta.
 func CheckName(name string) error {
 	if !voiceName.MatchString(name) {
-		return fmt.Errorf("el nombre %q no sirve: usá minúsculas, números, - o _ (hasta 40)", name)
+		return i18n.Errorf("el nombre %q no sirve: usá minúsculas, números, - o _ (hasta 40)", name)
 	}
 	return nil
 }

@@ -8,6 +8,7 @@ import (
 	"text/template"
 
 	"github.com/oarpy/cactus/internal/display"
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/system"
 	"github.com/oarpy/cactus/internal/theme"
 )
@@ -157,7 +158,8 @@ binds {
     Mod+Escape hotkey-overlay-title="Menú de energía" { spawn "{{.CactusBin}}" "power-menu"; }
     Mod+L hotkey-overlay-title="Bloquear la pantalla" { spawn "{{.CactusBin}}" "lock"; }
     Mod+W hotkey-overlay-title="Elegir fondo de pantalla" { spawn "{{.CactusBin}}" "wallpaper" "pick"; }
-    Mod+Shift+S hotkey-overlay-title="Captura de una zona" { screenshot; }
+    Mod+Shift+S hotkey-overlay-title="Capturar la pantalla" { spawn "{{.CactusBin}}" "capture"; }
+    Mod+Shift+R hotkey-overlay-title="Grabar la pantalla o detener la grabación" { spawn "{{.CactusBin}}" "capture" "record"; }
 {{- if .HasBrowser}}
     Mod+B hotkey-overlay-title="Abrir el navegador" { spawn {{args .Browser}}; }
 {{- end}}
@@ -218,9 +220,12 @@ binds {
     Mod+Minus { set-column-width "-10%"; }
     Mod+Equal { set-column-width "+10%"; }
 
-    Print { screenshot; }
-    Ctrl+Print { screenshot-screen; }
-    Alt+Print { screenshot-window; }
+    // Capturas de cactus: el selector (región, ventana o pantalla; guardar,
+    // copiar o las dos), la pantalla entera al portapapeles y la ventana
+    // enfocada. Sin cactushell, Impr Pant elige la región con slurp.
+    Print hotkey-overlay-title="Capturar la pantalla" { spawn "{{.CactusBin}}" "capture"; }
+    Shift+Print hotkey-overlay-title="Copiar la pantalla entera" { spawn "{{.CactusBin}}" "capture" "screen"; }
+    Alt+Print hotkey-overlay-title="Capturar la ventana enfocada" { spawn "{{.CactusBin}}" "capture" "window"; }
 
     XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05+ -l 1.0"; }
     XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05-"; }
@@ -347,7 +352,7 @@ func niriStep(_ context.Context, e Env) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	out := done(changed, "Atajos, teclado y colores en "+e.rel(path), e.rel(path)+" ya estaba al día")
+	out := done(changed, i18n.Tf("Atajos, teclado y colores en %s", e.rel(path)), i18n.Tf("%s ya estaba al día", e.rel(path)))
 
 	// Los monitores del panel: cactus.kdl incluye este archivo, así que
 	// tiene que existir aunque no haya nada guardado.
@@ -364,7 +369,7 @@ func niriStep(_ context.Context, e Env) ([]string, error) {
 		if err := os.MkdirAll(walls, 0o755); err != nil {
 			return out, err
 		}
-		out = append(out, "Creada "+e.rel(walls)+": poné ahí tus fondos para elegirlos con Mod+W")
+		out = append(out, i18n.Tf("Creada %s: poné ahí tus fondos para elegirlos con Mod+W", e.rel(walls)))
 	}
 
 	main := filepath.Join(dir, "config.kdl")
@@ -373,7 +378,7 @@ func niriStep(_ context.Context, e Env) ([]string, error) {
 		return out, err
 	}
 	if created {
-		return append(out, "Creado "+e.rel(main)), nil
+		return append(out, i18n.Tf("Creado %s", e.rel(main))), nil
 	}
 	// La línea que abría cactus-continue en el primer inicio ya no hace falta.
 	if b, err := os.ReadFile(main); err == nil && strings.Contains(string(b), "cactus-continue") {
@@ -392,7 +397,7 @@ func niriStep(_ context.Context, e Env) ([]string, error) {
 		return out, err
 	}
 	if added {
-		out = append(out, "Incluido al final de "+e.rel(main)+": lo de cactus pisa lo que había antes")
+		out = append(out, i18n.Tf("Incluido al final de %s: lo de cactus pisa lo que había antes", e.rel(main)))
 	}
 	return out, nil
 }

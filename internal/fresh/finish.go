@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // Después de archinstall, el sistema nuevo sigue montado en Mountpoint.
@@ -51,11 +53,11 @@ func Finish(ctx context.Context, o FinishOptions, out io.Writer) error {
 	}
 	hostHome := filepath.Join(o.Root, home)
 	if _, err := os.Stat(hostHome); err != nil {
-		return fmt.Errorf("no está el home de %s en el sistema nuevo: %w", o.User, err)
+		return i18n.Errorf("no está el home de %s en el sistema nuevo: %w", o.User, err)
 	}
 	bin := filepath.Join(hostHome, ".local", "bin", "cactus")
 	if err := copyFile(o.Binary, bin, 0o755); err != nil {
-		return fmt.Errorf("no se pudo copiar cactus: %w", err)
+		return i18n.Errorf("no se pudo copiar cactus: %w", err)
 	}
 	if o.Checkout != "" {
 		if _, err := os.Stat(filepath.Join(o.Checkout, ".git")); err == nil {
@@ -65,7 +67,7 @@ func Finish(ctx context.Context, o FinishOptions, out io.Writer) error {
 				return err
 			}
 			if b, err := exec.CommandContext(ctx, "cp", "-a", o.Checkout, dst).CombinedOutput(); err != nil {
-				fmt.Fprintf(out, "No se copió el código de cactus: %v %s\n", err, b)
+				fmt.Fprint(out, i18n.Tf("No se copió el código de cactus: %v %s\n", err, b))
 			}
 		}
 	}
@@ -81,7 +83,7 @@ func Finish(ctx context.Context, o FinishOptions, out io.Writer) error {
 	if err := cmd.Run(); err != nil {
 		// Sin el binario, el primer inicio abre cactus-continue.
 		os.Remove(bin)
-		return fmt.Errorf("no se pudo terminar adentro del sistema nuevo (%w): lo termina cactus-continue en el primer inicio", err)
+		return i18n.Errorf("no se pudo terminar adentro del sistema nuevo (%w): lo termina cactus-continue en el primer inicio", err)
 	}
 	return nil
 }
@@ -103,7 +105,7 @@ func lookupUser(passwd, name string) (uid, gid int, home string, err error) {
 		gid, _ = strconv.Atoi(fields[3])
 		return uid, gid, fields[5], nil
 	}
-	return 0, 0, "", fmt.Errorf("no existe el usuario %q en el sistema nuevo", name)
+	return 0, 0, "", i18n.Errorf("no existe el usuario %q en el sistema nuevo", name)
 }
 
 func copyFile(src, dst string, mode os.FileMode) error {

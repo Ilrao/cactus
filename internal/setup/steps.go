@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/termcolors"
 	"github.com/oarpy/cactus/internal/theme"
 )
@@ -19,20 +20,20 @@ import (
 func shellStep(ctx context.Context, e Env) ([]string, error) {
 	sh := e.chosen("shell")
 	if len(sh) == 0 {
-		return []string{"No se eligió shell"}, nil
+		return []string{i18n.T("No se eligió shell")}, nil
 	}
 	path, err := e.LookPath(sh[0])
 	if err != nil {
-		return nil, fmt.Errorf("%s no está instalada", sh[0])
+		return nil, i18n.Errorf("%s no está instalada", sh[0])
 	}
 	current, err := e.CurrentShell()
 	if err == nil && filepath.Base(current) == filepath.Base(path) {
-		return []string{sh[0] + " ya es tu shell"}, nil
+		return []string{i18n.Tf("%s ya es tu shell", sh[0])}, nil
 	}
 	if err := e.ChangeShell(ctx, path); err != nil {
-		return nil, fmt.Errorf("no se pudo cambiar la shell: %w", err)
+		return nil, i18n.Errorf("no se pudo cambiar la shell: %w", err)
 	}
-	return []string{"Tu shell ahora es " + sh[0] + " (se aplica en la próxima sesión)"}, nil
+	return []string{i18n.Tf("Tu shell ahora es %s (se aplica en la próxima sesión)", sh[0])}, nil
 }
 
 // waylandEnvStep fija variables para que las apps prefieran Wayland. La
@@ -48,7 +49,7 @@ MOZ_ENABLE_WAYLAND=1
 	if err != nil {
 		return nil, err
 	}
-	return done(changed, "Escrito "+e.rel(path), e.rel(path)+" ya estaba al día"), nil
+	return done(changed, i18n.Tf("Escrito %s", e.rel(path)), i18n.Tf("%s ya estaba al día", e.rel(path))), nil
 }
 
 // electronFlags son los archivos de flags que leen los lanzadores de Arch.
@@ -76,10 +77,10 @@ func electronStep(_ context.Context, e Env) ([]string, error) {
 			}
 			changed = changed || c
 		}
-		out = append(out, done(changed, "Flags de Wayland en "+e.rel(path), e.rel(path)+" ya tenía los flags")...)
+		out = append(out, done(changed, i18n.Tf("Flags de Wayland en %s", e.rel(path)), i18n.Tf("%s ya tenía los flags", e.rel(path)))...)
 	}
 	if len(out) == 0 {
-		out = []string{"No hay apps Electron para configurar"}
+		out = []string{i18n.T("No hay apps Electron para configurar")}
 	}
 	return out, nil
 }
@@ -88,12 +89,12 @@ func electronStep(_ context.Context, e Env) ([]string, error) {
 // abre con el toolkit Wayland de JetBrains (WLToolkit) en vez de XWayland.
 func androidStudioStep(_ context.Context, e Env) ([]string, error) {
 	if !e.has("ide", "android-studio") {
-		return []string{"Android Studio no se eligió"}, nil
+		return []string{i18n.T("Android Studio no se eligió")}, nil
 	}
 	src := filepath.Join(e.SystemApps, "android-studio.desktop")
 	b, err := os.ReadFile(src)
 	if err != nil {
-		return nil, fmt.Errorf("no se encontró %s; instalá Android Studio y volvé a correr cactus setup", src)
+		return nil, i18n.Errorf("no se encontró %s; instalá Android Studio y volvé a correr cactus setup", src)
 	}
 	const prefix = "env _JAVA_OPTIONS=-Dawt.toolkit.name=WLToolkit "
 	var lines []string
@@ -110,7 +111,7 @@ func androidStudioStep(_ context.Context, e Env) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	return done(changed, "Android Studio abre en Wayland nativo ("+e.rel(dst)+")", "Android Studio ya estaba configurado"), nil
+	return done(changed, i18n.Tf("Android Studio abre en Wayland nativo (%s)", e.rel(dst)), i18n.T("Android Studio ya estaba configurado")), nil
 }
 
 // SystemEnv arma el Env real del usuario actual.
@@ -128,6 +129,7 @@ func SystemEnvTo(home string, out io.Writer) Env {
 		SystemApps: "/usr/share/applications",
 		LookPath:   exec.LookPath,
 		CactusBin:  cactusBin(),
+		Lang:       os.Getenv("LANG"),
 		RefreshFonts: func(ctx context.Context) error {
 			return exec.CommandContext(ctx, "fc-cache", "-f").Run()
 		},
@@ -196,7 +198,7 @@ func loginShell(passwd, username string) (string, error) {
 			return f[6], nil
 		}
 	}
-	return "", fmt.Errorf("no se encontró el usuario %s", username)
+	return "", i18n.Errorf("no se encontró el usuario %s", username)
 }
 
 // cactusBin devuelve la ruta real del binario que se está ejecutando.

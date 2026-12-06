@@ -77,7 +77,7 @@ BarModule {
             Text {
                 width: Math.min(implicitWidth, 180)
                 elide: Text.ElideRight
-                text: root.player ? (root.player.trackTitle || root.player.identity || "Multimedia") : ""
+                text: root.player ? (root.player.trackTitle || root.player.identity || I18n.tr("Multimedia")) : ""
                 color: root.fg
                 font.family: Theme.fontBody
                 font.pixelSize: Theme.pixel ? 17 : 12
@@ -88,7 +88,7 @@ BarModule {
                 visible: root.style !== "compact" && BarCatalog.pillHeight >= 30
                 width: Math.min(implicitWidth, 180)
                 elide: Text.ElideRight
-                text: root.player ? [root.player.trackArtist, root.player.isPlaying ? "reproduciendo" : "en pausa"].filter(s => !!s).join(" · ") : ""
+                text: root.player ? [root.player.trackArtist, root.player.isPlaying ? I18n.tr("reproduciendo") : I18n.tr("en pausa")].filter(s => !!s).join(" · ") : ""
                 color: root.fgDim
                 font.family: Theme.fontBody
                 font.pixelSize: Theme.pixel ? 14 : 10

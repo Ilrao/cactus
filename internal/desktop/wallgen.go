@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/theme"
 )
 
@@ -15,14 +16,14 @@ import (
 // cada paleta.
 type Design struct {
 	ID    string
-	Label string
+	Label string // en español (el JSON de la shell lo lleva así); se muestra con i18n.T
 	draw  func(img *image.RGBA, r theme.Roles)
 }
 
 // Designs son los fondos incluidos.
 var Designs = []Design{
-	{ID: "formas", Label: "Formas", draw: drawShapes},
-	{ID: "desierto", Label: "Desierto pixel", draw: drawDesert},
+	{ID: "formas", Label: i18n.M("Formas"), draw: drawShapes},
+	{ID: "desierto", Label: i18n.M("Desierto pixel"), draw: drawDesert},
 }
 
 // WallpaperSize es el tamaño de los fondos generados (4K: se ven bien en

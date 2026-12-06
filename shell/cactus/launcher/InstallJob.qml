@@ -99,7 +99,7 @@ Rectangle {
                 Text {
                     width: parent.width
                     elide: Text.ElideRight
-                    text: job.done ? Packages.job + " instalado" : job.failed ? "No se pudo instalar " + Packages.job : "Instalando " + Packages.job
+                    text: job.done ? I18n.tr("%1 instalado").arg(Packages.job) : job.failed ? I18n.tr("No se pudo instalar %1").arg(Packages.job) : I18n.tr("Instalando %1").arg(Packages.job)
                     color: Theme.c.text
                     font.family: Theme.fontBody
                     font.pixelSize: Theme.pixel ? 22 : 15
@@ -111,14 +111,14 @@ Rectangle {
                     elide: Text.ElideRight
                     text: {
                         if (job.done)
-                            return "Listo. Ya podés abrirlo desde Aplicaciones.";
+                            return I18n.tr("Listo. Ya podés abrirlo desde Aplicaciones.");
                         if (job.failed)
                             return Packages.message;
                         if (job.asking)
-                            return "Ingresá tu contraseña para continuar";
+                            return I18n.tr("Ingresá tu contraseña para continuar");
                         if (job.waiting)
-                            return "Esperando autorización…";
-                        return (Packages.label || "Descargando e instalando") + " · " + Math.round(Packages.percent) + "%";
+                            return I18n.tr("Esperando autorización…");
+                        return (Packages.label || I18n.tr("Descargando e instalando")) + " · " + Math.round(Packages.percent) + "%";
                     }
                     color: job.failed ? Theme.c.accent2 : Theme.c.textDim
                     font.family: Theme.fontBody
@@ -143,7 +143,7 @@ Rectangle {
                 Text {
                     id: actionText
                     anchors.centerIn: parent
-                    text: Packages.busy ? "Cancelar" : (job.done ? "Listo" : "Cerrar")
+                    text: Packages.busy ? I18n.tr("Cancelar") : (job.done ? I18n.tr("Listo") : I18n.tr("Cerrar"))
                     color: job.done ? Theme.c.onAccentContainer : Theme.c.accent
                     font.family: Theme.fontBody
                     font.pixelSize: Theme.pixel ? 18 : 14
@@ -220,7 +220,7 @@ Rectangle {
                 x: 16
                 y: 16
                 width: parent.width - 32
-                detail: "Para instalar " + Packages.job + " como administrador"
+                detail: I18n.tr("Para instalar %1 como administrador").arg(Packages.job)
             }
         }
 
@@ -247,10 +247,14 @@ Rectangle {
 
                     delegate: Text {
                         required property string modelData
+                        required property int index
                         width: logColumn.width
                         elide: Text.ElideRight
                         text: modelData
-                        color: modelData.startsWith("$") ? Theme.c.accent2 : (modelData.endsWith("se instaló correctamente") ? Theme.c.accent : Theme.c.textDim)
+                        // Al terminar bien, el último renglón es "<paquete> se instaló
+                        // correctamente" (en el idioma de la interfaz): se
+                        // reconoce por el evento done, no por el texto.
+                        color: modelData.startsWith("$") ? Theme.c.accent2 : (job.done && index === Math.min(Packages.log.length, 6) - 1 ? Theme.c.accent : Theme.c.textDim)
                         font.family: Theme.pixel ? Theme.fontBody : "JetBrainsMono Nerd Font"
                         font.pixelSize: Theme.pixel ? 16 : 11
                         lineHeight: Theme.pixel ? 1 : 1.3

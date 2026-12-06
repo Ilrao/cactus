@@ -112,6 +112,9 @@ panel-themes-apply||PanelState.show("themes"); root.later = () => { const p = ro
 panel-themes-light||PanelState.show("themes"); root.later = () => { const p = root.findPage(); p.loading = true; p.paletteId = "cactus-dia"; };
 panel-wallpapers||PanelState.showWallpapers();
 panel-dock||PanelState.show("dock");
+panel-language||PanelState.show("language");
+panel-language-en||Config.language = "en"; PanelState.show("language");
+notch-control-ja||Config.language = "ja"; NotchState.open("control", null);
 panel-search||PanelState.show("display"); root.later = () => { panel.startSearch("fon"); };
 dock-large||Config.dockSize = "large";
 panel-bar||PanelState.show("bar");
@@ -127,6 +130,12 @@ bar-modules||Config.bar = { layout: { left: [["launcher"], ["workspaces"], ["med
 bar-solid||Config.bar = { style: "solid", layout: { left: [["workspaces"], ["media"]], center: [["clock"]], right: [["tray", "network", "volume", "battery", "notifications"], ["tuna"]] } };
 bar-small||Config.bar = { height: 40, layout: { left: [["launcher"], ["workspaces"], ["media"]], center: [["clock"]], right: [["network", "volume", "battery"], ["tuna"]] } };
 bar-tall||Config.bar = { height: 80, layout: { left: [["launcher"], ["workspaces"], ["media"]], center: [["clock"]], right: [["network", "volume", "battery"], ["tuna"]] } };
+capture||CaptureState.show("photo"); CaptureState.screenName = "DP-1"; CaptureState.select("DP-1", Qt.rect(240, 150, 680, 460));
+capture-record||CaptureState.show("video"); CaptureState.screenName = "DP-1"; CaptureState.select("DP-1", Qt.rect(240, 150, 680, 460));
+capture-recording||CaptureState.kind = "video"; CaptureState.recordRect = Qt.rect(240, 150, 680, 460); CaptureState.recordLabel = "680 × 460"; CaptureState.startedAt = Date.now() - 42000; CaptureState.recording = true; Config.bar = { layout: { left: [["launcher"], ["workspaces"]], center: [["clock"]], right: [["network", "volume", "battery"], ["capture", "power"]] } };
+capture-result||CaptureState.setResult({ kind: "photo", file: "/root/Imágenes/Capturas/captura-2026-12-06-12-04-31.png", saved: true, copied: true, width: 680, height: 460, bytes: 217088 });
+capture-result-video||CaptureState.setResult({ kind: "video", file: "/root/Videos/Grabaciones/grabacion-2026-12-06-12-05-48.mp4", saved: true, copied: true, bytes: 14680064, seconds: 72 });
+panel-capture||PanelState.show("capture");
 lock-error|1|root.lockPreview = true; LockState.message = "Contraseña incorrecta."; LockState.messageIsError = true;
 VARIANTS
 done

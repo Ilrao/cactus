@@ -111,7 +111,7 @@ PanelWindow {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 x: 14
-                text: "AJUSTES"
+                text: I18n.tr("Ajustes").toUpperCase()
                 color: Theme.c.onAccent
                 font.family: Theme.fontDisplay
                 font.pixelSize: Theme.pixel ? 12 : 18
@@ -197,7 +197,7 @@ PanelWindow {
                     visible: !win.searchShown
                     anchors.verticalCenter: parent.verticalCenter
                     x: Theme.hard ? 10 : 58
-                    text: "Ajustes"
+                    text: I18n.tr("Ajustes")
                     color: Theme.c.text
                     font.family: Theme.fontDisplay
                     font.pixelSize: 20
@@ -279,7 +279,7 @@ PanelWindow {
 
                         Text {
                             visible: search.text === ""
-                            text: "Buscar"
+                            text: I18n.tr("Buscar")
                             color: Theme.c.textDim
                             font: search.font
                         }
@@ -447,7 +447,7 @@ PanelWindow {
                         x: 24
                         width: nav.width - 48
                         topPadding: 8
-                        text: "No hay nada con ese nombre."
+                        text: I18n.tr("No hay nada con ese nombre.")
                         color: Theme.c.textDim
                         wrapMode: Text.Wrap
                         font.family: Theme.fontBody
@@ -509,6 +509,10 @@ PanelWindow {
                     return "ThemesPage.qml";
                 case "dock":
                     return "DockPage.qml";
+                case "language":
+                    return "LanguagePage.qml";
+                case "capture":
+                    return "CapturePage.qml";
                 case "bar":
                     return "BarPage.qml";
                 default:

@@ -8,6 +8,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // Agent describe dónde guarda cada agente sus cosas, todo dentro del home
@@ -149,7 +151,7 @@ func Apply(ctx context.Context, e Env, a Agent, k Kit) ([]string, error) {
 	} else {
 		changed, err = setBlock(p, k.Orchestrator)
 	}
-	note(done(changed, "Orquestador en "+e.rel(p), e.rel(p)+" ya estaba al día"), err)
+	note(done(changed, i18n.Tf("Orquestador en %s", e.rel(p)), i18n.Tf("%s ya estaba al día", e.rel(p))), err)
 
 	// Skills.
 	if a.Skills != "" {
@@ -165,7 +167,7 @@ func Apply(ctx context.Context, e Env, a Agent, k Kit) ([]string, error) {
 			}
 		}
 		dir := e.rel(e.abs(a.Skills))
-		note(done(n > 0, fmt.Sprintf("%d skills en %s", len(k.Skills), dir), "Skills de "+dir+" al día"), nil)
+		note(done(n > 0, i18n.Tf("%d skills en %s", len(k.Skills), dir), i18n.Tf("Skills de %s al día", dir)), nil)
 	}
 
 	// Subagentes.
@@ -183,7 +185,7 @@ func Apply(ctx context.Context, e Env, a Agent, k Kit) ([]string, error) {
 			}
 		}
 		dir := e.rel(e.abs(a.Subagents))
-		note(done(n > 0, fmt.Sprintf("%d subagentes en %s", len(k.Subagents), dir), "Subagentes de "+dir+" al día"), nil)
+		note(done(n > 0, i18n.Tf("%d subagentes en %s", len(k.Subagents), dir), i18n.Tf("Subagentes de %s al día", dir)), nil)
 	}
 
 	// Memoria.
@@ -212,7 +214,7 @@ func (e Env) bin(name string) (string, error) {
 	if st, err := os.Stat(p); err == nil && !st.IsDir() && st.Mode()&0o111 != 0 {
 		return p, nil
 	}
-	return "", fmt.Errorf("%s no está instalado", name)
+	return "", i18n.Errorf("%s no está instalado", name)
 }
 
 // setBlock pone el texto entre Begin y End en un archivo del usuario: si el
@@ -281,11 +283,11 @@ func ApplyAll(ctx context.Context, e Env, ids []string) ([]string, error) {
 	for _, id := range ids {
 		a, ok := ByID(id)
 		if !ok {
-			errs = append(errs, fmt.Errorf("agente desconocido: %s", id))
+			errs = append(errs, i18n.Errorf("agente desconocido: %s", id))
 			continue
 		}
 		if !e.Installed(a) {
-			out = append(out, a.Label+": todavía no está instalado; el kit queda listo para cuando lo esté")
+			out = append(out, i18n.Tf("%s: todavía no está instalado; el kit queda listo para cuando lo esté", a.Label))
 		}
 		acts, err := Apply(ctx, e, a, k)
 		for _, l := range acts {

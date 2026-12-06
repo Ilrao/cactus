@@ -2,30 +2,30 @@ package desktop
 
 import (
 	"context"
-	"fmt"
 
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/theme"
 )
 
 // powerAction es una opción del menú de energía.
 type powerAction struct {
-	Label string
+	Label string   // en español; se muestra con i18n.T
 	Cmd   []string // "" en Cmd[0] significa bloquear con cactus
 }
 
 // powerActions no necesitan root: logind deja suspender, reiniciar y
 // apagar al usuario de la sesión activa.
 var powerActions = []powerAction{
-	{"Bloquear", nil},
-	{"Suspender", []string{"systemctl", "suspend"}},
-	{"Cerrar sesión", []string{"niri", "msg", "action", "quit", "--skip-confirmation"}},
-	{"Reiniciar", []string{"systemctl", "reboot"}},
-	{"Apagar", []string{"systemctl", "poweroff"}},
+	{i18n.M("Bloquear"), nil},
+	{i18n.M("Suspender"), []string{"systemctl", "suspend"}},
+	{i18n.M("Cerrar sesión"), []string{"niri", "msg", "action", "quit", "--skip-confirmation"}},
+	{i18n.M("Reiniciar"), []string{"systemctl", "reboot"}},
+	{i18n.M("Apagar"), []string{"systemctl", "poweroff"}},
 }
 
 func powerByLabel(label string) (powerAction, bool) {
 	for _, a := range powerActions {
-		if a.Label == label {
+		if i18n.T(a.Label) == label {
 			return a, true
 		}
 	}
@@ -40,15 +40,15 @@ func PowerMenu(ctx context.Context, palette theme.Palette) error {
 	}
 	labels := make([]string, len(powerActions))
 	for i, a := range powerActions {
-		labels[i] = a.Label
+		labels[i] = i18n.T(a.Label)
 	}
-	choice, err := dmenu(ctx, "Energía: ", labels)
+	choice, err := dmenu(ctx, i18n.T("Energía: "), labels)
 	if err != nil || choice == "" {
 		return err
 	}
 	a, ok := powerByLabel(choice)
 	if !ok {
-		return fmt.Errorf("opción desconocida: %q", choice)
+		return i18n.Errorf("opción desconocida: %q", choice)
 	}
 	if a.Cmd == nil {
 		return Lock(ctx, palette)

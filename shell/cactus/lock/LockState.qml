@@ -8,6 +8,7 @@ import Quickshell.Services.Pam
 import Quickshell.Services.UPower
 import qs.theme
 import qs.config
+import qs.common
 
 // Pantalla de bloqueo de cactushell. Usa ext-session-lock (el mismo
 // protocolo que swaylock): mientras está bloqueada, el compositor solo
@@ -25,7 +26,7 @@ Singleton {
     // Botón de energía que espera la confirmación ("reboot" o "poweroff").
     property string armed: ""
 
-    readonly property string user: Quickshell.env("USER") || "usuario"
+    readonly property string user: Quickshell.env("USER") || I18n.tr("usuario")
     readonly property string face: "file://" + Quickshell.env("HOME") + "/.face"
 
     readonly property var battery: UPower.displayDevice
@@ -34,7 +35,7 @@ Singleton {
         if (!b || !b.isLaptopBattery)
             return "";
         const charging = b.state === UPowerDeviceState.Charging;
-        return (charging ? "Cargando " : "Batería ") + Math.round(b.percentage * 100) + " %";
+        return (charging ? I18n.tr("Cargando %1 %") : I18n.tr("Batería %1 %")).arg(Math.round(b.percentage * 100));
     }
 
     property string pending: ""
@@ -67,7 +68,7 @@ Singleton {
         if (!pam.start()) {
             root.busy = false;
             root.pending = "";
-            root.fail("No se pudo verificar la contraseña.");
+            root.fail(I18n.tr("No se pudo verificar la contraseña."));
         }
     }
 
@@ -130,7 +131,7 @@ Singleton {
                 root.armed = "";
                 root.locked = false;
             } else {
-                root.fail(result === PamResult.Failed ? "Contraseña incorrecta." : "No se pudo verificar la contraseña.");
+                root.fail(result === PamResult.Failed ? I18n.tr("Contraseña incorrecta.") : I18n.tr("No se pudo verificar la contraseña."));
             }
         }
     }

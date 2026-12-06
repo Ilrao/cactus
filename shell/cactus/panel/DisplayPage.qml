@@ -12,8 +12,8 @@ import qs.common
 Page {
     id: root
 
-    title: "Pantalla"
-    subtitle: "Brillo y monitores"
+    title: I18n.tr("Pantalla")
+    subtitle: I18n.tr("Brillo y monitores")
 
     property bool hasBacklight: false
     property real brightness: 0
@@ -154,7 +154,7 @@ Page {
                 id: id,
                 w: m.width,
                 h: m.height,
-                label: m.width + " × " + m.height + (m.is_preferred ? " (recomendada)" : "")
+                label: (m.is_preferred ? I18n.tr("%1 × %2 (recomendada)") : "%1 × %2").arg(m.width).arg(m.height)
             });
         }
         return out.sort((a, b) => b.w * b.h - a.w * a.h || b.w - a.w);
@@ -240,22 +240,22 @@ Page {
     Card {
         visible: root.revert !== null
         width: parent.width
-        title: "¿Se ve bien?"
+        title: I18n.tr("¿Se ve bien?")
         icon: "help"
-        subtitle: "Si no confirmás, vuelve a como estaba en " + root.countdown + " s"
+        subtitle: I18n.tr("Si no confirmás, vuelve a como estaba en %1 s").arg(root.countdown)
 
         Row {
             spacing: 10
 
             Button {
-                text: "Mantener"
+                text: I18n.tr("Mantener")
                 icon: "check"
                 filled: true
                 onClicked: root.keep()
             }
 
             Button {
-                text: "Volver atrás"
+                text: I18n.tr("Volver atrás")
                 icon: "undo"
                 onClicked: root.undo()
             }
@@ -264,7 +264,7 @@ Page {
 
     Card {
         width: parent.width
-        title: "Brillo"
+        title: I18n.tr("Brillo")
         icon: "brightness_6"
         subtitle: root.hasBacklight ? Math.round(root.brightness * 100) + " %" : ""
 
@@ -283,7 +283,7 @@ Page {
         Text {
             visible: !root.hasBacklight
             width: parent.width
-            text: "Este monitor no deja cambiar el brillo desde la compu: usá sus botones."
+            text: I18n.tr("Este monitor no deja cambiar el brillo desde la compu: usá sus botones.")
             color: Theme.c.textDim
             font.family: Theme.fontBody
             font.pixelSize: Theme.pixel ? 22 : 15
@@ -295,9 +295,9 @@ Page {
     Card {
         visible: root.outputs.length > 1
         width: parent.width
-        title: "Disposición"
+        title: I18n.tr("Disposición")
         icon: "view_quilt"
-        subtitle: "Elegí un monitor para configurarlo"
+        subtitle: I18n.tr("Elegí un monitor para configurarlo")
 
         Item {
             id: map
@@ -365,14 +365,14 @@ Page {
                 const parts = [o.name];
                 if (o.inches > 0)
                     parts.push(String(o.inches).replace(".", ",") + "\"");
-                parts.push(root.currentMode ? root.currentMode.width + " × " + root.currentMode.height + " a " + root.hz(root.currentMode) : "Apagado");
+                parts.push(root.currentMode ? I18n.tr("%1 × %2 a %3").arg(root.currentMode.width).arg(root.currentMode.height).arg(root.hz(root.currentMode)) : I18n.tr("Apagado"));
                 return parts.join(" · ");
             }
             highlighted: (root.output?.current ?? -1) >= 0
 
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Encendido"
+                text: I18n.tr("Encendido")
                 color: Theme.c.textDim
                 font.family: Theme.fontBody
                 font.pixelSize: Theme.pixel ? 20 : 13
@@ -391,7 +391,7 @@ Page {
         Text {
             visible: root.output?.overridden ?? false
             width: parent.width
-            text: "Tu config.kdl ya configura " + (root.output?.name ?? "") + ": los cambios se ven ahora, pero al reiniciar Niri gana lo de config.kdl."
+            text: I18n.tr("Tu config.kdl ya configura %1: los cambios se ven ahora, pero al reiniciar Niri gana lo de config.kdl.").arg(root.output?.name ?? "")
             color: Theme.c.accent2
             font.family: Theme.fontBody
             font.pixelSize: Theme.pixel ? 20 : 13
@@ -410,7 +410,7 @@ Page {
 
         Setting {
             visible: !!root.currentMode
-            label: "Resolución"
+            label: I18n.tr("Resolución")
 
             Chips {
                 width: parent.width
@@ -422,7 +422,7 @@ Page {
 
         Setting {
             visible: !!root.currentMode
-            label: "Tasa de refresco"
+            label: I18n.tr("Tasa de refresco")
 
             Chips {
                 width: parent.width
@@ -434,8 +434,8 @@ Page {
 
         Setting {
             visible: !!root.output?.logical
-            label: "Escala"
-            hint: "Tamaño de textos y ventanas"
+            label: I18n.tr("Escala")
+            hint: I18n.tr("Tamaño de textos y ventanas")
 
             Segmented {
                 options: [1, 1.25, 1.5, 1.75, 2].map(s => ({
@@ -449,13 +449,13 @@ Page {
 
         Setting {
             visible: !!root.output?.logical
-            label: "Rotación"
+            label: I18n.tr("Rotación")
 
             Segmented {
                 options: [
                     {
                         id: "normal",
-                        label: "Normal"
+                        label: I18n.tr("Normal")
                     },
                     {
                         id: "90",
@@ -477,26 +477,26 @@ Page {
 
         Setting {
             visible: !!root.output?.logical && !!root.other
-            label: "Ubicación"
-            hint: root.other ? "Respecto de " + root.other.name : ""
+            label: I18n.tr("Ubicación")
+            hint: root.other ? I18n.tr("Respecto de %1").arg(root.other.name) : ""
 
             Segmented {
                 options: [
                     {
                         id: "left",
-                        label: "Izquierda"
+                        label: I18n.tr("Izquierda")
                     },
                     {
                         id: "right",
-                        label: "Derecha"
+                        label: I18n.tr("Derecha")
                     },
                     {
                         id: "above",
-                        label: "Arriba"
+                        label: I18n.tr("Arriba")
                     },
                     {
                         id: "below",
-                        label: "Abajo"
+                        label: I18n.tr("Abajo")
                     }
                 ]
                 current: root.side
@@ -507,22 +507,22 @@ Page {
         Setting {
             visible: !!root.output?.logical
             label: "VRR"
-            hint: root.output?.vrrSupported ? "Frecuencia variable: menos cortes en juegos y videos" : ""
+            hint: root.output?.vrrSupported ? I18n.tr("Frecuencia variable: menos cortes en juegos y videos") : ""
 
             Segmented {
                 visible: root.output?.vrrSupported ?? false
                 options: [
                     {
                         id: "off",
-                        label: "Apagado"
+                        label: I18n.tr("Apagado")
                     },
                     {
                         id: "on-demand",
-                        label: "Solo en juegos"
+                        label: I18n.tr("Solo en juegos")
                     },
                     {
                         id: "on",
-                        label: "Siempre"
+                        label: I18n.tr("Siempre")
                     }
                 ]
                 current: root.vrrMode
@@ -532,7 +532,7 @@ Page {
             Text {
                 visible: !(root.output?.vrrSupported ?? false)
                 y: Theme.hard ? 6 : 8
-                text: "Este monitor no tiene VRR."
+                text: I18n.tr("Este monitor no tiene VRR.")
                 color: Theme.c.textDim
                 font.family: Theme.fontBody
                 font.pixelSize: Theme.pixel ? 22 : 15
@@ -541,13 +541,13 @@ Page {
 
         Setting {
             visible: (root.output?.bpcSupported ?? false) && !!root.output?.logical
-            label: "Color"
-            hint: "Bits por canal"
+            label: I18n.tr("Color")
+            hint: I18n.tr("Bits por canal")
 
             Segmented {
                 options: [8, 10, 12].map(b => ({
                             id: b,
-                            label: b + " bits"
+                            label: I18n.tr("%1 bits").arg(b)
                         }))
                 current: root.output?.maxBpc ?? 8
                 onPicked: id => root.set(root.output.name, "bpc", id, root.output.maxBpc || 8)
@@ -563,8 +563,11 @@ Page {
                 text: {
                     const h = root.output?.hdr;
                     if (!h || !h.supported)
-                        return "Este monitor no es compatible con HDR.";
-                    return "Compatible con " + h.formats.join(" y ") + (h.maxNits ? " (hasta " + h.maxNits + " nits)" : "") + ". Niri todavía no usa HDR: por ahora se ve en SDR.";
+                        return I18n.tr("Este monitor no es compatible con HDR.");
+                    const f = h.formats.length > 1 ? I18n.tr("%1 y %2").arg(h.formats.slice(0, -1).join(", ")).arg(h.formats[h.formats.length - 1]) : h.formats.join("");
+                    if (h.maxNits)
+                        return I18n.tr("Compatible con %1 (hasta %2 nits). Niri todavía no usa HDR: por ahora se ve en SDR.").arg(f).arg(h.maxNits);
+                    return I18n.tr("Compatible con %1. Niri todavía no usa HDR: por ahora se ve en SDR.").arg(f);
                 }
                 color: Theme.c.textDim
                 font.family: Theme.fontBody
@@ -575,7 +578,7 @@ Page {
 
         Button {
             visible: !!root.output && Object.keys(root.output.saved).length > 0
-            text: "Restablecer este monitor"
+            text: I18n.tr("Restablecer este monitor")
             icon: "restart_alt"
             onClicked: {
                 setter.command = [Config.cactus, "display", "reset", root.output.name];
@@ -586,7 +589,7 @@ Page {
 
     Text {
         visible: root.outputs.length === 0
-        text: "No se pudo consultar a Niri."
+        text: I18n.tr("No se pudo consultar a Niri.")
         color: Theme.c.textDim
         font.family: Theme.fontBody
         font.pixelSize: Theme.pixel ? 22 : 15

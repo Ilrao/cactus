@@ -38,7 +38,7 @@ Item {
             topPadding: 12
             bottomPadding: 12
             horizontalAlignment: Text.AlignHCenter
-            text: "No suena nada"
+            text: I18n.tr("No suena nada")
             color: Theme.notchFgDim
             font.family: Theme.fontBody
             font.pixelSize: Theme.pixel ? 20 : 14
@@ -88,7 +88,7 @@ Item {
                 Text {
                     width: parent.width
                     elide: Text.ElideRight
-                    text: root.player?.trackTitle || "Sin título"
+                    text: root.player?.trackTitle || I18n.tr("Sin título")
                     color: Theme.notchFg
                     font.family: Theme.fontBody
                     font.pixelSize: Theme.pixel ? 20 : 15

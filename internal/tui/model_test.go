@@ -10,6 +10,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/oarpy/cactus/internal/distro"
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/plan"
 	"github.com/oarpy/cactus/internal/system"
 )
@@ -235,6 +236,31 @@ func TestLanguageSuggestsKeyboardAndTimezone(t *testing.T) {
 	m = press(m, "enter")
 	if m.sel["keyboard"][0] != "us" || m.sel["timezone"][0] != "America/Mexico_City" {
 		t.Fatalf("teclado=%v zona=%v", m.sel["keyboard"], m.sel["timezone"])
+	}
+}
+
+func TestLanguageChangesUILanguage(t *testing.T) {
+	defer i18n.Set("es")
+	m := moveTo(freshModel(), "language")
+	m = press(m, "enter")
+	for m.visibleOptions()[m.pcursor].ID != "ja_JP" {
+		m = press(m, "down")
+	}
+	m = press(m, "enter")
+	if got := i18n.Lang(); got != "ja" {
+		t.Fatalf("idioma de la interfaz = %q, quería ja", got)
+	}
+	if m.sel["keyboard"][0] != "jp" || m.sel["timezone"][0] != "Asia/Tokyo" {
+		t.Fatalf("teclado=%v zona=%v", m.sel["keyboard"], m.sel["timezone"])
+	}
+}
+
+func TestFreshDefaultLanguageFollowsUI(t *testing.T) {
+	defer i18n.Set("es")
+	i18n.Set("en")
+	m := freshModel()
+	if m.sel["language"][0] != "en_US" || m.sel["keyboard"][0] != "us" || m.sel["timezone"][0] != "America/New_York" {
+		t.Fatalf("idioma=%v teclado=%v zona=%v", m.sel["language"], m.sel["keyboard"], m.sel["timezone"])
 	}
 }
 

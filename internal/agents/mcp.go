@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // Engram es la memoria compartida de los agentes: un solo binario de Go con
@@ -81,19 +83,19 @@ func (m mcpConfig) register(ctx context.Context, e Env, a Agent) (string, error)
 func registerClaude(ctx context.Context, e Env, cmd string) (string, error) {
 	claude, err := e.bin("claude")
 	if err != nil {
-		return "Memoria: Claude Code todavía no está instalado; corré cactus agents apply cuando lo esté", nil
+		return i18n.T("Memoria: Claude Code todavía no está instalado; corré cactus agents apply cuando lo esté"), nil
 	}
 	if e.Run == nil {
 		return "", nil
 	}
 	if e.Run(ctx, claude, "mcp", "get", EngramServer) == nil {
-		return "Memoria: Claude Code ya tenía Engram", nil
+		return i18n.T("Memoria: Claude Code ya tenía Engram"), nil
 	}
 	args := append([]string{"mcp", "add", "--transport", "stdio", "--scope", "user", EngramServer, "--", cmd}, EngramArgs...)
 	if err := e.Run(ctx, claude, args...); err != nil {
-		return "", fmt.Errorf("no se pudo agregar Engram a Claude Code: %w", err)
+		return "", i18n.Errorf("no se pudo agregar Engram a Claude Code: %w", err)
 	}
-	return "Memoria: Engram en Claude Code", nil
+	return i18n.T("Memoria: Engram en Claude Code"), nil
 }
 
 // registerCodex agrega la tabla [mcp_servers.engram] al final de
@@ -107,7 +109,7 @@ func registerCodex(e Env, rel, cmd string) (string, error) {
 	old := string(b)
 	for _, l := range strings.Split(old, "\n") {
 		if t := strings.TrimSpace(l); t == "[mcp_servers.engram]" || t == `[mcp_servers."engram"]` {
-			return "Memoria: " + e.rel(path) + " ya tenía Engram", nil
+			return i18n.Tf("Memoria: %s ya tenía Engram", e.rel(path)), nil
 		}
 	}
 	quoted := make([]string, len(EngramArgs))
@@ -122,7 +124,7 @@ func registerCodex(e Env, rel, cmd string) (string, error) {
 	if _, err := writeFile(path, content); err != nil {
 		return "", err
 	}
-	return "Memoria: Engram en " + e.rel(path), nil
+	return i18n.Tf("Memoria: Engram en %s", e.rel(path)), nil
 }
 
 // registerJSON agrega la entrada de Engram a un archivo JSON. Si el archivo
@@ -134,14 +136,14 @@ func registerJSON(e Env, rel string, entry map[string]any, servers func(map[stri
 	switch {
 	case err == nil && len(bytes.TrimSpace(b)) > 0:
 		if err := json.Unmarshal(b, &root); err != nil {
-			return "", fmt.Errorf("%s no es JSON puro (¿tiene comentarios?): agregá a mano el servidor engram (%s %s)", e.rel(path), EngramBin, strings.Join(EngramArgs, " "))
+			return "", i18n.Errorf("%s no es JSON puro (¿tiene comentarios?): agregá a mano el servidor engram (%s %s)", e.rel(path), EngramBin, strings.Join(EngramArgs, " "))
 		}
 	case err != nil && !os.IsNotExist(err):
 		return "", err
 	}
 	s := servers(root)
 	if _, ok := s[EngramServer]; ok {
-		return "Memoria: " + e.rel(path) + " ya tenía Engram", nil
+		return i18n.Tf("Memoria: %s ya tenía Engram", e.rel(path)), nil
 	}
 	s[EngramServer] = entry
 	var out bytes.Buffer
@@ -154,7 +156,7 @@ func registerJSON(e Env, rel string, entry map[string]any, servers func(map[stri
 	if _, err := writeFile(path, out.String()); err != nil {
 		return "", err
 	}
-	return "Memoria: Engram en " + e.rel(path), nil
+	return i18n.Tf("Memoria: Engram en %s", e.rel(path)), nil
 }
 
 // child devuelve el objeto m[k], creándolo si falta (o si no era un objeto).

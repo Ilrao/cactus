@@ -16,6 +16,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // Mode es un modo del monitor; Refresh en milihertz, como lo da Niri.
@@ -136,7 +138,7 @@ func (m Manager) Status(ctx context.Context) ([]Output, error) {
 	}
 	var outs map[string]niriOutput
 	if err := json.Unmarshal(raw, &outs); err != nil {
-		return nil, fmt.Errorf("respuesta de Niri: %v", err)
+		return nil, i18n.Errorf("respuesta de Niri: %v", err)
 	}
 	// Las versiones de Niri que no saben de max-bpc no traen ese campo.
 	var keys map[string]map[string]json.RawMessage
@@ -243,7 +245,7 @@ func apply(s *Settings, key, value string) ([]string, error) {
 			return []string{"mode", "auto"}, nil
 		}
 		if !modePattern.MatchString(value) {
-			return nil, fmt.Errorf("modo inválido: %q (usá ANCHOxALTO@HZ)", value)
+			return nil, i18n.Errorf("modo inválido: %q (usá ANCHOxALTO@HZ)", value)
 		}
 		s.Mode = value
 		return []string{"mode", value}, nil
@@ -254,7 +256,7 @@ func apply(s *Settings, key, value string) ([]string, error) {
 		}
 		f, err := strconv.ParseFloat(value, 64)
 		if err != nil || f < 0.5 || f > 4 {
-			return nil, fmt.Errorf("escala inválida: %q (entre 0.5 y 4)", value)
+			return nil, i18n.Errorf("escala inválida: %q (entre 0.5 y 4)", value)
 		}
 		s.Scale = f
 		return []string{"scale", strconv.FormatFloat(f, 'f', -1, 64)}, nil
@@ -268,7 +270,7 @@ func apply(s *Settings, key, value string) ([]string, error) {
 				return []string{"transform", value}, nil
 			}
 		}
-		return nil, fmt.Errorf("rotación inválida: %q", value)
+		return nil, i18n.Errorf("rotación inválida: %q", value)
 	case "vrr":
 		switch value {
 		case "on":
@@ -281,21 +283,21 @@ func apply(s *Settings, key, value string) ([]string, error) {
 			s.VRR = ""
 			return []string{"vrr", "off"}, nil
 		}
-		return nil, fmt.Errorf("VRR inválido: %q (on, on-demand u off)", value)
+		return nil, i18n.Errorf("VRR inválido: %q (on, on-demand u off)", value)
 	case "bpc":
 		switch value {
 		case "6", "8", "10", "12", "14", "16":
 			s.MaxBpc, _ = strconv.Atoi(value)
 			return []string{"max-bpc", value}, nil
 		}
-		return nil, fmt.Errorf("bits por color inválidos: %q", value)
+		return nil, i18n.Errorf("bits por color inválidos: %q", value)
 	case "position":
 		if value == "auto" {
 			s.Position = nil
 			return []string{"position", "auto"}, nil
 		}
 		if !positionPattern.MatchString(value) {
-			return nil, fmt.Errorf("posición inválida: %q (usá X,Y)", value)
+			return nil, i18n.Errorf("posición inválida: %q (usá X,Y)", value)
 		}
 		x, y, _ := strings.Cut(value, ",")
 		xi, _ := strconv.Atoi(x)
@@ -311,9 +313,9 @@ func apply(s *Settings, key, value string) ([]string, error) {
 			s.Off = true
 			return []string{"off"}, nil
 		}
-		return nil, fmt.Errorf("usá on u off")
+		return nil, i18n.New("usá on u off")
 	}
-	return nil, fmt.Errorf("opción desconocida: %q (mode, scale, transform, vrr, bpc, position, power)", key)
+	return nil, i18n.Errorf("opción desconocida: %q (mode, scale, transform, vrr, bpc, position, power)", key)
 }
 
 // Set aplica un cambio ahora y lo guarda.
@@ -353,7 +355,7 @@ func (m Manager) refuseLastOutput(ctx context.Context, name string) error {
 		}
 	}
 	if on == 0 {
-		return fmt.Errorf("%s es el único monitor prendido: apagarlo dejaría la pantalla en negro", name)
+		return i18n.Errorf("%s es el único monitor prendido: apagarlo dejaría la pantalla en negro", name)
 	}
 	return nil
 }

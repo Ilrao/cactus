@@ -11,6 +11,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/oarpy/cactus/internal/i18n"
+	"github.com/oarpy/cactus/internal/system"
 	"github.com/oarpy/cactus/internal/weather"
 )
 
@@ -21,12 +23,12 @@ import (
 //	cactus osd watch-capslock       imprime on/off cada vez que cambia Bloq Mayús
 func osdCmd(ctx context.Context, args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("uso: cactus osd brightness up|down | watch-capslock")
+		return i18n.New("uso: cactus osd brightness up|down | watch-capslock")
 	}
 	switch args[0] {
 	case "brightness":
 		if len(args) != 2 || (args[1] != "up" && args[1] != "down") {
-			return fmt.Errorf("uso: cactus osd brightness up|down")
+			return i18n.New("uso: cactus osd brightness up|down")
 		}
 		step := "+5%"
 		if args[1] == "down" {
@@ -46,7 +48,7 @@ func osdCmd(ctx context.Context, args []string) error {
 		alive := func() bool { return os.Getppid() == parent }
 		return watchCapsLock(ctx, os.Stdout, capsLockLEDs, 250*time.Millisecond, alive)
 	}
-	return fmt.Errorf("uso: cactus osd brightness up|down | watch-capslock")
+	return i18n.New("uso: cactus osd brightness up|down | watch-capslock")
 }
 
 // brightnessPercent saca el porcentaje de la salida de `brightnessctl -m`
@@ -97,18 +99,24 @@ func watchCapsLock(ctx context.Context, out io.Writer, leds func() []string, eve
 	}
 }
 
-// weatherCmd: cactus weather [--json] [lugar]. Sin lugar, el de la IP.
+// weatherCmd: cactus weather [--json] [--lang <idioma>] [lugar]. Sin lugar,
+// el de la IP; sin idioma, español.
 func weatherCmd(ctx context.Context, args []string) error {
 	asJSON := false
+	lang := ""
 	var rest []string
-	for _, a := range args {
+	for i := 0; i < len(args); i++ {
+		a := args[i]
 		if a == "--json" {
 			asJSON = true
+		} else if a == "--lang" && i+1 < len(args) {
+			lang = system.UILanguage(args[i+1])
+			i++
 		} else {
 			rest = append(rest, a)
 		}
 	}
-	r, err := weather.Get(ctx, strings.Join(rest, " "), time.Now())
+	r, err := weather.Get(ctx, strings.Join(rest, " "), lang, time.Now())
 	if asJSON {
 		out := map[string]any{"report": r}
 		if err != nil {
@@ -119,7 +127,7 @@ func weatherCmd(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
-	fmt.Printf("%s: %d° (%s), sensación %d°\n", r.Place, r.Temp, r.Desc, r.Feels)
+	fmt.Println(i18n.Tf("%s: %d° (%s), sensación %d°", r.Place, r.Temp, r.Desc, r.Feels))
 	for _, d := range r.Days {
 		fmt.Printf("  %-4s %d° / %d°\n", d.Label, d.Max, d.Min)
 	}

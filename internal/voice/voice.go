@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"fmt"
 	"io"
 	"math"
 	"os"
@@ -12,6 +11,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // Config dice dónde están los modelos y en qué idioma se habla.
@@ -47,7 +48,14 @@ func DefaultConfig(home string) Config {
 }
 
 // ErrNoSpeech indica que no se escuchó a nadie hablar.
-var ErrNoSpeech = errors.New("no escuché nada")
+var ErrNoSpeech error = textError(i18n.M("no escuché nada"))
+
+// textError es un error fijo que se traduce al mostrarse (no al arrancar,
+// que congelaría el idioma); como es un valor comparable, errors.Is sigue
+// funcionando.
+type textError string
+
+func (e textError) Error() string { return i18n.T(string(e)) }
 
 // Record graba del micrófono hasta que el usuario termina de hablar.
 // Devuelve audio s16le mono a 16 kHz.
@@ -79,7 +87,7 @@ func RecordLevels(ctx context.Context, onLevel func(float64)) ([]byte, error) {
 		return nil, err
 	}
 	if err := cmd.Start(); err != nil {
-		return nil, fmt.Errorf("no se pudo grabar (¿está instalado libpulse?): %w", err)
+		return nil, i18n.Errorf("no se pudo grabar (¿está instalado libpulse?): %w", err)
 	}
 	pcm, err := listen(out, NewVAD(), onLevel)
 	cancel()
@@ -89,7 +97,7 @@ func RecordLevels(ctx context.Context, onLevel func(float64)) ([]byte, error) {
 
 // ErrNoMicrophone: no hay ninguna entrada de audio, solo los "monitor" de
 // las salidas.
-var ErrNoMicrophone = errors.New("no hay ningún micrófono conectado")
+var ErrNoMicrophone error = textError(i18n.M("no hay ningún micrófono conectado"))
 
 // hasMicrophone dice si en `pactl list short sources` hay alguna entrada que
 // no sea el monitor de una salida (lo que suena, no un micrófono).
@@ -112,9 +120,9 @@ func micError(err error, stderr string) error {
 	}
 	lines := strings.Split(strings.TrimSpace(stderr), "\n")
 	if msg := strings.TrimSpace(lines[len(lines)-1]); msg != "" {
-		return fmt.Errorf("no se pudo usar el micrófono: %s", msg)
+		return i18n.Errorf("no se pudo usar el micrófono: %s", msg)
 	}
-	return errors.New("el micrófono no mandó audio: revisá que esté conectado y elegido como entrada en Sonido")
+	return i18n.New("el micrófono no mandó audio: revisá que esté conectado y elegido como entrada en Sonido")
 }
 
 // listen lee cuadros hasta que el VAD dice basta.
@@ -126,7 +134,7 @@ func listen(r io.Reader, v *VAD, onLevel func(float64)) ([]byte, error) {
 			if v.HeardSpeech() {
 				return pcm.Bytes(), nil
 			}
-			return nil, fmt.Errorf("se cortó la grabación: %w", err)
+			return nil, i18n.Errorf("se cortó la grabación: %w", err)
 		}
 		pcm.Write(frame)
 		if onLevel != nil {
@@ -148,7 +156,7 @@ func findBin(names ...string) (string, error) {
 			return p, nil
 		}
 	}
-	return "", fmt.Errorf("no está instalado ninguno de: %s", strings.Join(names, ", "))
+	return "", i18n.Errorf("no está instalado ninguno de: %s", strings.Join(names, ", "))
 }
 
 // Transcribe pasa el audio a texto con whisper.cpp y el modelo de pedidos.
@@ -164,7 +172,7 @@ func TranscribeWith(ctx context.Context, cfg Config, model, prompt string, pcm [
 		return "", err
 	}
 	if _, err := os.Stat(model); err != nil {
-		return "", fmt.Errorf("falta el modelo de whisper en %s: corré cactus setup", model)
+		return "", i18n.Errorf("falta el modelo de whisper en %s: corré cactus setup", model)
 	}
 	f, err := os.CreateTemp("", "cactus-voz-*.wav")
 	if err != nil {
@@ -179,7 +187,7 @@ func TranscribeWith(ctx context.Context, cfg Config, model, prompt string, pcm [
 
 	out, err := exec.CommandContext(ctx, bin, whisperArgs(cfg.Language, model, prompt, f.Name())...).Output()
 	if err != nil {
-		return "", fmt.Errorf("whisper falló: %w", err)
+		return "", i18n.Errorf("whisper falló: %w", err)
 	}
 	return cleanTranscript(string(out)), nil
 }
@@ -214,7 +222,7 @@ func Speak(ctx context.Context, cfg Config, text string) error {
 		return err
 	}
 	if _, err := os.Stat(cfg.PiperVoice); err != nil {
-		return fmt.Errorf("falta la voz de Piper en %s: corré cactus setup o elegí otra con cactus tuna voice set", cfg.PiperVoice)
+		return i18n.Errorf("falta la voz de Piper en %s: corré cactus setup o elegí otra con cactus tuna voice set", cfg.PiperVoice)
 	}
 	f, err := os.CreateTemp("", "cactus-tuna-*.wav")
 	if err != nil {
@@ -228,9 +236,9 @@ func Speak(ctx context.Context, cfg Config, text string) error {
 	if out, err := cmd.CombinedOutput(); err != nil {
 		msg := strings.TrimSpace(string(out))
 		if strings.Contains(msg, "single codepoint") || strings.Contains(msg, "one codepoint") {
-			return fmt.Errorf("esta voz necesita Piper 1.5 o más y tenés el 1.2: corré cactus tuna voice install-piper")
+			return i18n.New("esta voz necesita Piper 1.5 o más y tenés el 1.2: corré cactus tuna voice install-piper")
 		}
-		return fmt.Errorf("piper falló: %v: %s", err, msg)
+		return i18n.Errorf("piper falló: %v: %s", err, msg)
 	}
 	return exec.CommandContext(ctx, "pw-play", f.Name()).Run()
 }
@@ -258,7 +266,7 @@ func Microphone(ctx context.Context) (io.ReadCloser, error) {
 		return nil, err
 	}
 	if err := cmd.Start(); err != nil {
-		return nil, fmt.Errorf("no se pudo abrir el micrófono: %w", err)
+		return nil, i18n.Errorf("no se pudo abrir el micrófono: %w", err)
 	}
 	return &procReader{ReadCloser: out, cmd: cmd}, nil
 }
@@ -287,7 +295,7 @@ func findPiper() (string, error) {
 			return p, nil
 		}
 	}
-	return "", errors.New("Piper no está instalado (paquete piper-tts-whl: corré cactus install)")
+	return "", i18n.New("Piper no está instalado (paquete piper-tts-whl: corré cactus install)")
 }
 
 var (

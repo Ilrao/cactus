@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"io"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // Listener escucha todo el tiempo y despierta a Tuna cuando alguien dice
@@ -118,13 +120,13 @@ func (l *Listener) respond(ctx context.Context, w wake) {
 			if errors.Is(err, ErrNoSpeech) {
 				return
 			}
-			_ = l.Speak(ctx, "No pude escucharte.")
+			_ = l.Speak(ctx, i18n.T("No pude escucharte."))
 			return
 		}
 		command, err = l.Transcribe(ctx, l.Cfg.WhisperModel, "", pcm)
 		if err != nil || command == "" {
 			l.idle()
-			_ = l.Speak(ctx, "No te entendí.")
+			_ = l.Speak(ctx, i18n.T("No te entendí."))
 			return
 		}
 	} else if text, err := l.Transcribe(ctx, l.Cfg.WhisperModel, "Tuna", w.pcm); err == nil {

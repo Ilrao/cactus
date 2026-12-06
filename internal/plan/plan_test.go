@@ -10,6 +10,9 @@ import (
 	"github.com/oarpy/cactus/internal/catalog"
 	"github.com/oarpy/cactus/internal/distro"
 	"os"
+	"os/exec"
+
+	"github.com/oarpy/cactus/packaging"
 	"path/filepath"
 )
 
@@ -192,5 +195,60 @@ func TestBuildAgentsMemory(t *testing.T) {
 	sel["agents"] = nil
 	if countOf(Build(sel, arch, nil).AUR, "engram-bin") != 0 {
 		t.Error("sin agentes no hace falta Engram")
+	}
+}
+
+// Con la interfaz en japonés hacen falta sus letras; con otro idioma, no.
+func TestBuildCJKFonts(t *testing.T) {
+	for locale, want := range map[string]bool{"ja_JP": true, "es_AR": false, "": false} {
+		sel := Defaults()
+		if locale != "" {
+			sel["language"] = []string{locale}
+		}
+		if got := slices.Contains(Build(sel, arch, nil).Repo, catalog.CJKFonts.Name); got != want {
+			t.Errorf("%q: noto-fonts-cjk %v, quiero %v", locale, got, want)
+		}
+	}
+}
+
+func TestFacecamBuildsFromSource(t *testing.T) {
+	sel := Defaults()
+	sel["hardware"] = []string{"facecam"}
+	p := Build(sel, arch, nil)
+	if !slices.Equal(p.Source, []string{"facecam-vcam-git"}) || slices.Contains(p.Local, "facecam-vcam-git") {
+		t.Fatalf("source %v, local %v", p.Source, p.Local)
+	}
+	if !slices.Equal(p.MakeDepends, []string{"rust"}) || !p.KernelHeaders || slices.Contains(p.Repo, "rust") {
+		t.Fatalf("makedepends %v, headers %v", p.MakeDepends, p.KernelHeaders)
+	}
+	if _, err := packaging.PKGBUILD("facecam-vcam-git"); err != nil {
+		t.Fatal(err)
+	}
+
+	s := p.RootScriptWith("systemctl enable greetd", []string{"/tmp/b/ski.pkg"}, SourceBuild{Dir: "/tmp/b", User: "ana", Home: "/home/ana"})
+	want := []string{
+		"pacman -S --needed --noconfirm ",
+		`cactus_headers+=("$k-headers")`,
+		"cactus_files=('/tmp/b/ski.pkg')",
+		"cactus_makedeps=$(pacman -T 'rust' || true)",
+		"--asdeps $cactus_makedeps",
+		"::cactus:: step Compilando facecam-vcam-git",
+		"(cd '/tmp/b/facecam-vcam-git' && runuser -u 'ana' -- env HOME='/home/ana' makepkg --nodeps --noconfirm --cleanbuild --force)",
+		"makepkg --packagelist)",
+		`pacman -U --needed --noconfirm "${cactus_files[@]}"`,
+		"pacman -Rns --noconfirm $cactus_makedeps",
+		"echo '::cactus:: phase root'",
+		"systemctl enable greetd",
+	}
+	pos := -1
+	for _, w := range want {
+		i := strings.Index(s, w)
+		if i <= pos {
+			t.Fatalf("falta o está fuera de orden %q en:\n%s", w, s)
+		}
+		pos = i
+	}
+	if out, err := exec.Command("bash", "-n", "-c", s).CombinedOutput(); err != nil {
+		t.Fatalf("bash -n: %v: %s", err, out)
 	}
 }

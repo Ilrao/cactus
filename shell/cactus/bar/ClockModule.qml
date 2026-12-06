@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.theme
+import qs.common
 
 // La hora y la fecha; clic para el calendario. Clásico: fecha corta y
 // hora; Compacto: hora arriba y fecha numérica abajo; Solo hora. En el
@@ -29,7 +30,7 @@ BarModule {
         Text {
             visible: root.style === "classic" || root.expanded
             anchors.verticalCenter: parent.verticalCenter
-            text: root.expanded ? clock.date.toLocaleDateString(Qt.locale(), "dddd d 'de' MMMM") : clock.date.toLocaleDateString(Qt.locale(), "ddd d MMM")
+            text: root.expanded ? clock.date.toLocaleDateString(I18n.locale, I18n.tr("dddd d 'de' MMMM")) : clock.date.toLocaleDateString(I18n.locale, I18n.tr("ddd d MMM"))
             color: root.fgDim
             font.family: Theme.fontBody
             font.pixelSize: root.fontSize
@@ -62,7 +63,7 @@ BarModule {
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.formatDate(clock.date, "dd/MM")
+            text: Qt.formatDate(clock.date, I18n.tr("dd/MM"))
             color: root.fgDim
             font.family: Theme.fontBody
             font.pixelSize: Theme.pixel ? 15 : 10

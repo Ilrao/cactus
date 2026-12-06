@@ -55,10 +55,10 @@ Singleton {
             return "";
         const min = Math.floor((clock.date - t) / 60000);
         if (min < 1)
-            return "ahora";
+            return I18n.tr("ahora");
         if (min < 60)
-            return "hace " + min + " min";
-        return "hace " + Math.floor(min / 60) + " h";
+            return I18n.tr("hace %1 min").arg(min);
+        return I18n.tr("hace %1 h").arg(Math.floor(min / 60));
     }
 
     SystemClock {
