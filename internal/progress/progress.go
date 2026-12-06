@@ -7,6 +7,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // Marker empieza las líneas que cactus escribe para el seguidor. No se
@@ -49,13 +51,13 @@ func New(phases ...Phase) *Tracker {
 func Existing(repo, aur, local, setupSteps int) *Tracker {
 	var ph []Phase
 	if aur+local > 0 {
-		ph = append(ph, Phase{"aur", "Compilando paquetes de AUR", 0.25})
+		ph = append(ph, Phase{"aur", i18n.M("Compilando paquetes de AUR"), 0.25})
 	}
 	if repo > 0 {
-		ph = append(ph, Phase{"repo", "Instalando paquetes", 0.55})
+		ph = append(ph, Phase{"repo", i18n.M("Instalando paquetes"), 0.55})
 	}
-	ph = append(ph, Phase{"root", "Configurando el sistema", 0.05})
-	ph = append(ph, Phase{"setup", "Configurando tu usuario", 0.15})
+	ph = append(ph, Phase{"root", i18n.M("Configurando el sistema"), 0.05})
+	ph = append(ph, Phase{"setup", i18n.M("Configurando tu usuario"), 0.15})
 	t := New(ph...)
 	t.steps = setupSteps
 	return t
@@ -64,12 +66,12 @@ func Existing(repo, aur, local, setupSteps int) *Tracker {
 // Fresh es la instalación limpia con archinstall.
 func Fresh() *Tracker {
 	return New(
-		Phase{"archinstall", "Preparando el disco", 0.6},
+		Phase{"archinstall", i18n.M("Preparando el disco"), 0.6},
 		// cactus finish, dentro del sistema nuevo.
-		Phase{"aur", "Compilando paquetes de AUR", 0.15},
-		Phase{"repo", "Instalando paquetes", 0.08},
-		Phase{"root", "Configurando el sistema", 0.02},
-		Phase{"setup", "Configurando tu usuario", 0.15},
+		Phase{"aur", i18n.M("Compilando paquetes de AUR"), 0.15},
+		Phase{"repo", i18n.M("Instalando paquetes"), 0.08},
+		Phase{"root", i18n.M("Configurando el sistema"), 0.02},
+		Phase{"setup", i18n.M("Configurando tu usuario"), 0.15},
 	)
 }
 
@@ -87,15 +89,15 @@ var archinstallSteps = []struct {
 	percent float64
 	label   string
 }{
-	{"Wiping partitions", 2, "Borrando el disco"},
-	{"Creating partitions", 4, "Creando las particiones"},
-	{"Creating subvolumes", 5, "Creando los subvolúmenes"},
-	{"Starting installation", 6, "Empezando la instalación"},
-	{"Adding bootloader", 88, "Instalando el arranque"},
-	{"Setting up swap on zram", 90, "Configurando la memoria"},
-	{"Creating user", 92, "Creando tu usuario"},
-	{"Executing custom command", 95, "Dejando lista la configuración de cactus"},
-	{"Installation completed", 100, "Instalación terminada"},
+	{"Wiping partitions", 2, i18n.M("Borrando el disco")},
+	{"Creating partitions", 4, i18n.M("Creando las particiones")},
+	{"Creating subvolumes", 5, i18n.M("Creando los subvolúmenes")},
+	{"Starting installation", 6, i18n.M("Empezando la instalación")},
+	{"Adding bootloader", 88, i18n.M("Instalando el arranque")},
+	{"Setting up swap on zram", 90, i18n.M("Configurando la memoria")},
+	{"Creating user", 92, i18n.M("Creando tu usuario")},
+	{"Executing custom command", 95, i18n.M("Dejando lista la configuración de cactus")},
+	{"Installation completed", 100, i18n.M("Instalación terminada")},
 }
 
 // Feed procesa una línea de salida. Devuelve false si es un aviso de
@@ -122,7 +124,7 @@ func (t *Tracker) Feed(line string) bool {
 		t.total, t.downloaded, t.installed = n, 0, 0
 	case reDownload.MatchString(line):
 		t.downloaded++
-		t.label = "Bajando " + pkgName(reDownload.FindStringSubmatch(line)[1])
+		t.label = i18n.Tf("Bajando %s", pkgName(reDownload.FindStringSubmatch(line)[1]))
 	case reInstall.MatchString(line):
 		m := reInstall.FindStringSubmatch(line)
 		i, _ := strconv.Atoi(m[1])
@@ -131,9 +133,9 @@ func (t *Tracker) Feed(line string) bool {
 			t.total = n
 		}
 		t.installed = i
-		t.label = "Instalando " + m[4]
+		t.label = i18n.Tf("Instalando %s", m[4])
 	case reMaking.MatchString(line):
-		t.label = "Compilando " + reMaking.FindStringSubmatch(line)[1]
+		t.label = i18n.Tf("Compilando %s", reMaking.FindStringSubmatch(line)[1])
 	}
 	t.update()
 	return true
@@ -174,7 +176,7 @@ func (t *Tracker) archinstall(line string) {
 	for _, s := range archinstallSteps {
 		if strings.HasPrefix(line, s.prefix) {
 			t.setTotal(s.percent)
-			t.label = s.label
+			t.label = i18n.T(s.label)
 			// Termina todo solo si archinstall era lo último (sin cactus
 			// finish después).
 			if s.percent >= 100 && t.current == len(t.phases)-1 {
@@ -193,10 +195,10 @@ func (t *Tracker) archinstall(line string) {
 		lo := t.Percent()
 		if t.straps == 1 {
 			t.segLo, t.segHi = max(lo, 6), 30
-			t.label = "Instalando Arch Linux"
+			t.label = i18n.T("Instalando Arch Linux")
 		} else {
 			t.segLo, t.segHi = max(lo, 30), max(lo, 30)
-			t.label = "Instalando paquetes"
+			t.label = i18n.T("Instalando paquetes")
 		}
 		return
 	}
@@ -215,7 +217,7 @@ func (t *Tracker) archinstall(line string) {
 		if n, _ := strconv.Atoi(m[2]); n > t.total {
 			t.total = n
 		}
-		t.label = "Instalando " + m[4]
+		t.label = i18n.Tf("Instalando %s", m[4])
 	default:
 		return
 	}
@@ -248,7 +250,7 @@ func (t *Tracker) marker(f []string) {
 		for i, p := range t.phases {
 			if p.ID == f[1] && i >= t.current {
 				t.current, t.inPhase = i, 0
-				t.label = p.Label
+				t.label = i18n.T(p.Label)
 				t.total, t.downloaded, t.installed, t.stepsDone = 0, 0, 0, 0
 				if p.ID != "setup" {
 					t.steps = 0
@@ -261,7 +263,7 @@ func (t *Tracker) marker(f []string) {
 			t.stepsDone = 0
 		}
 	case "step":
-		t.label = strings.Join(f[1:], " ")
+		t.label = i18n.T(strings.Join(f[1:], " "))
 	case "step-done":
 		t.stepsDone++
 		if t.current >= 0 {

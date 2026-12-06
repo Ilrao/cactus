@@ -1,11 +1,11 @@
 package tui
 
 import (
-	"fmt"
 	"strings"
 
 	"github.com/charmbracelet/lipgloss"
 	"github.com/oarpy/cactus/internal/catalog"
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 func (m Model) theme() theme {
@@ -90,7 +90,7 @@ func (m Model) header(t theme, withLogo bool) string {
 	}
 	name := m.distro.Name
 	if name == "" {
-		name = "tu sistema"
+		name = i18n.T("tu sistema")
 	}
 	text := lipgloss.JoinVertical(lipgloss.Left,
 		lipgloss.NewStyle().Foreground(t.text).Bold(true).Render("cactus"),
@@ -105,25 +105,25 @@ func (m Model) footer(t theme) string {
 	var keys [][2]string
 	switch m.screen {
 	case screenMenu:
-		keys = [][2]string{{"↑↓", "moverse"}, {"enter", "cambiar"}, {"i", "instalar"}, {"q", "salir"}}
+		keys = [][2]string{{"↑↓", i18n.T("moverse")}, {"enter", i18n.T("cambiar")}, {"i", i18n.T("instalar")}, {"q", i18n.T("salir")}}
 	case screenText:
-		keys = [][2]string{{"enter", "aceptar"}, {"esc", "volver sin cambios"}}
+		keys = [][2]string{{"enter", i18n.T("aceptar")}, {"esc", i18n.T("volver sin cambios")}}
 	case screenPicker:
 		if m.category().Filter {
-			keys = [][2]string{{"escribí", "buscar"}, {"↑↓", "moverse"}, {"enter", "elegir"}, {"esc", "volver"}}
+			keys = [][2]string{{i18n.T("escribí"), i18n.T("buscar")}, {"↑↓", i18n.T("moverse")}, {"enter", i18n.T("elegir")}, {"esc", i18n.T("volver")}}
 		} else if m.category().Multi {
-			keys = [][2]string{{"↑↓", "moverse"}, {"espacio", "marcar"}, {"enter", "listo"}, {"esc", "volver sin cambios"}}
+			keys = [][2]string{{"↑↓", i18n.T("moverse")}, {i18n.T("espacio"), i18n.T("marcar")}, {"enter", i18n.T("listo")}, {"esc", i18n.T("volver sin cambios")}}
 		} else {
-			keys = [][2]string{{"↑↓", "moverse"}, {"enter", "elegir"}, {"esc", "volver sin cambios"}}
+			keys = [][2]string{{"↑↓", i18n.T("moverse")}, {"enter", i18n.T("elegir")}, {"esc", i18n.T("volver sin cambios")}}
 		}
 	case screenConfirm:
 		switch {
 		case len(m.missing()) > 0:
-			keys = [][2]string{{"enter", "completar"}, {"esc", "volver"}}
+			keys = [][2]string{{"enter", i18n.T("completar")}, {"esc", i18n.T("volver")}}
 		case m.opts.Fresh:
-			keys = [][2]string{{"enter", "confirmar"}, {"esc", "volver"}}
+			keys = [][2]string{{"enter", i18n.T("confirmar")}, {"esc", i18n.T("volver")}}
 		default:
-			keys = [][2]string{{"enter", "instalar"}, {"esc", "volver"}}
+			keys = [][2]string{{"enter", i18n.T("instalar")}, {"esc", i18n.T("volver")}}
 		}
 	}
 	parts := make([]string, len(keys))
@@ -169,20 +169,20 @@ func (m Model) valueLabel(c catalog.Category) string {
 	var labels []string
 	for _, id := range m.sel[c.ID] {
 		if o, ok := c.Option(id); ok {
-			labels = append(labels, o.Label)
+			labels = append(labels, i18n.T(o.Label))
 		}
 	}
 	if len(labels) == 0 {
-		return "Ninguno"
+		return i18n.T("Ninguno")
 	}
 	return strings.Join(labels, ", ")
 }
 
 func (m Model) subtitle(name string) string {
 	if m.opts.Fresh {
-		return "Instalación limpia de Arch Linux con cactus"
+		return i18n.T("Instalación limpia de Arch Linux con cactus")
 	}
-	return "Instalador para " + name
+	return i18n.Tf("Instalador para %s", name)
 }
 
 func (m Model) itemValue(it item) string {
@@ -192,38 +192,38 @@ func (m Model) itemValue(it item) string {
 	case itemText:
 		if it.field == fieldPassword {
 			if m.password == "" {
-				return "Sin definir"
+				return i18n.T("Sin definir")
 			}
 			return "••••••••"
 		}
 		if v := m.sel[it.field]; len(v) > 0 {
 			return v[0]
 		}
-		return "Sin definir"
+		return i18n.T("Sin definir")
 	}
 	return ""
 }
 
 func (m Model) itemTitle(it item) string {
 	if it.kind == itemCategory {
-		return m.cats[it.cat].Title
+		return i18n.T(m.cats[it.cat].Title)
 	}
-	return it.title
+	return i18n.T(it.title)
 }
 
 func (m Model) viewMenu(t theme) string {
 	w := m.contentWidth()
-	title := lipgloss.NewStyle().Foreground(t.accent).Bold(true).Render("Elegí cómo querés tu sistema")
-	sub := lipgloss.NewStyle().Foreground(t.dim).Width(w).Render("Todo viene con una opción elegida: podés instalar directo o cambiar lo que quieras.")
+	title := lipgloss.NewStyle().Foreground(t.accent).Bold(true).Render(i18n.T("Elegí cómo querés tu sistema"))
+	sub := lipgloss.NewStyle().Foreground(t.dim).Width(w).Render(i18n.T("Todo viene con una opción elegida: podés instalar directo o cambiar lo que quieras."))
 	if m.opts.Fresh {
-		sub = lipgloss.NewStyle().Foreground(t.dim).Width(w).Render("Completá el disco y tu usuario; el resto viene elegido y lo podés cambiar.")
+		sub = lipgloss.NewStyle().Foreground(t.dim).Width(w).Render(i18n.T("Completá el disco y tu usuario; el resto viene elegido y lo podés cambiar."))
 	}
 	lines := []string{title, sub, ""}
 
 	rows := m.items[:len(m.items)-1] // "Instalar" va siempre abajo
 	from, to := window(len(rows), m.cursor, m.listRows(4))
 	if from > 0 {
-		lines = append(lines, lipgloss.NewStyle().Foreground(t.dim).Render("  ↑ más arriba"))
+		lines = append(lines, lipgloss.NewStyle().Foreground(t.dim).Render("  "+i18n.T("↑ más arriba")))
 	}
 	for i := from; i < to; i++ {
 		it := rows[i]
@@ -231,18 +231,18 @@ func (m Model) viewMenu(t theme) string {
 			if i > from {
 				lines = append(lines, "")
 			}
-			lines = append(lines, lipgloss.NewStyle().Foreground(t.accent2).Bold(true).Render(it.title))
+			lines = append(lines, lipgloss.NewStyle().Foreground(t.accent2).Bold(true).Render(i18n.T(it.title)))
 			continue
 		}
 		lines = append(lines, row(t, m.cursor == i, w, m.itemTitle(it), m.itemValue(it)))
 	}
 	if to < len(rows) {
-		lines = append(lines, lipgloss.NewStyle().Foreground(t.dim).Render("  ↓ más abajo"))
+		lines = append(lines, lipgloss.NewStyle().Foreground(t.dim).Render("  "+i18n.T("↓ más abajo")))
 	}
 	lines = append(lines, "")
-	install := "Instalar"
+	install := i18n.T("Instalar")
 	if miss := m.missing(); len(miss) > 0 {
-		install = "Instalar (falta: " + strings.Join(miss, ", ") + ")"
+		install = i18n.Tf("Instalar (falta: %s)", strings.Join(miss, ", "))
 	}
 	if m.cursor == m.installIndex() {
 		lines = append(lines, row(t, true, w, install, "enter"))
@@ -257,17 +257,17 @@ func (m Model) viewText(t theme) string {
 	it := m.item()
 	accent := lipgloss.NewStyle().Foreground(t.accent).Bold(true)
 	dim := lipgloss.NewStyle().Foreground(t.dim).Width(w)
-	lines := []string{accent.Render(it.title)}
+	lines := []string{accent.Render(i18n.T(it.title))}
 	switch it.field {
 	case fieldHostname:
-		lines = append(lines, dim.Render("Así se va a llamar tu computadora en la red."))
+		lines = append(lines, dim.Render(i18n.T("Así se va a llamar tu computadora en la red.")))
 	case fieldUsername:
-		lines = append(lines, dim.Render("Tu usuario para entrar. Va a poder administrar el sistema con pkexec."))
+		lines = append(lines, dim.Render(i18n.T("Tu usuario para entrar. Va a poder administrar el sistema con pkexec.")))
 	case fieldPassword:
 		if m.pwFirst == "" {
-			lines = append(lines, dim.Render("La vas a usar para entrar y cuando cactus pida permisos."))
+			lines = append(lines, dim.Render(i18n.T("La vas a usar para entrar y cuando cactus pida permisos.")))
 		} else {
-			lines = append(lines, dim.Render("Escribila otra vez para confirmarla."))
+			lines = append(lines, dim.Render(i18n.T("Escribila otra vez para confirmarla.")))
 		}
 	}
 	box := lipgloss.NewStyle().Border(lipgloss.NormalBorder()).BorderForeground(t.dim).Padding(0, 1).Width(w - 2)
@@ -281,24 +281,24 @@ func (m Model) viewText(t theme) string {
 func (m Model) viewPicker(t theme) string {
 	c := m.category()
 	w := m.contentWidth()
-	lines := []string{lipgloss.NewStyle().Foreground(t.accent).Bold(true).Render(c.Title)}
+	lines := []string{lipgloss.NewStyle().Foreground(t.accent).Bold(true).Render(i18n.T(c.Title))}
 	if c.Help != "" {
-		lines = append(lines, lipgloss.NewStyle().Foreground(t.dim).Width(w).Render(c.Help))
+		lines = append(lines, lipgloss.NewStyle().Foreground(t.dim).Width(w).Render(i18n.T(c.Help)))
 	}
 	if c.Multi {
-		lines = append(lines, lipgloss.NewStyle().Foreground(t.dim).Render("Podés marcar varias."))
+		lines = append(lines, lipgloss.NewStyle().Foreground(t.dim).Render(i18n.T("Podés marcar varias.")))
 	}
 	if c.Filter {
-		lines = append(lines, "", lipgloss.NewStyle().Foreground(t.text).Render("Buscar: ")+
+		lines = append(lines, "", lipgloss.NewStyle().Foreground(t.text).Render(i18n.T("Buscar: "))+
 			lipgloss.NewStyle().Foreground(t.accent).Render(m.filter+"▏"))
 	}
 	lines = append(lines, "")
 
 	opts := m.visibleOptions()
 	if len(opts) == 0 {
-		lines = append(lines, lipgloss.NewStyle().Foreground(t.dim).Render("  Nada coincide con la búsqueda."))
+		lines = append(lines, lipgloss.NewStyle().Foreground(t.dim).Render("  "+i18n.T("Nada coincide con la búsqueda.")))
 		if len(c.Options) == 0 {
-			lines[len(lines)-1] = lipgloss.NewStyle().Foreground(t.accent2).Width(w).Render("  No hay opciones disponibles.")
+			lines[len(lines)-1] = lipgloss.NewStyle().Foreground(t.accent2).Width(w).Render("  " + i18n.T("No hay opciones disponibles."))
 		}
 		return strings.Join(lines, "\n")
 	}
@@ -311,7 +311,7 @@ func (m Model) viewPicker(t theme) string {
 	}
 	from, to := window(len(opts), m.pcursor, m.listRows(len(lines))/perRow)
 	if from > 0 {
-		lines = append(lines, lipgloss.NewStyle().Foreground(t.dim).Render("  ↑ más arriba"))
+		lines = append(lines, lipgloss.NewStyle().Foreground(t.dim).Render("  "+i18n.T("↑ más arriba")))
 	}
 	for i := from; i < to; i++ {
 		o := opts[i]
@@ -325,14 +325,14 @@ func (m Model) viewPicker(t theme) string {
 				mark = t.checkOn
 			}
 		}
-		lines = append(lines, row(t, m.pcursor == i, w, mark+" "+o.Label, ""))
+		lines = append(lines, row(t, m.pcursor == i, w, mark+" "+i18n.T(o.Label), ""))
 		if o.Desc != "" {
 			pad := strings.Repeat(" ", lipgloss.Width(t.marker)+lipgloss.Width(mark)+1)
-			lines = append(lines, pad+lipgloss.NewStyle().Foreground(t.dim).Render(truncate(o.Desc, w-len([]rune(pad)))))
+			lines = append(lines, pad+lipgloss.NewStyle().Foreground(t.dim).Render(truncate(i18n.T(o.Desc), w-len([]rune(pad)))))
 		}
 	}
 	if to < len(opts) {
-		lines = append(lines, lipgloss.NewStyle().Foreground(t.dim).Render("  ↓ más abajo"))
+		lines = append(lines, lipgloss.NewStyle().Foreground(t.dim).Render("  "+i18n.T("↓ más abajo")))
 	}
 	return strings.Join(lines, "\n")
 }
@@ -346,28 +346,28 @@ func (m Model) viewConfirm(t theme) string {
 
 	if miss := m.missing(); len(miss) > 0 {
 		return strings.Join([]string{
-			accent.Render("Todavía no se puede instalar"),
+			accent.Render(i18n.T("Todavía no se puede instalar")),
 			"",
-			warn.Render("Falta completar: " + strings.Join(miss, ", ") + "."),
+			warn.Render(i18n.Tf("Falta completar: %s.", strings.Join(miss, ", "))),
 		}, "\n")
 	}
 
 	p := m.buildPlan(m.sel)
-	lines := []string{accent.Render("Listo para instalar"), ""}
+	lines := []string{accent.Render(i18n.T("Listo para instalar")), ""}
 	if m.opts.Fresh {
 		user, host := first(m.sel[fieldUsername]), first(m.sel[fieldHostname])
-		lines = append(lines, text.Render(fmt.Sprintf("Sistema: Arch Linux para %s en el equipo %s, %s, %s.",
+		lines = append(lines, text.Render(i18n.Tf("Sistema: Arch Linux para %s en el equipo %s, %s, %s.",
 			user, host, m.valueLabel(m.catByID("language")), strings.ReplaceAll(first(m.sel["timezone"]), "_", " "))))
 	}
-	lines = append(lines, "", text.Render(fmt.Sprintf("Paquetes de los repos oficiales: %d", len(p.Repo))))
+	lines = append(lines, "", text.Render(i18n.Tf("Paquetes de los repos oficiales: %d", len(p.Repo))))
 	if len(p.AUR) > 0 {
-		lines = append(lines, text.Render(fmt.Sprintf("Paquetes de AUR: %d (%s)", len(p.AUR), strings.Join(p.AUR, ", "))))
+		lines = append(lines, text.Render(i18n.Tf("Paquetes de AUR: %d (%s)", len(p.AUR), strings.Join(p.AUR, ", "))))
 	}
 	for _, n := range p.Notes {
 		lines = append(lines, "", warn.Render(n))
 	}
 	if !m.opts.Fresh {
-		lines = append(lines, "", dim.Render("Para instalar se usa pkexec: te va a pedir tu contraseña. Nada se ejecuta con sudo."))
+		lines = append(lines, "", dim.Render(i18n.T("Para instalar se usa pkexec: te va a pedir tu contraseña. Nada se ejecuta con sudo.")))
 		return strings.Join(lines, "\n")
 	}
 
@@ -382,8 +382,8 @@ func (m Model) viewConfirm(t theme) string {
 	}
 	box := lipgloss.NewStyle().Border(lipgloss.NormalBorder()).BorderForeground(t.accent2).Padding(0, 1).Width(w - 2)
 	lines = append(lines, "",
-		lipgloss.NewStyle().Foreground(t.accent2).Bold(true).Width(w).Render("Se va a borrar todo el disco "+label+"."),
-		dim.Render("No se puede deshacer. Escribí "+ConfirmWord+" y apretá enter para empezar."),
+		lipgloss.NewStyle().Foreground(t.accent2).Bold(true).Width(w).Render(i18n.Tf("Se va a borrar todo el disco %s.", label)),
+		dim.Render(i18n.Tf("No se puede deshacer. Escribí %s y apretá enter para empezar.", ConfirmWord)),
 		box.Render(m.input.View()),
 	)
 	return strings.Join(lines, "\n")

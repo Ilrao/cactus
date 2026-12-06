@@ -1,6 +1,10 @@
 package system
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/oarpy/cactus/internal/i18n"
+)
 
 // Keyboard es una distribución de teclado. La consola (y archinstall) usan
 // un nombre de keymap; Niri usa el nombre de XKB.
@@ -14,17 +18,17 @@ type Keyboard struct {
 
 // Keyboards son las distribuciones que ofrece el instalador.
 var Keyboards = []Keyboard{
-	{ID: "latam", Label: "Español (Latinoamérica)", Console: "la-latin1", XKB: "latam"},
-	{ID: "es", Label: "Español (España)", Console: "es", XKB: "es"},
-	{ID: "us", Label: "Inglés (Estados Unidos)", Console: "us", XKB: "us"},
-	{ID: "us-intl", Label: "Inglés (EE. UU., internacional con teclas muertas)", Console: "us-acentos", XKB: "us", Variant: "intl"},
-	{ID: "uk", Label: "Inglés (Reino Unido)", Console: "uk", XKB: "gb"},
-	{ID: "br", Label: "Portugués (Brasil)", Console: "br-abnt2", XKB: "br"},
-	{ID: "pt", Label: "Portugués (Portugal)", Console: "pt-latin1", XKB: "pt"},
-	{ID: "fr", Label: "Francés", Console: "fr", XKB: "fr"},
-	{ID: "de", Label: "Alemán", Console: "de", XKB: "de"},
-	{ID: "it", Label: "Italiano", Console: "it", XKB: "it"},
-	{ID: "jp", Label: "Japonés", Console: "jp106", XKB: "jp"},
+	{ID: "latam", Label: i18n.M("Español (Latinoamérica)"), Console: "la-latin1", XKB: "latam"},
+	{ID: "es", Label: i18n.M("Español (España)"), Console: "es", XKB: "es"},
+	{ID: "us", Label: i18n.M("Inglés (Estados Unidos)"), Console: "us", XKB: "us"},
+	{ID: "us-intl", Label: i18n.M("Inglés (EE. UU., internacional con teclas muertas)"), Console: "us-acentos", XKB: "us", Variant: "intl"},
+	{ID: "uk", Label: i18n.M("Inglés (Reino Unido)"), Console: "uk", XKB: "gb"},
+	{ID: "br", Label: i18n.M("Portugués (Brasil)"), Console: "br-abnt2", XKB: "br"},
+	{ID: "pt", Label: i18n.M("Portugués (Portugal)"), Console: "pt-latin1", XKB: "pt"},
+	{ID: "fr", Label: i18n.M("Francés"), Console: "fr", XKB: "fr"},
+	{ID: "de", Label: i18n.M("Alemán"), Console: "de", XKB: "de"},
+	{ID: "it", Label: i18n.M("Italiano"), Console: "it", XKB: "it"},
+	{ID: "jp", Label: i18n.M("Japonés"), Console: "jp106", XKB: "jp"},
 }
 
 // KeyboardByID busca una distribución.
@@ -47,18 +51,18 @@ type Language struct {
 
 // Languages son los idiomas que ofrece el instalador.
 var Languages = []Language{
-	{"es_AR", "Español (Argentina)", "America/Argentina/Buenos_Aires", "latam"},
-	{"es_MX", "Español (México)", "America/Mexico_City", "latam"},
-	{"es_CL", "Español (Chile)", "America/Santiago", "latam"},
-	{"es_CO", "Español (Colombia)", "America/Bogota", "latam"},
-	{"es_UY", "Español (Uruguay)", "America/Montevideo", "latam"},
-	{"es_PE", "Español (Perú)", "America/Lima", "latam"},
-	{"es_ES", "Español (España)", "Europe/Madrid", "es"},
-	{"en_US", "Inglés (Estados Unidos)", "America/New_York", "us"},
-	{"en_GB", "Inglés (Reino Unido)", "Europe/London", "uk"},
-	{"pt_BR", "Portugués (Brasil)", "America/Sao_Paulo", "br"},
-	{"pt_PT", "Portugués (Portugal)", "Europe/Lisbon", "pt"},
-	{"ja_JP", "Japonés (Japón)", "Asia/Tokyo", "jp"},
+	{"es_AR", i18n.M("Español (Argentina)"), "America/Argentina/Buenos_Aires", "latam"},
+	{"es_MX", i18n.M("Español (México)"), "America/Mexico_City", "latam"},
+	{"es_CL", i18n.M("Español (Chile)"), "America/Santiago", "latam"},
+	{"es_CO", i18n.M("Español (Colombia)"), "America/Bogota", "latam"},
+	{"es_UY", i18n.M("Español (Uruguay)"), "America/Montevideo", "latam"},
+	{"es_PE", i18n.M("Español (Perú)"), "America/Lima", "latam"},
+	{"es_ES", i18n.M("Español (España)"), "Europe/Madrid", "es"},
+	{"en_US", i18n.M("Inglés (Estados Unidos)"), "America/New_York", "us"},
+	{"en_GB", i18n.M("Inglés (Reino Unido)"), "Europe/London", "uk"},
+	{"pt_BR", i18n.M("Portugués (Brasil)"), "America/Sao_Paulo", "br"},
+	{"pt_PT", i18n.M("Portugués (Portugal)"), "Europe/Lisbon", "pt"},
+	{"ja_JP", i18n.M("Japonés (Japón)"), "Asia/Tokyo", "jp"},
 }
 
 // UILanguages son los idiomas de la interfaz de cactus (la shell, Ajustes,

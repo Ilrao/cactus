@@ -1,8 +1,9 @@
 package archinstall
 
 import (
-	"fmt"
 	"regexp"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 var (
@@ -16,10 +17,10 @@ var reservedUsers = map[string]bool{"root": true, "bin": true, "daemon": true, "
 // ValidUsername explica qué está mal con un nombre de usuario, o devuelve nil.
 func ValidUsername(u string) error {
 	if !userRe.MatchString(u) {
-		return fmt.Errorf("usá minúsculas, números, guion o guion bajo, y empezá con una letra")
+		return i18n.New("usá minúsculas, números, guion o guion bajo, y empezá con una letra")
 	}
 	if reservedUsers[u] {
-		return fmt.Errorf("%q ya lo usa el sistema, elegí otro", u)
+		return i18n.Errorf("%q ya lo usa el sistema, elegí otro", u)
 	}
 	return nil
 }
@@ -27,7 +28,7 @@ func ValidUsername(u string) error {
 // ValidHostname explica qué está mal con un nombre de equipo, o devuelve nil.
 func ValidHostname(h string) error {
 	if !hostRe.MatchString(h) {
-		return fmt.Errorf("usá letras, números y guiones (sin espacios ni guion al principio o al final)")
+		return i18n.New("usá letras, números y guiones (sin espacios ni guion al principio o al final)")
 	}
 	return nil
 }
@@ -38,7 +39,7 @@ const MinPassword = 3
 // ValidPassword explica qué está mal con una contraseña, o devuelve nil.
 func ValidPassword(p string) error {
 	if len([]rune(p)) < MinPassword {
-		return fmt.Errorf("tiene que tener al menos %d caracteres", MinPassword)
+		return i18n.Errorf("tiene que tener al menos %d caracteres", MinPassword)
 	}
 	return nil
 }

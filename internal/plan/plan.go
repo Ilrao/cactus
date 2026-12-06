@@ -18,6 +18,7 @@ import (
 
 	"github.com/oarpy/cactus/internal/catalog"
 	"github.com/oarpy/cactus/internal/distro"
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/privilege"
 	"github.com/oarpy/cactus/internal/snapshot"
 	"github.com/oarpy/cactus/packaging"
@@ -83,9 +84,9 @@ func Build(sel Selection, d distro.Info, gpus []catalog.GPU) Plan {
 	if has(sel["drivers"], "auto") {
 		switch {
 		case d.ID == "cachyos":
-			p.Notes = append(p.Notes, "CachyOS ya maneja los drivers de video con chwd: no se tocan.")
+			p.Notes = append(p.Notes, i18n.T("CachyOS ya maneja los drivers de video con chwd: no se tocan."))
 		case len(gpus) == 0:
-			p.Notes = append(p.Notes, "No se detectó ninguna placa de video: los drivers no se tocan.")
+			p.Notes = append(p.Notes, i18n.T("No se detectó ninguna placa de video: los drivers no se tocan."))
 		default:
 			for _, g := range gpus {
 				add(catalog.DriverPackages(g))
@@ -97,7 +98,7 @@ func Build(sel Selection, d distro.Info, gpus []catalog.GPU) Plan {
 		add(catalog.OllamaGPUPackages(gpus))
 	}
 	if has(sel["tuna"], "claude") || has(sel["tuna"], "both") {
-		p.Notes = append(p.Notes, "La API key de Claude se carga después con cactus tuna.")
+		p.Notes = append(p.Notes, i18n.T("La API key de Claude se carga después con cactus tuna."))
 	}
 
 	// La interfaz en japonés necesita sus letras.
@@ -201,7 +202,7 @@ func Execute(ctx context.Context, p Plan, rootScript string, out io.Writer, o Op
 	var files []string
 	if n := len(p.AUR) + len(p.Local); n > 0 {
 		if _, err := exec.LookPath("fakeroot"); err != nil {
-			return fmt.Errorf("para compilar los paquetes de AUR falta base-devel: instalalo con pkexec pacman -S base-devel y volvé a correr cactus install")
+			return i18n.Errorf("para compilar los paquetes de AUR falta base-devel: instalalo con pkexec pacman -S base-devel y volvé a correr cactus install")
 		}
 		fmt.Fprintln(out, Marker+" phase aur")
 		fmt.Fprintf(out, "%s steps %d\n", Marker, n)
@@ -223,7 +224,7 @@ func Execute(ctx context.Context, p Plan, rootScript string, out io.Writer, o Op
 		for _, name := range p.Local {
 			pkgbuild, err := packaging.PKGBUILD(name)
 			if err != nil {
-				return fmt.Errorf("no hay PKGBUILD para %s: %w", name, err)
+				return i18n.Errorf("no hay PKGBUILD para %s: %w", name, err)
 			}
 			if err := build(name, pkgbuild); err != nil {
 				return err
@@ -235,7 +236,7 @@ func Execute(ctx context.Context, p Plan, rootScript string, out io.Writer, o Op
 		c := exec.CommandContext(ctx, "bash", "-c", p.RootScript(rootScript, files))
 		c.Stdout, c.Stderr = out, out
 		if err := c.Run(); err != nil {
-			return fmt.Errorf("instalación como root: %w", err)
+			return i18n.Errorf("instalación como root: %w", err)
 		}
 		return nil
 	}
@@ -245,7 +246,7 @@ func Execute(ctx context.Context, p Plan, rootScript string, out io.Writer, o Op
 	// Entre dos snapshots, para poder deshacer la instalación entera.
 	w := snapshot.Wrap(p.RootScript(rootScript, files), "cactus install")
 	if err := privilege.RunTo(ctx, out, w[0], w[1:]...); err != nil {
-		return fmt.Errorf("instalación como root: %w", err)
+		return i18n.Errorf("instalación como root: %w", err)
 	}
 	return nil
 }
@@ -306,7 +307,7 @@ func BuildPackageAs(ctx context.Context, out io.Writer, dir, name string, pkgbui
 		}
 	}
 	if len(files) == 0 {
-		return nil, fmt.Errorf("makepkg no dejó ningún paquete")
+		return nil, i18n.New("makepkg no dejó ningún paquete")
 	}
 	return files, nil
 }
@@ -349,7 +350,7 @@ func Load(path string) (Selection, error) {
 	}
 	var s Selection
 	if err := json.Unmarshal(b, &s); err != nil {
-		return nil, fmt.Errorf("%s está dañado: %w", path, err)
+		return nil, i18n.Errorf("%s está dañado: %w", path, err)
 	}
 	return s, nil
 }
