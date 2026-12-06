@@ -7,7 +7,6 @@ package weather
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -16,6 +15,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // Report es lo que muestra la shell.
@@ -107,7 +108,7 @@ func Fetch(ctx context.Context, location, lang string, now time.Time) (Report, e
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return Report{}, fmt.Errorf("wttr.in respondió %s", resp.Status)
+		return Report{}, i18n.Errorf("wttr.in respondió %s", resp.Status)
 	}
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
@@ -115,7 +116,7 @@ func Fetch(ctx context.Context, location, lang string, now time.Time) (Report, e
 	}
 	var raw wttr
 	if err := json.Unmarshal(body, &raw); err != nil {
-		return Report{}, fmt.Errorf("respuesta de wttr.in: %w", err)
+		return Report{}, i18n.Errorf("respuesta de wttr.in: %w", err)
 	}
 	r := raw.report(now)
 	// La descripción traducida viene en lang_<idioma> (en inglés no hay:
@@ -190,9 +191,10 @@ func (w wttr) report(now time.Time) Report {
 			day.Icon = "cloud"
 		}
 		if t, err := time.Parse("2006-01-02", d.Date); err == nil {
-			day.Label = []string{"dom", "lun", "mar", "mié", "jue", "vie", "sáb"}[t.Weekday()]
+			// En español también en el JSON: la shell los traduce sola.
+			day.Label = []string{i18n.M("dom"), i18n.M("lun"), i18n.M("mar"), i18n.M("mié"), i18n.M("jue"), i18n.M("vie"), i18n.M("sáb")}[t.Weekday()]
 			if d.Date == today {
-				day.Label = "Hoy"
+				day.Label = i18n.M("Hoy")
 			}
 		}
 		r.Days = append(r.Days, day)

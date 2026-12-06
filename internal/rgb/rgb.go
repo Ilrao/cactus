@@ -13,6 +13,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // Effect es un efecto de luz.
@@ -44,7 +46,7 @@ var hexColor = regexp.MustCompile(`^[0-9A-Fa-f]{6}$`)
 func NormalizeColor(c string) (string, error) {
 	c = strings.TrimPrefix(strings.TrimSpace(c), "#")
 	if !hexColor.MatchString(c) {
-		return "", fmt.Errorf("color inválido: %q (usá RRGGBB)", c)
+		return "", i18n.Errorf("color inválido: %q (usá RRGGBB)", c)
 	}
 	return strings.ToUpper(c), nil
 }
@@ -65,7 +67,7 @@ func Args(s Settings) ([]string, error) {
 	case Off:
 		return []string{"--mode", "static", "--color", "000000"}, nil
 	}
-	return nil, fmt.Errorf("efecto desconocido: %q", s.Effect)
+	return nil, i18n.Errorf("efecto desconocido: %q", s.Effect)
 }
 
 // Load lee rgb.toml; si no existe, devuelve Defaults.

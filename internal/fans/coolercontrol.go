@@ -4,8 +4,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"errors"
-	"fmt"
 	"net/http"
 	"net/http/cookiejar"
 	"net/url"
@@ -14,6 +12,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // DefaultURL es donde escucha coolercontrold si no se cambió su config.
@@ -24,7 +24,12 @@ const DefaultURL = "http://localhost:11987"
 const DefaultPassword = "coolAdmin"
 
 // ErrUnauthorized: el daemon rechazó la contraseña o el token.
-var ErrUnauthorized = errors.New("CoolerControl rechazó el acceso")
+var ErrUnauthorized error = unauthorizedError{}
+
+// unauthorizedError traduce el mensaje al mostrarlo (no al arrancar).
+type unauthorizedError struct{}
+
+func (unauthorizedError) Error() string { return i18n.T("CoolerControl rechazó el acceso") }
 
 // CoolerControl habla con la API de coolercontrold. Desde la versión 4,
 // casi todo pide autenticación: cactus usa un token de acceso propio
@@ -93,7 +98,7 @@ func (c *CoolerControl) do(ctx context.Context, method, path string, body, out a
 		return ErrUnauthorized
 	}
 	if resp.StatusCode/100 != 2 {
-		return fmt.Errorf("CoolerControl respondió %s a %s", resp.Status, path)
+		return i18n.Errorf("CoolerControl respondió %s a %s", resp.Status, path)
 	}
 	if out == nil {
 		return nil
@@ -257,7 +262,7 @@ func (c *CoolerControl) SetMode(ctx context.Context, nameOrUID string) (Mode, er
 			return m, c.do(ctx, http.MethodPost, "/modes-active/"+url.PathEscape(m.UID), nil, nil)
 		}
 	}
-	return Mode{}, fmt.Errorf("no hay un modo %q en CoolerControl", nameOrUID)
+	return Mode{}, i18n.Errorf("no hay un modo %q en CoolerControl", nameOrUID)
 }
 
 // Connect entra con la contraseña de CoolerControl, crea un token de acceso
@@ -281,7 +286,7 @@ func (c *CoolerControl) Connect(ctx context.Context, password string) error {
 		return ErrUnauthorized
 	}
 	if resp.StatusCode/100 != 2 {
-		return fmt.Errorf("CoolerControl respondió %s al entrar", resp.Status)
+		return i18n.Errorf("CoolerControl respondió %s al entrar", resp.Status)
 	}
 
 	body, _ := json.Marshal(map[string]any{"label": "cactus", "write_access": true})
@@ -296,13 +301,13 @@ func (c *CoolerControl) Connect(ctx context.Context, password string) error {
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode/100 != 2 {
-		return fmt.Errorf("CoolerControl respondió %s al crear el token", resp.Status)
+		return i18n.Errorf("CoolerControl respondió %s al crear el token", resp.Status)
 	}
 	var created struct {
 		Token string `json:"token"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&created); err != nil || created.Token == "" {
-		return fmt.Errorf("CoolerControl no devolvió el token")
+		return i18n.New("CoolerControl no devolvió el token")
 	}
 	if err := os.MkdirAll(filepath.Dir(c.TokenPath), 0o700); err != nil {
 		return err

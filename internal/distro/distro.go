@@ -3,10 +3,11 @@ package distro
 
 import (
 	"bufio"
-	"fmt"
 	"io"
 	"os"
 	"strings"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // Family agrupa distros que comparten gestor de paquetes.
@@ -37,7 +38,7 @@ var supported = map[string]bool{
 func Detect() (Info, error) {
 	f, err := os.Open("/etc/os-release")
 	if err != nil {
-		return Info{}, fmt.Errorf("no se pudo leer /etc/os-release: %w", err)
+		return Info{}, i18n.Errorf("no se pudo leer /etc/os-release: %w", err)
 	}
 	defer f.Close()
 	return Parse(f)

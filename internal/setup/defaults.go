@@ -5,6 +5,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // filesDesktop es el .desktop de cada gestor de archivos (Yazi corre en la
@@ -39,7 +41,7 @@ func defaultAppsStep(_ context.Context, e Env) ([]string, error) {
 		if err != nil {
 			return nil, err
 		}
-		out = append(out, done(changed, "Carpetas: se abren con "+files, "Las carpetas ya se abrían con "+files)...)
+		out = append(out, done(changed, i18n.Tf("Carpetas: se abren con %s", files), i18n.Tf("Las carpetas ya se abrían con %s", files))...)
 	}
 
 	ski := files == "ski"
@@ -50,9 +52,9 @@ func defaultAppsStep(_ context.Context, e Env) ([]string, error) {
 	case err != nil:
 		return out, err
 	case changed && ski:
-		out = append(out, "Diálogos de Abrir y Guardar con Ski (se aplica en la próxima sesión)")
+		out = append(out, i18n.T("Diálogos de Abrir y Guardar con Ski (se aplica en la próxima sesión)"))
 	case changed:
-		out = append(out, "Diálogos de archivos: vuelven los de siempre")
+		out = append(out, i18n.T("Diálogos de archivos: vuelven los de siempre"))
 	}
 
 	// "Mostrar en carpeta" (org.freedesktop.FileManager1): el paquete de Ski
@@ -63,7 +65,7 @@ func defaultAppsStep(_ context.Context, e Env) ([]string, error) {
 	case err != nil:
 		return out, err
 	case changed && ski:
-		out = append(out, "\"Mostrar en carpeta\" abre Ski")
+		out = append(out, i18n.T("\"Mostrar en carpeta\" abre Ski"))
 	}
 	return out, nil
 }

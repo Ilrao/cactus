@@ -9,6 +9,7 @@ import (
 
 	"github.com/oarpy/cactus/internal/desktop"
 	"github.com/oarpy/cactus/internal/greeter"
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/theme"
 )
 
@@ -51,13 +52,13 @@ func themeStep(ctx context.Context, e Env) ([]string, error) {
 		if err := s.Save(path); err != nil {
 			return nil, err
 		}
-		out = append(out, "Tema guardado en "+e.rel(path))
+		out = append(out, i18n.Tf("Tema guardado en %s", e.rel(path)))
 	}
 	pal := ResolvePalette(e, s)
 	if err := theme.SaveResolved(path, pal); err != nil {
 		return out, err
 	}
-	out = append(out, "Paleta "+pal.Label)
+	out = append(out, i18n.Tf("Paleta %s", i18n.T(pal.Label)))
 
 	// Fondo: la primera vez, uno propio de cactus; después, si el elegido
 	// es propio, sigue a la paleta (salvo con "Del fondo", que sale de él).
@@ -74,14 +75,14 @@ func themeStep(ctx context.Context, e Env) ([]string, error) {
 		if err := w.Choose(bg); err != nil {
 			return out, err
 		}
-		out = append(out, "Fondo de pantalla: "+design.Label)
+		out = append(out, i18n.Tf("Fondo de pantalla: %s", i18n.T(design.Label)))
 	} else if s.Palette != theme.FromWallpaper {
 		changed, err := w.FollowPalette(pal)
 		if err != nil {
 			return out, err
 		}
 		if changed {
-			out = append(out, "Fondo de pantalla con los colores de la paleta")
+			out = append(out, i18n.T("Fondo de pantalla con los colores de la paleta"))
 		}
 	}
 
@@ -96,7 +97,7 @@ func themeStep(ctx context.Context, e Env) ([]string, error) {
 	// "Terminal" está marcado.
 	if s.ApplyTerminal && e.LiveTerminals != nil {
 		if n := e.LiveTerminals(pal); n > 0 {
-			out = append(out, fmt.Sprintf("Colores nuevos en %d %s abiertas", n, map[bool]string{true: "terminal", false: "terminales"}[n == 1]))
+			out = append(out, i18n.N(n, "Colores nuevos en %d terminal abierta", "Colores nuevos en %d terminales abiertas"))
 		}
 	}
 	if s.ApplyTerminal {
@@ -105,7 +106,7 @@ func themeStep(ctx context.Context, e Env) ([]string, error) {
 			return out, err
 		}
 		if changed {
-			out = append(out, "Colores de tmux en "+e.rel(tmuxColorsPath(e)))
+			out = append(out, i18n.Tf("Colores de tmux en %s", e.rel(tmuxColorsPath(e))))
 		}
 	}
 	if s.ApplyApps && e.Gsettings != nil {
@@ -116,16 +117,20 @@ func themeStep(ctx context.Context, e Env) ([]string, error) {
 		// Las apps GTK (y los navegadores, a través del portal) siguen el
 		// modo oscuro o claro y el color de acento.
 		if err := e.Gsettings(ctx, "set", "org.gnome.desktop.interface", "color-scheme", scheme); err == nil {
-			out = append(out, "Apps en modo "+map[bool]string{true: "claro", false: "oscuro"}[pal.Light])
+			if pal.Light {
+				out = append(out, i18n.T("Apps en modo claro"))
+			} else {
+				out = append(out, i18n.T("Apps en modo oscuro"))
+			}
 		}
 		if err := e.Gsettings(ctx, "set", "org.gnome.desktop.interface", "accent-color", GnomeAccent(pal.Shell.Accent)); err == nil {
-			out = append(out, "Color de acento de las apps: "+GnomeAccent(pal.Shell.Accent))
+			out = append(out, i18n.Tf("Color de acento de las apps: %s", GnomeAccent(pal.Shell.Accent)))
 		}
 	}
 	if s.ApplyRGB && e.Cactus != nil {
 		// Solo cambia las luces si están en "Seguir el tema".
 		if err := e.Cactus(ctx, "rgb", "restore"); err != nil {
-			out = append(out, "No se pudieron actualizar las luces: "+err.Error())
+			out = append(out, i18n.Tf("No se pudieron actualizar las luces: %v", err))
 		}
 	}
 	return out, nil
@@ -162,7 +167,7 @@ func GnomeAccent(hex string) string {
 // colores de las ventanas). Lo usa `cactus theme set`.
 func ApplyTheme(ctx context.Context, e Env) []Report {
 	var out []Report
-	for _, s := range []Step{{Name: "Tema", Run: themeStep}, {Name: "Niri", Run: niriStep}, {Name: "Pantalla de inicio", Run: greeterThemeStep}} {
+	for _, s := range []Step{{Name: i18n.M("Tema"), Run: themeStep}, {Name: "Niri", Run: niriStep}, {Name: i18n.M("Pantalla de inicio"), Run: greeterThemeStep}} {
 		acts, err := s.Run(ctx, e)
 		out = append(out, Report{Step: s.Name, Actions: acts, Err: err})
 	}
@@ -181,11 +186,11 @@ func greeterThemeStep(_ context.Context, e Env) ([]string, error) {
 	case err != nil:
 		return nil, err
 	case state == greeter.ThemeNeedsAuth:
-		return []string{"La pantalla de inicio todavía no puede seguir al tema: autorizala una vez (cactus greeter update)"}, nil
+		return []string{i18n.T("La pantalla de inicio todavía no puede seguir al tema: autorizala una vez (cactus greeter update)")}, nil
 	case state == greeter.ThemeNone:
 		return nil, nil
 	}
-	return []string{"La pantalla de inicio sigue al tema"}, nil
+	return []string{i18n.T("La pantalla de inicio sigue al tema")}, nil
 }
 
 func hex(c string) string { return strings.TrimPrefix(c, "#") }
@@ -277,14 +282,14 @@ func terminalColors(e Env, term string, p theme.Palette) ([]string, error) {
 		content = b.String()
 		mainCfg = filepath.Join(dir, "alacritty.toml")
 	default:
-		return []string{"La terminal " + term + " no tiene colores de cactus todavía"}, nil
+		return []string{i18n.Tf("La terminal %s no tiene colores de cactus todavía", term)}, nil
 	}
 
 	changed, err := writeFile(file, content)
 	if err != nil {
 		return nil, err
 	}
-	out := done(changed, "Tipografía y colores de "+term+" en "+e.rel(file), "La tipografía y los colores de "+term+" ya estaban al día")
+	out := done(changed, i18n.Tf("Tipografía y colores de %s en %s", term, e.rel(file)), i18n.Tf("La tipografía y los colores de %s ya estaban al día", term))
 
 	if term == "alacritty" {
 		// En TOML no se puede agregar una línea suelta sin romper el
@@ -294,7 +299,7 @@ func terminalColors(e Env, term string, p theme.Palette) ([]string, error) {
 			return out, err
 		}
 		if !created && !fileContains(mainCfg, "cactus.toml") {
-			out = append(out, "Ya tenés "+e.rel(mainCfg)+": agregá "+e.rel(file)+" a general.import para usar los colores")
+			out = append(out, i18n.Tf("Ya tenés %s: agregá %s a general.import para usar los colores", e.rel(mainCfg), e.rel(file)))
 		}
 		return out, nil
 	}
@@ -304,7 +309,7 @@ func terminalColors(e Env, term string, p theme.Palette) ([]string, error) {
 		return out, err
 	}
 	if added {
-		out = append(out, "Incluido desde "+e.rel(mainCfg))
+		out = append(out, i18n.Tf("Incluido desde %s", e.rel(mainCfg)))
 	}
 	return out, nil
 }

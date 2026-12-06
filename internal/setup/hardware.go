@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 
 	"github.com/oarpy/cactus/internal/fans"
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // hardwareStep le da a cactus acceso a CoolerControl, si se eligió. Desde
@@ -25,14 +26,14 @@ func hardwareStep(ctx context.Context, e Env) ([]string, error) {
 		return nil, nil
 	}
 	if !cc.Running(ctx) {
-		return []string{"CoolerControl todavía no está corriendo: después de reiniciar, corré cactus fans connect"}, nil
+		return []string{i18n.T("CoolerControl todavía no está corriendo: después de reiniciar, corré cactus fans connect")}, nil
 	}
 	err := cc.Connect(ctx, fans.DefaultPassword)
 	if errors.Is(err, fans.ErrUnauthorized) {
-		return []string{"Cambiaste la contraseña de CoolerControl: corré cactus fans connect para darle acceso a cactus"}, nil
+		return []string{i18n.T("Cambiaste la contraseña de CoolerControl: corré cactus fans connect para darle acceso a cactus")}, nil
 	}
 	if err != nil {
 		return nil, err
 	}
-	return []string{"Acceso a CoolerControl en " + e.rel(tokenPath)}, nil
+	return []string{i18n.Tf("Acceso a CoolerControl en %s", e.rel(tokenPath))}, nil
 }

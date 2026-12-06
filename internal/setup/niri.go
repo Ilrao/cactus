@@ -8,6 +8,7 @@ import (
 	"text/template"
 
 	"github.com/oarpy/cactus/internal/display"
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/system"
 	"github.com/oarpy/cactus/internal/theme"
 )
@@ -346,7 +347,7 @@ func niriStep(_ context.Context, e Env) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	out := done(changed, "Atajos, teclado y colores en "+e.rel(path), e.rel(path)+" ya estaba al día")
+	out := done(changed, i18n.Tf("Atajos, teclado y colores en %s", e.rel(path)), i18n.Tf("%s ya estaba al día", e.rel(path)))
 
 	// Los monitores del panel: cactus.kdl incluye este archivo, así que
 	// tiene que existir aunque no haya nada guardado.
@@ -363,7 +364,7 @@ func niriStep(_ context.Context, e Env) ([]string, error) {
 		if err := os.MkdirAll(walls, 0o755); err != nil {
 			return out, err
 		}
-		out = append(out, "Creada "+e.rel(walls)+": poné ahí tus fondos para elegirlos con Mod+W")
+		out = append(out, i18n.Tf("Creada %s: poné ahí tus fondos para elegirlos con Mod+W", e.rel(walls)))
 	}
 
 	main := filepath.Join(dir, "config.kdl")
@@ -372,7 +373,7 @@ func niriStep(_ context.Context, e Env) ([]string, error) {
 		return out, err
 	}
 	if created {
-		return append(out, "Creado "+e.rel(main)), nil
+		return append(out, i18n.Tf("Creado %s", e.rel(main))), nil
 	}
 	// La línea que abría cactus-continue en el primer inicio ya no hace falta.
 	if b, err := os.ReadFile(main); err == nil && strings.Contains(string(b), "cactus-continue") {
@@ -391,7 +392,7 @@ func niriStep(_ context.Context, e Env) ([]string, error) {
 		return out, err
 	}
 	if added {
-		out = append(out, "Incluido al final de "+e.rel(main)+": lo de cactus pisa lo que había antes")
+		out = append(out, i18n.Tf("Incluido al final de %s: lo de cactus pisa lo que había antes", e.rel(main)))
 	}
 	return out, nil
 }

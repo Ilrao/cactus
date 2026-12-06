@@ -9,11 +9,12 @@ package setup
 
 import (
 	"context"
-	"github.com/oarpy/cactus/internal/fans"
 	"os"
 	"path/filepath"
 	"strings"
 
+	"github.com/oarpy/cactus/internal/fans"
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/plan"
 	"github.com/oarpy/cactus/internal/theme"
 )
@@ -66,31 +67,31 @@ type Env struct {
 
 // Step es un paso de configuración. Devuelve qué hizo, para mostrarlo.
 type Step struct {
-	Name string
+	Name string // en español, marcado con i18n.M: se muestra con i18n.T
 	Run  func(ctx context.Context, e Env) ([]string, error)
 }
 
 // Steps son los pasos, en orden.
 var Steps = []Step{
-	{Name: "Shell predeterminada", Run: shellStep},
-	{Name: "Configuración de la shell", Run: shellConfigStep},
-	{Name: "Variables de Wayland", Run: waylandEnvStep},
-	{Name: "Flags de Wayland para apps Electron", Run: electronStep},
-	{Name: "Modo Wayland de Android Studio", Run: androidStudioStep},
-	{Name: "Tema", Run: themeStep},
+	{Name: i18n.M("Shell predeterminada"), Run: shellStep},
+	{Name: i18n.M("Configuración de la shell"), Run: shellConfigStep},
+	{Name: i18n.M("Variables de Wayland"), Run: waylandEnvStep},
+	{Name: i18n.M("Flags de Wayland para apps Electron"), Run: electronStep},
+	{Name: i18n.M("Modo Wayland de Android Studio"), Run: androidStudioStep},
+	{Name: i18n.M("Tema"), Run: themeStep},
 	{Name: "cactushell", Run: cactushellStep},
 	{Name: "Niri", Run: niriStep},
-	{Name: "Apps por defecto", Run: defaultAppsStep},
+	{Name: i18n.M("Apps por defecto"), Run: defaultAppsStep},
 	{Name: "tmux", Run: tmuxStep},
 	{Name: "Tuna", Run: tunaStep},
-	{Name: "Voz de Tuna", Run: voiceStep},
-	{Name: "Agentes de código", Run: agentsStep},
-	{Name: "Coolers", Run: hardwareStep},
+	{Name: i18n.M("Voz de Tuna"), Run: voiceStep},
+	{Name: i18n.M("Agentes de código"), Run: agentsStep},
+	{Name: i18n.M("Coolers"), Run: hardwareStep},
 }
 
 // Report es el resultado de un paso.
 type Report struct {
-	Step    string
+	Step    string // nombre del paso en español: se muestra con i18n.T
 	Actions []string
 	Err     error
 }
@@ -107,7 +108,7 @@ func RunWith(ctx context.Context, e Env, onStep func(name string, i, n int)) []R
 	var out []Report
 	for i, s := range Steps {
 		if onStep != nil {
-			onStep(s.Name, i, len(Steps))
+			onStep(i18n.T(s.Name), i, len(Steps))
 		}
 		acts, err := s.Run(ctx, e)
 		out = append(out, Report{Step: s.Name, Actions: acts, Err: err})

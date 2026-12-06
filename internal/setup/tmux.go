@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/theme"
 )
 
@@ -176,7 +177,7 @@ func tmuxStep(ctx context.Context, e Env) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	out := done(changed, "Atajos de Omarchy en "+e.rel(path), e.rel(path)+" ya estaba al día")
+	out := done(changed, i18n.Tf("Atajos de Omarchy en %s", e.rel(path)), i18n.Tf("%s ya estaba al día", e.rel(path)))
 	// Sin colores todavía (o con la terminal fuera del tema), los del tema actual.
 	if _, err := os.Stat(colors); err != nil {
 		_, pal := theme.Current(e.themePath())
@@ -189,7 +190,7 @@ func tmuxStep(ctx context.Context, e Env) ([]string, error) {
 		return out, err
 	}
 	if added {
-		out = append(out, "Cargado desde "+e.rel(main))
+		out = append(out, i18n.Tf("Cargado desde %s", e.rel(main)))
 	}
 	return out, nil
 }

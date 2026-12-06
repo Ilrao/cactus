@@ -1,5 +1,7 @@
 package theme
 
+import "github.com/oarpy/cactus/internal/i18n"
+
 // Roles son los colores de cactushell (los mismos nombres que usa Theme.qml).
 type Roles struct {
 	Bg                string `json:"bg"`
@@ -24,7 +26,7 @@ type Roles struct {
 // terminal, en hex con "#".
 type Palette struct {
 	Name  string `json:"name"`
-	Label string `json:"label"`
+	Label string `json:"label"` // en español (marcada con i18n.M): la shell la traduce sola; en texto, i18n.T
 	Light bool   `json:"light"`
 	Shell Roles  `json:"shell"`
 
@@ -46,7 +48,7 @@ var Order = []string{"cactus-noche", "desierto", "flor-de-tuna", "oasis", "cactu
 // Palettes son las paletas incluidas.
 var Palettes = map[string]Palette{
 	"cactus-noche": {
-		Name: "cactus-noche", Label: "Cactus noche",
+		Name: "cactus-noche", Label: i18n.M("Cactus noche"),
 		Shell: Roles{
 			Bg: "#0F1510", Surface: "#1B211B", SurfaceHigh: "#252B24", SurfaceHighest: "#30362F",
 			Text: "#E0E4DB", TextDim: "#B5BEB1", Accent: "#9DD59A", OnAccent: "#0A3817",
@@ -60,7 +62,7 @@ var Palettes = map[string]Palette{
 		},
 	},
 	"cactus-pixel": {
-		Name: "cactus-pixel", Label: "Cactus pixel",
+		Name: "cactus-pixel", Label: i18n.M("Cactus pixel"),
 		Shell: Roles{
 			Bg: "#1F1D36", Surface: "#2E2B4F", SurfaceHigh: "#3F3B66", SurfaceHighest: "#4A4577",
 			Text: "#F4F0E6", TextDim: "#B8B0D0", Accent: "#A6E36F", OnAccent: "#14121E",
@@ -73,11 +75,11 @@ var Palettes = map[string]Palette{
 			"#566C86", "#FF8C94", "#A6E36F", "#F2D398", "#9CC4FF", "#FFA3B8", "#A8F5FA", "#F4F0E6",
 		},
 	},
-	"desierto":     derive("desierto", "Desierto", "#2A1F1A", "#F2C48D", "#E9A3A0", "#7A4E2D"),
-	"flor-de-tuna": derive("flor-de-tuna", "Flor de tuna", "#2A1520", "#FFB1C8", "#F6D26B", "#7D2950"),
-	"oasis":        derive("oasis", "Oasis", "#121D22", "#8FD3E8", "#C7E89A", "#1D5566"),
+	"desierto":     derive("desierto", i18n.M("Desierto"), "#2A1F1A", "#F2C48D", "#E9A3A0", "#7A4E2D"),
+	"flor-de-tuna": derive("flor-de-tuna", i18n.M("Flor de tuna"), "#2A1520", "#FFB1C8", "#F6D26B", "#7D2950"),
+	"oasis":        derive("oasis", i18n.M("Oasis"), "#121D22", "#8FD3E8", "#C7E89A", "#1D5566"),
 	"cactus-dia": {
-		Name: "cactus-dia", Label: "Cactus día", Light: true,
+		Name: "cactus-dia", Label: i18n.M("Cactus día"), Light: true,
 		Shell: Roles{
 			Bg: "#F6FBF1", Surface: "#EAF1E4", SurfaceHigh: "#E1EADB", SurfaceHighest: "#D6E1CF",
 			Text: "#181D17", TextDim: "#424940", Accent: "#3B6939", OnAccent: "#FFFFFF",
@@ -93,7 +95,7 @@ var Palettes = map[string]Palette{
 	// Papel: clara, para el neobrutalismo. Fondo crema, negro como acento
 	// (con letras lima), lima en los contenedores y rosa como segundo acento.
 	"papel": {
-		Name: "papel", Label: "Papel", Light: true,
+		Name: "papel", Label: i18n.M("Papel"), Light: true,
 		Shell: Roles{
 			Bg: "#FFF1D6", Surface: "#FFFFFF", SurfaceHigh: "#FFF8EA", SurfaceHighest: "#F3E3C3",
 			Text: "#111111", TextDim: "#4A4236", Accent: "#111111", OnAccent: "#B9F26A",
@@ -173,7 +175,7 @@ func clamp01(v float64) float64 {
 // FromColor genera la paleta "Del fondo" a partir del color dominante.
 func FromColor(seed RGB) Palette {
 	p := darkFrom(seed)
-	p.Name, p.Label = FromWallpaper, "Del fondo"
+	p.Name, p.Label = FromWallpaper, i18n.M("Del fondo")
 	return p
 }
 

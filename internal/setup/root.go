@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/plan"
 	snap "github.com/oarpy/cactus/internal/snapshot"
 )
@@ -52,9 +53,9 @@ func RootScript(sel plan.Selection, currentDM string) (script string, notes []st
 	if currentDM != "" && currentDM != "greetd" {
 		name := "tuigreet"
 		if has(sel["login"], "cactus") {
-			name = "la de cactus"
+			name = i18n.T("la de cactus")
 		}
-		notes = append(notes, "Se reemplaza la pantalla de inicio "+currentDM+" por "+name+".")
+		notes = append(notes, i18n.Tf("Se reemplaza la pantalla de inicio %s por %s.", currentDM, name))
 	}
 	return strings.Join(lines, "\n"), notes
 }

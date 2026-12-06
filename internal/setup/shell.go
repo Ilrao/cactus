@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"slices"
 
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/system"
 	"github.com/oarpy/cactus/shell"
 	"golang.org/x/sys/unix"
@@ -164,7 +165,7 @@ func cactushellStep(ctx context.Context, e Env) ([]string, error) {
 	if err := installShellFiles(dir); err != nil {
 		return nil, err
 	}
-	out := []string{"cactushell en " + e.rel(dir)}
+	out := []string{i18n.Tf("cactushell en %s", e.rel(dir))}
 
 	cfgPath := filepath.Join(e.ConfigDir, "cactus", "shell.json")
 	cfg := shellConfigFor(e)
@@ -176,7 +177,7 @@ func cactushellStep(ctx context.Context, e Env) ([]string, error) {
 	if _, err := writeFile(cfgPath, string(b)+"\n"); err != nil {
 		return out, err
 	}
-	out = append(out, "Apps del dock en "+e.rel(cfgPath))
+	out = append(out, i18n.Tf("Apps del dock en %s", e.rel(cfgPath)))
 
 	download := e.Download
 	if download == nil {
@@ -198,7 +199,7 @@ func cactushellStep(ctx context.Context, e Env) ([]string, error) {
 		if e.RefreshFonts != nil {
 			_ = e.RefreshFonts(ctx)
 		}
-		out = append(out, "Tipografías de cactushell en "+e.rel(fontDir))
+		out = append(out, i18n.Tf("Tipografías de cactushell en %s", e.rel(fontDir)))
 	}
 	return out, nil
 }

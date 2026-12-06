@@ -2,9 +2,9 @@ package setup
 
 import (
 	"context"
-	"fmt"
 	"path/filepath"
 
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/tuna"
 )
 
@@ -28,22 +28,22 @@ func tunaStep(ctx context.Context, e Env) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	out := []string{e.rel(path) + " ya existía: no se toca"}
+	out := []string{i18n.Tf("%s ya existía: no se toca", e.rel(path))}
 	if created {
-		out = []string{"Configuración de Tuna en " + e.rel(path)}
+		out = []string{i18n.Tf("Configuración de Tuna en %s", e.rel(path))}
 	}
 
 	if choice != "claude" && choice != "both" {
 		return out, nil
 	}
 	if _, err := e.LookPath("claude"); err == nil {
-		return append(out, "Claude Code ya está instalado"), nil
+		return append(out, i18n.T("Claude Code ya está instalado")), nil
 	}
 	if e.InstallClaudeCode == nil {
 		return out, nil
 	}
 	if err := e.InstallClaudeCode(ctx); err != nil {
-		return out, fmt.Errorf("no se pudo instalar Claude Code: %w", err)
+		return out, i18n.Errorf("no se pudo instalar Claude Code: %w", err)
 	}
-	return append(out, "Claude Code instalado. Para que Tuna use tu suscripción, abrí una terminal, ejecutá claude e iniciá sesión con tu cuenta"), nil
+	return append(out, i18n.T("Claude Code instalado. Para que Tuna use tu suscripción, abrí una terminal, ejecutá claude e iniciá sesión con tu cuenta")), nil
 }

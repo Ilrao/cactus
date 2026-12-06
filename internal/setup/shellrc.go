@@ -7,6 +7,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // Configuración de la shell elegida: su "oh my" (oh-my-zsh, oh-my-fish u
@@ -217,7 +219,7 @@ func shellConfigStep(ctx context.Context, e Env) ([]string, error) {
 	case "bash":
 		return bashConfig(e, dir)
 	}
-	return []string{"No se eligió shell"}, nil
+	return []string{i18n.T("No se eligió shell")}, nil
 }
 
 func zshConfig(e Env, dir string) ([]string, error) {
@@ -235,7 +237,7 @@ func zshConfig(e Env, dir string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	return done(a || b || c, "zsh con oh-my-zsh, sugerencias, colores y el prompt de cactus (en terminales nuevas)", "zsh ya estaba configurada"), nil
+	return done(a || b || c, i18n.T("zsh con oh-my-zsh, sugerencias, colores y el prompt de cactus (en terminales nuevas)"), i18n.T("zsh ya estaba configurada")), nil
 }
 
 func bashConfig(e Env, dir string) ([]string, error) {
@@ -248,7 +250,7 @@ func bashConfig(e Env, dir string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	return done(a || b, "bash con oh-my-bash, completados y el prompt de cactus (en terminales nuevas)", "bash ya estaba configurada"), nil
+	return done(a || b, i18n.T("bash con oh-my-bash, completados y el prompt de cactus (en terminales nuevas)"), i18n.T("bash ya estaba configurada")), nil
 }
 
 func fishConfig(ctx context.Context, e Env) ([]string, error) {
@@ -261,9 +263,9 @@ func fishConfig(ctx context.Context, e Env) ([]string, error) {
 		}
 		os.RemoveAll(omf) // una copia a medias de un intento anterior
 		if err := clone(ctx, OhMyFishURL, omf); err != nil {
-			return nil, fmt.Errorf("no se pudo bajar oh-my-fish: %w", err)
+			return nil, i18n.Errorf("no se pudo bajar oh-my-fish: %w", err)
 		}
-		out = append(out, "oh-my-fish en "+e.rel(omf))
+		out = append(out, i18n.Tf("oh-my-fish en %s", e.rel(omf)))
 	}
 
 	theme := filepath.Join(e.ConfigDir, "omf", "themes", "cactus")
@@ -293,10 +295,10 @@ func fishConfig(ctx context.Context, e Env) ([]string, error) {
 		changed = true
 	}
 	if changed {
-		out = append(out, "fish con oh-my-fish y el tema de cactus (en terminales nuevas)")
+		out = append(out, i18n.T("fish con oh-my-fish y el tema de cactus (en terminales nuevas)"))
 	}
 	if len(out) == 0 {
-		out = []string{"fish ya estaba configurada"}
+		out = []string{i18n.T("fish ya estaba configurada")}
 	}
 	return out, nil
 }

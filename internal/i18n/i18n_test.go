@@ -18,7 +18,8 @@ import (
 var funcs = map[string][]int{"T": {0}, "Tf": {0}, "Errorf": {0}, "New": {0}, "M": {0}, "N": {1, 2}}
 
 // keys junta los textos de las llamadas a i18n en el código de Go del repo
-// (sin las pruebas). Cada argumento de texto tiene que ser un literal.
+// (sin las pruebas). Cada argumento de texto tiene que ser un literal, salvo
+// en T, que también recibe lo marcado con M.
 func keys(t *testing.T) map[string]string {
 	t.Helper()
 	root := filepath.Join("..", "..")
@@ -61,6 +62,11 @@ func keys(t *testing.T) map[string]string {
 					continue
 				}
 				lit, ok := call.Args[i].(*ast.BasicLit)
+				// T también traduce valores marcados antes con M
+				// (i18n.T(o.Label)); las demás necesitan el literal.
+				if !ok && sel.Sel.Name == "T" {
+					continue
+				}
 				if !ok || lit.Kind != token.STRING {
 					t.Errorf("%s: i18n.%s necesita un texto literal", fs.Position(call.Pos()), sel.Sel.Name)
 					continue
