@@ -98,7 +98,7 @@ PanelWindow {
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: Theme.hard ? "ENERGÍA" : "¿Qué querés hacer?"
+                text: Theme.hard ? I18n.tr("ENERGÍA") : I18n.tr("¿Qué querés hacer?")
                 color: "#FFFFFF"
                 font.family: Theme.fontDisplay
                 font.pixelSize: Theme.pixel ? 18 : 30
@@ -176,7 +176,7 @@ PanelWindow {
 
                                 Text {
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    text: tile.armed ? "¿Seguro?" : tile.modelData.label
+                                    text: tile.armed ? I18n.tr("¿Seguro?") : tile.modelData.label
                                     color: tile.current || tile.armed ? Theme.c.onAccent : Theme.c.text
                                     font.family: Theme.fontBody
                                     font.pixelSize: Theme.pixel ? 20 : 15
@@ -203,7 +203,7 @@ PanelWindow {
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: win.armedAction ? "Enter o clic de nuevo para " + win.armedAction.label.toLowerCase() + "; Esc para cancelar." : "Flechas para elegir, Enter para confirmar, Esc para cerrar. Atajos: B, S, C, R, A."
+                text: win.armedAction ? I18n.tr("Enter o clic de nuevo para %1; Esc para cancelar.").arg(win.armedAction.label.toLowerCase()) : I18n.tr("Flechas para elegir, Enter para confirmar, Esc para cerrar. Atajos: B, S, C, R, A.")
                 color: win.armedAction ? Theme.c.accent2 : "#D0FFFFFF"
                 font.family: Theme.fontBody
                 font.pixelSize: Theme.pixel ? 20 : 14

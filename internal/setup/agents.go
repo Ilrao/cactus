@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/oarpy/cactus/internal/agents"
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // agentsStep instala el kit de cactus (orquestador, skills, subagentes y la
@@ -13,15 +14,15 @@ import (
 func agentsStep(ctx context.Context, e Env) ([]string, error) {
 	chosen := e.chosen("agents")
 	if len(chosen) == 0 {
-		return []string{"No se eligieron agentes de código"}, nil
+		return []string{i18n.T("No se eligieron agentes de código")}, nil
 	}
 	var out []string
 	if e.has("agents", "claude-code") {
 		if _, err := e.LookPath("claude"); err != nil && e.InstallClaudeCode != nil {
 			if err := e.InstallClaudeCode(ctx); err != nil {
-				out = append(out, "No se pudo instalar Claude Code: "+err.Error())
+				out = append(out, i18n.Tf("No se pudo instalar Claude Code: %v", err))
 			} else {
-				out = append(out, "Claude Code instalado: abrí una terminal, ejecutá claude e iniciá sesión con tu cuenta")
+				out = append(out, i18n.T("Claude Code instalado: abrí una terminal, ejecutá claude e iniciá sesión con tu cuenta"))
 			}
 		}
 	}

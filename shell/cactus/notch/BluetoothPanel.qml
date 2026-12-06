@@ -50,7 +50,7 @@ Item {
             bottomPadding: 8
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
-            text: !root.adapter ? "No hay Bluetooth en esta compu." : "Todavía no vinculaste nada."
+            text: !root.adapter ? I18n.tr("No hay Bluetooth en esta compu.") : I18n.tr("Todavía no vinculaste nada.")
             color: Theme.notchFgDim
             font.family: Theme.fontBody
             font.pixelSize: Theme.pixel ? 18 : 13
@@ -63,7 +63,7 @@ Item {
                 required property var modelData
                 icon: root.icon(modelData)
                 label: modelData.name || modelData.deviceName
-                detail: modelData.connected ? (modelData.batteryAvailable ? "Conectado · " + Math.round(modelData.battery * 100) + "%" : "Conectado") : "Vinculado"
+                detail: modelData.connected ? (modelData.batteryAvailable ? I18n.tr("Conectado · %1%").arg(Math.round(modelData.battery * 100)) : I18n.tr("Conectado")) : I18n.tr("Vinculado")
                 highlighted: modelData.connected
                 onClicked: modelData.connected ? modelData.disconnect() : modelData.connect()
             }
@@ -75,7 +75,7 @@ Item {
         }
 
         NotchButton {
-            text: "Configuración de Bluetooth"
+            text: I18n.tr("Configuración de Bluetooth")
             onClicked: {
                 NotchState.close();
                 PanelState.show("bluetooth");

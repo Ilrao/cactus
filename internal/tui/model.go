@@ -13,6 +13,7 @@ import (
 	"github.com/oarpy/cactus/internal/archinstall"
 	"github.com/oarpy/cactus/internal/catalog"
 	"github.com/oarpy/cactus/internal/distro"
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/plan"
 )
 
@@ -89,6 +90,17 @@ func New(d distro.Info, sel plan.Selection, buildPlan func(plan.Selection) plan.
 		width:     80, height: 40,
 	}
 	m.cursor = m.nextSelectable(-1, 1)
+	// En la instalación limpia, el teclado y la zona horaria sugeridos
+	// siguen al idioma que viene elegido (salvo que ya vengan en sel).
+	if opts.Fresh {
+		if loc := first(m.sel["language"]); loc != "" {
+			_, kb := sel["keyboard"]
+			_, tz := sel["timezone"]
+			m.touched["keyboard"], m.touched["timezone"] = kb, tz
+			m.applyLanguage(loc)
+			m.touched = map[string]bool{}
+		}
+	}
 	return m
 }
 
@@ -193,7 +205,7 @@ func (m Model) visibleOptions() []catalog.Option {
 	f := strings.ToLower(m.filter)
 	var out []catalog.Option
 	for _, o := range c.Options {
-		if strings.Contains(strings.ToLower(o.Label+" "+o.ID+" "+o.Desc), f) {
+		if strings.Contains(strings.ToLower(i18n.T(o.Label)+" "+o.ID+" "+i18n.T(o.Desc)), f) {
 			out = append(out, o)
 		}
 	}
@@ -313,7 +325,7 @@ func (m Model) updateText(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			} else if v != m.pwFirst {
 				m.pwFirst = ""
 				m.input.SetValue("")
-				m.inputErr = "Las contraseñas no coinciden. Escribila de nuevo."
+				m.inputErr = i18n.T("Las contraseñas no coinciden. Escribila de nuevo.")
 				return m, nil
 			}
 		}

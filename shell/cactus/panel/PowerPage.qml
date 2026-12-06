@@ -11,37 +11,37 @@ Page {
     readonly property var battery: UPower.displayDevice
     readonly property bool hasBattery: battery?.isLaptopBattery ?? false
 
-    title: "Energía"
-    subtitle: hasBattery ? (UPower.onBattery ? "Usando la batería" : "Enchufada") : "Enchufada"
+    title: I18n.tr("Energía")
+    subtitle: hasBattery ? (UPower.onBattery ? I18n.tr("Usando la batería") : I18n.tr("Enchufada")) : I18n.tr("Enchufada")
 
     function duration(seconds) {
         if (!seconds || seconds <= 0)
             return "";
         const h = Math.floor(seconds / 3600);
         const m = Math.round((seconds % 3600) / 60);
-        return h > 0 ? h + " h " + m + " min" : m + " min";
+        return h > 0 ? I18n.tr("%1 h %2 min").arg(h).arg(m) : I18n.tr("%1 min").arg(m);
     }
 
     Card {
         width: parent.width
-        title: "Perfil"
+        title: I18n.tr("Perfil")
         icon: "speed"
-        subtitle: PowerProfiles.degradationReason === PerformanceDegradationReason.HighTemperature ? "Rendimiento reducido por temperatura" : (PowerProfiles.degradationReason === PerformanceDegradationReason.LapDetected ? "Rendimiento reducido: la compu está sobre las piernas" : "")
+        subtitle: PowerProfiles.degradationReason === PerformanceDegradationReason.HighTemperature ? I18n.tr("Rendimiento reducido por temperatura") : (PowerProfiles.degradationReason === PerformanceDegradationReason.LapDetected ? I18n.tr("Rendimiento reducido: la compu está sobre las piernas") : "")
 
         Segmented {
             options: [
                 {
                     id: PowerProfile.PowerSaver,
-                    label: "Ahorro"
+                    label: I18n.tr("Ahorro")
                 },
                 {
                     id: PowerProfile.Balanced,
-                    label: "Equilibrado"
+                    label: I18n.tr("Equilibrado")
                 }
             ].concat(PowerProfiles.hasPerformanceProfile ? [
                     {
                         id: PowerProfile.Performance,
-                        label: "Rendimiento"
+                        label: I18n.tr("Rendimiento")
                     }
                 ] : [])
             current: PowerProfiles.profile
@@ -50,7 +50,7 @@ Page {
 
         Text {
             width: parent.width
-            text: "Ahorro baja el consumo y el ruido; Rendimiento deja que el procesador vaya al máximo."
+            text: I18n.tr("Ahorro baja el consumo y el ruido; Rendimiento deja que el procesador vaya al máximo.")
             color: Theme.c.textDim
             font.family: Theme.fontBody
             font.pixelSize: Theme.pixel ? 20 : 13
@@ -61,7 +61,7 @@ Page {
     Card {
         visible: root.hasBattery
         width: parent.width
-        title: "Batería"
+        title: I18n.tr("Batería")
         icon: "battery_full"
         subtitle: root.hasBattery ? Math.round(root.battery.percentage * 100) + " %" : ""
 
@@ -80,12 +80,12 @@ Page {
                     return "";
                 if (b.state === UPowerDeviceState.Charging) {
                     const t = root.duration(b.timeToFull);
-                    return t ? "Cargando: llena en " + t : "Cargando";
+                    return t ? I18n.tr("Cargando: llena en %1").arg(t) : I18n.tr("Cargando");
                 }
                 if (b.state === UPowerDeviceState.FullyCharged)
-                    return "Cargada";
+                    return I18n.tr("Cargada");
                 const t = root.duration(b.timeToEmpty);
-                return t ? "Quedan " + t : "";
+                return t ? I18n.tr("Quedan %1").arg(t) : "";
             }
             color: Theme.c.text
             font.family: Theme.fontBody
@@ -94,7 +94,7 @@ Page {
 
         Text {
             visible: root.battery?.healthSupported ?? false
-            text: "Salud: " + Math.round(root.battery?.healthPercentage ?? 0) + " % de la capacidad original"
+            text: I18n.tr("Salud: %1 % de la capacidad original").arg(Math.round(root.battery?.healthPercentage ?? 0))
             color: Theme.c.textDim
             font.family: Theme.fontBody
             font.pixelSize: Theme.pixel ? 20 : 13
@@ -103,31 +103,31 @@ Page {
 
     Card {
         width: parent.width
-        title: "Bloqueo automático"
+        title: I18n.tr("Bloqueo automático")
         icon: "lock_clock"
-        subtitle: "Sin usar la compu durante"
+        subtitle: I18n.tr("Sin usar la compu durante")
 
         Segmented {
             options: [
                 {
                     id: 0,
-                    label: "Nunca"
+                    label: I18n.tr("Nunca")
                 },
                 {
                     id: 5,
-                    label: "5 min"
+                    label: I18n.tr("%1 min").arg(5)
                 },
                 {
                     id: 10,
-                    label: "10 min"
+                    label: I18n.tr("%1 min").arg(10)
                 },
                 {
                     id: 15,
-                    label: "15 min"
+                    label: I18n.tr("%1 min").arg(15)
                 },
                 {
                     id: 30,
-                    label: "30 min"
+                    label: I18n.tr("%1 min").arg(30)
                 }
             ]
             current: Config.lockAfterMinutes

@@ -37,19 +37,19 @@ PanelWindow {
     readonly property var modes: [
         {
             id: "all",
-            label: "Todo"
+            label: I18n.tr("Todo")
         },
         {
             id: "apps",
-            label: "Apps"
+            label: I18n.tr("Apps")
         },
         {
             id: "actions",
-            label: "Acciones"
+            label: I18n.tr("Acciones")
         },
         {
             id: "packages",
-            label: "Paquetes"
+            label: I18n.tr("Paquetes")
         },
         {
             id: "tuna",
@@ -165,7 +165,7 @@ PanelWindow {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 x: 12
-                text: "Launcher"
+                text: I18n.tr("Launcher")
                 color: Theme.c.onAccent
                 font.family: Theme.fontDisplay
                 font.pixelSize: Theme.pixel ? 12 : 17
@@ -194,7 +194,7 @@ PanelWindow {
                     id: prompt
                     anchors.verticalCenter: parent.verticalCenter
                     x: 20
-                    text: Theme.hard ? ">" : "Buscar"
+                    text: Theme.hard ? ">" : I18n.tr("Buscar")
                     visible: Theme.hard || input.text === ""
                     color: Theme.c.textDim
                     font.family: Theme.fontBody
@@ -500,9 +500,9 @@ PanelWindow {
                             id: actionLabel
                             anchors.centerIn: parent
                             text: ({
-                                    install: "Instalar",
-                                    installed: "Instalado",
-                                    busy: "En curso…",
+                                    install: I18n.tr("Instalar"),
+                                    installed: I18n.tr("Instalado"),
+                                    busy: I18n.tr("En curso…"),
                                     x11: "X11"
                                 })[action.kind] ?? ""
                             color: action.kind === "install" ? (row.current ? Theme.c.accent : Theme.c.onAccent) : action.kind === "installed" ? (row.current ? Theme.c.accent : Theme.c.text) : (row.current ? Theme.c.onAccent : Theme.c.accent)
@@ -526,7 +526,7 @@ PanelWindow {
                 width: parent.width
                 leftPadding: 12
                 wrapMode: Text.Wrap
-                text: Packages.loading ? "Buscando paquetes…" : Packages.error
+                text: Packages.loading ? I18n.tr("Buscando paquetes…") : Packages.error
                 color: Packages.loading ? Theme.c.textDim : Theme.c.accent2
                 font.family: Theme.fontBody
                 font.pixelSize: Theme.pixel ? 20 : 14
@@ -536,7 +536,7 @@ PanelWindow {
                 visible: win.results.length === 0 && !(LauncherState.mode === "packages" && Packages.loading)
                 width: parent.width
                 leftPadding: 12
-                text: LauncherState.query.trim().length < (LauncherState.mode === "packages" ? 2 : 1) ? "Escribí para buscar." : "No encontré nada. Probá en Todo para preguntarle a Tuna."
+                text: LauncherState.query.trim().length < (LauncherState.mode === "packages" ? 2 : 1) ? I18n.tr("Escribí para buscar.") : I18n.tr("No encontré nada. Probá en Todo para preguntarle a Tuna.")
                 color: Theme.c.textDim
                 font.family: Theme.fontBody
                 font.pixelSize: Theme.pixel ? 20 : 14
@@ -554,7 +554,7 @@ PanelWindow {
             Text {
                 width: parent.width
                 horizontalAlignment: Text.AlignRight
-                text: job.asking ? "Enter autoriza    Esc cancela" : LauncherState.mode === "packages" ? (Packages.busy ? "Instalando con pkexec · la contraseña la pide polkit" : "↑↓ moverse    Enter instala    Tab filtros    Esc cerrar") : "↑↓ moverse    Enter abrir    Tab filtros    Esc cerrar"
+                text: job.asking ? I18n.tr("Enter autoriza    Esc cancela") : LauncherState.mode === "packages" ? (Packages.busy ? I18n.tr("Instalando con pkexec · la contraseña la pide polkit") : I18n.tr("↑↓ moverse    Enter instala    Tab filtros    Esc cerrar")) : I18n.tr("↑↓ moverse    Enter abrir    Tab filtros    Esc cerrar")
                 color: Theme.c.textDim
                 font.family: Theme.fontBody
                 font.pixelSize: Theme.pixel ? 16 : 12

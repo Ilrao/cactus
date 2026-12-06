@@ -70,3 +70,19 @@ func TestKernelModules(t *testing.T) {
 		t.Fatalf("%v", err)
 	}
 }
+
+func TestUILanguage(t *testing.T) {
+	for in, want := range map[string]string{
+		"es_AR": "es", "en_US.UTF-8": "en", "pt_BR": "pt", "pt_PT.UTF-8": "pt",
+		"ja_JP.UTF-8": "ja", "C.UTF-8": "es", "": "es", "de_DE": "es", "en": "en",
+	} {
+		if got := UILanguage(in); got != want {
+			t.Errorf("UILanguage(%q) = %q, quiero %q", in, got, want)
+		}
+	}
+	for _, l := range Languages {
+		if UILanguage(l.Locale) == "es" && !strings.HasPrefix(l.Locale, "es") {
+			t.Errorf("%s no tiene traducción de la interfaz", l.Locale)
+		}
+	}
+}

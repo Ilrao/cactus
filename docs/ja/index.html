@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cactus · Arch と CachyOS のためのデスクトップ</title>
+<meta name="description" content="cactus: Arch Linux と CachyOS のための Wayland デスクトップレイヤー。Niri、シェル cactushell、そしてコンピューター操作を手伝うエージェント Tuna を備えています。">
+<link rel="icon" href="../assets/cactus.svg">
+<link rel="alternate" hreflang="es" href="https://oarpy.github.io/cactus/">
+<link rel="alternate" hreflang="en" href="https://oarpy.github.io/cactus/en/">
+<link rel="alternate" hreflang="pt" href="https://oarpy.github.io/cactus/pt/">
+<link rel="alternate" hreflang="ja" href="https://oarpy.github.io/cactus/ja/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,600;8..144,700&family=JetBrains+Mono:wght@400;600&family=VT323&family=Press+Start+2P&family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;600&family=Archivo+Black&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#"><img src="../assets/cactus.svg" alt="">cactus</a>
+  <nav>
+    <a href="#instalar">インストール</a>
+    <a href="#instalador">インストーラー</a>
+    <a href="#barra">バー</a>
+    <a href="#launcher">ランチャー</a>
+    <a href="#notificaciones">通知</a>
+    <a href="#ajustes">設定</a>
+    <a href="#temas">テーマ</a>
+    <a href="#tuna">Tuna</a>
+    <a href="#atajos">ショートカット</a>
+    <a href="#comandos">コマンド</a>
+  </nav>
+  <span class="spacer"></span>
+  <div class="toggle" role="group" aria-label="スクリーンショットのスタイル">
+    <button data-style="m3" aria-pressed="true">Material 3</button>
+    <button data-style="pixel" aria-pressed="false">Pixel Art</button>
+    <button data-style="bento" aria-pressed="false">Bento</button>
+    <button data-style="brutal" aria-pressed="false">ネオブルータリズム</button>
+  </div>
+  <div class="lang" role="group" aria-label="言語">
+    <a href="../" hreflang="es" lang="es">ES</a>
+    <a href="../en/" hreflang="en" lang="en">EN</a>
+    <a href="../pt/" hreflang="pt" lang="pt">PT</a>
+    <a href="../ja/" hreflang="ja" lang="ja" aria-current="page">JA</a>
+  </div>
+  <a class="gh" href="https://github.com/oarpy/cactus">GitHub</a>
+</header>
+
+<main>
+<div class="hero">
+  <img class="logo" src="../assets/cactus.svg" alt="cactus のサボテン（ピクセルアート）">
+  <h1>cactus</h1>
+  <p class="lead"><strong>Arch Linux</strong> と <strong>CachyOS</strong> のためのデスクトップレイヤーです。Niri、Quickshell で作った独自のシェル、そして頼めばコンピューター上で作業してくれるエージェント Tuna で構成されています。Wayland のみで、<code>sudo</code> は一切使いません。</p>
+  <div class="install" id="instalar">
+    <code id="cmd-install">curl -fsSL https://oarpy.github.io/cactus/install.sh | bash</code>
+    <button class="copy" data-target="cmd-install">コピー</button>
+  </div>
+  <div class="actions">
+    <a class="button filled" href="#instalador">インストール方法</a>
+    <a class="button" href="https://github.com/oarpy/cactus/blob/main/docs/probar-en-vm.md">VM で試す（スペイン語）</a>
+    <a class="button" href="https://github.com/oarpy/cactus">ソースコード</a>
+  </div>
+  <figure><img data-shot="cactushell" src="../capturas/cactushell-m3-expressive.png" alt="デスクトップ: notch 付きのバー、ドック、パレットに合わせて変わる壁紙" loading="lazy"><figcaption>デスクトップ: notch 付きのバー、ドック、パレットに合わせて変わる壁紙</figcaption></figure>
+</div>
+
+<section id="partes">
+  <h2>構成</h2>
+  <p class="sub">既存のディストリビューションの上、または ISO から、まとめてインストールする 3 つの部分です。</p>
+  <div class="cards">
+    <div class="card"><span class="tag">インストーラー</span><h3>cactus install</h3><p>ディストリビューションを検出し、シェル、ターミナル、ブラウザー、ファイルマネージャー、IDE、追加機能を選ばせて、パスワード入力 1 回ですべてインストールする TUI です。ISO からは archinstall でクリーンインストールを行います。</p></div>
+    <div class="card"><span class="tag">デスクトップ</span><h3>cactushell</h3><p>Niri 上で動くシェルです。notch 付きのバー、ドック、ランチャー、通知、OSD、ロック画面、ログイン画面、電源メニュー、パスワード入力、設定を備えています。スタイルは Material 3 Expressive または Pixel Art です。</p></div>
+    <div class="card"><span class="tag">エージェント</span><h3>Tuna</h3><p>スペイン語でテキストか音声で頼むと、それを実行します。アプリを開く、音量を変える、ウィンドウを動かす、パッケージをインストールする、などです。Claude Code（あなたのサブスクリプション）か、Ollama のローカルモデルで動きます。</p></div>
+  </div>
+  <ul>
+    <li><strong>Wayland のみ:</strong> X11 は一切使いません。ランチャーは X11 のパッケージをインストールすらしません。</li>
+    <li><strong><code>sudo</code> は使わない:</strong> root が必要な処理は <code>pkexec</code> で、シェルのウィンドウかターミナルで権限を求めます。</li>
+    <li><strong>スナップショット:</strong> btrfs では snapper と snap-pac がインストールのたびに前後のスナップショットを作成します。<code>cactus snapshot undo</code> でそのインストールを取り消せます。</li>
+  </ul>
+</section>
+
+<section id="instalador">
+  <h2>インストーラー</h2>
+  <p class="sub">2 通りのインストール方法で同じコマンドを使います。ISO 上なのか、インストール済みのシステム上なのかは <code>install.sh</code> が自分で判断します。</p>
+  <ul>
+    <li><strong>インストール済みの Arch または CachyOS の上に:</strong> 自分のユーザーで実行してください。まず AUR のパッケージをビルドし、次に 1 回の <code>pkexec</code> ですべてをインストールし、最後にユーザーを設定します。</li>
+    <li><strong>Arch または CachyOS の ISO からクリーンインストール:</strong> root で実行してください。言語、キーボード、タイムゾーン、ディスク、ホスト名、ユーザー名、パスワードを尋ね、archinstall で btrfs と systemd-boot を使ってインストールします（UEFI のみ）。ディスクの消去を確認するため <code>erase</code> と入力する必要があります。再起動の前に新しいシステムの中ですべてを済ませるので、ログインした時点で準備ができています。CachyOS の ISO からは、最適化されたリポジトリと専用カーネルを含む完全な CachyOS になります。</li>
+    <li><strong>インストール中は</strong>、サボテンが下から上へ色付いていき、進捗率が表示されます。<kbd>d</kbd> で詳細を表示します。</li>
+  </ul>
+  <div class="gallery terminal"><figure><img data-m3="../capturas/tui-menu-m3.png" data-pixel="../capturas/tui-menu-pixel.png" src="../capturas/tui-menu-m3.png" alt="メニュー: どの項目にも最初から選択肢が選ばれています" loading="lazy"><figcaption>メニュー: どの項目にも最初から選択肢が選ばれています</figcaption></figure><figure><img src="../capturas/tui-picker-terminal.png" alt="ターミナルを選ぶ" loading="lazy"><figcaption>ターミナルを選ぶ</figcaption></figure><figure><img src="../capturas/tui-picker-ide.png" alt="エディターと IDE（複数選択可）" loading="lazy"><figcaption>エディターと IDE（複数選択可）</figcaption></figure><figure><img src="../capturas/tui-picker-tuna.png" alt="Tuna の使い方" loading="lazy"><figcaption>Tuna の使い方</figcaption></figure><figure><img src="../capturas/tui-picker-style-pixel.png" alt="スタイルを選ぶと TUI がその場で変わります" loading="lazy"><figcaption>スタイルを選ぶと TUI がその場で変わります</figcaption></figure><figure><img src="../capturas/tui-confirm.png" alt="インストール前の確認" loading="lazy"><figcaption>インストール前の確認</figcaption></figure></div>
+  <h3>クリーンインストール</h3>
+  <div class="gallery terminal"><figure><img src="../capturas/tui-fresh-menu.png" alt="ISO から: 言語、キーボード、タイムゾーン、ディスク、ユーザー" loading="lazy"><figcaption>ISO から: 言語、キーボード、タイムゾーン、ディスク、ユーザー</figcaption></figure><figure><img src="../capturas/tui-fresh-timezone.png" alt="検索付きのタイムゾーン選択" loading="lazy"><figcaption>検索付きのタイムゾーン選択</figcaption></figure><figure><img src="../capturas/tui-fresh-disk.png" alt="消去するディスク" loading="lazy"><figcaption>消去するディスク</figcaption></figure><figure><img src="../capturas/tui-fresh-user.png" alt="ユーザー" loading="lazy"><figcaption>ユーザー</figcaption></figure><figure><img src="../capturas/tui-progress-m3-expressive.png" alt="インストール中（Material 3）" loading="lazy"><figcaption>インストール中（Material 3）</figcaption></figure><figure><img src="../capturas/tui-progress-pixel-art.png" alt="インストール中（Pixel Art）" loading="lazy"><figcaption>インストール中（Pixel Art）</figcaption></figure></div>
+</section>
+
+<section id="barra">
+  <h2>バーと notch</h2>
+  <p class="sub">左右にピル、中央に画面端に接する notch があり、時刻と天気を表示します。すべてをその中に収める <strong>Notch のみ</strong> モードもあります。</p>
+  <p>notch にマウスを乗せると完全な日付が表示されます。初期状態のモジュールは、ランチャー、ワークスペース、メディア、時刻、天気、通知、トレイ、システム（CPU、RAM、温度）、キーボード、ネットワーク、Bluetooth、音量、バッテリー、レイアウト切り替え、電源、Tuna です。マイクと設定も追加できます。バーは上か下に置け、ピルか背景の帯かを選べ、高さも自由に設定でき、自動で隠すこともできます。ワークスペースを切り替えると、火花を散らして爆発したり、ゼリーのように伸びたり、跳ねたり、ポータルを通ったりします（設定 → バーで選べます）。</p>
+  <div class="gallery wide"><figure><img data-shot="cactushell-bar-modules" src="../capturas/cactushell-bar-modules-m3-expressive.png" alt="フルバー" loading="lazy"><figcaption>フルバー</figcaption></figure><figure><img data-shot="cactushell-bar-island" src="../capturas/cactushell-bar-island-m3-expressive.png" alt="Notch のみ" loading="lazy"><figcaption>Notch のみ</figcaption></figure><figure><img data-shot="cactushell-bar-solid" src="../capturas/cactushell-bar-solid-m3-expressive.png" alt="ソリッドスタイル: 背景の帯" loading="lazy"><figcaption>ソリッドスタイル: 背景の帯</figcaption></figure><figure><img data-shot="cactushell-bar-small" src="../capturas/cactushell-bar-small-m3-expressive.png" alt="低いバー" loading="lazy"><figcaption>低いバー</figcaption></figure><figure><img data-shot="cactushell-bar-tall" src="../capturas/cactushell-bar-tall-m3-expressive.png" alt="高いバー" loading="lazy"><figcaption>高いバー</figcaption></figure></div>
+  <h3>コントロールセンター</h3>
+  <p><kbd>Super</kbd>+<kbd>A</kbd> またはバーのボタンでコントロールセンターを開きます。タイル形式で、時刻と天気、Tuna（依頼を入力する欄付き）、音楽、Wi-Fi、Bluetooth、おやすみモードとパフォーマンス、音量と明るさ、システム、ワークスペース、通知が並びます。選んだスタイルに従って表示されます。</p>
+  <div class="gallery wide"><figure><img data-shot="cactushell-notch-control" src="../capturas/cactushell-notch-control-m3-expressive.png" alt="コントロールセンター" loading="lazy"><figcaption>コントロールセンター</figcaption></figure></div>
+  <h3>展開するパネル</h3>
+  <p>時刻、音楽、システム、ネットワーク、Bluetooth、音量をクリックすると、それぞれのパネルが notch から展開します。バーが下にあるときは、クリックしたモジュールの上にバーに接して表示されます。</p>
+  <div class="gallery wide"><figure><img data-shot="cactushell-notch-calendar" src="../capturas/cactushell-notch-calendar-m3-expressive.png" alt="天気予報付きのカレンダー" loading="lazy"><figcaption>天気予報付きのカレンダー</figcaption></figure><figure><img data-shot="cactushell-notch-media" src="../capturas/cactushell-notch-media-m3-expressive.png" alt="プレーヤー" loading="lazy"><figcaption>プレーヤー</figcaption></figure><figure><img data-shot="cactushell-notch-network" src="../capturas/cactushell-notch-network-m3-expressive.png" alt="Wi-Fi" loading="lazy"><figcaption>Wi-Fi</figcaption></figure><figure><img data-shot="cactushell-notch-bluetooth" src="../capturas/cactushell-notch-bluetooth-m3-expressive.png" alt="Bluetooth" loading="lazy"><figcaption>Bluetooth</figcaption></figure><figure><img data-shot="cactushell-notch-volume" src="../capturas/cactushell-notch-volume-m3-expressive.png" alt="サウンド" loading="lazy"><figcaption>サウンド</figcaption></figure><figure><img data-shot="cactushell-notch-system" src="../capturas/cactushell-notch-system-m3-expressive.png" alt="システム" loading="lazy"><figcaption>システム</figcaption></figure><figure><img data-shot="cactushell-bar-bottom-panel" src="../capturas/cactushell-bar-bottom-panel-m3-expressive.png" alt="バーが下にあるときは、パネルがモジュールの上に出ます" loading="lazy"><figcaption>バーが下にあるときは、パネルがモジュールの上に出ます</figcaption></figure><figure><img data-shot="cactushell-bar-island-bottom" src="../capturas/cactushell-bar-island-bottom-m3-expressive.png" alt="Notch のみを下に置くと、パネルは上に伸びます" loading="lazy"><figcaption>Notch のみを下に置くと、パネルは上に伸びます</figcaption></figure></div>
+  <h3>ライブ notch</h3>
+  <p>パネルを開いていないとき、notch はキーボードのフォーカスを奪わずに、今起きていることを表示します。Tuna が聞いている様子（波形があなたの声に合わせて動きます）、考えている様子、答えている様子、ランチャーからのインストールの進捗、そして数秒間だけ再生が始まった曲です。音楽をクリックするとプレーヤーが開きます。</p>
+  <div class="gallery wide"><figure><img data-shot="cactushell-tuna-listening" src="../capturas/cactushell-tuna-listening-m3-expressive.png" alt="Tuna が聞いています" loading="lazy"><figcaption>Tuna が聞いています</figcaption></figure><figure><img data-shot="cactushell-tuna-thinking" src="../capturas/cactushell-tuna-thinking-m3-expressive.png" alt="考え中の Tuna と、実行中の処理" loading="lazy"><figcaption>考え中の Tuna と、実行中の処理</figcaption></figure><figure><img data-shot="cactushell-tuna-answer" src="../capturas/cactushell-tuna-answer-m3-expressive.png" alt="「元に戻す」付きの答え" loading="lazy"><figcaption>「元に戻す」付きの答え</figcaption></figure><figure><img data-shot="cactushell-notch-install" src="../capturas/cactushell-notch-install-m3-expressive.png" alt="進行中のインストール" loading="lazy"><figcaption>進行中のインストール</figcaption></figure><figure><img data-shot="cactushell-notch-music" src="../capturas/cactushell-notch-music-m3-expressive.png" alt="再生が始まった曲" loading="lazy"><figcaption>再生が始まった曲</figcaption></figure></div>
+</section>
+
+<section id="launcher">
+  <h2>ランチャーとパッケージ</h2>
+  <p class="sub"><kbd>Super</kbd>+<kbd>Space</kbd>: アプリ、cactus のアクション、パッケージ、Tuna。</p>
+  <p>アクセント記号の有無を区別せずに検索します。Tab でフィルターを切り替えます。<strong>Tuna に聞く</strong> は答えをその場に表示し、何かが変わった場合は「元に戻す」を、さらに会話を続ける選択肢も表示します。<strong>パッケージ</strong> では入力しながら公式リポジトリと AUR を検索し、各結果に <strong>インストール</strong> ボタンがあります。ターミナルを開かずにその場でインストールできます。パスワードはランチャーの中で求められ、下に進捗バー、進行状況、スペイン語に訳された pacman のログが表示され、終了後もそのまま残ります。</p>
+  <div class="gallery wide"><figure><img data-shot="cactushell-launcher" src="../capturas/cactushell-launcher-m3-expressive.png" alt="アプリの検索" loading="lazy"><figcaption>アプリの検索</figcaption></figure><figure><img data-shot="cactushell-packages" src="../capturas/cactushell-packages-m3-expressive.png" alt="公式リポジトリと AUR のパッケージ" loading="lazy"><figcaption>公式リポジトリと AUR のパッケージ</figcaption></figure><figure><img data-shot="cactushell-packages-auth" src="../capturas/cactushell-packages-auth-m3-expressive.png" alt="ランチャー内でのパスワード入力" loading="lazy"><figcaption>ランチャー内でのパスワード入力</figcaption></figure><figure><img data-shot="cactushell-packages-progress" src="../capturas/cactushell-packages-progress-m3-expressive.png" alt="ターミナルなしで、ログを見ながらインストール" loading="lazy"><figcaption>ターミナルなしで、ログを見ながらインストール</figcaption></figure><figure><img data-shot="cactushell-packages-done" src="../capturas/cactushell-packages-done-m3-expressive.png" alt="インストール完了: ログはそのまま表示されます" loading="lazy"><figcaption>インストール完了: ログはそのまま表示されます</figcaption></figure><figure><img data-shot="cactushell-launcher-tuna" src="../capturas/cactushell-launcher-tuna-m3-expressive.png" alt="ランチャーに表示された Tuna の答え" loading="lazy"><figcaption>ランチャーに表示された Tuna の答え</figcaption></figure></div>
+</section>
+
+<section id="notificaciones">
+  <h2>通知と OSD</h2>
+  <p class="sub">cactushell が通知サーバーです。mako や dunst は不要です。</p>
+  <p>通知は右上に表示され、自動で消えます（緊急のものは残ります）。通知センターは notch から展開し（<kbd>Super</kbd>+<kbd>N</kbd> またはベル）、おやすみモードとすべて削除があります。音量、明るさ、キーボード配列、Caps Lock を変更すると、画面下に OSD が表示されます。</p>
+  <div class="gallery wide"><figure><img data-shot="cactushell-notifications" src="../capturas/cactushell-notifications-m3-expressive.png" alt="ポップアップ通知" loading="lazy"><figcaption>ポップアップ通知</figcaption></figure><figure><img data-shot="cactushell-notifications-center" src="../capturas/cactushell-notifications-center-m3-expressive.png" alt="通知センター" loading="lazy"><figcaption>通知センター</figcaption></figure><figure><img data-shot="cactushell-osd-volume" src="../capturas/cactushell-osd-volume-m3-expressive.png" alt="音量の OSD" loading="lazy"><figcaption>音量の OSD</figcaption></figure><figure><img data-shot="cactushell-osd-brightness" src="../capturas/cactushell-osd-brightness-m3-expressive.png" alt="明るさの OSD" loading="lazy"><figcaption>明るさの OSD</figcaption></figure><figure><img data-shot="cactushell-osd-layout" src="../capturas/cactushell-osd-layout-m3-expressive.png" alt="キーボード配列の切り替え" loading="lazy"><figcaption>キーボード配列の切り替え</figcaption></figure></div>
+</section>
+
+<section id="ajustes">
+  <h2>設定</h2>
+  <p class="sub"><kbd>Super</kbd>+<kbd>S</kbd>。セクションが並んだサイドバーと検索欄があります。入力し始めると絞り込まれます。</p>
+  <p><strong>バー</strong> には、全体のデザイン、実物のバーを使ったプレビュー、各モジュールの配置（ドラッグかボタンで移動）、各モジュールのデザインがあります。<strong>ディスプレイ</strong> では明るさ、解像度、リフレッシュレート、スケール、回転、位置、VRR、HDR を扱います。危険な変更は、確認しなければ自動で元に戻ります。ほかにテーマと壁紙、ドック、ネットワーク、Bluetooth、サウンド、電源、クーラー（CoolerControl）、RGB（OpenRGB）があります。</p>
+  <div class="gallery wide"><figure><img data-shot="cactushell-panel-bar" src="../capturas/cactushell-panel-bar-m3-expressive.png" alt="バー: 全体のデザイン" loading="lazy"><figcaption>バー: 全体のデザイン</figcaption></figure><figure><img data-shot="cactushell-panel-bar-modules" src="../capturas/cactushell-panel-bar-modules-m3-expressive.png" alt="バー: モジュールの配置" loading="lazy"><figcaption>バー: モジュールの配置</figcaption></figure><figure><img data-shot="cactushell-panel-bar-styles" src="../capturas/cactushell-panel-bar-styles-m3-expressive.png" alt="バー: 各モジュールのデザイン" loading="lazy"><figcaption>バー: 各モジュールのデザイン</figcaption></figure><figure><img data-shot="cactushell-panel-display" src="../capturas/cactushell-panel-display-m3-expressive.png" alt="ディスプレイ" loading="lazy"><figcaption>ディスプレイ</figcaption></figure><figure><img data-shot="cactushell-panel-display-monitor" src="../capturas/cactushell-panel-display-monitor-m3-expressive.png" alt="ディスプレイ: 1 台のモニター" loading="lazy"><figcaption>ディスプレイ: 1 台のモニター</figcaption></figure><figure><img data-shot="cactushell-panel-display-confirm" src="../capturas/cactushell-panel-display-confirm-m3-expressive.png" alt="ディスプレイ: 自動で元に戻る" loading="lazy"><figcaption>ディスプレイ: 自動で元に戻る</figcaption></figure><figure><img data-shot="cactushell-panel-themes" src="../capturas/cactushell-panel-themes-m3-expressive.png" alt="テーマ" loading="lazy"><figcaption>テーマ</figcaption></figure><figure><img data-shot="cactushell-panel-wallpapers" src="../capturas/cactushell-panel-wallpapers-m3-expressive.png" alt="壁紙" loading="lazy"><figcaption>壁紙</figcaption></figure><figure><img data-shot="cactushell-panel-dock" src="../capturas/cactushell-panel-dock-m3-expressive.png" alt="ドック" loading="lazy"><figcaption>ドック</figcaption></figure><figure><img data-shot="cactushell-panel-language" src="../capturas/cactushell-panel-language-m3-expressive.png" alt="言語: スペイン語・英語・ポルトガル語・日本語。再起動なしで切り替え" loading="lazy"><figcaption>言語: スペイン語・英語・ポルトガル語・日本語。再起動なしで切り替え</figcaption></figure><figure><img data-shot="cactushell-panel-network" src="../capturas/cactushell-panel-network-m3-expressive.png" alt="ネットワーク" loading="lazy"><figcaption>ネットワーク</figcaption></figure><figure><img data-shot="cactushell-panel-bluetooth" src="../capturas/cactushell-panel-bluetooth-m3-expressive.png" alt="Bluetooth" loading="lazy"><figcaption>Bluetooth</figcaption></figure><figure><img data-shot="cactushell-panel-sound" src="../capturas/cactushell-panel-sound-m3-expressive.png" alt="サウンド" loading="lazy"><figcaption>サウンド</figcaption></figure><figure><img data-shot="cactushell-panel-power" src="../capturas/cactushell-panel-power-m3-expressive.png" alt="電源" loading="lazy"><figcaption>電源</figcaption></figure><figure><img data-shot="cactushell-panel-fans" src="../capturas/cactushell-panel-fans-m3-expressive.png" alt="クーラー" loading="lazy"><figcaption>クーラー</figcaption></figure><figure><img data-shot="cactushell-panel-rgb" src="../capturas/cactushell-panel-rgb-m3-expressive.png" alt="RGB" loading="lazy"><figcaption>RGB</figcaption></figure><figure><img data-shot="cactushell-panel-search" src="../capturas/cactushell-panel-search-m3-expressive.png" alt="検索" loading="lazy"><figcaption>検索</figcaption></figure></div>
+</section>
+
+<section id="temas">
+  <h2>テーマ</h2>
+  <p class="sub">テーマはスタイルとパレットの組み合わせです。上のボタンで、このページのすべてのスクリーンショットを 4 つのスタイルで切り替えられます。</p>
+  <ul>
+    <li><strong>Material 3 Expressive:</strong> 丸みのある形、Roboto Flex、バウンドするアニメーション。</li>
+    <li><strong>Pixel Art:</strong> 角張った枠線、4 px の影、8 ビット風の文字、コマ送りのアニメーション。</li>
+    <li><strong>Bento:</strong> ダッシュボードのように、すべてをサイズの異なるタイルで構成します。角はより丸く、枠線は細く、Space Grotesk と Inter を使います。</li>
+    <li><strong>ネオブルータリズム:</strong> 太い枠線、ぼかしのないくっきりした影、フラットな色、Archivo Black と Space Grotesk。クリーム色に黒、ライム、ピンクを合わせた明るいパレット <strong>Papel</strong> が付いています。</li>
+  </ul>
+  <div class="palettes"><div class="palette"><span style="background:#0F1510"></span><span style="background:#9DD59A"></span><span style="background:#FFB1C8"></span>Cactus noche</div><div class="palette"><span style="background:#2A1F1A"></span><span style="background:#F2C48D"></span><span style="background:#E9A3A0"></span>Desierto</div><div class="palette"><span style="background:#2A1520"></span><span style="background:#FFB1C8"></span><span style="background:#F6D26B"></span>Flor de tuna</div><div class="palette"><span style="background:#121D22"></span><span style="background:#8FD3E8"></span><span style="background:#C7E89A"></span>Oasis</div><div class="palette"><span style="background:#1F1D36"></span><span style="background:#A6E36F"></span><span style="background:#FF6F91"></span>Cactus pixel</div><div class="palette"><span style="background:#F6FBF1"></span><span style="background:#3B6939"></span><span style="background:#9C4462"></span>Cactus día（明るい）</div><div class="palette"><span style="background:#221A16"></span><span style="background:#E0662B"></span><span style="background:#3355FF"></span>Del fondo（壁紙から生成）</div></div>
+  <p>適用ボタンはなく、クリックした時点で反映されます。スタイル、パレット、壁紙を変えるとシェルと Niri がその場で変わり、「次にも適用」でチェックした内容に応じて、ターミナル（開いているものも含む）、tmux、GTK アプリ、ブラウザー、RGB ライト、ログイン画面にも反映されます。「Del fondo」は壁紙から色を取り出します。cactus 独自の壁紙はパレットの色で描かれます。</p>
+  <div class="gallery wide"><figure><img data-shot="cactushell-panel-themes-preview" src="../capturas/cactushell-panel-themes-preview-m3-expressive.png" alt="別のパレットを試しているところ" loading="lazy"><figcaption>別のパレットを試しているところ</figcaption></figure><figure><img data-shot="cactushell-panel-themes-light" src="../capturas/cactushell-panel-themes-light-m3-expressive.png" alt="明るいパレット Cactus día" loading="lazy"><figcaption>明るいパレット Cactus día</figcaption></figure><figure><img data-shot="cactushell-panel-themes-apply" src="../capturas/cactushell-panel-themes-apply-m3-expressive.png" alt="次にも適用: クリックで反映" loading="lazy"><figcaption>次にも適用: クリックで反映</figcaption></figure><figure><img data-shot="cactushell-dock-large" src="../capturas/cactushell-dock-large-m3-expressive.png" alt="大きいドック" loading="lazy"><figcaption>大きいドック</figcaption></figure></div>
+</section>
+
+<section id="bloqueo">
+  <h2>ロック、ログイン、電源</h2>
+  <p><strong>ロック画面</strong>（<kbd>Super</kbd>+<kbd>L</kbd>）は Wayland のロックプロトコルを使うので、シェルが終了してもセッションはロックされたままです。ロック中は通知の件数だけが表示され、内容は決して表示されません。Tuna は眠っていて、時刻、バッテリー、再生中の曲を教えるだけです。<strong>ログイン画面</strong> も同じデザインで、あなたのテーマで表示されます。起動できなかった場合は tuigreet に切り替わります。<strong>電源メニュー</strong>（<kbd>Super</kbd>+<kbd>Esc</kbd>）では、ログアウト、再起動、シャットダウンに 2 回目の Enter が必要です。root が必要な処理では、polkit の <strong>パスワード入力</strong> がシェルのカードとして表示されます。</p>
+  <div class="gallery wide"><figure><img data-shot="cactushell-lock" src="../capturas/cactushell-lock-m3-expressive.png" alt="ロック画面" loading="lazy"><figcaption>ロック画面</figcaption></figure><figure><img data-shot="cactushell-lock-error" src="../capturas/cactushell-lock-error-m3-expressive.png" alt="パスワードが違う" loading="lazy"><figcaption>パスワードが違う</figcaption></figure><figure><img data-shot="cactushell-greeter" src="../capturas/cactushell-greeter-m3-expressive.png" alt="ログイン画面" loading="lazy"><figcaption>ログイン画面</figcaption></figure><figure><img data-shot="cactushell-greeter-error" src="../capturas/cactushell-greeter-error-m3-expressive.png" alt="ログイン画面: エラー" loading="lazy"><figcaption>ログイン画面: エラー</figcaption></figure><figure><img data-shot="cactushell-power" src="../capturas/cactushell-power-m3-expressive.png" alt="電源メニュー" loading="lazy"><figcaption>電源メニュー</figcaption></figure><figure><img data-shot="cactushell-power-confirm" src="../capturas/cactushell-power-confirm-m3-expressive.png" alt="シャットダウンの確認" loading="lazy"><figcaption>シャットダウンの確認</figcaption></figure><figure><img data-shot="cactushell-polkit" src="../capturas/cactushell-polkit-m3-expressive.png" alt="パスワード入力" loading="lazy"><figcaption>パスワード入力</figcaption></figure><figure><img data-shot="cactushell-polkit-error" src="../capturas/cactushell-polkit-error-m3-expressive.png" alt="パスワードが拒否された" loading="lazy"><figcaption>パスワードが拒否された</figcaption></figure></div>
+</section>
+
+<section id="tuna">
+  <h2>Tuna</h2>
+  <p class="sub">cactus のアシスタントです。スペイン語で頼むと、あなたのコンピューターでそれを実行します。</p>
+  <pre class="block">cactus tuna "che, abrime android studio"
+cactus tuna            # 会話（Super+T）
+cactus tuna voice      # 音声で（Ctrl+Space）</pre>
+  <ul>
+    <li><strong>Claude でもローカルでも:</strong> Claude Code 経由であなたのサブスクリプションを使うか、Ollama のローカルモデルを使います（NVIDIA、AMD、Intel の GPU に対応）。両方を選んだ場合、接続がないときはローカルモデルに切り替わります。</li>
+    <li><strong>音声はすべてあなたのマシンで:</strong> whisper.cpp が文字起こしし、Piper がリオプラテンセ方言の声で答えます。<kbd>Ctrl</kbd>+<kbd>Space</kbd> か、「Tuna」と呼びかけると起動します。</li>
+    <li><strong>自分の声:</strong> <code>cactus tuna voice record</code> で文を録音し、<code>cactus tuna voice train</code> でその録音から声を学習させます（同意を得た人の声に限ります）。</li>
+    <li><strong>顔があります:</strong> あなたのパレットの色で描かれた、ピクセルアートのウチワサボテンの実（tuna）です。聞いて、考えて、話し（口が動きます）、終わると嬉しそうな顔をし、画面ロック中は眠っています。notch、ランチャー、通知、ロック画面に表示されます。</li>
+    <li><strong>元に戻せます:</strong> root で行った処理は 2 つのスナップショットに挟まれます。答えと一緒に <strong>元に戻す</strong> が表示され、その依頼の前のシステムに戻せます（<code>cactus tuna undo</code>、パスワード 1 回）。</li>
+    <li><strong>画面ロック中は</strong>、時刻、バッテリー、音楽を読み取ることと、音量とプレーヤーを操作することしかできません。</li>
+  </ul>
+</section>
+
+<section id="agentes">
+  <h2>コーディングエージェント</h2>
+  <p class="sub">インストーラーで好きなエージェントを選べます。どれも cactus の仕組みを理解した状態で、共有メモリー付きで入ります。</p>
+  <pre class="block">cactus agents              # 各エージェントの状態
+cactus agents apply        # キットをインストール・更新</pre>
+  <ul>
+    <li><strong>主要なエージェント:</strong> Claude Code、Codex、Gemini CLI、OpenCode、Qwen Code、GitHub Copilot CLI、Kiro CLI。それぞれあなたのアカウントで使います。</li>
+    <li><strong>オーケストレーター:</strong> 各エージェントのグローバル指示で、システムのこと（Wayland のみ、pkexec、スナップショット）と、サブエージェントへの作業の割り振り方、検証の仕方、記憶の仕方を伝えます。</li>
+    <li><strong>cactus のサブエージェントとスキル:</strong> 調査、システム管理、デスクトップ、パッケージ、レビュー。Niri、Wayland、テーマ、cactushell、AUR、ハードウェアのスキル。</li>
+    <li><strong>Engram によるメモリー:</strong> Gentleman Programming の永続メモリーを、すべてのエージェントと Tuna で共有します。</li>
+  </ul>
+</section>
+
+<section id="atajos">
+  <h2>キーボードショートカット</h2>
+  <p class="sub">cactus が設定する Niri のショートカットです（<kbd>Super</kbd> は Windows キーです）。</p>
+  <div class="table-wrap"><table><tr><th>ショートカット</th><th>動作</th></tr><tr><td><kbd>Super</kbd>+<kbd>Space</kbd></td><td>ランチャー: アプリ、アクション、パッケージ、Tuna</td></tr><tr><td><kbd>Super</kbd>+<kbd>Enter</kbd></td><td>ターミナル（フローティング、中央に表示）</td></tr><tr><td><kbd>Super</kbd>+<kbd>T</kbd></td><td>Tuna にテキストで話しかける</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>Space</kbd> · <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd></td><td>Tuna に声で話しかける</td></tr><tr><td><kbd>Super</kbd>+<kbd>N</kbd></td><td>通知センター</td></tr><tr><td><kbd>Super</kbd>+<kbd>S</kbd></td><td>設定</td></tr><tr><td><kbd>Super</kbd>+<kbd>A</kbd></td><td>コントロールセンター</td></tr><tr><td><kbd>Super</kbd>+<kbd>W</kbd></td><td>壁紙</td></tr><tr><td><kbd>Super</kbd>+<kbd>D</kbd></td><td>ドックの表示・非表示</td></tr><tr><td><kbd>Super</kbd>+<kbd>L</kbd></td><td>画面をロック</td></tr><tr><td><kbd>Super</kbd>+<kbd>Esc</kbd></td><td>電源メニュー</td></tr><tr><td><kbd>Super</kbd>+<kbd>B</kbd> · <kbd>Super</kbd>+<kbd>F</kbd></td><td>ブラウザー · ファイルマネージャー</td></tr><tr><td><kbd>Super</kbd>+<kbd>Q</kbd></td><td>ウィンドウを閉じる</td></tr><tr><td><kbd>Super</kbd>+<kbd>V</kbd></td><td>ウィンドウをフローティングかタイルに</td></tr><tr><td><kbd>Super</kbd>+<kbd>O</kbd></td><td>Niri のオーバービュー</td></tr><tr><td><kbd>Super</kbd>+<kbd>矢印</kbd></td><td>ウィンドウ間を移動</td></tr><tr><td><kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>矢印</kbd></td><td>ウィンドウを移動</td></tr><tr><td><kbd>Super</kbd>+<kbd>1…9</kbd> · <kbd>Super</kbd>+<kbd>Ctrl</kbd>+<kbd>1…9</kbd></td><td>ワークスペースに移動 · ウィンドウをそこへ送る</td></tr><tr><td><kbd>Super</kbd>+<kbd>ホイール</kbd></td><td>上/下: ワークスペース · 左/右（または Shift）: ウィンドウ</td></tr><tr><td><kbd>Super</kbd>+<kbd>R</kbd> · <kbd>Super</kbd>+<kbd>M</kbd> · <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd></td><td>列の幅 · 最大化 · フルスクリーン</td></tr><tr><td><kbd>Super</kbd>+<kbd>C</kbd> · <kbd>Super</kbd>+<kbd>−</kbd> · <kbd>Super</kbd>+<kbd>=</kbd></td><td>列を中央に · 狭く · 広く</td></tr><tr><td><kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> · <kbd>Print</kbd></td><td>範囲を指定してスクリーンショット（Ctrl: 画面全体、Alt: ウィンドウ）</td></tr><tr><td><kbd>マルチメディアキー</kbd></td><td>音量、マイク、音楽、明るさ（OSD 付き）</td></tr><tr><td><kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>/</kbd></td><td>すべてのショートカット</td></tr></table></div>
+</section>
+
+<section id="comandos">
+  <h2>コマンド</h2>
+  <p class="sub">すべての操作はターミナルからも行えます。<code>cactus help</code> で一覧を表示します。</p>
+  <h3>インストールと設定</h3><div class='table-wrap'><table><tr><td><code>cactus install [--dry-run]</code></td><td>インストーラーを開きます。ISO からはクリーンインストールを行います</td></tr><tr><td><code>cactus setup</code></td><td>設定（シェル、Wayland、テーマ）を再適用します</td></tr><tr><td><code>cactus update [--ref rama] [--greeter]</code></td><td>最新版をダウンロードしてビルドし、適用します（再インストール不要）</td></tr><tr><td><code>cactus doctor</code></td><td>ディストリビューション、Wayland セッション、依存関係を確認します</td></tr><tr><td><code>cactus greeter update</code></td><td>あなたのテーマをログイン画面に反映します</td></tr></table></div><h3>デスクトップ</h3><div class='table-wrap'><table><tr><td><code>cactus theme [list] · cactus theme set --style s --palette p</code></td><td>スタイルとパレット。テーマを変更して適用します</td></tr><tr><td><code>cactus wallpaper pick|list|set &lt;img&gt;|restore</code></td><td>壁紙</td></tr><tr><td><code>cactus display [status] · set &lt;m&gt; &lt;opción&gt; &lt;valor&gt; · reset &lt;m&gt;</code></td><td>モニター: モード、スケール、回転、VRR、位置</td></tr><tr><td><code>cactus lock · cactus power-menu</code></td><td>ロック · 電源メニュー</td></tr><tr><td><code>cactus shell</code></td><td>ログ付きで cactushell を起動します（Niri が使います）</td></tr><tr><td><code>cactus weather [lugar]</code></td><td>wttr.in の天気</td></tr></table></div><h3>パッケージとシステム</h3><div class='table-wrap'><table><tr><td><code>cactus pkg search &lt;texto&gt; · cactus pkg install &lt;paquete&gt;</code></td><td>公式リポジトリと AUR から検索・インストールします（X11 は除外）</td></tr><tr><td><code>cactus snapshot list|create [desc]|undo &lt;n&gt;</code></td><td>snapper による btrfs のスナップショット</td></tr><tr><td><code>cactus fans [status] · mode &lt;nombre&gt; · connect</code></td><td>温度とファン（CoolerControl）</td></tr><tr><td><code>cactus rgb [status] · set &lt;efecto&gt; [color] · theme</code></td><td>RGB ライト（OpenRGB）</td></tr></table></div><h3>Tuna</h3><div class='table-wrap'><table><tr><td><code>cactus tuna [pedido] · cactus tuna chat</code></td><td>テキストで Tuna と話す</td></tr><tr><td><code>cactus tuna undo</code></td><td>直前の依頼で root として変更した内容を元に戻す</td></tr><tr><td><code>cactus tuna voice · cactus tuna say &lt;texto&gt;</code></td><td>音声で話す · テキストを読み上げる</td></tr><tr><td><code>cactus tuna voice list|set|style</code></td><td>声と話し方を選ぶ</td></tr><tr><td><code>cactus tuna voice record|import|train &lt;nombre&gt;</code></td><td>自分の声を録音して学習させる</td></tr><tr><td><code>cactus tuna wake on|off</code></td><td>「Tuna」という言葉で起動する</td></tr></table></div><h3>コーディングエージェント</h3><div class='table-wrap'><table><tr><td><code>cactus agents [list] [--json]</code></td><td>エージェントの一覧と、cactus のキットとメモリーの有無</td></tr><tr><td><code>cactus agents apply [agente…]</code></td><td>オーケストレーター、スキル、サブエージェント、Engram をインストール・更新します</td></tr></table></div>
+</section>
+
+<section id="desarrollo">
+  <h2>開発</h2>
+  <pre class="block">go test ./...                 # テスト（Qt があれば UI のテストも）
+make preview                  # cactushell のスクリーンショットを docs/capturas に
+scripts/docs-shots.sh         # インストーラーのスクリーンショット
+scripts/cactus-vm.sh iso      # クリーンインストール用の VM</pre>
+  <p>このページのスクリーンショットは、実際のシェルとインストーラーから作っています。QML は Quickshell をモックにして画面なしの Qt でレンダリングし、TUI はその色のまま描画しています。ガイド <a href="https://github.com/oarpy/cactus/blob/main/docs/probar-en-vm.md">VM で試す</a>（スペイン語）で、クリーンインストールを最初から最後まで行う方法を説明しています。</p>
+</section>
+</main>
+
+<footer>
+  cactus · MIT ライセンス · <a href="https://github.com/oarpy/cactus">github.com/oarpy/cactus</a><br>
+  アイコン: Material Symbols（Apache 2.0）· フォント: Roboto Flex、VT323、Press Start 2P（OFL）
+</footer>
+
+<div class="viewer" role="dialog" aria-label="拡大したスクリーンショット"><img alt=""><p></p></div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

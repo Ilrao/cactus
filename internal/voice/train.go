@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -13,6 +12,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // Entrenar una voz propia: afina (fine-tuning) una voz "medium" de Piper con
@@ -54,8 +55,8 @@ const checkpointsBase = "https://huggingface.co/datasets/rhasspy/piper-checkpoin
 // Bases son los checkpoints en castellano (unos 850 MB cada uno). Los dos
 // se entrenaron con MRD, así que se afina con MRD también.
 var Bases = []Base{
-	{ID: "ald", Label: "Ald (hombre, mexicano)", URL: checkpointsBase + "es/es_MX/ald/medium/epoch=3799-step=114000.ckpt"},
-	{ID: "davefx", Label: "Dave (hombre, España)", URL: checkpointsBase + "es/es_ES/davefx/medium/epoch=1999-step=92000.ckpt"},
+	{ID: "ald", Label: i18n.M("Ald (hombre, mexicano)"), URL: checkpointsBase + "es/es_MX/ald/medium/epoch=3799-step=114000.ckpt"},
+	{ID: "davefx", Label: i18n.M("Dave (hombre, España)"), URL: checkpointsBase + "es/es_ES/davefx/medium/epoch=1999-step=92000.ckpt"},
 }
 
 // FindBase busca un checkpoint por ID.
@@ -121,7 +122,7 @@ func (t *Trainer) Setup(ctx context.Context) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	t.step("Armando el entorno de Python " + trainPython + " con PyTorch (varios GB; tarda la primera vez)")
+	t.step(i18n.Tf("Armando el entorno de Python %s con PyTorch (varios GB; tarda la primera vez)", trainPython))
 	steps := [][]string{
 		{"uv", "venv", "--allow-existing", "--python", trainPython, t.env()},
 		// --torch-backend auto: CUDA con NVIDIA, ROCm con AMD, si no CPU.
@@ -135,10 +136,10 @@ func (t *Trainer) Setup(ctx context.Context) error {
 		}
 	}
 
-	t.step("Compilando monotonic_align")
+	t.step(i18n.T("Compilando monotonic_align"))
 	pyx := filepath.Join(t.monoDir(), "core.pyx")
 	if err := t.Download(ctx, coreURL, pyx); err != nil {
-		return fmt.Errorf("no se pudo bajar core.pyx: %w", err)
+		return i18n.Errorf("no se pudo bajar core.pyx: %w", err)
 	}
 	if err := checkSHA256(pyx, coreSHA256); err != nil {
 		return err
@@ -150,7 +151,7 @@ func (t *Trainer) Setup(ctx context.Context) error {
 	// hace build_monotonic_align.sh del repo).
 	built, _ := filepath.Glob(filepath.Join(t.monoDir(), "core*.so"))
 	if len(built) == 0 {
-		return errors.New("cythonize no dejó core*.so")
+		return i18n.New("cythonize no dejó core*.so")
 	}
 	inner := filepath.Join(t.monoDir(), "monotonic_align")
 	if err := os.MkdirAll(inner, 0o755); err != nil {
@@ -173,7 +174,7 @@ func checkSHA256(path, want string) error {
 	}
 	if got := fmt.Sprintf("%x", sha256.Sum256(b)); got != want {
 		os.Remove(path)
-		return fmt.Errorf("%s no coincide con la suma esperada (%s)", path, got)
+		return i18n.Errorf("%s no coincide con la suma esperada (%s)", path, got)
 	}
 	return nil
 }
@@ -183,7 +184,7 @@ func (t *Trainer) FetchBase(ctx context.Context) error {
 	if _, err := os.Stat(t.baseCkpt()); err == nil {
 		return nil
 	}
-	t.step("Bajando la voz de partida: " + t.Base.Label)
+	t.step(i18n.Tf("Bajando la voz de partida: %s", i18n.T(t.Base.Label)))
 	return t.Download(ctx, t.Base.URL, t.baseCkpt())
 }
 
@@ -239,9 +240,9 @@ func (t *Trainer) Train(ctx context.Context) error {
 	}
 	resume := t.LastCheckpoint()
 	if resume != "" {
-		t.step("Sigo el entrenamiento desde " + resume)
+		t.step(i18n.Tf("Sigo el entrenamiento desde %s", resume))
 	} else {
-		t.step(fmt.Sprintf("Entrenando %q: %d vueltas sobre tus grabaciones", t.Name, t.Epochs))
+		t.step(i18n.Tf("Entrenando %q: %d vueltas sobre tus grabaciones", t.Name, t.Epochs))
 	}
 	return t.Exec(ctx, t.RunDir(), t.python(), t.trainArgs(resume)...)
 }
@@ -251,13 +252,13 @@ func (t *Trainer) Train(ctx context.Context) error {
 func (t *Trainer) Export(ctx context.Context) (string, error) {
 	ckpt := t.LastCheckpoint()
 	if ckpt == "" {
-		return "", errors.New("la corrida no dejó ningún checkpoint")
+		return "", i18n.New("la corrida no dejó ningún checkpoint")
 	}
 	conf := filepath.Join(t.RunDir(), t.Name+".onnx.json")
 	if _, err := os.Stat(conf); err != nil {
-		return "", fmt.Errorf("falta %s, que escribe el entrenamiento", conf)
+		return "", i18n.Errorf("falta %s, que escribe el entrenamiento", conf)
 	}
-	t.step("Exportando la voz")
+	t.step(i18n.T("Exportando la voz"))
 	onnx := VoicePath(t.Home, t.Name)
 	if err := os.MkdirAll(filepath.Dir(onnx), 0o755); err != nil {
 		return "", err
@@ -272,7 +273,7 @@ func (t *Trainer) Export(ctx context.Context) (string, error) {
 		return "", err
 	}
 	if !json.Valid(b) {
-		return "", fmt.Errorf("%s no es JSON válido", conf)
+		return "", i18n.Errorf("%s no es JSON válido", conf)
 	}
 	if err := os.WriteFile(onnx+".json", b, 0o644); err != nil {
 		return "", err

@@ -218,3 +218,55 @@ func TestInstallShellFilesSwaps(t *testing.T) {
 		t.Fatalf("quedaron carpetas de más: %v", entries)
 	}
 }
+
+// El idioma de la interfaz sale del elegido en la instalación limpia o, en
+// un sistema que ya existía, de LANG; después manda el de Ajustes.
+func TestShellLanguage(t *testing.T) {
+	quiet := func(e *Env) {
+		e.Download = func(_ context.Context, _, dst string) error {
+			os.MkdirAll(filepath.Dir(dst), 0o755)
+			return os.WriteFile(dst, []byte("ttf"), 0o644)
+		}
+	}
+	lang := func(e Env) string {
+		var cfg shellConfig
+		json.Unmarshal([]byte(read(t, filepath.Join(e.ConfigDir, "cactus", "shell.json"))), &cfg)
+		return cfg.Language
+	}
+
+	e, _ := testEnv(t, plan.Selection{"language": {"ja_JP"}})
+	quiet(&e)
+	e.Lang = "en_US.UTF-8"
+	cactushellStep(context.Background(), e)
+	if l := lang(e); l != "ja" {
+		t.Fatalf("con ja_JP en la selección: %q", l)
+	}
+
+	e, _ = testEnv(t, plan.Selection{})
+	quiet(&e)
+	e.Lang = "pt_BR.UTF-8"
+	cactushellStep(context.Background(), e)
+	if l := lang(e); l != "pt" {
+		t.Fatalf("con LANG=pt_BR: %q", l)
+	}
+	// Lo que se eligió en Ajustes queda; un idioma que no existe, no.
+	cfgPath := filepath.Join(e.ConfigDir, "cactus", "shell.json")
+	os.WriteFile(cfgPath, []byte(`{"language": "en"}`), 0o644)
+	cactushellStep(context.Background(), e)
+	if l := lang(e); l != "en" {
+		t.Fatalf("el elegido en Ajustes: %q", l)
+	}
+	os.WriteFile(cfgPath, []byte(`{"language": "klingon"}`), 0o644)
+	cactushellStep(context.Background(), e)
+	if l := lang(e); l != "pt" {
+		t.Fatalf("un idioma que no existe: %q", l)
+	}
+
+	e, _ = testEnv(t, plan.Selection{})
+	quiet(&e)
+	e.Lang = "de_DE.UTF-8"
+	cactushellStep(context.Background(), e)
+	if l := lang(e); l != "es" {
+		t.Fatalf("sin traducción, español: %q", l)
+	}
+}

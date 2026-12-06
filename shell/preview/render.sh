@@ -112,6 +112,9 @@ panel-themes-apply||PanelState.show("themes"); root.later = () => { const p = ro
 panel-themes-light||PanelState.show("themes"); root.later = () => { const p = root.findPage(); p.loading = true; p.paletteId = "cactus-dia"; };
 panel-wallpapers||PanelState.showWallpapers();
 panel-dock||PanelState.show("dock");
+panel-language||PanelState.show("language");
+panel-language-en||Config.language = "en"; PanelState.show("language");
+notch-control-ja||Config.language = "ja"; NotchState.open("control", null);
 panel-search||PanelState.show("display"); root.later = () => { panel.startSearch("fon"); };
 dock-large||Config.dockSize = "large";
 panel-bar||PanelState.show("bar");

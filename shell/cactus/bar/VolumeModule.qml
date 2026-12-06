@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell.Services.Pipewire
 import qs.theme
+import qs.common
 
 // Volumen de la salida: clic para el panel de sonido, rueda para cambiarlo,
 // clic derecho para silenciar. Ícono y porcentaje, solo ícono o solo
@@ -28,9 +29,9 @@ BarModule {
         }
         label: {
             if (!root.audio)
-                return "Sin audio";
+                return I18n.tr("Sin audio");
             if (root.audio.muted)
-                return "Silencio";
+                return I18n.tr("Silencio");
             return (root.styleOverride || BarCatalog.moduleStyle("volume")) !== "icon" ? Math.round(root.audio.volume * 100) + "%" : "";
         }
         withGlyph: (root.styleOverride || BarCatalog.moduleStyle("volume")) !== "text"

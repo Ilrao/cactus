@@ -2,7 +2,6 @@ package desktop
 
 import (
 	"context"
-	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -10,6 +9,7 @@ import (
 	"strings"
 	"syscall"
 
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/theme"
 )
 
@@ -161,16 +161,23 @@ func (w Wallpapers) Pick(ctx context.Context, p theme.Palette) error {
 	if err != nil {
 		return err
 	}
+	// Los nombres de los fondos propios se traducen solo para mostrarlos.
+	label := func(it Item) string {
+		if it.Builtin {
+			return i18n.T(it.Name)
+		}
+		return it.Name
+	}
 	names := make([]string, len(items))
 	for i, it := range items {
-		names[i] = it.Name
+		names[i] = label(it)
 	}
-	choice, err := dmenu(ctx, "Fondo: ", names)
+	choice, err := dmenu(ctx, i18n.T("Fondo: "), names)
 	if err != nil || choice == "" {
 		return err
 	}
 	for _, it := range items {
-		if it.Name == choice {
+		if label(it) == choice {
 			return w.Set(it.Path)
 		}
 	}
@@ -180,7 +187,7 @@ func (w Wallpapers) Pick(ctx context.Context, p theme.Palette) error {
 // Set guarda y aplica un fondo.
 func (w Wallpapers) Set(path string) error {
 	if _, err := os.Stat(path); err != nil {
-		return fmt.Errorf("no se encontró la imagen: %w", err)
+		return i18n.Errorf("no se encontró la imagen: %w", err)
 	}
 	if err := w.Choose(path); err != nil {
 		return err
@@ -220,7 +227,7 @@ var show = func(path string) error {
 	cmd := exec.Command("swaybg", "--image", path, "--mode", "fill")
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	if err := cmd.Start(); err != nil {
-		return fmt.Errorf("no se pudo iniciar swaybg: %w", err)
+		return i18n.Errorf("no se pudo iniciar swaybg: %w", err)
 	}
 	return cmd.Process.Release()
 }

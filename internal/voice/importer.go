@@ -9,6 +9,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // Importar un audio largo (una charla, un audio de WhatsApp, una grabación
@@ -169,9 +171,9 @@ func DecodeAudio(ctx context.Context, path string, rate int) ([]byte, error) {
 		"-ac", "1", "-ar", fmt.Sprint(rate), "-f", "s16le", "-").Output()
 	if err != nil {
 		if ee, ok := err.(*exec.ExitError); ok && len(ee.Stderr) > 0 {
-			return nil, fmt.Errorf("ffmpeg no pudo leer %s: %s", path, strings.TrimSpace(string(ee.Stderr)))
+			return nil, i18n.Errorf("ffmpeg no pudo leer %s: %s", path, strings.TrimSpace(string(ee.Stderr)))
 		}
-		return nil, fmt.Errorf("ffmpeg no pudo leer %s: %w", path, err)
+		return nil, i18n.Errorf("ffmpeg no pudo leer %s: %w", path, err)
 	}
 	return out, nil
 }
@@ -197,10 +199,10 @@ func (im *Importer) Import(ctx context.Context, path string) (ImportResult, erro
 	}
 	spans := Segment(pcm16)
 	if len(spans) == 0 {
-		return res, fmt.Errorf("no encontré voz en %s", path)
+		return res, i18n.Errorf("no encontré voz en %s", path)
 	}
 	total := samplesDur(len(pcm16) / 2)
-	fmt.Fprintf(im.Out, "%s de audio, %d frases. Transcribiendo…\n", total.Round(time.Second), len(spans))
+	fmt.Fprint(im.Out, i18n.Tf("%s de audio, %d frases. Transcribiendo…\n", total.Round(time.Second), len(spans)))
 	next, err := im.Dataset.nextImport()
 	if err != nil {
 		return res, err
@@ -216,7 +218,7 @@ func (im *Importer) Import(ctx context.Context, path string) (ImportResult, erro
 		text = strings.TrimSpace(strings.ReplaceAll(text, "|", ","))
 		if !plausible(text, s.dur()) {
 			res.Skipped++
-			fmt.Fprintf(im.Out, "  [%d/%d] descartada (%s): %q\n", i+1, len(spans), s.dur().Round(100*time.Millisecond), text)
+			fmt.Fprint(im.Out, i18n.Tf("  [%d/%d] descartada (%s): %q\n", i+1, len(spans), s.dur().Round(100*time.Millisecond), text))
 			continue
 		}
 		// El mismo tramo, en el audio a TrainRate.

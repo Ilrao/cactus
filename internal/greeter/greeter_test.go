@@ -29,6 +29,7 @@ func TestInstall(t *testing.T) {
 	os.MkdirAll(filepath.Join(home, ".config", "cactus"), 0o755)
 	os.WriteFile(filepath.Join(home, ".config", "cactus", "theme.toml"), []byte("style = \"pixel-art\"\npalette = \"oasis\"\n"), 0o644)
 	os.WriteFile(filepath.Join(home, ".config", "cactus", "palette.json"), []byte(`{"shell":{"bg":"#000000"}}`), 0o644)
+	os.WriteFile(filepath.Join(home, ".config", "cactus", "shell.json"), []byte(`{"language": "ja", "dockMode": "auto"}`), 0o644)
 	os.MkdirAll(filepath.Join(home, ".local", "share", "fonts", "cactus"), 0o755)
 	os.WriteFile(filepath.Join(home, ".local", "share", "fonts", "cactus", "A.ttf"), []byte("a"), 0o644)
 	os.WriteFile(filepath.Join(home, ".face"), []byte("foto"), 0o644)
@@ -56,6 +57,10 @@ func TestInstall(t *testing.T) {
 	// El tema del usuario.
 	if got := read(t, filepath.Join(root, ConfigDir, "cactus", "theme.toml")); !strings.Contains(got, "oasis") {
 		t.Errorf("tema: %s", got)
+	}
+	// De su shell.json, solo el idioma.
+	if got := read(t, filepath.Join(root, ConfigDir, "cactus", "shell.json")); strings.TrimSpace(got) != `{"language": "ja"}` {
+		t.Errorf("shell.json: %s", got)
 	}
 	// Las tipografías: copia la que tiene el usuario y baja la que falta.
 	if read(t, filepath.Join(root, FontDir, "A.ttf")) != "a" || read(t, filepath.Join(root, FontDir, "B.ttf")) != "b" || len(downloaded) != 1 {

@@ -7,6 +7,7 @@ package greeter
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"io/fs"
@@ -14,9 +15,11 @@ import (
 	"os/exec"
 	"os/user"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/system"
 	"github.com/oarpy/cactus/internal/theme"
 	"github.com/oarpy/cactus/shell"
@@ -63,12 +66,12 @@ func Install(ctx context.Context, o Options) ([]string, error) {
 		what string
 		run  func(context.Context, Options) error
 	}{
-		{"Pantalla de inicio en " + ShellDir, installShell},
-		{"Tema de la pantalla de inicio", installTheme},
-		{"Tipografías en " + FontDir, installFonts},
-		{"Niri de la pantalla de inicio", installNiri},
-		{"greetd abre la pantalla de cactus (tuigreet si falla)", installGreetd},
-		{"Foto y último usuario", installState},
+		{i18n.Tf("Pantalla de inicio en %s", ShellDir), installShell},
+		{i18n.T("Tema de la pantalla de inicio"), installTheme},
+		{i18n.Tf("Tipografías en %s", FontDir), installFonts},
+		{i18n.T("Niri de la pantalla de inicio"), installNiri},
+		{i18n.T("greetd abre la pantalla de cactus (tuigreet si falla)"), installGreetd},
+		{i18n.T("Foto y último usuario"), installState},
 	}
 	for _, s := range steps {
 		if err := s.run(ctx, o); err != nil {
@@ -143,7 +146,24 @@ func installTheme(_ context.Context, o Options) error {
 		return err
 	}
 	// Sin animaciones de salida largas: greetd espera que se cierre rápido.
-	return write(filepath.Join(dst, "shell.json"), "{}\n", 0o644)
+	// Del shell.json del usuario solo se lleva el idioma.
+	cfg := "{}\n"
+	if o.Home != "" {
+		cfg = greeterShellJSON(filepath.Join(src, "shell.json"))
+	}
+	return write(filepath.Join(dst, "shell.json"), cfg, 0o644)
+}
+
+// greeterShellJSON es el shell.json de la pantalla de inicio: el idioma del
+// usuario (el de su shell.json), o vacío si no tiene uno de los de cactus.
+func greeterShellJSON(userShellJSON string) string {
+	var cfg struct {
+		Language string `json:"language"`
+	}
+	if b, err := os.ReadFile(userShellJSON); err == nil && json.Unmarshal(b, &cfg) == nil && slices.Contains(system.UILanguages, cfg.Language) {
+		return `{"language": "` + cfg.Language + `"}` + "\n"
+	}
+	return "{}\n"
 }
 
 // chownToUser le da los archivos al usuario de o (si existe y corremos como

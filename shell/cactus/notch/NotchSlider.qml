@@ -34,7 +34,7 @@ Column {
         Text {
             id: value
             anchors.right: parent.right
-            text: root.muted ? "Silencio" : Math.round(root.value * 100) + "%"
+            text: root.muted ? I18n.tr("Silencio") : Math.round(root.value * 100) + "%"
             color: Theme.notchFgDim
             font.family: Theme.fontBody
             font.pixelSize: Theme.pixel ? 18 : 12

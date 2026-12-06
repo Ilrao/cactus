@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Greetd
 import Quickshell.Services.UPower
+import qs.common
 
 // Pantalla de inicio de cactus (greeter de greetd). Tiene lo mismo que
 // LockState (input, busy, message, user, submit, power…), así usa el diseño
@@ -35,7 +36,7 @@ Singleton {
         if (!b || !b.isLaptopBattery)
             return "";
         const charging = b.state === UPowerDeviceState.Charging;
-        return (charging ? "Cargando " : "Batería ") + Math.round(b.percentage * 100) + " %";
+        return (charging ? I18n.tr("Cargando %1 %") : I18n.tr("Batería %1 %")).arg(Math.round(b.percentage * 100));
     }
 
     readonly property string stateDir: "/var/lib/cactus-greeter"
@@ -133,7 +134,7 @@ Singleton {
 
         function onAuthFailure(message) {
             Greetd.cancelSession();
-            root.fail("Contraseña incorrecta.");
+            root.fail(I18n.tr("Contraseña incorrecta."));
         }
 
         function onError(error) {
@@ -142,18 +143,18 @@ Singleton {
             // procesos con kill): esta pantalla ya no puede iniciar sesión.
             // Se cierra y greetd abre una nueva, con una conexión limpia.
             if (!Greetd.available || /unable to send|broken pipe|connection/i.test(error)) {
-                root.fail("Se perdió la conexión con el inicio de sesión. Se reinicia la pantalla…");
+                root.fail(I18n.tr("Se perdió la conexión con el inicio de sesión. Se reinicia la pantalla…"));
                 restart.start();
                 return;
             }
-            root.fail("No se pudo iniciar sesión: " + error);
+            root.fail(I18n.tr("No se pudo iniciar sesión: %1").arg(error));
         }
 
         // Contraseña correcta: se recuerda el usuario y se abre Niri (la
         // pantalla de inicio se cierra sola).
         function onReadyToLaunch() {
             lastFile.setText(root.user + "\n");
-            root.message = "Entrando…";
+            root.message = I18n.tr("Entrando…");
             root.messageIsError = false;
             Greetd.launch(root.session);
         }

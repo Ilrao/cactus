@@ -1,13 +1,13 @@
 package theme
 
 import (
-	"fmt"
 	"image"
 	_ "image/jpeg" // fondos en JPEG
 	_ "image/png"  // y en PNG
 	"math"
 	"os"
 
+	"github.com/oarpy/cactus/internal/i18n"
 	_ "golang.org/x/image/webp" // y en WebP
 )
 
@@ -22,7 +22,7 @@ func SeedFromImage(path string) (RGB, error) {
 	defer f.Close()
 	img, _, err := image.Decode(f)
 	if err != nil {
-		return RGB{}, fmt.Errorf("no se pudo leer la imagen: %w", err)
+		return RGB{}, i18n.Errorf("no se pudo leer la imagen: %w", err)
 	}
 	b := img.Bounds()
 	step := int(math.Max(1, math.Max(float64(b.Dx()), float64(b.Dy()))/96))
@@ -51,7 +51,7 @@ func SeedFromImage(path string) (RGB, error) {
 		}
 	}
 	if n == 0 {
-		return RGB{}, fmt.Errorf("imagen vacía")
+		return RGB{}, i18n.New("imagen vacía")
 	}
 	best, total := 0, 0.0
 	for i := range weight {

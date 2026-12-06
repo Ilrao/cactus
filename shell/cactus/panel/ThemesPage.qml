@@ -13,8 +13,8 @@ import qs.common
 Page {
     id: root
 
-    title: "Temas"
-    subtitle: "Un tema combina un estilo (formas, letras y animaciones) con una paleta de colores. Los cambios se aplican al instante."
+    title: I18n.tr("Temas")
+    subtitle: I18n.tr("Un tema combina un estilo (formas, letras y animaciones) con una paleta de colores. Los cambios se aplican al instante.")
 
     property var info: null
     property var walls: null
@@ -115,7 +115,7 @@ Page {
         }
         onExited: code => {
             root.messageIsError = code !== 0;
-            root.message = code === 0 ? "Listo" : (runnerErr.text.trim().split("\n").pop() || "No se pudo aplicar.");
+            root.message = code === 0 ? I18n.tr("Listo") : (runnerErr.text.trim().split("\n").pop() || I18n.tr("No se pudo aplicar."));
             if (code === 0)
                 clearMessage.restart();
             if (root.pending) {
@@ -158,7 +158,7 @@ Page {
         }
         onExited: code => {
             root.messageIsError = code !== 0;
-            root.message = code === 0 ? "La pantalla de inicio ya sigue al tema." : "La pantalla de inicio no cambió: " + (greeterErr.text.trim().split("\n").pop() || "se canceló.");
+            root.message = code === 0 ? I18n.tr("La pantalla de inicio ya sigue al tema.") : I18n.tr("La pantalla de inicio no cambió: %1").arg(greeterErr.text.trim().split("\n").pop() || I18n.tr("se canceló."));
             if (code === 0)
                 clearMessage.restart();
             lister.running = true;
@@ -194,7 +194,7 @@ Page {
             return;
         }
         const onOff = b => b ? "on" : "off";
-        root.message = "Aplicando…";
+        root.message = I18n.tr("Aplicando…");
         root.messageIsError = false;
         runner.command = [Config.cactus, "theme", "set", "--style", root.styleId, "--palette", root.paletteId, "--terminal", onOff(root.applyTerminal), "--apps", onOff(root.applyApps), "--rgb", onOff(root.applyRGB), "--greeter", onOff(root.applyGreeter)];
         runner.running = true;
@@ -212,7 +212,7 @@ Page {
         }
         onExited: code => {
             root.messageIsError = code !== 0;
-            root.message = code === 0 ? "" : (wallErr.text.trim().split("\n").pop() || "No se pudo cambiar el fondo.");
+            root.message = code === 0 ? "" : (wallErr.text.trim().split("\n").pop() || I18n.tr("No se pudo cambiar el fondo."));
             lister.running = true;
             wallLister.running = true;
         }
@@ -228,7 +228,7 @@ Page {
 
     Card {
         width: parent.width
-        title: "Estilo"
+        title: I18n.tr("Estilo")
         icon: "shapes"
 
         // Dos por fila.
@@ -290,7 +290,7 @@ Page {
                         spacing: 2
 
                         Text {
-                            text: styleCard.modelData.label
+                            text: I18n.tr(styleCard.modelData.label)
                             color: Theme.c.text
                             // Cada estilo con su letra.
                             font.family: ({
@@ -304,7 +304,7 @@ Page {
 
                         Text {
                             width: parent.width
-                            text: styleCard.modelData.desc
+                            text: I18n.tr(styleCard.modelData.desc)
                             color: Theme.c.textDim
                             font.family: Theme.fontBody
                             font.pixelSize: Theme.pixel ? 19 : 13
@@ -346,8 +346,8 @@ Page {
     // Para toda la shell, no solo un panel: apagadas, todo aparece de golpe.
     SettingsRow {
         icon: "animation"
-        title: "Animaciones"
-        description: (Theme.pixel ? "Transiciones por cuadros" : "Transiciones con rebote") + " al abrir el launcher, el notch, Ajustes, las notificaciones y el dock, y los efectos al cambiar de escritorio"
+        title: I18n.tr("Animaciones")
+        description: Theme.pixel ? I18n.tr("Transiciones por cuadros al abrir el launcher, el notch, Ajustes, las notificaciones y el dock, y los efectos al cambiar de escritorio") : I18n.tr("Transiciones con rebote al abrir el launcher, el notch, Ajustes, las notificaciones y el dock, y los efectos al cambiar de escritorio")
 
         Switch {
             checked: Config.animations
@@ -359,9 +359,9 @@ Page {
 
     Card {
         width: parent.width
-        title: "Paleta"
+        title: I18n.tr("Paleta")
         icon: "palette"
-        subtitle: "Se ve en la shell, Niri, la terminal y las apps"
+        subtitle: I18n.tr("Se ve en la shell, Niri, la terminal y las apps")
 
         Flow {
             width: parent.width
@@ -440,7 +440,7 @@ Page {
                         anchors.bottom: parent.bottom
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
-                        text: swatch.modelData.label
+                        text: I18n.tr(swatch.modelData.label)
                         color: swatch.active ? Theme.c.text : Theme.c.textDim
                         font.family: Theme.fontBody
                         font.pixelSize: Theme.pixel ? 19 : 13
@@ -464,7 +464,7 @@ Page {
         id: wallCard
 
         width: parent.width
-        title: "Fondo de pantalla"
+        title: I18n.tr("Fondo de pantalla")
         icon: "wallpaper"
         subtitle: "Mod+W"
 
@@ -475,7 +475,7 @@ Page {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - colorsFromWall.width - 12
-                text: "Tomar los colores del fondo"
+                text: I18n.tr("Tomar los colores del fondo")
                 color: Theme.c.text
                 font.family: Theme.fontBody
                 font.pixelSize: Theme.pixel ? 22 : 15
@@ -557,7 +557,7 @@ Page {
                     Text {
                         anchors.bottom: parent.bottom
                         width: parent.width
-                        text: wall.modelData.name + (wall.modelData.builtin ? " · cactus" : "")
+                        text: wall.modelData.builtin ? I18n.tr(wall.modelData.name) + " · cactus" : wall.modelData.name
                         color: wall.modelData.current ? Theme.c.text : Theme.c.textDim
                         font.family: Theme.fontBody
                         font.pixelSize: Theme.pixel ? 19 : 13
@@ -577,7 +577,7 @@ Page {
             spacing: 14
 
             Button {
-                text: "Abrir la carpeta"
+                text: I18n.tr("Abrir la carpeta")
                 icon: "folder_open"
                 onClicked: Quickshell.execDetached(["xdg-open", root.walls?.dir ?? ""])
             }
@@ -586,7 +586,7 @@ Page {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.parent.width - 200
                 wrapMode: Text.Wrap
-                text: "Las imágenes de " + (root.walls?.dir ?? "~/Pictures/Wallpapers").replace(Quickshell.env("HOME"), "~") + " aparecen acá. Los fondos de cactus cambian de color con la paleta."
+                text: I18n.tr("Las imágenes de %1 aparecen acá. Los fondos de cactus cambian de color con la paleta.").arg((root.walls?.dir ?? "~/Pictures/Wallpapers").replace(Quickshell.env("HOME"), "~"))
                 color: Theme.c.textDim
                 font.family: Theme.fontBody
                 font.pixelSize: Theme.pixel ? 19 : 13
@@ -598,7 +598,7 @@ Page {
 
     Card {
         width: parent.width
-        title: "Aplicar también a"
+        title: I18n.tr("Aplicar también a")
         icon: "checklist"
 
         Row {
@@ -608,19 +608,19 @@ Page {
                 model: [
                     {
                         id: "terminal",
-                        label: "Terminal y tmux"
+                        label: I18n.tr("Terminal y tmux")
                     },
                     {
                         id: "apps",
-                        label: "Apps y navegador"
+                        label: I18n.tr("Apps y navegador")
                     },
                     {
                         id: "rgb",
-                        label: "Luces RGB"
+                        label: I18n.tr("Luces RGB")
                     },
                     {
                         id: "greeter",
-                        label: "Pantalla de inicio"
+                        label: I18n.tr("Pantalla de inicio")
                     }
                 ]
 
@@ -685,7 +685,7 @@ Page {
 
         Text {
             width: parent.width
-            text: "La shell y Niri cambian siempre, al instante. Con Terminal y tmux marcado, también cambian en el momento las terminales que ya están abiertas. Con Pantalla de inicio, la de cactus sigue al tema."
+            text: I18n.tr("La shell y Niri cambian siempre, al instante. Con Terminal y tmux marcado, también cambian en el momento las terminales que ya están abiertas. Con Pantalla de inicio, la de cactus sigue al tema.")
             color: Theme.c.textDim
             font.family: Theme.fontBody
             font.pixelSize: Theme.pixel ? 19 : 13
@@ -701,7 +701,7 @@ Page {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - authButton.width - 12
-                text: "Para que la pantalla de inicio siga al tema hay que autorizarla una vez; después cambia sola, sin contraseña."
+                text: I18n.tr("Para que la pantalla de inicio siga al tema hay que autorizarla una vez; después cambia sola, sin contraseña.")
                 color: Theme.c.text
                 font.family: Theme.fontBody
                 font.pixelSize: Theme.pixel ? 19 : 13
@@ -710,7 +710,7 @@ Page {
 
             Button {
                 id: authButton
-                text: greeterRunner.running ? "Autorizando…" : "Autorizar"
+                text: greeterRunner.running ? I18n.tr("Autorizando…") : I18n.tr("Autorizar")
                 icon: "lock_open"
                 filled: true
                 enabled: !greeterRunner.running

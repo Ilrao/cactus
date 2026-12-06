@@ -222,7 +222,7 @@ Item {
         Text {
             x: 20
             y: 18
-            text: clock.date.toLocaleDateString(Qt.locale(), "dddd d 'de' MMMM")
+            text: clock.date.toLocaleDateString(I18n.locale, I18n.tr("dddd d 'de' MMMM"))
             color: Theme.notchOnAccent
             font.family: Theme.fontBody
             font.pixelSize: Theme.pixel ? 19 : 14
@@ -256,7 +256,7 @@ Item {
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 18
             width: parent.width - 40
-            text: root.report ? root.report.temp + "° · " + root.report.desc + (root.report.days?.length ? " · máx. " + root.report.days[0].max + "°" : "") : "Sin datos del clima"
+            text: root.report ? root.report.temp + "° · " + root.report.desc + (root.report.days?.length ? I18n.tr(" · máx. %1°").arg(root.report.days[0].max) : "") : I18n.tr("Sin datos del clima")
             color: Theme.notchOnAccent
             font.family: Theme.fontBody
             font.pixelSize: Theme.pixel ? 18 : 13
@@ -298,7 +298,7 @@ Item {
                 }
 
                 Text {
-                    text: "Ctrl+Espacio o decí «Tuna»"
+                    text: I18n.tr("Ctrl+Espacio o decí «Tuna»")
                     color: Theme.notchFgDim
                     font.family: Theme.fontBody
                     font.pixelSize: Theme.pixel ? 16 : 12
@@ -314,14 +314,14 @@ Item {
             height: parent.height - 76 - 62
             text: {
                 if (TunaAsk.busy)
-                    return TunaAsk.tool !== "" ? TunaAsk.tool + "…" : "Pensando…";
+                    return TunaAsk.tool !== "" ? TunaAsk.tool + "…" : I18n.tr("Pensando…");
                 if (TunaAsk.error !== "")
                     return TunaAsk.error;
                 if (TunaAsk.answer !== "")
                     return TunaAsk.answer;
                 if (TunaState.text !== "")
                     return TunaState.text;
-                return "Pedile algo: abrir apps, cambiar el volumen, instalar programas…";
+                return I18n.tr("Pedile algo: abrir apps, cambiar el volumen, instalar programas…");
             }
             color: TunaAsk.answer !== "" || TunaState.text !== "" ? Theme.notchFg : Theme.notchFgDim
             font.family: Theme.fontBody
@@ -372,7 +372,7 @@ Item {
                 Text {
                     visible: ask.text === ""
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Pedile algo a Tuna…"
+                    text: I18n.tr("Pedile algo a Tuna…")
                     color: Theme.notchFgDim
                     font: ask.font
                 }
@@ -450,7 +450,7 @@ Item {
 
             Text {
                 width: parent.width
-                text: root.player?.trackTitle || "No suena nada"
+                text: root.player?.trackTitle || I18n.tr("No suena nada")
                 color: Theme.notchFg
                 font.family: Theme.fontDisplay
                 font.pixelSize: Theme.pixel ? 10 : 15
@@ -526,7 +526,7 @@ Item {
         icon: "wifi"
         label: "Wi-Fi"
         on: Networking.wifiEnabled
-        status: Networking.wifiEnabled ? "Prendido" : "Apagado"
+        status: Networking.wifiEnabled ? I18n.tr("Prendido") : I18n.tr("Apagado")
         onFlipped: Networking.wifiEnabled = !Networking.wifiEnabled
     }
 
@@ -536,7 +536,7 @@ Item {
         icon: "bluetooth"
         label: "Bluetooth"
         on: root.adapter?.enabled ?? false
-        status: !root.adapter ? "Sin adaptador" : (root.adapter.enabled ? "Prendido" : "Apagado")
+        status: !root.adapter ? I18n.tr("Sin adaptador") : (root.adapter.enabled ? I18n.tr("Prendido") : I18n.tr("Apagado"))
         onFlipped: if (root.adapter)
             root.adapter.enabled = !root.adapter.enabled
     }
@@ -545,9 +545,9 @@ Item {
         col: 0
         row: 2
         icon: "do_not_disturb_on"
-        label: "No molestar"
+        label: I18n.tr("No molestar")
         on: Notifs.dnd
-        status: Notifs.dnd ? "Los avisos esperan" : "Apagado"
+        status: Notifs.dnd ? I18n.tr("Los avisos esperan") : I18n.tr("Apagado")
         onFlipped: Notifs.dnd = !Notifs.dnd
     }
 
@@ -555,9 +555,9 @@ Item {
         col: 1
         row: 2
         icon: "bolt"
-        label: "Rendimiento"
+        label: I18n.tr("Rendimiento")
         on: PowerProfiles.profile === PowerProfile.Performance
-        status: on ? "Al máximo" : (PowerProfiles.profile === PowerProfile.PowerSaver ? "Ahorro" : "Equilibrado")
+        status: on ? I18n.tr("Al máximo") : (PowerProfiles.profile === PowerProfile.PowerSaver ? I18n.tr("Ahorro") : I18n.tr("Equilibrado"))
         onFlipped: PowerProfiles.profile = on ? PowerProfile.Balanced : (PowerProfiles.hasPerformanceProfile ? PowerProfile.Performance : PowerProfile.Balanced)
     }
 
@@ -574,7 +574,7 @@ Item {
             spacing: 8
 
             NotchSlider {
-                label: "Volumen"
+                label: I18n.tr("Volumen")
                 value: root.sink?.audio?.volume ?? 0
                 muted: root.sink?.audio?.muted ?? false
                 onMoved: v => {
@@ -585,7 +585,7 @@ Item {
 
             NotchSlider {
                 visible: root.brightness >= 0
-                label: "Brillo"
+                label: I18n.tr("Brillo")
                 value: Math.max(0, root.brightness)
                 onMoved: v => root.setBrightness(v)
             }
@@ -602,7 +602,7 @@ Item {
         Text {
             x: 18
             y: 14
-            text: "Sistema"
+            text: I18n.tr("Sistema")
             color: Theme.notchFg
             font.family: Theme.fontDisplay
             font.pixelSize: Theme.pixel ? 12 : 17
@@ -615,13 +615,13 @@ Item {
             spacing: 14
 
             Ring {
-                label: "CPU"
+                label: I18n.tr("CPU")
                 value: SystemStats.cpu
                 text: Math.round(SystemStats.cpu * 100) + "%"
             }
 
             Ring {
-                label: "RAM"
+                label: I18n.tr("RAM")
                 value: SystemStats.ram
                 text: Math.round(SystemStats.ram * 100) + "%"
                 tint: Theme.c.accent2
@@ -629,7 +629,7 @@ Item {
 
             Ring {
                 visible: SystemStats.temp >= 0
-                label: "Temp."
+                label: I18n.tr("Temp.")
                 value: SystemStats.temp / 100
                 text: Math.round(SystemStats.temp) + "°"
                 tint: Theme.mix(Theme.notchAccent, Theme.c.accent2, 0.5)
@@ -648,7 +648,7 @@ Item {
                 height: 16
 
                 Text {
-                    text: "Disco /"
+                    text: I18n.tr("Disco /")
                     color: Theme.notchFg
                     font.family: Theme.fontBody
                     font.pixelSize: Theme.pixel ? 17 : 12
@@ -656,7 +656,7 @@ Item {
 
                 Text {
                     anchors.right: parent.right
-                    text: Math.round(SystemStats.disk * 100) + "% usado"
+                    text: I18n.tr("%1% usado").arg(Math.round(SystemStats.disk * 100))
                     color: Theme.notchFgDim
                     font.family: Theme.fontBody
                     font.pixelSize: Theme.pixel ? 17 : 12
@@ -690,7 +690,7 @@ Item {
         Text {
             x: 16
             y: 12
-            text: "Escritorios"
+            text: I18n.tr("Escritorios")
             color: Theme.notchFg
             font.family: Theme.fontDisplay
             font.pixelSize: Theme.pixel ? 10 : 15
@@ -747,7 +747,7 @@ Item {
             spacing: 8
 
             Text {
-                text: "Notificaciones"
+                text: I18n.tr("Notificaciones")
                 color: Theme.notchFg
                 font.family: Theme.fontDisplay
                 font.pixelSize: Theme.pixel ? 10 : 15
@@ -782,7 +782,7 @@ Item {
 
             Text {
                 visible: Notifs.all.length === 0
-                text: "No hay notificaciones"
+                text: I18n.tr("No hay notificaciones")
                 color: Theme.notchFgDim
                 font.family: Theme.fontBody
                 font.pixelSize: Theme.pixel ? 18 : 13
@@ -794,7 +794,7 @@ Item {
                 delegate: Text {
                     required property var modelData
                     width: parent.width
-                    text: "<b>" + (modelData.appName || "Aviso") + "</b> · " + (modelData.summary || modelData.body || "")
+                    text: "<b>" + (modelData.appName || I18n.tr("Aviso")) + "</b> · " + (modelData.summary || modelData.body || "")
                     textFormat: Text.StyledText
                     color: Theme.notchFg
                     font.family: Theme.fontBody

@@ -7,10 +7,10 @@ package snapshot
 
 import (
 	"context"
-	"fmt"
 	"strconv"
 	"strings"
 
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/privilege"
 )
 
@@ -126,10 +126,13 @@ else
 fi`
 
 // undoManyScript deshace varios cambios, cada uno entre su "pre" y su
-// "post", en el orden de los argumentos (del más nuevo al más viejo).
-const undoManyScript = `for n in "$@"; do
+// "post", en el orden de los argumentos (del más nuevo al más viejo). El
+// primer argumento es el aviso (formato de printf con %s para el número)
+// si falta el "post", ya traducido.
+const undoManyScript = `msg=$1; shift
+for n in "$@"; do
   post=$(snapper --csvout --no-headers --config root list --columns number,pre-number | awk -F, -v n="$n" '$2 == n { print $1; exit }')
-  [ -n "$post" ] || { echo "no está el snapshot que cierra el $n" >&2; exit 1; }
+  [ -n "$post" ] || { printf "$msg\n" "$n" >&2; exit 1; }
   snapper --config root undochange "$n..$post" || exit 1
 done`
 
@@ -139,7 +142,7 @@ func UndoMany(ctx context.Context, pres []int) error {
 	if len(pres) == 0 {
 		return nil
 	}
-	args := []string{"bash", "-c", undoManyScript, "cactus-undo"}
+	args := []string{"bash", "-c", undoManyScript, "cactus-undo", i18n.T("no está el snapshot que cierra el %s")}
 	for i := len(pres) - 1; i >= 0; i-- {
 		args = append(args, strconv.Itoa(pres[i]))
 	}
@@ -160,7 +163,7 @@ func List(ctx context.Context) error {
 // Undo revierte los cambios de un snapshot.
 func Undo(ctx context.Context, number string) error {
 	if _, err := strconv.Atoi(number); err != nil {
-		return fmt.Errorf("el número de snapshot tiene que ser un número: %q", number)
+		return i18n.Errorf("el número de snapshot tiene que ser un número: %q", number)
 	}
 	return privilege.Run(ctx, "bash", "-c", undoScript, "cactus-undo", number)
 }

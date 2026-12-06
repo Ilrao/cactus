@@ -14,7 +14,7 @@ Page {
     readonly property var nearby: all.filter(d => !d.paired && !d.bonded && d.deviceName !== "")
 
     title: "Bluetooth"
-    subtitle: !adapter ? "No se encontró Bluetooth" : (on ? (adapter.discovering ? "Buscando dispositivos…" : "Prendido") : "Apagado")
+    subtitle: !adapter ? I18n.tr("No se encontró Bluetooth") : (on ? (adapter.discovering ? I18n.tr("Buscando dispositivos…") : I18n.tr("Prendido")) : I18n.tr("Apagado"))
 
     header: Switch {
         visible: !!root.adapter
@@ -43,21 +43,21 @@ Page {
 
     function detail(d) {
         if (d.pairing)
-            return "Vinculando…";
+            return I18n.tr("Vinculando…");
         if (d.state === BluetoothDeviceState.Connecting)
-            return "Conectando…";
+            return I18n.tr("Conectando…");
         if (d.state === BluetoothDeviceState.Disconnecting)
-            return "Desconectando…";
-        const parts = [d.connected ? "Conectado" : "No conectado"];
+            return I18n.tr("Desconectando…");
+        const parts = [d.connected ? I18n.tr("Conectado") : I18n.tr("No conectado")];
         if (d.batteryAvailable)
-            parts.push("batería " + Math.round(d.battery * 100) + " %");
+            parts.push(I18n.tr("batería %1 %").arg(Math.round(d.battery * 100)));
         return parts.join(", ");
     }
 
     Text {
         visible: !root.adapter
         width: parent.width
-        text: "Si la compu tiene Bluetooth, revisá que el servicio esté prendido: cactus setup lo activa."
+        text: I18n.tr("Si la compu tiene Bluetooth, revisá que el servicio esté prendido: cactus setup lo activa.")
         color: Theme.c.textDim
         font.family: Theme.fontBody
         font.pixelSize: Theme.pixel ? 22 : 15
@@ -67,7 +67,7 @@ Page {
     Card {
         visible: root.on
         width: parent.width
-        title: "Mis dispositivos"
+        title: I18n.tr("Mis dispositivos")
         icon: "devices"
 
         Repeater {
@@ -84,12 +84,12 @@ Page {
                 highlighted: modelData.connected
 
                 Button {
-                    text: "Olvidar"
+                    text: I18n.tr("Olvidar")
                     onClicked: dev.modelData.forget()
                 }
 
                 Button {
-                    text: dev.modelData.connected ? "Desconectar" : "Conectar"
+                    text: dev.modelData.connected ? I18n.tr("Desconectar") : I18n.tr("Conectar")
                     filled: !dev.modelData.connected
                     onClicked: {
                         if (dev.modelData.connected)
@@ -103,7 +103,7 @@ Page {
 
         Text {
             visible: root.mine.length === 0
-            text: "Todavía no vinculaste nada."
+            text: I18n.tr("Todavía no vinculaste nada.")
             color: Theme.c.textDim
             font.family: Theme.fontBody
             font.pixelSize: Theme.pixel ? 22 : 15
@@ -113,12 +113,12 @@ Page {
     Card {
         visible: root.on
         width: parent.width
-        title: "Cerca"
+        title: I18n.tr("Cerca")
         icon: "bluetooth_searching"
-        subtitle: root.adapter?.discovering ? "Poné el dispositivo en modo de vinculación" : ""
+        subtitle: root.adapter?.discovering ? I18n.tr("Poné el dispositivo en modo de vinculación") : ""
 
         Button {
-            text: root.adapter?.discovering ? "Dejar de buscar" : "Buscar dispositivos"
+            text: root.adapter?.discovering ? I18n.tr("Dejar de buscar") : I18n.tr("Buscar dispositivos")
             icon: "search"
             filled: !(root.adapter?.discovering ?? false)
             onClicked: root.adapter.discovering = !root.adapter.discovering
@@ -134,7 +134,7 @@ Page {
                 width: parent.width
                 icon: root.deviceIcon(modelData)
                 title: modelData.deviceName
-                detail: modelData.pairing ? "Vinculando…" : modelData.address
+                detail: modelData.pairing ? I18n.tr("Vinculando…") : modelData.address
 
                 // Al terminar de vincular: confiar y conectar.
                 Connections {
@@ -149,7 +149,7 @@ Page {
                 }
 
                 Button {
-                    text: near.modelData.pairing ? "Cancelar" : "Vincular"
+                    text: near.modelData.pairing ? I18n.tr("Cancelar") : I18n.tr("Vincular")
                     filled: !near.modelData.pairing
                     onClicked: {
                         if (near.modelData.pairing)

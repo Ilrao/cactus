@@ -4,12 +4,13 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"fmt"
 	"io"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // DefaultOllamaModel es el modelo local por defecto: tiene que soportar
@@ -84,18 +85,18 @@ func (s *OllamaSession) chat(ctx context.Context) (ollamaMessage, error) {
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := s.http.Do(req)
 	if err != nil {
-		return ollamaMessage{}, fmt.Errorf("no se pudo hablar con Ollama en %s (¿está corriendo? probá: pkexec systemctl start ollama): %w", s.url, err)
+		return ollamaMessage{}, i18n.Errorf("no se pudo hablar con Ollama en %s (¿está corriendo? probá: pkexec systemctl start ollama): %w", s.url, err)
 	}
 	defer resp.Body.Close()
 	data, _ := io.ReadAll(resp.Body)
 	if resp.StatusCode != http.StatusOK {
-		return ollamaMessage{}, fmt.Errorf("Ollama respondió %s: %s", resp.Status, strings.TrimSpace(string(data)))
+		return ollamaMessage{}, i18n.Errorf("Ollama respondió %s: %s", resp.Status, strings.TrimSpace(string(data)))
 	}
 	var out struct {
 		Message ollamaMessage `json:"message"`
 	}
 	if err := json.Unmarshal(data, &out); err != nil {
-		return ollamaMessage{}, fmt.Errorf("respuesta de Ollama inesperada: %w", err)
+		return ollamaMessage{}, i18n.Errorf("respuesta de Ollama inesperada: %w", err)
 	}
 	return out.Message, nil
 }
@@ -120,7 +121,7 @@ func (s *OllamaSession) Send(ctx context.Context, text string) (string, error) {
 			s.messages = append(s.messages, ollamaMessage{Role: "tool", Content: out, ToolName: tc.Function.Name})
 		}
 	}
-	return "", fmt.Errorf("Tuna hizo %d pasos sin terminar; cortó para no seguir dando vueltas", s.agent.maxSteps())
+	return "", i18n.Errorf("Tuna hizo %d pasos sin terminar; cortó para no seguir dando vueltas", s.agent.maxSteps())
 }
 
 func ollamaTarget(cfg Config) (url, model string) {
@@ -170,12 +171,12 @@ func WarmOllama(ctx context.Context, cfg Config, wait time.Duration) error {
 			data, _ := io.ReadAll(resp.Body)
 			resp.Body.Close()
 			if resp.StatusCode != http.StatusOK {
-				return fmt.Errorf("Ollama respondió %s: %s", resp.Status, strings.TrimSpace(string(data)))
+				return i18n.Errorf("Ollama respondió %s: %s", resp.Status, strings.TrimSpace(string(data)))
 			}
 			return nil
 		}
 		if ctx.Err() != nil || time.Now().After(deadline) {
-			return fmt.Errorf("no se pudo hablar con Ollama en %s: %w", url, err)
+			return i18n.Errorf("no se pudo hablar con Ollama en %s: %w", url, err)
 		}
 		select {
 		case <-ctx.Done():

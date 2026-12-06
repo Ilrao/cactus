@@ -14,6 +14,7 @@ import (
 	"strings"
 
 	"github.com/oarpy/cactus/internal/archinstall"
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/plan"
 	"github.com/oarpy/cactus/internal/system"
 )
@@ -50,11 +51,11 @@ func Input(sel plan.Selection, password string, p plan.Plan, disks []system.Disk
 		}
 	}
 	if disk.Path == "" {
-		return archinstall.Input{}, fmt.Errorf("no se encontró el disco %q", get("disk"))
+		return archinstall.Input{}, i18n.Errorf("no se encontró el disco %q", get("disk"))
 	}
 	kb, ok := system.KeyboardByID(get("keyboard"))
 	if !ok {
-		return archinstall.Input{}, fmt.Errorf("teclado desconocido: %q", get("keyboard"))
+		return archinstall.Input{}, i18n.Errorf("teclado desconocido: %q", get("keyboard"))
 	}
 	user := get("username")
 	post, err := postInstall(user, sel)
@@ -132,7 +133,7 @@ func postInstall(user string, sel plan.Selection) ([]string, error) {
 		"chmod 755 /usr/local/bin/cactus-continue",
 		"cat > /etc/profile.d/cactus.sh <<'CACTUS_EOF'",
 		`if [ ! -x "$HOME/.local/bin/cactus" ] && [ -t 1 ]; then`,
-		`  echo "Para terminar de instalar cactus, ejecutá: cactus-continue"`,
+		`  echo "` + i18n.T("Para terminar de instalar cactus, ejecutá: cactus-continue") + `"`,
 		"fi",
 		"CACTUS_EOF",
 	}, "\n")
@@ -180,14 +181,14 @@ func EnsureArchinstall(ctx context.Context, out io.Writer) error {
 	if _, err := exec.LookPath("archinstall"); err == nil {
 		return nil
 	}
-	fmt.Fprintln(out, "No está archinstall: lo instalo…")
+	fmt.Fprintln(out, i18n.T("No está archinstall: lo instalo…"))
 	cmd := exec.CommandContext(ctx, "pacman", "-Sy", "--needed", "--noconfirm", "archinstall")
 	cmd.Stdout, cmd.Stderr = out, out
 	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("no se pudo instalar archinstall (¿hay conexión a internet?): %w", err)
+		return i18n.Errorf("no se pudo instalar archinstall (¿hay conexión a internet?): %w", err)
 	}
 	if _, err := exec.LookPath("archinstall"); err != nil {
-		return fmt.Errorf("se instaló archinstall pero no aparece en el PATH: %w", err)
+		return i18n.Errorf("se instaló archinstall pero no aparece en el PATH: %w", err)
 	}
 	return nil
 }

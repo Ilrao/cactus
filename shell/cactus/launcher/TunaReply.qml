@@ -42,7 +42,7 @@ Rectangle {
 
             Text {
                 width: parent.width
-                text: "Preguntarle a Tuna · «" + TunaAsk.question + "»"
+                text: I18n.tr("Preguntarle a Tuna · «%1»").arg(TunaAsk.question)
                 color: Theme.c.textDim
                 font.family: Theme.fontBody
                 font.pixelSize: Theme.pixel ? 18 : 12
@@ -51,7 +51,7 @@ Rectangle {
 
             Text {
                 width: parent.width
-                text: TunaAsk.busy ? (TunaAsk.tool !== "" ? TunaAsk.tool + "…" : "Pensando…") : (reply.failed ? TunaAsk.error : TunaAsk.answer)
+                text: TunaAsk.busy ? (TunaAsk.tool !== "" ? TunaAsk.tool + "…" : I18n.tr("Pensando…")) : (reply.failed ? TunaAsk.error : TunaAsk.answer)
                 color: reply.failed ? Theme.c.accent2 : (TunaAsk.busy ? Theme.c.textDim : Theme.c.text)
                 font.family: Theme.fontBody
                 font.pixelSize: Theme.pixel ? 21 : 15
@@ -67,7 +67,7 @@ Rectangle {
 
                 Button {
                     visible: TunaAsk.undo > 0 && !reply.failed
-                    text: TunaState.undoing ? "Deshaciendo…" : "Deshacer"
+                    text: TunaState.undoing ? I18n.tr("Deshaciendo…") : I18n.tr("Deshacer")
                     icon: "undo"
                     filled: true
                     enabled: !TunaState.undoing
@@ -78,7 +78,7 @@ Rectangle {
                 }
 
                 Button {
-                    text: "Seguir conversando"
+                    text: I18n.tr("Seguir conversando")
                     icon: "forum"
                     onClicked: {
                         LauncherState.hide();
@@ -87,7 +87,7 @@ Rectangle {
                 }
 
                 Button {
-                    text: "Cerrar"
+                    text: I18n.tr("Cerrar")
                     onClicked: TunaAsk.dismiss()
                 }
             }

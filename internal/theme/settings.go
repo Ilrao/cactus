@@ -6,6 +6,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // Settings es ~/.config/cactus/theme.toml.
@@ -69,10 +71,10 @@ func (s Settings) Valid() error {
 		known = known || st == s.Style
 	}
 	if !known {
-		return fmt.Errorf("estilo desconocido: %q", s.Style)
+		return i18n.Errorf("estilo desconocido: %q", s.Style)
 	}
 	if _, ok := Palettes[s.Palette]; !ok && s.Palette != FromWallpaper {
-		return fmt.Errorf("paleta desconocida: %q", s.Palette)
+		return i18n.Errorf("paleta desconocida: %q", s.Palette)
 	}
 	return nil
 }

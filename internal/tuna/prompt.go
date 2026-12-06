@@ -3,6 +3,8 @@ package tuna
 import (
 	"fmt"
 	"strings"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // Context describe el sistema del usuario para el prompt de Tuna.
@@ -47,6 +49,7 @@ Comandos útiles:
 	add("Navegador", c.Browser)
 	add("Gestor de archivos", c.Files)
 	add("Estilo del escritorio", c.Style)
+	b.WriteString("\n" + languageLine() + "\n")
 	return b.String()
 }
 
@@ -59,5 +62,21 @@ La pantalla está bloqueada y no sabés quién te está hablando. Por eso:
 - Respondés preguntas: podés consultar hora, batería, volumen, música y red con system_info.
 - Podés manejar la música y el volumen con media_control (pausar, siguiente, subir o bajar el volumen…).
 - Nada más: no podés abrir apps, ejecutar comandos ni cambiar otra cosa. Si te piden otra acción, decí con amabilidad que primero hay que desbloquear la pantalla.
-- No hablás de los archivos, las conversaciones anteriores ni nada personal del usuario.`
+- No hablás de los archivos, las conversaciones anteriores ni nada personal del usuario.
+
+` + languageLine()
+}
+
+// languageLine le dice al modelo en qué idioma responder: el de la
+// interfaz (i18n.Lang), que se lee al armar cada prompt.
+func languageLine() string {
+	switch i18n.Lang() {
+	case "en":
+		return "Idioma: la interfaz está en inglés, así que respondé siempre en inglés (aunque el pedido llegue en otro idioma y aunque estas instrucciones estén en español)."
+	case "pt":
+		return "Idioma: la interfaz está en portugués, así que respondé siempre en portugués de Brasil (aunque el pedido llegue en otro idioma y aunque estas instrucciones estén en español)."
+	case "ja":
+		return "Idioma: la interfaz está en japonés, así que respondé siempre en japonés (aunque el pedido llegue en otro idioma y aunque estas instrucciones estén en español)."
+	}
+	return "Idioma: respondé en español rioplatense."
 }

@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/tuna"
 	"github.com/oarpy/cactus/internal/voice"
 )
@@ -48,7 +49,7 @@ func DownloadVoice(ctx context.Context, home, name string) ([]string, error) {
 			continue
 		}
 		if err := Download(ctx, f[0], f[1]); err != nil {
-			return out, fmt.Errorf("no se pudo descargar %s: %w", filepath.Base(f[1]), err)
+			return out, i18n.Errorf("no se pudo descargar %s: %w", filepath.Base(f[1]), err)
 		}
 		out = append(out, f[1])
 	}
@@ -82,12 +83,12 @@ func EnableWake(ctx context.Context, e Env, on bool) (string, error) {
 	path := filepath.Join(e.ConfigDir, "systemd", "user", WakeUnitName)
 	if !on {
 		if _, err := os.Stat(path); err != nil {
-			return "La palabra de activación ya estaba apagada", nil
+			return wakeAlreadyOff(), nil
 		}
 		if err := e.SystemctlUser(ctx, "disable", "--now", WakeUnitName); err != nil {
 			return "", err
 		}
-		return "Tuna ya no escucha su nombre", nil
+		return i18n.T("Tuna ya no escucha su nombre"), nil
 	}
 	if _, err := writeFile(path, WakeUnit(e.CactusBin)); err != nil {
 		return "", err
@@ -98,8 +99,12 @@ func EnableWake(ctx context.Context, e Env, on bool) (string, error) {
 	if err := e.SystemctlUser(ctx, "enable", "--now", WakeUnitName); err != nil {
 		return "", err
 	}
-	return "Tuna escucha su nombre: decí \"Tuna\" y tu pedido", nil
+	return i18n.T("Tuna escucha su nombre: decí \"Tuna\" y tu pedido"), nil
 }
+
+// wakeAlreadyOff es lo que dice EnableWake si no había nada que apagar
+// (voiceStep no lo muestra).
+func wakeAlreadyOff() string { return i18n.T("La palabra de activación ya estaba apagada") }
 
 // voiceStep descarga los modelos de voz que falten y prende o apaga la
 // palabra de activación según lo elegido.
@@ -107,11 +112,11 @@ func voiceStep(ctx context.Context, e Env) ([]string, error) {
 	wake := has(e.chosen("voice"), "wake")
 	if !wake && !has(e.chosen("voice"), "on") {
 		if e.SystemctlUser != nil {
-			if msg, err := EnableWake(ctx, e, false); err == nil && msg != "La palabra de activación ya estaba apagada" {
-				return []string{"La voz de Tuna está desactivada", msg}, nil
+			if msg, err := EnableWake(ctx, e, false); err == nil && msg != wakeAlreadyOff() {
+				return []string{i18n.T("La voz de Tuna está desactivada"), msg}, nil
 			}
 		}
-		return []string{"La voz de Tuna está desactivada"}, nil
+		return []string{i18n.T("La voz de Tuna está desactivada")}, nil
 	}
 	download := e.Download
 	if download == nil {
@@ -124,22 +129,22 @@ func voiceStep(ctx context.Context, e Env) ([]string, error) {
 			continue
 		}
 		if err := download(ctx, f[0], f[1]); err != nil {
-			return out, fmt.Errorf("no se pudo descargar %s: %w", filepath.Base(f[1]), err)
+			return out, i18n.Errorf("no se pudo descargar %s: %w", filepath.Base(f[1]), err)
 		}
-		out = append(out, "Descargado "+e.rel(f[1]))
+		out = append(out, i18n.Tf("Descargado %s", e.rel(f[1])))
 	}
 	if len(out) == 0 {
-		out = []string{"Los modelos de voz ya estaban descargados"}
+		out = []string{i18n.T("Los modelos de voz ya estaban descargados")}
 	}
 	if p := cfg.VoiceConfig(e.Home).PiperVoice; !fileExists(p) {
-		out = append(out, "Aviso: la voz de tuna.toml ("+cfg.Voice+") no está en "+e.rel(p)+"; elegí otra con cactus tuna voice set")
+		out = append(out, i18n.Tf("Aviso: la voz de tuna.toml (%s) no está en %s; elegí otra con cactus tuna voice set", cfg.Voice, e.rel(p)))
 	}
 	if e.SystemctlUser != nil {
 		msg, err := EnableWake(ctx, e, wake)
 		if err != nil {
-			return out, fmt.Errorf("palabra de activación: %w", err)
+			return out, i18n.Errorf("palabra de activación: %w", err)
 		}
-		if wake || msg != "La palabra de activación ya estaba apagada" {
+		if wake || msg != wakeAlreadyOff() {
 			out = append(out, msg)
 		}
 	}
@@ -162,14 +167,14 @@ func Download(ctx context.Context, url, dst string) error {
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("respuesta %s", resp.Status)
+		return i18n.Errorf("respuesta %s", resp.Status)
 	}
 	tmp := dst + ".part"
 	f, err := os.Create(tmp)
 	if err != nil {
 		return err
 	}
-	fmt.Printf("  Descargando %s (%d MB)…\n", filepath.Base(dst), resp.ContentLength>>20)
+	fmt.Print(i18n.Tf("  Descargando %s (%d MB)…\n", filepath.Base(dst), resp.ContentLength>>20))
 	if _, err := io.Copy(f, resp.Body); err != nil {
 		f.Close()
 		os.Remove(tmp)

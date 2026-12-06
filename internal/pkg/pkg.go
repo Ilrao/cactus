@@ -3,10 +3,10 @@ package pkg
 
 import (
 	"context"
-	"fmt"
 	"os/exec"
 
 	"github.com/oarpy/cactus/internal/distro"
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/privilege"
 )
 
@@ -23,7 +23,7 @@ func For(info distro.Info) (Manager, error) {
 	case distro.FamilyArch:
 		return pacman{}, nil
 	default:
-		return nil, fmt.Errorf("la distro %q todavía no está soportada", info.ID)
+		return nil, i18n.Errorf("la distro %q todavía no está soportada", info.ID)
 	}
 }
 

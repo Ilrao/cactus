@@ -7,8 +7,8 @@ import qs.common
 Page {
     id: root
 
-    title: "Sonido"
-    subtitle: "Volumen y dispositivos"
+    title: I18n.tr("Sonido")
+    subtitle: I18n.tr("Volumen y dispositivos")
 
     readonly property var devices: Pipewire.nodes.values.filter(n => n.audio && !n.isStream)
     readonly property var sinks: devices.filter(n => n.isSink)
@@ -32,7 +32,7 @@ Page {
 
         width: parent.width
         icon: isSink ? "volume_up" : "mic"
-        subtitle: node?.audio ? (node.audio.muted ? "Silenciado" : Math.round(node.audio.volume * 100) + " %") : ""
+        subtitle: node?.audio ? (node.audio.muted ? I18n.tr("Silenciado") : Math.round(node.audio.volume * 100) + " %") : ""
 
         Row {
             visible: !!card.node?.audio
@@ -50,7 +50,7 @@ Page {
             Button {
                 id: mute
                 anchors.verticalCenter: parent.verticalCenter
-                text: card.node?.audio?.muted ? "Activar" : "Silenciar"
+                text: card.node?.audio?.muted ? I18n.tr("Activar") : I18n.tr("Silenciar")
                 icon: card.node?.audio?.muted ? "volume_up" : "volume_off"
                 onClicked: card.node.audio.muted = !card.node.audio.muted
             }
@@ -68,12 +68,12 @@ Page {
                 width: parent.width
                 icon: card.isSink ? "speaker" : "mic"
                 title: root.label(modelData)
-                detail: current ? "En uso" : ""
+                detail: current ? I18n.tr("En uso") : ""
                 highlighted: current
 
                 Button {
                     visible: !dev.current
-                    text: "Usar"
+                    text: I18n.tr("Usar")
                     onClicked: {
                         if (card.isSink)
                             Pipewire.preferredDefaultAudioSink = dev.modelData;
@@ -94,17 +94,17 @@ Page {
     }
 
     Volume {
-        title: "Salida"
+        title: I18n.tr("Salida")
         node: Pipewire.defaultAudioSink
         list: root.sinks
-        emptyText: "No hay parlantes ni auriculares."
+        emptyText: I18n.tr("No hay parlantes ni auriculares.")
     }
 
     Volume {
-        title: "Micrófono"
+        title: I18n.tr("Micrófono")
         node: Pipewire.defaultAudioSource
         list: root.sources
         isSink: false
-        emptyText: "No hay micrófonos."
+        emptyText: I18n.tr("No hay micrófonos.")
     }
 }

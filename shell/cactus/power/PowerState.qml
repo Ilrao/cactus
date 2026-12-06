@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.lock
+import qs.common
 
 // Menú de energía: bloquear, suspender, cerrar sesión, reiniciar o apagar.
 // Se abre con Mod+Esc, desde la barra o con
@@ -21,35 +22,35 @@ Singleton {
     readonly property var actions: [
         {
             id: "lock",
-            label: "Bloquear",
+            label: I18n.tr("Bloquear"),
             icon: "lock",
             key: "B",
             confirm: false
         },
         {
             id: "suspend",
-            label: "Suspender",
+            label: I18n.tr("Suspender"),
             icon: "bedtime",
             key: "S",
             confirm: false
         },
         {
             id: "logout",
-            label: "Cerrar sesión",
+            label: I18n.tr("Cerrar sesión"),
             icon: "logout",
             key: "C",
             confirm: true
         },
         {
             id: "reboot",
-            label: "Reiniciar",
+            label: I18n.tr("Reiniciar"),
             icon: "restart_alt",
             key: "R",
             confirm: true
         },
         {
             id: "poweroff",
-            label: "Apagar",
+            label: I18n.tr("Apagar"),
             icon: "power_settings_new",
             key: "A",
             confirm: true

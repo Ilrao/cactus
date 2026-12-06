@@ -10,6 +10,8 @@ import (
 	"os/exec"
 	"sort"
 	"strings"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // LiveISO informa si cactus corre desde el ISO de Arch (archiso). Solo ahí
@@ -85,7 +87,7 @@ func truthy(v any) bool {
 func parseLsblk(data []byte, bootDev string) ([]Disk, error) {
 	var o lsblkOut
 	if err := json.Unmarshal(data, &o); err != nil {
-		return nil, fmt.Errorf("salida de lsblk inesperada: %w", err)
+		return nil, i18n.Errorf("salida de lsblk inesperada: %w", err)
 	}
 	var disks []Disk
 	for _, b := range o.Blockdevices {
@@ -174,11 +176,11 @@ var fallbackTimezones = []string{
 func KernelModules(modulesRoot, release string, modprobe func(name string) error) error {
 	dir := modulesRoot + "/" + release
 	if _, err := os.Stat(dir); err != nil {
-		return fmt.Errorf("el kernel que está corriendo (%s) no tiene sus módulos en %s: se actualizó el kernel en esta sesión. Reiniciá desde el ISO y volvé a correr cactus sin actualizar el sistema live", release, modulesRoot)
+		return i18n.Errorf("el kernel que está corriendo (%s) no tiene sus módulos en %s: se actualizó el kernel en esta sesión. Reiniciá desde el ISO y volvé a correr cactus sin actualizar el sistema live", release, modulesRoot)
 	}
 	for _, m := range []string{"vfat", "btrfs"} {
 		if err := modprobe(m); err != nil {
-			return fmt.Errorf("no se pudo cargar el módulo %s del kernel (%v). Reiniciá desde el ISO y volvé a correr cactus", m, err)
+			return i18n.Errorf("no se pudo cargar el módulo %s del kernel (%v). Reiniciá desde el ISO y volvé a correr cactus", m, err)
 		}
 	}
 	return nil

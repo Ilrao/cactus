@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
+import qs.common
 import qs.config
 
 // El OSD: el cartelito de abajo que aparece un momento al cambiar el
@@ -77,7 +78,7 @@ Singleton {
         if (!root.audio)
             return;
         const v = Math.round(root.audio.volume * 100);
-        root.show("volume", root.audio.muted ? 0 : v, root.audio.muted ? "Silencio" : v + "%");
+        root.show("volume", root.audio.muted ? 0 : v, root.audio.muted ? I18n.tr("Silencio") : v + "%");
     }
 
     Connections {
@@ -114,7 +115,7 @@ Singleton {
                 } else if (e.KeyboardLayoutSwitched) {
                     root.layoutIndex = e.KeyboardLayoutSwitched.idx ?? 0;
                     if (root.layouts.length > 1)
-                        root.show("layout", 0, "Teclado: " + (root.layouts[root.layoutIndex] ?? ""));
+                        root.show("layout", 0, I18n.tr("Teclado: %1").arg(root.layouts[root.layoutIndex] ?? ""));
                 }
             }
         }
@@ -140,7 +141,7 @@ Singleton {
                 const first = root.caps === "";
                 root.caps = line.trim();
                 if (!first)
-                    root.show("caps", 0, root.caps === "on" ? "Bloq Mayús activado" : "Bloq Mayús desactivado");
+                    root.show("caps", 0, root.caps === "on" ? I18n.tr("Bloq Mayús activado") : I18n.tr("Bloq Mayús desactivado"));
             }
         }
         onExited: retryCaps.start()

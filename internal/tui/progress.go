@@ -10,6 +10,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/mattn/go-runewidth"
 
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/progress"
 )
 
@@ -217,11 +218,11 @@ func (m Progress) View() string {
 	label := m.tracker.Label()
 	switch {
 	case m.err != nil:
-		label = "Algo salió mal"
+		label = i18n.T("Algo salió mal")
 	case m.finished:
-		label = "¡Listo!"
+		label = i18n.T("¡Listo!")
 	case label == "":
-		label = "Empezando…"
+		label = i18n.T("Empezando…")
 	}
 	label = runewidth.Truncate(label, w, "…")
 
@@ -241,12 +242,12 @@ func (m Progress) View() string {
 		tail = append(tail, "")
 		boxWanted = 15
 	}
-	footer := "d: ver el detalle"
+	footer := i18n.T("d: ver el detalle")
 	switch {
 	case m.err != nil:
-		footer = "El registro completo está en " + m.logPath + " · Enter para salir"
+		footer = i18n.Tf("El registro completo está en %s · Enter para salir", m.logPath)
 	case m.showLog:
-		footer = "d: ocultar el detalle"
+		footer = i18n.T("d: ocultar el detalle")
 	}
 	foot := []string{"", dim.Render(runewidth.Truncate(footer, w, "…"))}
 
@@ -297,7 +298,7 @@ func (m Progress) logBox(n int) string {
 		out[i] = runewidth.Truncate(l, inner, "…")
 	}
 	if len(out) == 0 {
-		out = []string{"(todavía nada)"}
+		out = []string{i18n.T("(todavía nada)")}
 	}
 	return lipgloss.NewStyle().
 		Border(m.t.border).BorderForeground(m.t.dim).

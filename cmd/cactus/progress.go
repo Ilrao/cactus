@@ -12,6 +12,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/term"
 
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/progress"
 	"github.com/oarpy/cactus/internal/tui"
 )
@@ -113,7 +114,7 @@ func runWithProgress(style, title string, tr *progress.Tracker, verbose bool, wo
 		}
 		isReleased = true
 		released.Unlock()
-		fmt.Println("\nPara instalar hace falta tu contraseña (la pide polkit: en una ventana o acá abajo).")
+		fmt.Println("\n" + i18n.T("Para instalar hace falta tu contraseña (la pide polkit: en una ventana o acá abajo)."))
 		w.whenMarker(restore)
 	}
 
@@ -132,7 +133,7 @@ func runWithProgress(style, title string, tr *progress.Tracker, verbose bool, wo
 		return err
 	}
 	if err := final.(tui.Progress).Err(); err != nil {
-		return fmt.Errorf("%w (registro completo: %s)", err, logPath)
+		return i18n.Errorf("%w (registro completo: %s)", err, logPath)
 	}
 	return nil
 }

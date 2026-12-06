@@ -92,7 +92,7 @@ func TestInstallEventsSkipsProgressBars(t *testing.T) {
 	}
 }
 
-func TestSpanish(t *testing.T) {
+func TestLocalize(t *testing.T) {
 	for in, want := range map[string]string{
 		"resolving dependencies...":              "resolviendo dependencias...",
 		"Packages (2) a-1 b-2":                   "Paquetes (2) a-1 b-2",
@@ -102,7 +102,7 @@ func TestSpanish(t *testing.T) {
 		"warning: zsh is up to date -- skipping": "aviso: zsh ya está al día",
 		"algo que no se conoce":                  "algo que no se conoce",
 	} {
-		if got := Spanish(in); got != want {
+		if got := Localize(in); got != want {
 			t.Errorf("%q → %q, quería %q", in, got, want)
 		}
 	}

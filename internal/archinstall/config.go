@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/system"
 )
 
@@ -74,7 +75,7 @@ func Build(in Input, newID func() string) (config, creds []byte, err error) {
 	rootStart := int64(espStart + espSize)
 	rootSize := totalMiB - rootStart - endMargin
 	if in.Disk.SizeBytes < system.MinDiskBytes || rootSize <= 0 {
-		return nil, nil, fmt.Errorf("el disco %s es demasiado chico", in.Disk.Path)
+		return nil, nil, i18n.Errorf("el disco %s es demasiado chico", in.Disk.Path)
 	}
 	sec := in.Disk.SectorSize
 	if sec == 0 {

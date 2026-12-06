@@ -15,6 +15,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // Package es un resultado de búsqueda.
@@ -89,7 +91,7 @@ func System() Searcher {
 				Results []aurResult `json:"results"`
 			}
 			if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
-				return nil, fmt.Errorf("respuesta de AUR inesperada: %w", err)
+				return nil, i18n.Errorf("respuesta de AUR inesperada: %w", err)
 			}
 			if body.Type == "error" {
 				return nil, fmt.Errorf("AUR: %s", body.Error)
@@ -245,7 +247,7 @@ func (s Searcher) Search(ctx context.Context, query string, limit int) ([]Packag
 		all = all[:limit]
 	}
 	if aurErr != nil {
-		return all, fmt.Errorf("AUR no respondió: %w", aurErr)
+		return all, i18n.Errorf("AUR no respondió: %w", aurErr)
 	}
 	return all, nil
 }

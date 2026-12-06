@@ -5,6 +5,8 @@ import (
 	"math"
 	"strconv"
 	"strings"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // RGB es un color con componentes de 0 a 1.
@@ -14,11 +16,11 @@ type RGB struct{ R, G, B float64 }
 func ParseHex(s string) (RGB, error) {
 	s = strings.TrimPrefix(s, "#")
 	if len(s) != 6 {
-		return RGB{}, fmt.Errorf("color inválido: %q", s)
+		return RGB{}, i18n.Errorf("color inválido: %q", s)
 	}
 	v, err := strconv.ParseUint(s, 16, 32)
 	if err != nil {
-		return RGB{}, fmt.Errorf("color inválido: %q", s)
+		return RGB{}, i18n.Errorf("color inválido: %q", s)
 	}
 	return RGB{float64(v>>16&0xff) / 255, float64(v>>8&0xff) / 255, float64(v&0xff) / 255}, nil
 }
