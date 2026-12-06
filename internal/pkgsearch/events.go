@@ -6,13 +6,13 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"math"
 	"os/exec"
 	"regexp"
 	"strings"
 
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/plan"
 	"github.com/oarpy/cactus/internal/progress"
 )
@@ -46,7 +46,7 @@ var installCommand = func(ctx context.Context, name string) (*exec.Cmd, string, 
 	if exec.CommandContext(ctx, "pacman", "-Si", "--", name).Run() == nil {
 		pk, err := exec.LookPath("pkexec")
 		if err != nil {
-			return nil, "", errors.New("pkexec no está instalado: hace falta el paquete polkit")
+			return nil, "", i18n.New("pkexec no está instalado: hace falta el paquete polkit")
 		}
 		pacman, err := exec.LookPath("pacman")
 		if err != nil {
@@ -63,7 +63,7 @@ var installCommand = func(ctx context.Context, name string) (*exec.Cmd, string, 
 			"--answerdiff", "None", "--answerclean", "None", "--answeredit", "None",
 			"--sudo", "pkexec", "--", name), "aur", nil
 	}
-	return nil, "", fmt.Errorf("%s es de AUR y no hay paru ni yay instalados", name)
+	return nil, "", i18n.Errorf("%s es de AUR y no hay paru ni yay instalados", name)
 }
 
 var ansiSeq = regexp.MustCompile(`\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(\x07|\x1b\\)|\x1b[@-Z\\-_]`)
@@ -79,7 +79,7 @@ func InstallEvents(ctx context.Context, name string, allowX11 bool, out io.Write
 		return err
 	}
 	if IsX11(name) && !allowX11 {
-		return fail(fmt.Errorf("%s es de X11 y cactus es solo Wayland: no se instala", name), false)
+		return fail(i18n.Errorf("%s es de X11 y cactus es solo Wayland: no se instala", name), false)
 	}
 	cmd, source, err := installCommand(ctx, name)
 	if err != nil {
@@ -113,7 +113,7 @@ func InstallEvents(ctx context.Context, name string, allowX11 bool, out io.Write
 			continue
 		}
 		if !progressBar.MatchString(line) {
-			emit(Event{Event: "log", Text: Spanish(line)})
+			emit(Event{Event: "log", Text: Localize(line)})
 		}
 		if p, label := follow.feed(line); p != last {
 			last = p
@@ -125,15 +125,15 @@ func InstallEvents(ctx context.Context, name string, allowX11 bool, out io.Write
 		if errors.As(err, &exit) {
 			switch exit.ExitCode() {
 			case 126:
-				return fail(errors.New("se canceló la autorización"), true)
+				return fail(i18n.New("se canceló la autorización"), true)
 			case 127:
-				return fail(errors.New("no se pudo autorizar: la contraseña no fue aceptada"), false)
+				return fail(i18n.New("no se pudo autorizar: la contraseña no fue aceptada"), false)
 			}
 		}
-		return fail(fmt.Errorf("no se pudo instalar %s (%v)", name, err), false)
+		return fail(i18n.Errorf("no se pudo instalar %s (%v)", name, err), false)
 	}
-	emit(Event{Event: "progress", Percent: 100, Label: "Listo"})
-	emit(Event{Event: "log", Text: name + " se instaló correctamente"})
+	emit(Event{Event: "progress", Percent: 100, Label: i18n.T("Listo")})
+	emit(Event{Event: "log", Text: i18n.Tf("%s se instaló correctamente", name)})
 	emit(Event{Event: "done", Name: name})
 	return nil
 }
@@ -151,42 +151,51 @@ func shownCommand(source, name string) string {
 // cuentan para el avance, pero en el registro serían cientos de líneas.
 var progressBar = regexp.MustCompile(`\[[#\-o c]*\]\s+\d+%$|\d+(\.\d+)?\s*[KMG]iB/s`)
 
-// spanish traduce las líneas más comunes de pacman (que corre en inglés
-// para poder leer su salida) para mostrarlas en el launcher.
-var spanish = []struct {
+// localized traduce las líneas más comunes de pacman (que corre en inglés
+// para poder leer su salida) al idioma de la interfaz, para mostrarlas en
+// el launcher. Cada una recibe los grupos de la expresión (m[1], m[2]…) y
+// reemplaza la parte reconocida; lo que sigue queda igual.
+var localized = []struct {
 	re   *regexp.Regexp
-	with string
+	with func(m []string) string
 }{
-	{regexp.MustCompile(`^resolving dependencies\.\.\.$`), "resolviendo dependencias..."},
-	{regexp.MustCompile(`^looking for conflicting packages\.\.\.$`), "buscando conflictos entre paquetes..."},
-	{regexp.MustCompile(`^Packages \((\d+)\)`), "Paquetes ($1)"},
-	{regexp.MustCompile(`^Total Download Size:`), "Tamaño de la descarga:"},
-	{regexp.MustCompile(`^Total Installed Size:`), "Tamaño instalado:"},
-	{regexp.MustCompile(`^Net Upgrade Size:`), "Cambio de tamaño:"},
-	{regexp.MustCompile(`^:: Proceed with installation\?.*$`), ":: Procediendo con la instalación..."},
-	{regexp.MustCompile(`^:: Retrieving packages\.\.\.$`), ":: Descargando paquetes..."},
-	{regexp.MustCompile(`^(\S+) downloading\.\.\.$`), "descargando $1..."},
-	{regexp.MustCompile(`^checking keyring\.\.\.$`), "revisando el llavero..."},
-	{regexp.MustCompile(`^checking package integrity\.\.\.$`), "verificando la integridad de los paquetes..."},
-	{regexp.MustCompile(`^loading package files\.\.\.$`), "cargando los paquetes..."},
-	{regexp.MustCompile(`^checking for file conflicts\.\.\.$`), "buscando conflictos de archivos..."},
-	{regexp.MustCompile(`^checking available disk space\.\.\.$`), "revisando el espacio en disco..."},
-	{regexp.MustCompile(`^:: Processing package changes\.\.\.$`), ":: Procesando los cambios..."},
-	{regexp.MustCompile(`^\((\d+/\d+)\) installing (\S+)`), "($1) instalando $2"},
-	{regexp.MustCompile(`^\((\d+/\d+)\) upgrading (\S+)`), "($1) actualizando $2"},
-	{regexp.MustCompile(`^installing (\S+)\.\.\.$`), "instalando $1..."},
-	{regexp.MustCompile(`^:: Running post-transaction hooks\.\.\.$`), ":: Ejecutando hooks posteriores a la transacción..."},
-	{regexp.MustCompile(`^warning: (\S+) is up to date -- skipping$`), "aviso: $1 ya está al día"},
-	{regexp.MustCompile(`^there is nothing to do$`), "no hay nada para hacer"},
-	{regexp.MustCompile(`^==> Making package: (\S+)`), "==> Compilando $1"},
-	{regexp.MustCompile(`^==> Finished making: (\S+)`), "==> Terminó de compilar $1"},
+	{regexp.MustCompile(`^resolving dependencies\.\.\.$`), func([]string) string { return i18n.T("resolviendo dependencias...") }},
+	{regexp.MustCompile(`^looking for conflicting packages\.\.\.$`), func([]string) string { return i18n.T("buscando conflictos entre paquetes...") }},
+	{regexp.MustCompile(`^Packages \((\d+)\)`), func(m []string) string { return i18n.Tf("Paquetes (%s)", m[1]) }},
+	{regexp.MustCompile(`^Total Download Size:`), func([]string) string { return i18n.T("Tamaño de la descarga:") }},
+	{regexp.MustCompile(`^Total Installed Size:`), func([]string) string { return i18n.T("Tamaño instalado:") }},
+	{regexp.MustCompile(`^Net Upgrade Size:`), func([]string) string { return i18n.T("Cambio de tamaño:") }},
+	{regexp.MustCompile(`^:: Proceed with installation\?.*$`), func([]string) string { return i18n.T(":: Procediendo con la instalación...") }},
+	{regexp.MustCompile(`^:: Retrieving packages\.\.\.$`), func([]string) string { return i18n.T(":: Descargando paquetes...") }},
+	{regexp.MustCompile(`^(\S+) downloading\.\.\.$`), func(m []string) string { return i18n.Tf("descargando %s...", m[1]) }},
+	{regexp.MustCompile(`^checking keyring\.\.\.$`), func([]string) string { return i18n.T("revisando el llavero...") }},
+	{regexp.MustCompile(`^checking package integrity\.\.\.$`), func([]string) string { return i18n.T("verificando la integridad de los paquetes...") }},
+	{regexp.MustCompile(`^loading package files\.\.\.$`), func([]string) string { return i18n.T("cargando los paquetes...") }},
+	{regexp.MustCompile(`^checking for file conflicts\.\.\.$`), func([]string) string { return i18n.T("buscando conflictos de archivos...") }},
+	{regexp.MustCompile(`^checking available disk space\.\.\.$`), func([]string) string { return i18n.T("revisando el espacio en disco...") }},
+	{regexp.MustCompile(`^:: Processing package changes\.\.\.$`), func([]string) string { return i18n.T(":: Procesando los cambios...") }},
+	{regexp.MustCompile(`^\((\d+/\d+)\) installing (\S+)`), func(m []string) string { return i18n.Tf("(%s) instalando %s", m[1], m[2]) }},
+	{regexp.MustCompile(`^\((\d+/\d+)\) upgrading (\S+)`), func(m []string) string { return i18n.Tf("(%s) actualizando %s", m[1], m[2]) }},
+	{regexp.MustCompile(`^installing (\S+)\.\.\.$`), func(m []string) string { return i18n.Tf("instalando %s...", m[1]) }},
+	{regexp.MustCompile(`^:: Running post-transaction hooks\.\.\.$`), func([]string) string { return i18n.T(":: Ejecutando hooks posteriores a la transacción...") }},
+	{regexp.MustCompile(`^warning: (\S+) is up to date -- skipping$`), func(m []string) string { return i18n.Tf("aviso: %s ya está al día", m[1]) }},
+	{regexp.MustCompile(`^there is nothing to do$`), func([]string) string { return i18n.T("no hay nada para hacer") }},
+	{regexp.MustCompile(`^==> Making package: (\S+)`), func(m []string) string { return i18n.Tf("==> Compilando %s", m[1]) }},
+	{regexp.MustCompile(`^==> Finished making: (\S+)`), func(m []string) string { return i18n.Tf("==> Terminó de compilar %s", m[1]) }},
 }
 
-// Spanish devuelve la línea traducida si es una de las conocidas.
-func Spanish(line string) string {
-	for _, t := range spanish {
-		if t.re.MatchString(line) {
-			return t.re.ReplaceAllString(line, t.with)
+// Localize devuelve la línea de pacman en el idioma de la interfaz
+// (i18n.Lang) si es una de las conocidas; si no, la deja igual.
+func Localize(line string) string {
+	for _, t := range localized {
+		if loc := t.re.FindStringSubmatchIndex(line); loc != nil {
+			m := make([]string, len(loc)/2)
+			for i := range m {
+				if loc[2*i] >= 0 {
+					m[i] = line[loc[2*i]:loc[2*i+1]]
+				}
+			}
+			return line[:loc[0]] + t.with(m) + line[loc[1]:]
 		}
 	}
 	return line
@@ -216,7 +225,7 @@ type follower struct {
 }
 
 func newFollower(source string) *follower {
-	f := &follower{aur: source == "aur", building: source == "aur", label: "Preparando"}
+	f := &follower{aur: source == "aur", building: source == "aur", label: i18n.T("Preparando")}
 	f.pacman = progress.New(progress.Phase{ID: "repo", Label: "Instalando", Weight: 1})
 	f.pacman.Feed(progress.Marker + " phase repo")
 	return f
@@ -227,7 +236,7 @@ func (f *follower) feed(line string) (float64, string) {
 		switch {
 		case strings.HasPrefix(line, "==> Making package:"):
 			if name := strings.Fields(strings.TrimPrefix(line, "==> Making package:")); len(name) > 0 {
-				f.label = "Compilando " + name[0]
+				f.label = i18n.Tf("Compilando %s", name[0])
 			}
 			f.steps++
 		case strings.HasPrefix(line, "==> "):
@@ -240,7 +249,7 @@ func (f *follower) feed(line string) (float64, string) {
 		}
 	}
 	f.pacman.Feed(line)
-	if l := f.pacman.Label(); l != "" && l != "Instalando" {
+	if l := f.pacman.Label(); l != "" && l != "Instalando" && l != i18n.T("Instalando") {
 		f.label = l
 	}
 	p := f.pacman.Percent()

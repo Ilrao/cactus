@@ -13,6 +13,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // TrainRate es la frecuencia de las grabaciones para entrenar: la de las
@@ -76,7 +78,7 @@ func (d Dataset) Check() (n int, dur time.Duration, err error) {
 	for file := range entries {
 		st, err := os.Stat(filepath.Join(d.Wavs(), file))
 		if err != nil {
-			return 0, 0, fmt.Errorf("metadata.csv nombra %s, que no está en %s", file, d.Wavs())
+			return 0, 0, i18n.Errorf("metadata.csv nombra %s, que no está en %s", file, d.Wavs())
 		}
 		n++
 		if strings.HasSuffix(file, ".wav") && st.Size() > 44 {
@@ -168,8 +170,8 @@ func (r *Recorder) Run(ctx context.Context) error {
 		if _, ok := entries[clipName(i)]; ok {
 			continue
 		}
-		fmt.Fprintf(r.Out, "\nFrase %d de %d (%d grabadas)\n  \x1b[1m%s\x1b[0m\n", i+1, len(r.Phrases), done, text)
-		a, err := ask("[Enter] grabar · s saltear · q terminar: ")
+		fmt.Fprint(r.Out, i18n.Tf("\nFrase %d de %d (%d grabadas)\n  \x1b[1m%s\x1b[0m\n", i+1, len(r.Phrases), done, text))
+		a, err := ask(i18n.T("[Enter] grabar · s saltear · q terminar: "))
 		if err != nil || a == "q" {
 			return r.summary(done)
 		}
@@ -184,12 +186,12 @@ func (r *Recorder) Run(ctx context.Context) error {
 			if warn := checkTake(pcm); warn != "" {
 				fmt.Fprintln(r.Out, "  "+warn)
 			}
-			a, err := ask("[Enter] guardar · r repetir · e escuchar · s saltear · q terminar: ")
+			a, err := ask(i18n.T("[Enter] guardar · r repetir · e escuchar · s saltear · q terminar: "))
 			for err == nil && a == "e" {
 				var wav bytes.Buffer
 				_ = WriteWAV(&wav, pcm, TrainRate)
 				_ = r.Play(ctx, wav.Bytes())
-				a, err = ask("[Enter] guardar · r repetir · e escuchar · s saltear · q terminar: ")
+				a, err = ask(i18n.T("[Enter] guardar · r repetir · e escuchar · s saltear · q terminar: "))
 			}
 			switch {
 			case err != nil || a == "q":
@@ -212,7 +214,7 @@ func (r *Recorder) Run(ctx context.Context) error {
 // take graba una toma: arranca enseguida y corta con Enter.
 func (r *Recorder) take(ctx context.Context, in *bufio.Reader) ([]byte, error) {
 	stop := make(chan struct{})
-	fmt.Fprint(r.Out, "  \x1b[31m●\x1b[0m Grabando… leé la frase y apretá Enter al terminar.")
+	fmt.Fprint(r.Out, i18n.T("  \x1b[31m●\x1b[0m Grabando… leé la frase y apretá Enter al terminar."))
 	go func() {
 		_, _ = in.ReadString('\n')
 		close(stop)
@@ -228,9 +230,9 @@ func (r *Recorder) summary(done int) error {
 	if err != nil {
 		return err
 	}
-	fmt.Fprintf(r.Out, "\n%d frases grabadas (%s) en %s.\n", n, dur.Round(time.Second), r.Dataset.Dir)
+	fmt.Fprint(r.Out, i18n.Tf("\n%d frases grabadas (%s) en %s.\n", n, dur.Round(time.Second), r.Dataset.Dir))
 	if n < MinClips {
-		fmt.Fprintf(r.Out, "Para entrenar hacen falta al menos %d. Seguí cuando quieras: arranca donde quedaste.\n", MinClips)
+		fmt.Fprint(r.Out, i18n.Tf("Para entrenar hacen falta al menos %d. Seguí cuando quieras: arranca donde quedaste.\n", MinClips))
 	}
 	return nil
 }
@@ -243,7 +245,7 @@ const MinClips = 50
 func checkTake(pcm []byte) string {
 	n := len(pcm) / 2
 	if n < TrainRate/2 {
-		return "⚠ Muy corta: ¿se cortó antes de tiempo?"
+		return i18n.T("⚠ Muy corta: ¿se cortó antes de tiempo?")
 	}
 	peak, clipped := 0, 0
 	for i := 0; i+1 < len(pcm); i += 2 {
@@ -260,9 +262,9 @@ func checkTake(pcm []byte) string {
 	}
 	switch {
 	case peak < 1000:
-		return "⚠ Casi no se escucha nada: revisá el micrófono o acercate."
+		return i18n.T("⚠ Casi no se escucha nada: revisá el micrófono o acercate.")
 	case clipped > n/1000:
-		return "⚠ Satura: alejate un poco del micrófono o bajale la ganancia."
+		return i18n.T("⚠ Satura: alejate un poco del micrófono o bajale la ganancia.")
 	}
 	return ""
 }
@@ -277,7 +279,7 @@ func recordUntil(ctx context.Context, stop <-chan struct{}) ([]byte, error) {
 		return nil, err
 	}
 	if err := cmd.Start(); err != nil {
-		return nil, fmt.Errorf("no se pudo grabar (¿está instalado libpulse?): %w", err)
+		return nil, i18n.Errorf("no se pudo grabar (¿está instalado libpulse?): %w", err)
 	}
 	pcm := make(chan []byte, 1)
 	go func() {

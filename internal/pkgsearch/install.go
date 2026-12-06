@@ -2,10 +2,10 @@ package pkgsearch
 
 import (
 	"context"
-	"fmt"
 	"os"
 	"os/exec"
 
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/plan"
 	"github.com/oarpy/cactus/internal/privilege"
 )
@@ -15,7 +15,7 @@ import (
 // snapshot antes y después.
 func Install(ctx context.Context, name string, allowX11 bool) error {
 	if IsX11(name) && !allowX11 {
-		return fmt.Errorf("%s es de X11 y cactus es solo Wayland: no se instala (si de verdad lo querés, usá --x11)", name)
+		return i18n.Errorf("%s es de X11 y cactus es solo Wayland: no se instala (si de verdad lo querés, usá --x11)", name)
 	}
 	// ¿Está en los repos oficiales?
 	if exec.CommandContext(ctx, "pacman", "-Si", "--", name).Run() == nil {
@@ -23,7 +23,7 @@ func Install(ctx context.Context, name string, allowX11 bool) error {
 	}
 	helper := plan.AURHelper()
 	if helper == "" {
-		return fmt.Errorf("%s es de AUR y no hay paru ni yay instalados", name)
+		return i18n.Errorf("%s es de AUR y no hay paru ni yay instalados", name)
 	}
 	cmd := exec.CommandContext(ctx, helper, "--sudo", "pkexec", "-S", "--needed", "--", name)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr

@@ -5,11 +5,12 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"os"
 	"os/exec"
 	"strings"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // ClaudeCodeSession usa el binario oficial de Claude Code en modo sin
@@ -38,7 +39,12 @@ type ClaudeCodeSession struct {
 // ErrUnavailable indica que el backend no se puede usar ahora (no está
 // instalado, falta iniciar sesión, se terminó el límite del plan o no hay
 // conexión). Con provider = "auto" se pasa al modelo local.
-var ErrUnavailable = errors.New("backend no disponible")
+var ErrUnavailable error = unavailableError{}
+
+// unavailableError se traduce al mostrarse, no al arrancar.
+type unavailableError struct{}
+
+func (unavailableError) Error() string { return i18n.T("backend no disponible") }
 
 func NewClaudeCodeSession(agent *Agent, bin, cactusBin, model string) *ClaudeCodeSession {
 	if bin == "" {
@@ -47,7 +53,7 @@ func NewClaudeCodeSession(agent *Agent, bin, cactusBin, model string) *ClaudeCod
 	return &ClaudeCodeSession{agent: agent, bin: bin, cactusBin: cactusBin, model: model, OnTool: agent.OnTool}
 }
 
-func (s *ClaudeCodeSession) Provider() string { return "Claude Code (tu suscripción)" }
+func (s *ClaudeCodeSession) Provider() string { return i18n.T("Claude Code (tu suscripción)") }
 
 // mcpTools son los nombres que Claude Code les da a las herramientas de cactus.
 func (s *ClaudeCodeSession) mcpTools() []string {
@@ -111,7 +117,7 @@ func isUnavailableText(s string) bool {
 func (s *ClaudeCodeSession) Send(ctx context.Context, text string) (string, error) {
 	path, err := exec.LookPath(s.bin)
 	if err != nil {
-		return "", fmt.Errorf("%w: Claude Code no está instalado", ErrUnavailable)
+		return "", i18n.Errorf("%w: Claude Code no está instalado", ErrUnavailable)
 	}
 	cmd := exec.CommandContext(ctx, path, s.args(text)...)
 	if home, err := os.UserHomeDir(); err == nil {
@@ -178,7 +184,7 @@ func (s *ClaudeCodeSession) Send(ctx context.Context, text string) (string, erro
 		if isUnavailableText(msg) {
 			return "", fmt.Errorf("%w: %s", ErrUnavailable, msg)
 		}
-		return "", fmt.Errorf("Claude Code falló: %s", msg)
+		return "", i18n.Errorf("Claude Code falló: %s", msg)
 	}
 	if result.SessionID != "" && !s.Locked {
 		s.sessionID = result.SessionID

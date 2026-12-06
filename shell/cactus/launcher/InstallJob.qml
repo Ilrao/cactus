@@ -247,10 +247,14 @@ Rectangle {
 
                     delegate: Text {
                         required property string modelData
+                        required property int index
                         width: logColumn.width
                         elide: Text.ElideRight
                         text: modelData
-                        color: modelData.startsWith("$") ? Theme.c.accent2 : (modelData.endsWith("se instaló correctamente") ? Theme.c.accent : Theme.c.textDim)
+                        // Al terminar bien, el último renglón es "<paquete> se instaló
+                        // correctamente" (en el idioma de la interfaz): se
+                        // reconoce por el evento done, no por el texto.
+                        color: modelData.startsWith("$") ? Theme.c.accent2 : (job.done && index === Math.min(Packages.log.length, 6) - 1 ? Theme.c.accent : Theme.c.textDim)
                         font.family: Theme.pixel ? Theme.fontBody : "JetBrainsMono Nerd Font"
                         font.pixelSize: Theme.pixel ? 16 : 11
                         lineHeight: Theme.pixel ? 1 : 1.3

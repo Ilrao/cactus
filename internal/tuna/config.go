@@ -1,12 +1,12 @@
 package tuna
 
 import (
-	"fmt"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
 
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/voice"
 )
 
@@ -193,7 +193,7 @@ func SetConfigValue(path, key, value string) error {
 		return err
 	}
 	if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
-		return fmt.Errorf("no se pudo guardar %s: %w", path, err)
+		return i18n.Errorf("no se pudo guardar %s: %w", path, err)
 	}
 	return nil
 }
