@@ -10,7 +10,6 @@ Item {
     property string text
     property string icon // nombre de Material Symbols
     property bool filled: false
-    property bool enabled: true
     signal clicked
 
     implicitWidth: content.implicitWidth + (Theme.hard ? 28 : 36)

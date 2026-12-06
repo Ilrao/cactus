@@ -66,9 +66,14 @@ func Level(r float64) float64 {
 // RecordLevels es Record y además llama a onLevel (si no es nil) con el
 // volumen de cada cuadro, de 0 a 1 (la onda del notch).
 func RecordLevels(ctx context.Context, onLevel func(float64)) ([]byte, error) {
+	if out, err := exec.CommandContext(ctx, "pactl", "list", "short", "sources").Output(); err == nil && !hasMicrophone(string(out)) {
+		return nil, ErrNoMicrophone
+	}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "parecord", "--raw", "--format=s16le", "--rate=16000", "--channels=1")
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
 	out, err := cmd.StdoutPipe()
 	if err != nil {
 		return nil, err
@@ -79,7 +84,37 @@ func RecordLevels(ctx context.Context, onLevel func(float64)) ([]byte, error) {
 	pcm, err := listen(out, NewVAD(), onLevel)
 	cancel()
 	_ = cmd.Wait()
-	return pcm, err
+	return pcm, micError(err, stderr.String())
+}
+
+// ErrNoMicrophone: no hay ninguna entrada de audio, solo los "monitor" de
+// las salidas.
+var ErrNoMicrophone = errors.New("no hay ningún micrófono conectado")
+
+// hasMicrophone dice si en `pactl list short sources` hay alguna entrada que
+// no sea el monitor de una salida (lo que suena, no un micrófono).
+func hasMicrophone(sources string) bool {
+	for _, line := range strings.Split(sources, "\n") {
+		f := strings.Fields(line)
+		if len(f) >= 2 && !strings.HasSuffix(f[1], ".monitor") {
+			return true
+		}
+	}
+	return false
+}
+
+// micError explica un corte de la grabación: el motivo de parecord si lo
+// dijo (su última línea), y si no, que el micrófono no mandó audio. En vez
+// de un "EOF" que no le dice nada a nadie.
+func micError(err error, stderr string) error {
+	if err == nil || errors.Is(err, ErrNoSpeech) || !errors.Is(err, io.EOF) && !errors.Is(err, io.ErrUnexpectedEOF) {
+		return err
+	}
+	lines := strings.Split(strings.TrimSpace(stderr), "\n")
+	if msg := strings.TrimSpace(lines[len(lines)-1]); msg != "" {
+		return fmt.Errorf("no se pudo usar el micrófono: %s", msg)
+	}
+	return errors.New("el micrófono no mandó audio: revisá que esté conectado y elegido como entrada en Sonido")
 }
 
 // listen lee cuadros hasta que el VAD dice basta.

@@ -342,6 +342,10 @@ PanelWindow {
                 onCurrentIndexChanged: if (currentIndex >= 0)
                     positionViewAtIndex(currentIndex, ListView.Contain)
 
+                // Dónde estaba el mouse la última vez que se movió (en la
+                // lista, no en su contenido: no cambia si las filas se mueven).
+                property point pointer: Qt.point(-1, -1)
+
                 // Clic en una fila.
                 signal activated(int i)
                 onActivated: i => win.run(i)
@@ -459,9 +463,17 @@ PanelWindow {
                         cursorShape: Qt.PointingHandCursor
                         // Solo si el mouse se mueve: al escribir, las filas nuevas
                         // aparecen debajo del mouse quieto y no tienen que robarle
-                        // la marca a la primera.
-                        onPositionChanged: if (row.ListView.view.currentIndex !== row.index)
-                            row.ListView.view.currentIndex = row.index
+                        // la marca a la primera. Qt 6.12 avisa un movimiento
+                        // cuando una fila aparece debajo del mouse quieto: por
+                        // eso se compara con dónde estaba.
+                        onPositionChanged: mouse => {
+                            const view = row.ListView.view;
+                            const p = mapToItem(view, mouse.x, mouse.y);
+                            const moved = Math.abs(p.x - view.pointer.x) > 0.5 || Math.abs(p.y - view.pointer.y) > 0.5;
+                            view.pointer = p;
+                            if (moved && view.currentIndex !== row.index)
+                                view.currentIndex = row.index;
+                        }
                         onClicked: row.ListView.view.activated(row.index)
                     }
 

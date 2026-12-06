@@ -71,17 +71,6 @@ Page {
         }
     }
 
-    SettingsRow {
-        icon: "animation"
-        title: "Animaciones"
-        description: Theme.pixel ? "Transiciones por cuadros al abrir y cerrar Ajustes, el launcher, las notificaciones y el dock" : "Transiciones con rebote al abrir y cerrar Ajustes, el launcher, las notificaciones y el dock"
-
-        Switch {
-            checked: Config.animations
-            onToggled: checked => Config.setAnimations(checked)
-        }
-    }
-
     Row {
         spacing: 8
 

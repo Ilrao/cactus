@@ -28,7 +28,7 @@ type niriData struct {
 	Accent, Inactive     string
 	Terminal, Browser    []string
 	Tuna                 []string // terminal flotante con cactus tuna
-	TunaVoice            []string // lo mismo, pero escuchando
+	TunaVoice            []string // hablarle a Tuna: sin terminal, se ve en el notch
 	CactusBin            string   // ruta absoluta de cactus: Niri no siempre tiene ~/.local/bin en el PATH
 	Files                []string
 	HasFiles, HasBrowser bool
@@ -299,9 +299,10 @@ func NiriConfig(e Env) (string, error) {
 	}
 	d := niriData{
 		XKB: kb.XKB, Variant: kb.Variant, CactusBin: bin,
-		Terminal:  inTerminal(term, "tmux", "new-session", "-A", "-s", TmuxSession),
-		Tuna:      inTerminalApp(term, TunaAppID, bin, "tuna"),
-		TunaVoice: inTerminalApp(term, TunaAppID, bin, "tuna", "voice"),
+		Terminal: inTerminal(term, "tmux", "new-session", "-A", "-s", TmuxSession),
+		Tuna:     inTerminalApp(term, TunaAppID, bin, "tuna"),
+		// Sin terminal: el notch muestra que escucha, piensa y responde.
+		TunaVoice: []string{bin, "tuna", "voice"},
 	}
 
 	style, pal := theme.Current(e.themePath())

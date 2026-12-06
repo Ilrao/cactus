@@ -167,7 +167,8 @@ Page {
 
         property string moduleId
         readonly property var info: BarCatalog.module(moduleId)
-        readonly property bool active: root.current === moduleId
+        // root puede no estar mientras se borra el chip (Qt 6.12).
+        readonly property bool active: !!root && root.current === moduleId
 
         width: chipRow.implicitWidth + 20
         height: Theme.hard ? 32 : 30
