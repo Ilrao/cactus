@@ -100,6 +100,15 @@ Singleton {
         Quickshell.execDetached(["systemctl", action]);
     }
 
+    // Cierra la pantalla de inicio: greet-session cierra su Niri y greetd
+    // abre otra (con una conexión nueva). Se puede reemplazar en las pruebas.
+    property var quit: () => Qt.quit()
+    Timer {
+        id: restart
+        interval: 1800
+        onTriggered: root.quit()
+    }
+
     Timer {
         id: disarm
         interval: 4000
@@ -129,6 +138,14 @@ Singleton {
 
         function onError(error) {
             Greetd.cancelSession();
+            // Se cortó la conexión con greetd (por ejemplo, después de matar
+            // procesos con kill): esta pantalla ya no puede iniciar sesión.
+            // Se cierra y greetd abre una nueva, con una conexión limpia.
+            if (!Greetd.available || /unable to send|broken pipe|connection/i.test(error)) {
+                root.fail("Se perdió la conexión con el inicio de sesión. Se reinicia la pantalla…");
+                restart.start();
+                return;
+            }
             root.fail("No se pudo iniciar sesión: " + error);
         }
 
