@@ -120,6 +120,7 @@ body.pixel header nav a { border-radius: 0; }
 
 .toggle {
   display: inline-flex;
+  flex-shrink: 0;
   background: var(--surface-high);
   border-radius: 999px;
   padding: 3px;
@@ -135,15 +136,16 @@ body.pixel .toggle { border-radius: 0; border-width: 3px; }
   padding: 6px 14px;
   border-radius: 999px;
   cursor: pointer;
+  white-space: nowrap;
 }
 body.pixel .toggle button { border-radius: 0; }
 .toggle button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
 
 /* Idioma de la página: un enlace por idioma, el actual marcado. */
-.lang { display: flex; gap: 2px; margin-right: 8px; }
+.lang { display: flex; flex-shrink: 0; gap: 2px; margin: 0 8px; }
 .lang a {
   padding: 4px 8px; border-radius: 999px; font-size: 13px; font-weight: 600;
-  color: var(--text-dim); text-decoration: none;
+  color: var(--dim); text-decoration: none;
 }
 .lang a:hover { background: var(--surface-high); color: var(--text); text-decoration: none; }
 .lang a[aria-current="page"] { background: var(--accent); color: var(--on-accent); }

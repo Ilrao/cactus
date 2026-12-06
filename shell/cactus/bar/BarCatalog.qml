@@ -139,7 +139,7 @@ Singleton {
                 {
                     key: "seconds",
                     label: I18n.tr("Mostrar los segundos"),
-                    description: I18n.tr(""),
+                    description: "",
                     default: false
                 }
             ]
@@ -187,19 +187,19 @@ Singleton {
                 {
                     key: "cpu",
                     label: I18n.tr("Procesador"),
-                    description: I18n.tr(""),
+                    description: "",
                     default: true
                 },
                 {
                     key: "ram",
                     label: I18n.tr("Memoria"),
-                    description: I18n.tr(""),
+                    description: "",
                     default: true
                 },
                 {
                     key: "temp",
                     label: I18n.tr("Temperatura"),
-                    description: I18n.tr(""),
+                    description: "",
                     default: true
                 }
             ]
@@ -287,7 +287,7 @@ Singleton {
                 {
                     key: "percent",
                     label: I18n.tr("Mostrar el porcentaje"),
-                    description: I18n.tr(""),
+                    description: "",
                     default: false
                 }
             ]
@@ -302,7 +302,7 @@ Singleton {
                 {
                     key: "percent",
                     label: I18n.tr("Mostrar el porcentaje"),
-                    description: I18n.tr(""),
+                    description: "",
                     default: true
                 }
             ]
@@ -317,7 +317,7 @@ Singleton {
                 {
                     key: "count",
                     label: I18n.tr("Mostrar la cantidad"),
-                    description: I18n.tr(""),
+                    description: "",
                     default: true
                 }
             ]

@@ -84,7 +84,7 @@ Uso:
   cactus rgb restore          Vuelve a aplicar lo elegido (al iniciar la sesión)
   cactus osd brightness up|down  Cambia el brillo y lo muestra en la shell (teclas de brillo)
   cactus osd watch-capslock   Avisa cada vez que cambia Bloq Mayús (lo usa la shell)
-  cactus weather [--json] [lugar]  El clima (de wttr.in; sin lugar, el de tu IP)
+  cactus weather [--json] [--lang l] [lugar]  El clima (de wttr.in; sin lugar, el de tu IP)
   cactus version              Muestra la versión
 `
 

@@ -34,7 +34,8 @@ Item {
                 Config.language = l;
                 compare(I18n.language, l);
                 verify(probe.text !== "Ajustes" && probe.text !== "", l + ": " + probe.text);
-                verify(PanelState.nav[0].label !== "Barra", l + ": " + PanelState.nav[0].label);
+                compare(PanelState.nav[0].label, I18n.table["Barra"]);
+                compare(PanelState.nav.find(x => x.id === "language").label, I18n.table["Idioma"]);
                 compare(I18n.locale.name, I18n.languages.find(x => x.id === l).locale);
             }
             Config.language = "es";

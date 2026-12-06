@@ -8,11 +8,13 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -51,29 +53,35 @@ func CachePath() string {
 	return filepath.Join(dir, "cactus", "weather.json")
 }
 
-// Get devuelve el clima guardado si es reciente (y de la misma ubicación);
-// si no, lo pide. Si el pedido falla pero hay algo guardado, devuelve eso.
-func Get(ctx context.Context, location string, now time.Time) (Report, error) {
+// Get devuelve el clima guardado si es reciente (y de la misma ubicación e
+// idioma); si no, lo pide. Si el pedido falla pero hay algo guardado,
+// devuelve eso. lang es el idioma de la descripción ("es", "en", "pt",
+// "ja"; vacío = español).
+func Get(ctx context.Context, location, lang string, now time.Time) (Report, error) {
+	if lang == "" {
+		lang = "es"
+	}
 	cache := CachePath()
 	var saved struct {
 		Location string `json:"location"`
+		Lang     string `json:"lang"`
 		Report
 	}
-	if b, err := os.ReadFile(cache); err == nil && json.Unmarshal(b, &saved) == nil && saved.Location == location {
+	if b, err := os.ReadFile(cache); err == nil && json.Unmarshal(b, &saved) == nil && saved.Location == location && (saved.Lang == lang || saved.Lang == "" && lang == "es") {
 		if now.Sub(saved.Fetched) < MaxAge {
 			return saved.Report, nil
 		}
 	} else {
 		saved.Fetched = time.Time{}
 	}
-	r, err := Fetch(ctx, location, now)
+	r, err := Fetch(ctx, location, lang, now)
 	if err != nil {
 		if !saved.Fetched.IsZero() {
 			return saved.Report, nil
 		}
 		return Report{}, err
 	}
-	saved.Location, saved.Report = location, r
+	saved.Location, saved.Lang, saved.Report = location, lang, r
 	if b, err := json.Marshal(saved); err == nil {
 		os.MkdirAll(filepath.Dir(cache), 0o755)
 		os.WriteFile(cache, b, 0o644)
@@ -81,11 +89,14 @@ func Get(ctx context.Context, location string, now time.Time) (Report, error) {
 	return r, nil
 }
 
-// Fetch pide el clima a wttr.in.
-func Fetch(ctx context.Context, location string, now time.Time) (Report, error) {
+// Fetch pide el clima a wttr.in, con la descripción en lang.
+func Fetch(ctx context.Context, location, lang string, now time.Time) (Report, error) {
+	if lang == "" {
+		lang = "es"
+	}
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, "GET", Endpoint+url.PathEscape(location)+"?format=j1&lang=es", nil)
+	req, err := http.NewRequestWithContext(ctx, "GET", Endpoint+url.PathEscape(location)+"?format=j1&lang="+url.QueryEscape(lang), nil)
 	if err != nil {
 		return Report{}, err
 	}
@@ -98,11 +109,32 @@ func Fetch(ctx context.Context, location string, now time.Time) (Report, error) 
 	if resp.StatusCode != http.StatusOK {
 		return Report{}, fmt.Errorf("wttr.in respondió %s", resp.Status)
 	}
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return Report{}, err
+	}
 	var raw wttr
-	if err := json.NewDecoder(resp.Body).Decode(&raw); err != nil {
+	if err := json.Unmarshal(body, &raw); err != nil {
 		return Report{}, fmt.Errorf("respuesta de wttr.in: %w", err)
 	}
-	return raw.report(now), nil
+	r := raw.report(now)
+	// La descripción traducida viene en lang_<idioma> (en inglés no hay:
+	// queda weatherDesc).
+	var loc struct {
+		Current []map[string]json.RawMessage `json:"current_condition"`
+	}
+	if lang != "es" && json.Unmarshal(body, &loc) == nil && len(loc.Current) > 0 {
+		var v []struct{ Value string }
+		if json.Unmarshal(loc.Current[0]["lang_"+lang], &v) == nil && len(v) > 0 {
+			r.Desc = v[0].Value
+		} else if lang == "en" {
+			var d []struct{ Value string }
+			if json.Unmarshal(loc.Current[0]["weatherDesc"], &d) == nil && len(d) > 0 {
+				r.Desc = strings.TrimSpace(d[0].Value)
+			}
+		}
+	}
+	return r, nil
 }
 
 type wttr struct {

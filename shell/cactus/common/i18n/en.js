@@ -2,7 +2,6 @@
 
 // Traducciones de la shell al inglés. Clave: el texto en español.
 var strings = {
-  "": "",
   "Animación al cambiar": "Switch animation",
   "Bandeja": "Tray",
   "Barras": "Bars",

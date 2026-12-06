@@ -2,7 +2,6 @@
 
 // Traducciones de la shell al portugués de Brasil. Clave: el texto en español.
 var strings = {
-  "": "",
   "Animación al cambiar": "Animação ao trocar",
   "Bandeja": "Bandeja",
   "Barras": "Barras",

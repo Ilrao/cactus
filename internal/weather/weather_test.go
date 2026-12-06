@@ -30,7 +30,7 @@ func TestGetFetchesAndCaches(t *testing.T) {
 	defer func() { Endpoint = old }()
 
 	now := time.Date(2026, 11, 30, 14, 0, 0, 0, time.Local)
-	r, err := Get(context.Background(), "", now)
+	r, err := Get(context.Background(), "", "", now)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -41,17 +41,17 @@ func TestGetFetchesAndCaches(t *testing.T) {
 		t.Fatalf("días: %+v", r.Days)
 	}
 	// Recién pedido: sale de lo guardado.
-	if _, err := Get(context.Background(), "", now.Add(10*time.Minute)); err != nil || hits != 1 {
+	if _, err := Get(context.Background(), "", "", now.Add(10*time.Minute)); err != nil || hits != 1 {
 		t.Fatalf("hits %d, %v", hits, err)
 	}
 	// Viejo: se vuelve a pedir.
-	Get(context.Background(), "", now.Add(time.Hour))
+	Get(context.Background(), "", "", now.Add(time.Hour))
 	if hits != 2 {
 		t.Fatalf("hits %d", hits)
 	}
 	// Si el pedido falla, queda lo guardado.
 	srv.Close()
-	if r, err := Get(context.Background(), "", now.Add(3*time.Hour)); err != nil || r.Temp != 22 {
+	if r, err := Get(context.Background(), "", "", now.Add(3*time.Hour)); err != nil || r.Temp != 22 {
 		t.Fatalf("%+v %v", r, err)
 	}
 	if _, err := os.Stat(CachePath()); err != nil {
@@ -62,5 +62,32 @@ func TestGetFetchesAndCaches(t *testing.T) {
 func TestIconNight(t *testing.T) {
 	if Icon(113, true) != "clear_night" || Icon(113, false) != "sunny" || Icon(999, false) != "cloud" {
 		t.Fatal("íconos")
+	}
+}
+
+// La descripción va en el idioma pedido: lang_<idioma> o, en inglés,
+// weatherDesc. Cambiar de idioma no usa lo guardado en otro.
+func TestGetLanguage(t *testing.T) {
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	const ja = `{"current_condition":[{"temp_C":"22","weatherCode":"116","weatherDesc":[{"value":"Partly cloudy "}],"lang_ja":[{"value":"晴れ時々曇り"}]}]}`
+	var langs []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		langs = append(langs, r.URL.Query().Get("lang"))
+		w.Write([]byte(ja))
+	}))
+	defer srv.Close()
+	old := Endpoint
+	Endpoint = srv.URL + "/"
+	defer func() { Endpoint = old }()
+
+	now := time.Date(2026, 11, 30, 14, 0, 0, 0, time.Local)
+	if r, _ := Get(context.Background(), "", "ja", now); r.Desc != "晴れ時々曇り" {
+		t.Fatalf("ja: %q", r.Desc)
+	}
+	if r, _ := Get(context.Background(), "", "en", now); r.Desc != "Partly cloudy" {
+		t.Fatalf("en: %q", r.Desc)
+	}
+	if len(langs) != 2 || langs[0] != "ja" || langs[1] != "en" {
+		t.Fatalf("pedidos: %v", langs)
 	}
 }

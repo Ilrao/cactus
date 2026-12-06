@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/oarpy/cactus/internal/system"
 	"github.com/oarpy/cactus/internal/weather"
 )
 
@@ -97,18 +98,24 @@ func watchCapsLock(ctx context.Context, out io.Writer, leds func() []string, eve
 	}
 }
 
-// weatherCmd: cactus weather [--json] [lugar]. Sin lugar, el de la IP.
+// weatherCmd: cactus weather [--json] [--lang <idioma>] [lugar]. Sin lugar,
+// el de la IP; sin idioma, español.
 func weatherCmd(ctx context.Context, args []string) error {
 	asJSON := false
+	lang := ""
 	var rest []string
-	for _, a := range args {
+	for i := 0; i < len(args); i++ {
+		a := args[i]
 		if a == "--json" {
 			asJSON = true
+		} else if a == "--lang" && i+1 < len(args) {
+			lang = system.UILanguage(args[i+1])
+			i++
 		} else {
 			rest = append(rest, a)
 		}
 	}
-	r, err := weather.Get(ctx, strings.Join(rest, " "), time.Now())
+	r, err := weather.Get(ctx, strings.Join(rest, " "), lang, time.Now())
 	if asJSON {
 		out := map[string]any{"report": r}
 		if err != nil {

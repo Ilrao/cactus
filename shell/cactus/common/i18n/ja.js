@@ -2,7 +2,6 @@
 
 // Traducciones de la shell al japonés. Clave: el texto en español.
 var strings = {
-  "": "",
   "Animación al cambiar": "切り替え時のアニメーション",
   "Bandeja": "トレイ",
   "Barras": "バー",
@@ -257,7 +256,7 @@ var strings = {
   "Notificación": "通知",
   "Borrar todo": "すべて消去",
   "No hay notificaciones": "通知はありません",
-  "No molestar": "おやすみモード",
+  "No molestar": "おやすみ",
   "No molestar: los avisos esperan acá y no aparecen arriba.": "おやすみモード: 通知はここで待機し、ポップアップしません。",
   "Notificaciones": "通知",
   "ahora": "たった今",
@@ -455,7 +454,7 @@ var strings = {
   "Nunca": "しない",
   "Perfil": "プロファイル",
   "Quedan %1": "残り %1",
-  "Rendimiento": "パフォーマンス",
+  "Rendimiento": "高性能",
   "Rendimiento reducido por temperatura": "温度上昇のためパフォーマンスを制限中",
   "Rendimiento reducido: la compu está sobre las piernas": "膝の上で使用中のためパフォーマンスを制限中",
   "Salud: %1 % de la capacidad original": "状態: 元の容量の %1 %",
