@@ -50,7 +50,7 @@ func facecamStep(ctx context.Context, e Env) ([]string, error) {
 	}
 	if e.LookPath != nil {
 		if _, err := e.LookPath("facecam-vcam"); err != nil {
-			return []string{"facecam-vcam no está instalado: corré cactus install"}, nil
+			return []string{i18n.T("facecam-vcam no está instalado: corré cactus install")}, nil
 		}
 	}
 	if err := e.SystemctlUser(ctx, "daemon-reload"); err != nil {
@@ -59,5 +59,5 @@ func facecamStep(ctx context.Context, e Env) ([]string, error) {
 	if err := e.SystemctlUser(ctx, "enable", "--now", FacecamUnit); err != nil {
 		return nil, err
 	}
-	return []string{"Facecam lista: en el navegador, Zoom u OBS elegí «Facecam Virtual»"}, nil
+	return []string{i18n.T("Facecam lista: en el navegador, Zoom u OBS elegí «Facecam Virtual»")}, nil
 }

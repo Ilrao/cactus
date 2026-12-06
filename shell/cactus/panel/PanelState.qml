@@ -43,9 +43,9 @@ Singleton {
         },
         {
             id: "capture",
-            label: "Capturas",
+            label: I18n.tr("Capturas"),
             icon: "screenshot_region",
-            keywords: "captura de pantalla screenshot grabar grabacion video portapapeles carpeta imprimir pantalla impr pant gif editor"
+            keywords: I18n.tr("captura de pantalla screenshot grabar grabacion video portapapeles carpeta imprimir pantalla impr pant gif editor")
         },
         {
             id: "dock",

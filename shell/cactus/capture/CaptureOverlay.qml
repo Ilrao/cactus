@@ -272,7 +272,7 @@ PanelWindow {
         visible: win.main && !CaptureState.target
         anchors.centerIn: parent
         opacity: reveal.opacity
-        text: CaptureState.area === "window" ? (CaptureState.windows.length === 0 ? "No hay ventanas a la vista" : "Elegí una ventana") : "Arrastrá para elegir una región"
+        text: CaptureState.area === "window" ? (CaptureState.windows.length === 0 ? I18n.tr("No hay ventanas a la vista") : I18n.tr("Elegí una ventana")) : I18n.tr("Arrastrá para elegir una región")
         color: Theme.c.text
         font.family: Theme.fontDisplay
         font.pixelSize: Theme.pixel ? 16 : 24
@@ -336,13 +336,13 @@ PanelWindow {
 
                         CaptureChip {
                             icon: "photo_camera"
-                            label: "Captura"
+                            label: I18n.tr("Captura")
                             active: CaptureState.kind === "photo"
                             onClicked: CaptureState.kind = "photo"
                         }
                         CaptureChip {
                             icon: "videocam"
-                            label: "Grabar"
+                            label: I18n.tr("Grabar")
                             active: CaptureState.kind === "video"
                             onClicked: CaptureState.kind = "video"
                         }
@@ -401,8 +401,8 @@ PanelWindow {
                 CaptureChip {
                     anchors.verticalCenter: parent.verticalCenter
                     icon: "timer"
-                    label: CaptureState.delay > 0 ? CaptureState.delay + " s" : "Ya"
-                    hint: "Temporizador"
+                    label: CaptureState.delay > 0 ? CaptureState.delay + " s" : I18n.tr("Ya")
+                    hint: I18n.tr("Temporizador")
                     active: CaptureState.delay > 0
                     onClicked: CaptureState.cycleDelay()
                 }
@@ -422,7 +422,7 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     icon: "arrow_selector_tool"
                     label: ""
-                    hint: "Mostrar el puntero"
+                    hint: I18n.tr("Mostrar el puntero")
                     active: CaptureState.cursor
                     onClicked: CaptureState.cursor = !CaptureState.cursor
                 }
@@ -473,7 +473,7 @@ PanelWindow {
                         Text {
                             id: goLabel
                             anchors.verticalCenter: parent.verticalCenter
-                            text: go.video ? "Grabar" : "Capturar"
+                            text: go.video ? I18n.tr("Grabar") : I18n.tr("Capturar")
                             color: Theme.c.onAccent
                             font.family: Theme.fontBody
                             font.pixelSize: Theme.pixel ? 18 : 14
@@ -496,7 +496,7 @@ PanelWindow {
             spacing: 18
 
             Repeater {
-                model: [["Enter", CaptureState.kind === "video" ? "grabar" : "capturar"], ["Tab", "región, ventana o pantalla"], CaptureState.kind === "video" ? ["S", "solo guardar"] : ["C", "copiar · S guardar"], ["Esc", "cancelar"]]
+                model: [["Enter", CaptureState.kind === "video" ? I18n.tr("grabar") : I18n.tr("capturar")], ["Tab", I18n.tr("región, ventana o pantalla")], CaptureState.kind === "video" ? ["S", I18n.tr("solo guardar")] : ["C", I18n.tr("copiar · S guardar")], ["Esc", I18n.tr("cancelar")]]
 
                 delegate: Text {
                     required property var modelData
