@@ -29,6 +29,12 @@ Es el mismo `install.sh` del repo, publicado en el sitio de la documentación (`
 curl -fsSL https://raw.githubusercontent.com/oarpy/cactus/<rama>/install.sh | CACTUS_REF=<rama> bash
 ```
 
+**Actualizar:** con cactus ya instalado no hace falta volver a correr el instalador. `cactus update` baja la última versión a `~/.local/share/cactus`, la compila, cambia el binario (si no compila, queda el que andaba) y corre `cactus setup` con el nuevo, que pone la shell nueva sin cerrar la sesión. No pide contraseña. `--greeter` también la pasa a la pantalla de inicio (eso sí la pide) y `--ref <rama>` actualiza a otra rama.
+
+```bash
+cactus update
+```
+
 **Sobre un Arch o CachyOS ya instalado:** correlo con tu usuario, no como root ni con `sudo`. Lo que necesita root lo pide con `pkexec`.
 
 **Instalación limpia desde el ISO de Arch o de CachyOS:** correlo como root, que es el usuario del ISO, con internet conectado. Si el ISO no trae `archinstall` (como `cachyos-min-install`), se instala solo. El instalador pide idioma, teclado, zona horaria, disco, nombre del equipo, usuario y contraseña, y usa `archinstall` para instalar Arch con btrfs (con subvolúmenes listos para snapshots), systemd-boot y NetworkManager. Necesita una máquina UEFI. Antes de borrar el disco hay que escribir `erase` para confirmar. Cuando archinstall termina, cactus sigue adentro del sistema nuevo, todavía en el ISO: compila e instala lo de AUR, configura el sistema y tu usuario (shell, Niri, cactushell, tema, Tuna y su voz) y deja la pantalla de inicio con tu tema; todo en la misma pantalla de progreso. Así, al reiniciar ya está todo listo: entrás con tu usuario y arranca cactushell. Lo poco que necesita la sesión abierta (los servicios de tu usuario, el modo oscuro de las apps) se completa solo al entrar la primera vez, sin abrir nada. Si algo de esa parte falla (por ejemplo, se corta internet), `cactus-continue` lo termina en el primer inicio, como antes. Desde el ISO de CachyOS queda un CachyOS completo, como con su instalador: sus repositorios optimizados para tu procesador (x86-64-v3, v4 o znver4), sus llaves y listas de servidores, sus paquetes base y el kernel `linux-cachyos`. Los drivers de video los pone cactus (sin `chwd`, que en algunos perfiles instala drivers de X11).

@@ -38,6 +38,8 @@ Uso:
                               Desde el ISO de Arch hace una instalación limpia (disco, usuario…);
                               con --fresh se puede ver ese modo en cualquier lado junto a --dry-run
   cactus setup                Vuelve a aplicar la configuración (shell, Wayland, tema)
+  cactus update [--ref <rama>] [--greeter]  Baja la última versión, la compila y la aplica
+                              (--greeter también la pasa a la pantalla de inicio)
   cactus finish --user <u>    Termina la instalación limpia dentro del sistema nuevo (root)
   cactus shell                Corre cactushell y guarda su registro (lo usa Niri)
   cactus theme [list]         Estilos y paletas, y el tema actual
@@ -102,6 +104,8 @@ func main() {
 		err = runSetup(context.Background(), os.Args[2:])
 	case "finish":
 		err = finishCmd(context.Background(), os.Args[2:])
+	case "update":
+		err = updateCmd(context.Background(), os.Args[2:])
 	case "shell":
 		err = shellCmd(context.Background(), os.Args[2:])
 	case "greeter":
