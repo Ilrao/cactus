@@ -87,6 +87,22 @@ Item {
             compare(notch.activity, "");
         }
 
+        // Cerrar solo ocupa todo el ancho; con Deshacer se reparten la fila.
+        function test_buttons_fill_the_width() {
+            TunaState.fail("se cortó la grabación");
+            wait(500);
+            const close = find(notch, it => it.text === "Cerrar" && it.visible);
+            verify(close, "hay Cerrar");
+            const row = close.parent;
+            fuzzyCompare(close.width, row.width, 1, "Cerrar solo va de punta a punta");
+            TunaState.answer("Listo, lo instalé.", 1);
+            wait(100);
+            const undo = find(notch, it => it.text === "Deshacer" && it.visible);
+            verify(undo, "hay Deshacer");
+            fuzzyCompare(undo.width, close.width, 1, "los dos miden lo mismo");
+            fuzzyCompare(undo.width + close.width + row.spacing, row.width, 1, "y llenan la fila");
+        }
+
         function test_install_shows_in_notch_only_with_launcher_closed() {
             Packages.job = "obs-studio";
             Packages.phase = "running";

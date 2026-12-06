@@ -188,13 +188,32 @@ Item {
             }
         }
 
-        // La respuesta: Deshacer y cerrar.
+        // La respuesta: Deshacer (si cambió algo como root) y Cerrar. Los
+        // botones ocupan todo el ancho, como el de los paneles: uno solo va
+        // de punta a punta y dos se reparten la fila.
+        Text {
+            visible: buttons.visible && TunaState.undo > 0
+            width: parent.width
+            text: "Hay un punto de restauración de antes"
+            color: Theme.notchFgDim
+            font.family: Theme.fontBody
+            font.pixelSize: Theme.pixel ? 18 : 12
+        }
+
         Row {
+            id: buttons
             visible: root.phase === "answer" || root.phase === "error"
+            width: parent.width
             spacing: 8
 
+            readonly property int count: undo.visible ? 2 : 1
+            readonly property real each: (width - spacing * (count - 1)) / count
+
             NotchChip {
+                id: undo
                 visible: TunaState.undo > 0 || TunaState.undoing
+                width: buttons.each
+                implicitHeight: 40
                 filled: true
                 icon: "undo"
                 text: TunaState.undoing ? "Deshaciendo…" : "Deshacer"
@@ -203,17 +222,10 @@ Item {
             }
 
             NotchChip {
+                width: buttons.each
+                implicitHeight: 40
                 text: "Cerrar"
                 onClicked: TunaState.dismiss()
-            }
-
-            Text {
-                visible: TunaState.undo > 0
-                anchors.verticalCenter: parent.verticalCenter
-                text: "Hay un punto de restauración de antes"
-                color: Theme.notchFgDim
-                font.family: Theme.fontBody
-                font.pixelSize: Theme.pixel ? 18 : 12
             }
         }
     }
