@@ -144,3 +144,21 @@ func TestClaudeCodeMissing(t *testing.T) {
 		t.Fatalf("sin Claude Code tiene que ser ErrUnavailable: %v", err)
 	}
 }
+
+// Con Engram, Tuna suma la memoria; con la pantalla bloqueada, nunca.
+func TestClaudeCodeMemory(t *testing.T) {
+	a := &Agent{System: "sos Tuna", Tools: []Tool{{Name: "open_app"}}}
+	for _, locked := range []bool{false, true} {
+		s := NewClaudeCodeSession(a, "claude", "/usr/bin/cactus", "")
+		s.Memory = "/usr/bin/engram"
+		s.Locked = locked
+		joined := strings.Join(s.args("hola"), "\n")
+		has := strings.Contains(joined, "/usr/bin/engram") && strings.Contains(joined, "mcp__cactus__open_app,mcp__engram") && strings.Contains(joined, "mem_search")
+		if has == locked {
+			t.Errorf("locked=%v: memoria %v\n%s", locked, has, joined)
+		}
+	}
+	if toolName("mcp__engram__mem_save") != "memory:mem_save" || toolName("mcp__cactus__open_app") != "open_app" {
+		t.Error("toolName")
+	}
+}
