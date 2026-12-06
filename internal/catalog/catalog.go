@@ -52,6 +52,10 @@ func local(names ...string) []Package {
 // piper es Piper 1.8 desde el wheel oficial; reemplaza a piper-tts-bin (1.2).
 var piper = Package{Name: "piper-tts-whl", Source: Local, Replaces: []string{"piper-tts-bin"}}
 
+// Engram es la memoria persistente que comparten los agentes de código
+// (github.com/Gentleman-Programming/engram): binario oficial de las releases.
+var Engram = Package{Name: "engram-bin", Source: AUR}
+
 // Option es una elección dentro de una categoría.
 type Option struct {
 	ID       string
@@ -219,6 +223,24 @@ var Categories = []Category{
 			{ID: "off", Label: "Desactivada", Desc: "Solo texto"},
 		},
 		Defaults: []string{"on"},
+	},
+	{
+		ID:    "agents",
+		Title: "Agentes de código",
+		Help:  "Agentes de IA para programar y manejar la compu desde la terminal. Cada uno se instala con el kit de cactus (orquestador, skills y subagentes que conocen el sistema) y con memoria compartida entre todos (Engram). El inicio de sesión de cada cuenta lo hacés vos.",
+		Multi: true,
+		Options: []Option{
+			// Claude Code se instala con el instalador oficial (setup.agentsStep),
+			// igual que para Tuna.
+			{ID: "claude-code", Label: "Claude Code", Desc: "De Anthropic; con tu suscripción de Claude (Pro o Max)"},
+			{ID: "codex", Label: "Codex", Desc: "De OpenAI; con tu cuenta de ChatGPT", Packages: repo("openai-codex")},
+			{ID: "gemini", Label: "Gemini CLI", Desc: "De Google; con tu cuenta de Google", Packages: repo("gemini-cli")},
+			{ID: "opencode", Label: "OpenCode", Desc: "Libre; usa muchos proveedores o modelos locales con Ollama", Packages: repo("opencode")},
+			{ID: "qwen", Label: "Qwen Code", Desc: "De Alibaba; también con modelos locales", Packages: repo("qwen-code")},
+			{ID: "copilot", Label: "GitHub Copilot CLI", Desc: "De GitHub; con tu suscripción de Copilot", Packages: aur("github-copilot-cli")},
+			{ID: "kiro", Label: "Kiro CLI", Desc: "De Amazon; con tu cuenta de Kiro", Packages: aur("kiro-cli")},
+		},
+		Defaults: []string{"claude-code"},
 	},
 	{
 		ID:    "login",

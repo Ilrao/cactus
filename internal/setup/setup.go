@@ -57,6 +57,8 @@ type Env struct {
 	LiveTerminals func(p theme.Palette) int
 	// Tmux le manda un comando al tmux que esté corriendo; nil = no.
 	Tmux func(ctx context.Context, args ...string) error
+	// Run corre un programa (por ejemplo claude mcp add); nil = no.
+	Run func(ctx context.Context, name string, args ...string) error
 	// Cactus corre un comando de cactus (por ejemplo rgb restore); nil = no.
 	Cactus func(ctx context.Context, args ...string) error
 }
@@ -81,6 +83,7 @@ var Steps = []Step{
 	{Name: "tmux", Run: tmuxStep},
 	{Name: "Tuna", Run: tunaStep},
 	{Name: "Voz de Tuna", Run: voiceStep},
+	{Name: "Agentes de código", Run: agentsStep},
 	{Name: "Coolers", Run: hardwareStep},
 }
 

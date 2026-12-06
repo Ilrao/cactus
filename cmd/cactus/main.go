@@ -66,6 +66,9 @@ Uso:
   cactus tuna wake on|off     Prende o apaga la palabra de activación "Tuna"
   cactus tuna listen          Escucha "Tuna" (lo corre el servicio cactus-tuna-listen)
   cactus tuna warm            Carga el modelo local en la GPU (lo corre Niri al iniciar)
+  cactus agents [list]        Agentes de código (Claude Code, Codex, Gemini…) y si tienen el kit
+  cactus agents apply [ag…]   Instala o actualiza el kit de cactus (orquestador, skills,
+                              subagentes y memoria con Engram) en los agentes instalados
   cactus display [status]     Monitores: modo, escala, VRR, HDR
   cactus display set <m> <o> <v>  Cambia y guarda mode (2560x1440@143.998), scale, transform,
                               vrr (on, on-demand, off), bpc, position (X,Y o auto) o power (on/off)
@@ -125,6 +128,8 @@ func main() {
 		err = osdCmd(context.Background(), os.Args[2:])
 	case "weather":
 		err = weatherCmd(context.Background(), os.Args[2:])
+	case "agents":
+		err = agentsCmd(context.Background(), os.Args[2:])
 	case "tuna":
 		err = runTuna(context.Background(), os.Args[2:])
 	case "version", "--version", "-v":

@@ -155,6 +155,13 @@ func SystemEnvTo(home string, out io.Writer) Env {
 		Tmux: func(ctx context.Context, args ...string) error {
 			return exec.CommandContext(ctx, "tmux", args...).Run()
 		},
+		Run: func(ctx context.Context, name string, args ...string) error {
+			b, err := exec.CommandContext(ctx, name, args...).CombinedOutput()
+			if err != nil {
+				return fmt.Errorf("%v: %s", err, strings.TrimSpace(string(b)))
+			}
+			return nil
+		},
 		Cactus: func(ctx context.Context, args ...string) error {
 			out, err := exec.CommandContext(ctx, cactusBin(), args...).CombinedOutput()
 			if err != nil {

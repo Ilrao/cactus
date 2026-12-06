@@ -7,10 +7,12 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
 
+	"github.com/oarpy/cactus/internal/agents"
 	"github.com/oarpy/cactus/internal/distro"
 	"github.com/oarpy/cactus/internal/plan"
 	"github.com/oarpy/cactus/internal/setup"
@@ -102,6 +104,9 @@ func runTuna(ctx context.Context, args []string) error {
 		claude := func() tuna.Session {
 			s := tuna.NewClaudeCodeSession(agent, "claude", cactus, cfg.ClaudeModel)
 			s.Locked = locked
+			if cfg.Memory {
+				s.Memory, _ = exec.LookPath(agents.EngramBin)
+			}
 			return s
 		}
 		local := func() tuna.Session { return tuna.NewOllamaSession(agent, cfg) }
@@ -408,6 +413,12 @@ func explainTunaError(err error) string {
 func describeTool(name string, input json.RawMessage) string {
 	var p map[string]any
 	_ = json.Unmarshal(input, &p)
+	if tool, ok := strings.CutPrefix(name, "memory:"); ok {
+		if strings.Contains(tool, "save") || strings.Contains(tool, "update") {
+			return "guardando en la memoria"
+		}
+		return "buscando en la memoria"
+	}
 	switch name {
 	case "open_app":
 		return fmt.Sprintf("abriendo %v", p["name"])

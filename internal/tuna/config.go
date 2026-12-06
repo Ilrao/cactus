@@ -26,6 +26,9 @@ type Config struct {
 	// OllamaPreload carga el modelo en la GPU al iniciar la sesión (cactus
 	// tuna warm), para que el primer pedido no tenga que esperarlo.
 	OllamaPreload bool
+	// Memory le da a Tuna (con Claude Code) la memoria de Engram, la misma de
+	// los agentes de código, si engram está instalado.
+	Memory bool
 
 	// Voz (Piper). Voice es un nombre de voz o la ruta a un .onnx; los
 	// ceros dejan lo que trae el modelo.
@@ -68,6 +71,10 @@ ollama_preload = true
 # Dejar que el modelo local "piense" antes de responder (qwen3, deepseek-r1…):
 # responde mejor los pedidos difíciles, pero tarda mucho más.
 ollama_think = false
+
+# Memoria entre conversaciones con Engram (la misma de los agentes de código),
+# si está instalado. Solo con Claude Code y nunca con la pantalla bloqueada.
+memory = true
 ` + voiceSection
 }
 
@@ -92,7 +99,7 @@ voice_noise_w = 0
 func LoadConfig(path string) Config {
 	c := Config{
 		Provider: "auto", OllamaModel: DefaultOllamaModel, OllamaURL: DefaultOllamaURL,
-		OllamaKeepAlive: DefaultOllamaKeepAlive, OllamaPreload: true, VoiceSpeed: 1,
+		OllamaKeepAlive: DefaultOllamaKeepAlive, OllamaPreload: true, Memory: true, VoiceSpeed: 1,
 	}
 	b, err := os.ReadFile(path)
 	if err != nil {
@@ -131,6 +138,8 @@ func LoadConfig(path string) Config {
 			c.OllamaThink = v == "true"
 		case "ollama_preload":
 			c.OllamaPreload = v != "false"
+		case "memory":
+			c.Memory = v != "false"
 		case "voice":
 			c.Voice = v
 		case "voice_speaker":

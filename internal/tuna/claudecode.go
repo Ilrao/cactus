@@ -27,6 +27,10 @@ type ClaudeCodeSession struct {
 	// Locked es el modo de pantalla bloqueada: el servidor MCP solo da
 	// herramientas de lectura y la conversación no se guarda ni se retoma.
 	Locked bool
+	// Memory es la ruta de engram: si está, Tuna recuerda entre
+	// conversaciones con la misma memoria que los agentes de código. Nunca
+	// con la pantalla bloqueada (cualquiera podría preguntar por lo guardado).
+	Memory string
 	// OnTool se llama con cada herramienta que usa Claude, para mostrarla.
 	OnTool func(name string, input json.RawMessage)
 }
@@ -60,16 +64,24 @@ func (s *ClaudeCodeSession) args(text string) []string {
 	if s.Locked {
 		mcpArgs = append(mcpArgs, "--locked")
 	}
-	mcp, _ := json.Marshal(map[string]any{"mcpServers": map[string]any{
+	servers := map[string]any{
 		"cactus": map[string]any{"command": s.cactusBin, "args": mcpArgs},
-	}})
+	}
+	allowed := s.mcpTools()
+	system := s.agent.System
+	if s.Memory != "" && !s.Locked {
+		servers["engram"] = map[string]any{"command": s.Memory, "args": []string{"mcp", "--tools=agent"}}
+		allowed = append(allowed, "mcp__engram")
+		system += MemoryPrompt
+	}
+	mcp, _ := json.Marshal(map[string]any{"mcpServers": servers})
 	args := []string{
 		"-p", text,
 		"--output-format", "stream-json", "--verbose",
 		"--tools", "",
 		"--mcp-config", string(mcp), "--strict-mcp-config",
-		"--allowedTools", strings.Join(s.mcpTools(), ","),
-		"--system-prompt", s.agent.System,
+		"--allowedTools", strings.Join(allowed, ","),
+		"--system-prompt", system,
 	}
 	if s.model != "" {
 		args = append(args, "--model", s.model)
@@ -147,7 +159,7 @@ func (s *ClaudeCodeSession) Send(ctx context.Context, text string) (string, erro
 		case "assistant":
 			for _, c := range ev.Message.Content {
 				if c.Type == "tool_use" && s.OnTool != nil {
-					s.OnTool(strings.TrimPrefix(c.Name, "mcp__cactus__"), c.Input)
+					s.OnTool(toolName(c.Name), c.Input)
 				}
 			}
 		case "result":
@@ -179,3 +191,20 @@ func (s *ClaudeCodeSession) Send(ctx context.Context, text string) (string, erro
 	}
 	return strings.TrimSpace(result.Result), nil
 }
+
+// toolName saca el prefijo de MCP: las de cactus quedan con su nombre y las
+// de Engram (mcp__engram__mem_save) como memory:mem_save.
+func toolName(name string) string {
+	if n, ok := strings.CutPrefix(name, "mcp__cactus__"); ok {
+		return n
+	}
+	if n, ok := strings.CutPrefix(name, "mcp__engram__"); ok {
+		return "memory:" + n
+	}
+	return name
+}
+
+// MemoryPrompt se suma al prompt de Tuna cuando tiene la memoria de Engram.
+const MemoryPrompt = `
+Memoria: tenés herramientas mem_* (Engram), la misma memoria que usan los agentes de código de esta compu. Si el pedido puede depender de algo anterior (una preferencia, algo que el usuario te contó o que ya se arregló), buscá primero con mem_search. Guardá con mem_save solo lo que va a servir de nuevo: preferencias del usuario, decisiones y la causa de problemas que costaron resolver, con scope "personal". Nunca guardes contraseñas, tokens ni datos privados. No menciones la memoria salvo que te pregunten.
+`

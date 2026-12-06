@@ -163,6 +163,23 @@ cactus tuna voice train mi-voz    # afina una voz de Piper con esas grabaciones 
 - Para el modelo local: `ollama pull qwen3:8b` la primera vez.
 - Lo que necesita root lo pide con pkexec. Todo lo que ejecuta queda registrado en `~/.local/state/cactus/tuna.log`.
 
+### Agentes de código
+
+En el instalador, **Agentes de código** deja elegir uno o varios agentes de IA para programar y manejar la compu desde la terminal: **Claude Code**, **Codex**, **Gemini CLI**, **OpenCode**, **Qwen Code**, **GitHub Copilot CLI** y **Kiro CLI**. El inicio de sesión de cada cuenta lo hacés vos; cactus no ve tus credenciales.
+
+Cada agente se instala con el **kit de cactus**, escrito a partir de las reglas y el funcionamiento del proyecto:
+
+- **Orquestador:** las instrucciones globales del agente (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.gemini/GEMINI.md`, `~/.config/opencode/AGENTS.md`, `~/.qwen/QWEN.md`, `~/.copilot/copilot-instructions.md`, `~/.kiro/steering/cactus.md`) le explican el sistema (solo Wayland, `pkexec` en vez de `sudo`, snapshots, dónde está cada configuración) y cómo trabajar: recordar, planificar, delegar a los subagentes, verificar y guardar lo aprendido. cactus escribe un bloque entre marcas `cactus:begin`/`cactus:end`; lo tuyo, fuera del bloque, no se toca.
+- **Subagentes:** `cactus-explorer` (investiga sin cambiar nada), `cactus-sysadmin` (paquetes, servicios y root, con pkexec y snapshots), `cactus-desktop` (Niri, cactushell, temas, monitores), `cactus-packager` (PKGBUILD y AUR) y `cactus-reviewer` (revisa antes de terminar), en el formato de cada agente.
+- **Skills** (formato abierto de Agent Skills): `cactus-system`, `cactus-niri`, `cactus-wayland`, `cactus-theming`, `cactus-shell-qml`, `cactus-packaging`, `cactus-hardware` y `cactus-memory`.
+- **Memoria persistente con [Engram](https://github.com/Gentleman-Programming/engram)** (de Gentleman Programming): se instala `engram-bin` y se registra su servidor MCP en cada agente, así todos comparten lo que aprendieron (decisiones, causas de errores, tus preferencias) en `~/.engram`. Si ya tenías un servidor `engram`, no se toca. Tuna también la usa cuando responde con Claude Code (`memory = true` en `tuna.toml`), nunca con la pantalla bloqueada.
+
+```bash
+cactus agents              # qué agentes hay, si tienen el kit y la memoria
+cactus agents apply        # instala o actualiza el kit en los agentes instalados
+cactus agents apply codex  # solo en uno
+```
+
 ### Snapshots
 
 Si el disco es btrfs (como en la instalación limpia), cactus configura **snapper**:
