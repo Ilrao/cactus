@@ -26,6 +26,10 @@ Singleton {
     property string dockSize: "medium"
     // Con false, las ventanas de la shell aparecen y se van sin animación.
     property bool animations: true
+    // Ya se leyó shell.json (o no está): hasta entonces cactus es "cactus" a
+    // secas, que falla si ~/.local/bin no está en el PATH de la sesión. Lo
+    // que corre cactus al arrancar espera esto.
+    property bool loaded: false
     // La barra: position ("top" o "bottom"), style ("pills" o "solid"),
     // autohide, layout (zonas con grupos de módulos) y options (las de cada
     // módulo). Lo arma y lo lee BarCatalog.
@@ -104,6 +108,8 @@ Singleton {
             } catch (e) {
                 console.warn("cactushell: shell.json inválido:", e);
             }
+            root.loaded = true;
         }
+        onLoadFailed: root.loaded = true
     }
 }

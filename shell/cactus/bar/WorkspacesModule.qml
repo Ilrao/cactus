@@ -1,8 +1,8 @@
 import QtQuick
 import Quickshell
-import Quickshell.WindowManager
 import qs.theme
 import qs.config
+import qs.common
 
 // Escritorios de Niri (protocolo ext-workspace); clic para ir a uno.
 // Píldoras: el activo se estira; Números: cada uno con el suyo; Puntos:
@@ -19,12 +19,7 @@ BarModule {
 
     readonly property string style: root.styleOverride || BarCatalog.moduleStyle("workspaces")
     readonly property string effect: Config.animations ? (BarCatalog.option("workspaces", "effect") ?? "explode") : "none"
-    readonly property var sets: {
-        const projection = WindowManager.screenProjection(root.screen);
-        if (!projection)
-            return [];
-        return projection.windowsets.filter(w => w.shouldDisplay).sort((a, b) => (a.coordinates[0] ?? 0) - (b.coordinates[0] ?? 0));
-    }
+    readonly property var sets: Workspaces.of(root.screen)
     readonly property int activeIndex: root.sets.findIndex(w => w.active)
     property int lastIndex: -1
 

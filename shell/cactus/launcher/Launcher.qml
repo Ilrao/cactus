@@ -29,6 +29,7 @@ PanelWindow {
 
     Reveal {
         id: reveal
+        item: win.contentItem
         open: LauncherState.open
         distance: -24 // entra desde arriba
     }

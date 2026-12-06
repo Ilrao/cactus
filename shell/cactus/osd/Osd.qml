@@ -27,6 +27,7 @@ PanelWindow {
 
     Reveal {
         id: reveal
+        item: win.contentItem
         open: OsdState.shown
         distance: 12
     }

@@ -5,6 +5,7 @@ QtObject {
     property string _text: ""
     signal loaded()
     signal fileChanged()
+    signal loadFailed(var error)
     function text() { return _text; }
     function reload() { _load(); }
     function setText(t) { _text = t; }

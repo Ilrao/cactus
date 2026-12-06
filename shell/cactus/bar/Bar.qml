@@ -37,6 +37,7 @@ PanelWindow {
 
     Reveal {
         id: reveal
+        item: bar.contentItem
         open: !bar.autohide || bar.peek
         distance: bar.atBottom ? bar.implicitHeight : -bar.implicitHeight
     }

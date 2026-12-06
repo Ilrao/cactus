@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -41,7 +42,9 @@ func osdCmd(ctx context.Context, args []string) error {
 		}
 		return nil
 	case "watch-capslock":
-		return watchCapsLock(ctx, os.Stdout, capsLockLEDs, 250*time.Millisecond)
+		parent := os.Getppid()
+		alive := func() bool { return os.Getppid() == parent }
+		return watchCapsLock(ctx, os.Stdout, capsLockLEDs, 250*time.Millisecond, alive)
 	}
 	return fmt.Errorf("uso: cactus osd brightness up|down | watch-capslock")
 }
@@ -64,9 +67,15 @@ var capsLockLEDs = func() []string {
 
 // watchCapsLock imprime "on" u "off" al empezar y cada vez que cambia. El
 // kernel no avisa los cambios de los LED, así que se lee cada `every`.
-func watchCapsLock(ctx context.Context, out *os.File, leds func() []string, every time.Duration) error {
+// Termina cuando la shell que lo abrió ya no está (alive da false: el
+// proceso quedó huérfano) o no se le puede escribir: si cactushell se cierra
+// de golpe, no queda leyendo para siempre.
+func watchCapsLock(ctx context.Context, out io.Writer, leds func() []string, every time.Duration, alive func() bool) error {
 	last := ""
 	for {
+		if !alive() {
+			return nil
+		}
 		state := "off"
 		for _, p := range leds() {
 			if b, err := os.ReadFile(p); err == nil && strings.TrimSpace(string(b)) != "0" {
@@ -75,7 +84,9 @@ func watchCapsLock(ctx context.Context, out *os.File, leds func() []string, ever
 			}
 		}
 		if state != last {
-			fmt.Fprintln(out, state)
+			if _, err := fmt.Fprintln(out, state); err != nil {
+				return nil
+			}
 			last = state
 		}
 		select {

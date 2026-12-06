@@ -6,7 +6,6 @@ import Quickshell.Networking
 import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
-import Quickshell.WindowManager
 import qs.theme
 import qs.config
 import qs.common
@@ -686,12 +685,7 @@ Item {
         row: 3
         colSpan: 2
 
-        readonly property var sets: {
-            const projection = WindowManager.screenProjection(NotchState.screen ?? Quickshell.screens[0]);
-            if (!projection)
-                return [];
-            return projection.windowsets.filter(w => w.shouldDisplay).sort((a, b) => (a.coordinates[0] ?? 0) - (b.coordinates[0] ?? 0)).slice(0, 6);
-        }
+        readonly property var sets: Workspaces.of(NotchState.screen ?? Quickshell.screens[0]).slice(0, 6)
 
         Text {
             x: 16

@@ -37,7 +37,7 @@ Singleton {
 
     Timer {
         interval: 10 * 60 * 1000
-        running: root.watchers > 0
+        running: root.watchers > 0 && Config.loaded
         repeat: true
         triggeredOnStart: true
         onTriggered: fetch.running = true

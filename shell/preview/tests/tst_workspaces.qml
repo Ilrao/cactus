@@ -46,6 +46,16 @@ Item {
             return null;
         }
 
+        // Niri manda las coordenadas como [0, n] y la lista desordenada: el
+        // orden sale del segundo número, y el activo queda en su lugar.
+        function test_order() {
+            compare(ws.sets.map(w => w.name).join(","), "1,2,3,4");
+            compare(ws.activeIndex, 1);
+            WindowManager.active = 3;
+            wait(50);
+            compare(ws.activeIndex, 3);
+        }
+
         function test_explode() {
             BarCatalog.setOption("workspaces", "effect", "explode");
             compare(ws.effect, "explode");

@@ -7,4 +7,5 @@ Item {
     property bool focusable
     property color color: "transparent"
     property var mask
+    readonly property Item contentItem: this
 }

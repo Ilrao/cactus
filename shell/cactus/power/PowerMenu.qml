@@ -27,6 +27,7 @@ PanelWindow {
 
     Reveal {
         id: reveal
+        item: win.contentItem
         open: PowerState.open
         distance: 32
     }
