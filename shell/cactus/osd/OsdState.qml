@@ -134,7 +134,7 @@ Singleton {
     Process {
         id: capsWatch
         command: [Config.cactus, "osd", "watch-capslock"]
-        running: true
+        running: Config.loaded
         stdout: SplitParser {
             onRead: line => {
                 const first = root.caps === "";

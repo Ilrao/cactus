@@ -30,6 +30,7 @@ PanelWindow {
 
     Reveal {
         id: reveal
+        item: win.contentItem
         open: PanelState.open
     }
 

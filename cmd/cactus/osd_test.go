@@ -2,9 +2,11 @@ package main
 
 import (
 	"context"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -26,7 +28,7 @@ func TestWatchCapsLock(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan struct{})
 	go func() {
-		watchCapsLock(ctx, w, func() []string { return []string{led} }, 10*time.Millisecond)
+		watchCapsLock(ctx, w, func() []string { return []string{led} }, 10*time.Millisecond, func() bool { return true })
 		w.Close()
 		close(done)
 	}()
@@ -41,5 +43,23 @@ func TestWatchCapsLock(t *testing.T) {
 	n, _ := r.Read(b)
 	if got := strings.Fields(string(b[:n])); strings.Join(got, ",") != "off,on,off" {
 		t.Fatalf("%v", got)
+	}
+}
+
+// Si la shell que lo abrió se cierra, el proceso queda huérfano y termina
+// solo, aunque nadie cancele.
+func TestWatchCapsLockStopsWhenOrphaned(t *testing.T) {
+	var parentGone atomic.Bool
+	done := make(chan struct{})
+	go func() {
+		watchCapsLock(context.Background(), io.Discard, func() []string { return nil }, 5*time.Millisecond, func() bool { return !parentGone.Load() })
+		close(done)
+	}()
+	time.Sleep(20 * time.Millisecond)
+	parentGone.Store(true)
+	select {
+	case <-done:
+	case <-time.After(time.Second):
+		t.Fatal("siguió corriendo sin la shell")
 	}
 }

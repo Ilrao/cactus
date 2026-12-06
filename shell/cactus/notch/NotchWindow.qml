@@ -136,6 +136,7 @@ PanelWindow {
 
     Reveal {
         id: reveal
+        item: win.contentItem
         open: win.showing
         distance: win.atBottom ? 12 : -12
     }

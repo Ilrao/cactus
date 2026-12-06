@@ -41,6 +41,7 @@ PanelWindow {
 
     Reveal {
         id: reveal
+        item: dock.contentItem
         open: !dock.hiddenMode && (!dock.auto || dock.peek)
         distance: dock.implicitHeight
     }
