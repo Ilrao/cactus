@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"encoding/binary"
 	"errors"
+	"fmt"
+	"io"
 	"math"
 	"strings"
 	"testing"
@@ -90,5 +92,40 @@ func TestSpeakable(t *testing.T) {
 	got := speakable("**Listo**: abrí [Firefox](https://x).\n- uno\n- dos")
 	if got != "Listo: abrí Firefox. uno. dos" {
 		t.Fatalf("%q", got)
+	}
+}
+
+// Solo los "monitor" (lo que suena por los parlantes) no son un micrófono.
+func TestHasMicrophone(t *testing.T) {
+	onlyMonitors := "55\talsa_output.pci-0000_03_00.1.hdmi-stereo.monitor\tPipeWire\ts32le 2ch 48000Hz\tSUSPENDED\n"
+	if hasMicrophone(onlyMonitors) {
+		t.Fatal("un monitor no es un micrófono")
+	}
+	if hasMicrophone("") {
+		t.Fatal("sin entradas no hay micrófono")
+	}
+	withMic := onlyMonitors + "56\talsa_input.usb-Blue_Yeti-00.analog-stereo\tPipeWire\ts16le 2ch 48000Hz\tSUSPENDED\n"
+	if !hasMicrophone(withMic) {
+		t.Fatal("tenía que encontrar el micrófono")
+	}
+}
+
+// Un corte de la grabación se explica: el motivo de parecord o que el
+// micrófono no mandó audio, nunca un "EOF" pelado.
+func TestMicError(t *testing.T) {
+	cut := fmt.Errorf("se cortó la grabación: %w", io.EOF)
+	err := micError(cut, "Stream error: No such entity\n")
+	if err == nil || err.Error() != "no se pudo usar el micrófono: Stream error: No such entity" {
+		t.Fatalf("%v", err)
+	}
+	err = micError(cut, "")
+	if err == nil || strings.Contains(err.Error(), "EOF") || !strings.Contains(err.Error(), "micrófono") {
+		t.Fatalf("%v", err)
+	}
+	if micError(ErrNoSpeech, "algo") != ErrNoSpeech {
+		t.Fatal("no escuchar a nadie no es un error del micrófono")
+	}
+	if micError(nil, "algo") != nil {
+		t.Fatal("sin error no hay error")
 	}
 }

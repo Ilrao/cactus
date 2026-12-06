@@ -10,7 +10,6 @@ Rectangle {
     property string text
     property string icon
     property bool filled: false
-    property bool enabled: true
     signal clicked
 
     implicitWidth: row.implicitWidth + (Theme.hard ? 22 : 28)

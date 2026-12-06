@@ -341,6 +341,20 @@ Page {
         }
     }
 
+    // ---- Animaciones ---------------------------------------------------
+
+    // Para toda la shell, no solo un panel: apagadas, todo aparece de golpe.
+    SettingsRow {
+        icon: "animation"
+        title: "Animaciones"
+        description: (Theme.pixel ? "Transiciones por cuadros" : "Transiciones con rebote") + " al abrir el launcher, el notch, Ajustes, las notificaciones y el dock, y los efectos al cambiar de escritorio"
+
+        Switch {
+            checked: Config.animations
+            onToggled: checked => Config.setAnimations(checked)
+        }
+    }
+
     // ---- Paleta -------------------------------------------------------
 
     Card {
