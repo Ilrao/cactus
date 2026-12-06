@@ -105,6 +105,15 @@ var Base = repo(
 	"tmux",          // la terminal de Mod+Enter abre dentro de tmux
 	"swaylock",      // bloqueo de respaldo si cactushell no está corriendo
 	"swaybg",        // fondo de pantalla
+	// Capturas y grabación de pantalla (cactus capture y el selector de
+	// cactushell): grim saca la captura, slurp elige la región sin la shell,
+	// wl-copy la copia, wf-recorder graba, satty la edita y ffmpeg hace GIF.
+	"grim",
+	"slurp",
+	"wl-clipboard",
+	"wf-recorder",
+	"satty",
+	"ffmpeg",
 	// Tipografía de las terminales: JetBrains Mono con los íconos de Nerd
 	// Fonts (los usan yazi, neovim y muchos prompts).
 	"ttf-jetbrains-mono-nerd",

@@ -1,0 +1,1 @@
+[{"id": 12, "title": "Calculadora", "appId": "org.gnome.Calculator", "focused": false, "floating": true, "output": "DP-1", "x": 1010, "y": 230, "width": 340, "height": 300}, {"id": 10, "title": "ghostty \u2014 ~/cactus", "appId": "com.mitchellh.ghostty", "focused": true, "floating": false, "output": "DP-1", "x": 260, "y": 150, "width": 640, "height": 420}]
