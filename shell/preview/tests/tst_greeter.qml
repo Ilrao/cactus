@@ -51,6 +51,22 @@ Item {
             compare(JSON.stringify(Greetd.lastLaunch), "[]");
         }
 
+        // Si se corta la conexión con greetd, la pantalla se cierra sola para
+        // que greetd abra otra; un error común solo se muestra.
+        function test_broken_connection_restarts() {
+            let quits = 0;
+            GreeterState.quit = () => quits++;
+            Greetd.error("unable to send message: Broken pipe (os error 32)");
+            verify(GreeterState.message.startsWith("Se perdió la conexión"), GreeterState.message);
+            tryCompare(GreeterState, "busy", false);
+            wait(2000);
+            compare(quits, 1, "se reinicia la pantalla");
+            Greetd.error("pam_authenticate: error raro");
+            wait(2000);
+            compare(quits, 1, "otro error no la reinicia");
+            verify(GreeterState.message.startsWith("No se pudo iniciar sesión"));
+        }
+
         function test_right_password_launches_niri() {
             type("cactus");
             keyClick(Qt.Key_Return);
