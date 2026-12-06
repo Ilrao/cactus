@@ -5,14 +5,16 @@ import qs.theme
 import qs.config
 import qs.common
 
-// Temas: estilo, paleta y fondo de pantalla. Elegir un estilo o una paleta
-// cambia toda la shell de prueba; "Aplicar tema" lo guarda y lo lleva a
-// Niri, la terminal, las apps y las luces.
+// Temas: estilo, paleta y fondo de pantalla. Todo se aplica al tocarlo,
+// sin botón: el estilo o la paleta se ven en el momento en la shell
+// (Theme.preview) y `cactus theme set` los guarda y los lleva a Niri, la
+// terminal, las apps, las luces y la pantalla de inicio según lo marcado en
+// "Aplicar también a".
 Page {
     id: root
 
     title: "Temas"
-    subtitle: "Un tema combina un estilo (formas, letras y animaciones) con una paleta de colores."
+    subtitle: "Un tema combina un estilo (formas, letras y animaciones) con una paleta de colores. Los cambios se aplican al instante."
 
     property var info: null
     property var walls: null
@@ -22,19 +24,23 @@ Page {
     readonly property var current: info?.current ?? null
     readonly property var palettes: info?.palettes ?? []
     readonly property var fondo: palettes.find(p => p.name === "fondo") ?? null
+    // none (sin la pantalla de inicio de cactus), ok o needs-auth (hay que
+    // autorizarla una vez para que después siga al tema sola).
+    readonly property string greeterState: info?.greeter ?? "none"
 
-    // Lo elegido (de prueba hasta aplicarlo).
+    // Lo elegido: se aplica solo.
     property string styleId: ""
     property string paletteId: ""
     property bool applyTerminal: true
     property bool applyApps: true
     property bool applyRGB: true
-    // La pantalla de inicio: copiar el tema ahí pide la contraseña (es del
-    // sistema), así que se elige cada vez y no se guarda.
-    property bool applyGreeter: false
+    property bool applyGreeter: true
+    // Mientras se cargan los valores guardados no se aplica nada.
+    property bool loading: true
+    // Un cambio mientras se aplicaba el anterior: se aplica al terminar.
+    property bool pending: false
 
     readonly property var chosenPalette: palettes.find(p => p.name === paletteId) ?? null
-    readonly property bool dirty: !!current && (styleId !== current.style || paletteId !== current.palette || applyTerminal !== current.applyTerminal || applyApps !== current.applyApps || applyRGB !== current.applyRGB || applyGreeter)
 
     Process {
         id: lister
@@ -43,14 +49,23 @@ Page {
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
+                    root.loading = true;
                     root.info = JSON.parse(text);
                     const c = root.info.current;
-                    root.styleId = c.style;
-                    root.paletteId = c.palette;
-                    root.applyTerminal = c.applyTerminal;
-                    root.applyApps = c.applyApps;
-                    root.applyRGB = c.applyRGB;
+                    // Si hay un cambio esperando, lo elegido manda.
+                    if (!root.pending && !applyTimer.running && !runner.running) {
+                        root.styleId = c.style;
+                        root.paletteId = c.palette;
+                        root.applyTerminal = c.applyTerminal;
+                        root.applyApps = c.applyApps;
+                        root.applyRGB = c.applyRGB;
+                        root.applyGreeter = c.applyGreeter ?? true;
+                    }
                 } catch (e) {}
+                root.loading = false;
+                // Ya guardado: la shell lo toma de los archivos.
+                if (root.current && root.styleId === root.current.style && root.paletteId === root.current.palette)
+                    Theme.discardPreview();
             }
         }
     }
@@ -100,20 +115,41 @@ Page {
         }
         onExited: code => {
             root.messageIsError = code !== 0;
-            root.message = code === 0 ? "" : (runnerErr.text.trim().split("\n").pop() || "No se pudo aplicar.");
+            root.message = code === 0 ? "Listo" : (runnerErr.text.trim().split("\n").pop() || "No se pudo aplicar.");
             if (code === 0)
-                Theme.discardPreview();
-            if (code === 0 && root.applyGreeter) {
-                root.message = "Pasando el tema a la pantalla de inicio…";
-                greeterRunner.running = true;
+                clearMessage.restart();
+            if (root.pending) {
+                root.pending = false;
+                root.apply();
+                return;
             }
             lister.running = true;
             wallLister.running = true;
         }
     }
 
-    // cactus greeter update: copia el tema a la pantalla de inicio (pide la
-    // contraseña con el diálogo de polkit).
+    Timer {
+        id: clearMessage
+        interval: 1800
+        onTriggered: if (!root.messageIsError)
+            root.message = ""
+    }
+
+    // Se espera un momento: tocar varias paletas seguidas aplica la última.
+    Timer {
+        id: applyTimer
+        interval: 250
+        onTriggered: root.apply()
+    }
+
+    function schedule() {
+        if (!root.loading && root.current)
+            applyTimer.restart();
+    }
+
+    // cactus greeter update: la primera vez (o para reinstalarla) copia la
+    // pantalla de inicio con el tema y le da al usuario sus archivos de tema,
+    // así después lo sigue sola. Pide la contraseña con el diálogo de polkit.
     Process {
         id: greeterRunner
         command: [Config.cactus, "greeter", "update"]
@@ -121,13 +157,15 @@ Page {
             id: greeterErr
         }
         onExited: code => {
-            root.applyGreeter = false;
             root.messageIsError = code !== 0;
-            root.message = code === 0 ? "" : "La pantalla de inicio no cambió: " + (greeterErr.text.trim().split("\n").pop() || "se canceló.");
+            root.message = code === 0 ? "La pantalla de inicio ya sigue al tema." : "La pantalla de inicio no cambió: " + (greeterErr.text.trim().split("\n").pop() || "se canceló.");
+            if (code === 0)
+                clearMessage.restart();
+            lister.running = true;
         }
     }
 
-    // Probar el tema elegido en toda la shell.
+    // Se ve en el momento en toda la shell, mientras se guarda.
     function tryIt() {
         const p = root.palettes.find(x => x.name === root.paletteId);
         if (!root.current || !p)
@@ -137,32 +175,53 @@ Page {
         else
             Theme.preview(root.styleId, p.shell, p.light);
     }
-    onStyleIdChanged: tryIt()
-    onPaletteIdChanged: tryIt()
+    onStyleIdChanged: {
+        tryIt();
+        schedule();
+    }
+    onPaletteIdChanged: {
+        tryIt();
+        schedule();
+    }
+    onApplyTerminalChanged: schedule()
+    onApplyAppsChanged: schedule()
+    onApplyRGBChanged: schedule()
+    onApplyGreeterChanged: schedule()
 
     function apply() {
+        if (runner.running) {
+            root.pending = true;
+            return;
+        }
         const onOff = b => b ? "on" : "off";
         root.message = "Aplicando…";
         root.messageIsError = false;
-        runner.command = [Config.cactus, "theme", "set", "--style", root.styleId, "--palette", root.paletteId, "--terminal", onOff(root.applyTerminal), "--apps", onOff(root.applyApps), "--rgb", onOff(root.applyRGB)];
+        runner.command = [Config.cactus, "theme", "set", "--style", root.styleId, "--palette", root.paletteId, "--terminal", onOff(root.applyTerminal), "--apps", onOff(root.applyApps), "--rgb", onOff(root.applyRGB), "--greeter", onOff(root.applyGreeter)];
         runner.running = true;
     }
 
+    // Lo que quedó sin guardar se descarta al cerrar el panel (Panel.qml).
     function discard() {
-        const c = root.current;
-        root.styleId = c.style;
-        root.paletteId = c.palette;
-        root.applyTerminal = c.applyTerminal;
-        root.applyApps = c.applyApps;
-        root.applyRGB = c.applyRGB;
-        root.applyGreeter = false;
         Theme.discardPreview();
+    }
+
+    Process {
+        id: wallRunner
+        stderr: StdioCollector {
+            id: wallErr
+        }
+        onExited: code => {
+            root.messageIsError = code !== 0;
+            root.message = code === 0 ? "" : (wallErr.text.trim().split("\n").pop() || "No se pudo cambiar el fondo.");
+            lister.running = true;
+            wallLister.running = true;
+        }
     }
 
     function setWallpaper(path) {
         root.message = "";
-        runner.command = [Config.cactus, "wallpaper", "set", path];
-        runner.running = true;
+        wallRunner.command = [Config.cactus, "wallpaper", "set", path];
+        wallRunner.running = true;
     }
 
     // ---- Estilo -------------------------------------------------------
@@ -555,6 +614,7 @@ Page {
                     id: target
 
                     required property var modelData
+                    visible: modelData.id !== "greeter" || root.greeterState !== "none"
                     readonly property bool on: ({
                             terminal: root.applyTerminal,
                             apps: root.applyApps,
@@ -611,38 +671,45 @@ Page {
 
         Text {
             width: parent.width
-            text: "La shell y Niri cambian siempre. Con Terminal y tmux marcado, también cambian en el momento las terminales que ya están abiertas. Pantalla de inicio pide tu contraseña."
+            text: "La shell y Niri cambian siempre, al instante. Con Terminal y tmux marcado, también cambian en el momento las terminales que ya están abiertas. Con Pantalla de inicio, la de cactus sigue al tema."
             color: Theme.c.textDim
             font.family: Theme.fontBody
             font.pixelSize: Theme.pixel ? 19 : 13
             wrapMode: Text.Wrap
         }
 
+        // La pantalla de inicio necesita autorizarse una vez (es del sistema).
         Row {
+            visible: root.applyGreeter && root.greeterState === "needs-auth"
+            width: parent.width
             spacing: 12
-
-            Button {
-                text: "Aplicar tema"
-                icon: "check"
-                filled: true
-                enabled: root.dirty && !runner.running
-                onClicked: root.apply()
-            }
-
-            Button {
-                visible: root.dirty
-                text: "Descartar"
-                icon: "close"
-                onClicked: root.discard()
-            }
 
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: root.message !== "" ? root.message : (Theme.previewing ? "Probando el tema: así se ve la shell." : "")
-                color: root.messageIsError ? Theme.c.accent2 : Theme.c.textDim
+                width: parent.width - authButton.width - 12
+                text: "Para que la pantalla de inicio siga al tema hay que autorizarla una vez; después cambia sola, sin contraseña."
+                color: Theme.c.text
                 font.family: Theme.fontBody
-                font.pixelSize: Theme.pixel ? 20 : 14
+                font.pixelSize: Theme.pixel ? 19 : 13
+                wrapMode: Text.Wrap
             }
+
+            Button {
+                id: authButton
+                text: greeterRunner.running ? "Autorizando…" : "Autorizar"
+                icon: "lock_open"
+                filled: true
+                enabled: !greeterRunner.running
+                onClicked: greeterRunner.running = true
+            }
+        }
+
+        Text {
+            visible: text !== ""
+            text: root.message
+            color: root.messageIsError ? Theme.c.accent2 : Theme.c.textDim
+            font.family: Theme.fontBody
+            font.pixelSize: Theme.pixel ? 20 : 14
         }
     }
 }

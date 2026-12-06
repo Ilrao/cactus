@@ -9,6 +9,7 @@ import (
 
 	"github.com/Oarrrr/cactus/internal/catalog"
 	"github.com/Oarrrr/cactus/internal/desktop"
+	"github.com/Oarrrr/cactus/internal/greeter"
 	"github.com/Oarrrr/cactus/internal/plan"
 	"github.com/Oarrrr/cactus/internal/setup"
 	"github.com/Oarrrr/cactus/internal/theme"
@@ -95,7 +96,10 @@ func themeCmd(ctx context.Context, args []string) error {
 			Styles   []style         `json:"styles"`
 			Palettes []theme.Palette `json:"palettes"`
 			Current  theme.Settings  `json:"current"`
-		}{Current: s}
+			// Greeter: none (sin la pantalla de inicio de cactus), ok (sigue
+			// al tema sin contraseña) o needs-auth (falta autorizarla una vez).
+			Greeter string `json:"greeter"`
+		}{Current: s, Greeter: greeter.ThemeState("")}
 		for _, c := range catalog.Categories {
 			if c.ID == "style" {
 				for _, o := range c.Options {
@@ -132,6 +136,7 @@ func themeCmd(ctx context.Context, args []string) error {
 		term := fs.String("terminal", "", "aplicar a la terminal: on u off")
 		apps := fs.String("apps", "", "aplicar a las apps GTK: on u off")
 		lights := fs.String("rgb", "", "aplicar a las luces: on u off")
+		greet := fs.String("greeter", "", "aplicar a la pantalla de inicio: on u off")
 		if err := fs.Parse(args); err != nil {
 			return err
 		}
@@ -139,7 +144,7 @@ func themeCmd(ctx context.Context, args []string) error {
 		for _, o := range []struct {
 			v   string
 			dst *bool
-		}{{*term, &s.ApplyTerminal}, {*apps, &s.ApplyApps}, {*lights, &s.ApplyRGB}} {
+		}{{*term, &s.ApplyTerminal}, {*apps, &s.ApplyApps}, {*lights, &s.ApplyRGB}, {*greet, &s.ApplyGreeter}} {
 			if o.v == "" {
 				continue
 			}
@@ -157,7 +162,7 @@ func themeCmd(ctx context.Context, args []string) error {
 		}
 		return applyTheme(ctx)
 	}
-	return fmt.Errorf("uso: cactus theme list [--json] | set [--style s] [--palette p] [--terminal on|off] [--apps on|off] [--rgb on|off]")
+	return fmt.Errorf("uso: cactus theme list [--json] | set [--style s] [--palette p] [--terminal on|off] [--apps on|off] [--rgb on|off] [--greeter on|off]")
 }
 
 // wallpaperCmd: cactus wallpaper pick | list [--json] | set <imagen> | restore.

@@ -16,11 +16,14 @@ type Settings struct {
 	ApplyTerminal bool `json:"applyTerminal"`
 	ApplyApps     bool `json:"applyApps"` // apps GTK: modo oscuro o claro y color de acento
 	ApplyRGB      bool `json:"applyRGB"`
+	// ApplyGreeter: la pantalla de inicio sigue al tema (sin contraseña
+	// una vez que greeter.Install le dio al usuario sus archivos de tema).
+	ApplyGreeter bool `json:"applyGreeter"`
 }
 
 // DefaultSettings: Material 3 Expressive con Cactus noche, aplicado a todo.
 func DefaultSettings() Settings {
-	return Settings{Style: MaterialExpressive, Palette: "cactus-noche", ApplyTerminal: true, ApplyApps: true, ApplyRGB: true}
+	return Settings{Style: MaterialExpressive, Palette: "cactus-noche", ApplyTerminal: true, ApplyApps: true, ApplyRGB: true, ApplyGreeter: true}
 }
 
 // LoadSettings lee theme.toml. Si no existe devuelve los valores por
@@ -47,6 +50,8 @@ func LoadSettings(path string) (s Settings, ok bool) {
 			s.ApplyTerminal = v != "false"
 		case "apply_apps":
 			s.ApplyApps = v != "false"
+		case "apply_greeter":
+			s.ApplyGreeter = v != "false"
 		case "apply_rgb":
 			s.ApplyRGB = v != "false"
 		}
@@ -77,8 +82,8 @@ func (s Settings) Save(path string) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
-	body := fmt.Sprintf("# Tema de cactus. Lo lee cactushell; se cambia en el panel de control (Temas).\nstyle = %q\npalette = %q\napply_terminal = %t\napply_apps = %t\napply_rgb = %t\n",
-		s.Style, s.Palette, s.ApplyTerminal, s.ApplyApps, s.ApplyRGB)
+	body := fmt.Sprintf("# Tema de cactus. Lo lee cactushell; se cambia en el panel de control (Temas).\nstyle = %q\npalette = %q\napply_terminal = %t\napply_apps = %t\napply_rgb = %t\napply_greeter = %t\n",
+		s.Style, s.Palette, s.ApplyTerminal, s.ApplyApps, s.ApplyRGB, s.ApplyGreeter)
 	return os.WriteFile(path, []byte(body), 0o644)
 }
 

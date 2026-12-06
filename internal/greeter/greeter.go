@@ -135,8 +135,86 @@ func installTheme(_ context.Context, o Options) error {
 			return err
 		}
 	}
+	// El tema (estilo y colores) queda del usuario: así la pantalla de
+	// inicio sigue al escritorio sin pedir la contraseña cada vez (ver
+	// SyncTheme). Son datos que la pantalla solo lee; la carpeta, la shell y
+	// todo lo demás siguen siendo de root.
+	if err := chownToUser(o, filepath.Join(dst, "theme.toml"), filepath.Join(dst, "palette.json")); err != nil {
+		return err
+	}
 	// Sin animaciones de salida largas: greetd espera que se cierre rápido.
 	return write(filepath.Join(dst, "shell.json"), "{}\n", 0o644)
+}
+
+// chownToUser le da los archivos al usuario de o (si existe y corremos como
+// root; en las pruebas no se toca nada).
+var chownToUser = func(o Options, paths ...string) error {
+	if o.User == "" || os.Geteuid() != 0 {
+		return nil
+	}
+	u, err := user.Lookup(o.User)
+	if err != nil {
+		return nil
+	}
+	uid, _ := strconv.Atoi(u.Uid)
+	gid, _ := strconv.Atoi(u.Gid)
+	for _, p := range paths {
+		if _, err := os.Stat(p); err != nil {
+			continue
+		}
+		if err := os.Chown(p, uid, gid); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Estado del tema de la pantalla de inicio para el usuario que corre cactus.
+const (
+	ThemeNone      = "none"       // no está la pantalla de inicio de cactus
+	ThemeWritable  = "ok"         // la puede actualizar sin contraseña
+	ThemeNeedsAuth = "needs-auth" // hay que correr cactus greeter update una vez
+)
+
+// ThemeState dice si el tema de la pantalla de inicio se puede actualizar
+// sin contraseña (root = "" para el sistema).
+func ThemeState(root string) string {
+	dst := filepath.Join(root, ConfigDir, "cactus")
+	for _, name := range []string{"theme.toml", "palette.json"} {
+		p := filepath.Join(dst, name)
+		if _, err := os.Stat(p); err != nil {
+			return ThemeNone
+		}
+		f, err := os.OpenFile(p, os.O_WRONLY, 0)
+		if err != nil {
+			return ThemeNeedsAuth
+		}
+		f.Close()
+	}
+	return ThemeWritable
+}
+
+// SyncTheme copia el tema del usuario (theme.toml y palette.json de
+// srcDir, su ~/.config/cactus) a la pantalla de inicio, sin contraseña:
+// escribe adentro de los archivos que greeter.Install le dio. Devuelve
+// ThemeNone o ThemeNeedsAuth si no pudo.
+func SyncTheme(root, srcDir string) (string, error) {
+	state := ThemeState(root)
+	if state != ThemeWritable {
+		return state, nil
+	}
+	dst := filepath.Join(root, ConfigDir, "cactus")
+	for _, name := range []string{"theme.toml", "palette.json"} {
+		b, err := os.ReadFile(filepath.Join(srcDir, name))
+		if err != nil {
+			return state, err
+		}
+		// En el lugar (sin renombrar): la carpeta es de root.
+		if err := os.WriteFile(filepath.Join(dst, name), b, 0o644); err != nil {
+			return ThemeNeedsAuth, err
+		}
+	}
+	return ThemeWritable, nil
 }
 
 // installFonts copia las tipografías del usuario o las baja.

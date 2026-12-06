@@ -26,7 +26,10 @@ type Env struct {
 	DataDir    string // normalmente ~/.local/share
 	SystemApps string // normalmente /usr/share/applications
 	CactusBin  string // ruta absoluta del binario de cactus, para los atajos de Niri
-	Sel        plan.Selection
+	// greeterRoot es el prefijo de las rutas de la pantalla de inicio ("" = /;
+	// las pruebas usan una carpeta temporal).
+	greeterRoot string
+	Sel         plan.Selection
 
 	// CurrentShell devuelve la shell de login actual del usuario.
 	CurrentShell func() (string, error)

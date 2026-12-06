@@ -111,9 +111,9 @@ PanelWindow {
     Item {
         id: hit
         x: win.open ? 0 : frame.x + frame.flare
-        y: 0
+        y: win.open ? 0 : frame.y
         width: win.open ? parent.width : Math.max(0, frame.width - frame.flare * 2)
-        height: win.open ? parent.height : frame.y + frame.height
+        height: win.open ? parent.height : frame.height
     }
     anchors {
         top: true
@@ -137,7 +137,7 @@ PanelWindow {
     Reveal {
         id: reveal
         open: win.showing
-        distance: !win.attached && win.atBottom ? 12 : -12
+        distance: win.atBottom ? 12 : -12
     }
 
     MouseArea {
@@ -164,18 +164,21 @@ PanelWindow {
         Keys.onEscapePressed: NotchState.close()
 
         x: Math.round(Math.max(win.attached ? 0 : 8, Math.min(parent.width - width - (win.attached ? 0 : 8), centerX - width / 2)))
-        y: win.attached ? 0 : (win.atBottom ? parent.height - BarCatalog.height - 8 - height : BarCatalog.height + 8)
+        // Con notch, pegado al borde de la barra (arriba o abajo); sin notch,
+        // una tarjeta al lado de la barra.
+        y: win.attached ? (win.atBottom ? parent.height - height : 0) : (win.atBottom ? parent.height - BarCatalog.height - 8 - height : BarCatalog.height + 8)
         width: contentWidth + flare * 2
         height: headHeight + (loader.item ? loader.item.implicitHeight + (win.attached ? 18 : 32) : 0)
         opacity: reveal.opacity
         transform: Translate {
-            y: win.attached ? Math.min(0, reveal.shift) : reveal.shift
+            y: win.attached ? (win.atBottom ? Math.max(0, reveal.shift) : Math.min(0, reveal.shift)) : reveal.shift
         }
 
         NotchShape {
             id: notch
             visible: win.attached
             anchors.fill: parent
+            flipped: win.atBottom
         }
 
         Rectangle {
@@ -209,6 +212,8 @@ PanelWindow {
             id: head
             visible: win.attached
             anchors.horizontalCenter: parent.horizontalCenter
+            // Con la barra abajo, el notch queda abajo y el panel crece hacia arriba.
+            y: win.atBottom ? frame.height - frame.headHeight : 0
             width: implicitWidth
             height: frame.headHeight
             barWindow: win
@@ -220,7 +225,7 @@ PanelWindow {
         Loader {
             id: loader
             x: frame.flare + 16
-            y: win.attached ? frame.headHeight : 16
+            y: win.attached && !win.atBottom ? frame.headHeight : (win.attached ? 18 : 16)
             width: frame.contentWidth - 32
             sourceComponent: win.open || win.activity === "" && win.shownActivity === "" ? (({
                         notifications: notificationsPanel,
