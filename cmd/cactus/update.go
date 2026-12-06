@@ -103,7 +103,7 @@ func (u updater) Update(ctx context.Context) (bool, error) {
 	}
 
 	fmt.Fprintf(u.Out, "Buscando la última versión de %s…\n", ref)
-	if err := u.Run(ctx, u.Dir, "git", "fetch", "--depth", "1", "origin", ref); err != nil {
+	if err := u.Run(ctx, u.Dir, "git", "fetch", "-q", "--depth", "1", "origin", ref); err != nil {
 		return false, fmt.Errorf("no se pudo bajar %s: %w", ref, err)
 	}
 	after, err := u.Output(ctx, u.Dir, "git", "rev-parse", "FETCH_HEAD")
