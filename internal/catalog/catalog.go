@@ -101,8 +101,11 @@ var Base = repo(
 	"tmux",          // la terminal de Mod+Enter abre dentro de tmux
 	"swaylock",      // bloqueo de respaldo si cactushell no está corriendo
 	"swaybg",        // fondo de pantalla
-	"snapper",       // snapshots de btrfs antes de cambios grandes
-	"snap-pac",      // snapshot automático antes y después de cada instalación de paquetes
+	// Tipografía de las terminales: JetBrains Mono con los íconos de Nerd
+	// Fonts (los usan yazi, neovim y muchos prompts).
+	"ttf-jetbrains-mono-nerd",
+	"snapper",  // snapshots de btrfs antes de cambios grandes
+	"snap-pac", // snapshot automático antes y después de cada instalación de paquetes
 	// Panel de control de cactushell.
 	"bluez",                 // Bluetooth
 	"bluez-utils",           // bluetoothctl, por si hace falta a mano

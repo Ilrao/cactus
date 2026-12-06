@@ -7,9 +7,11 @@ import (
 	"image/png"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
+	"github.com/Oarrrr/cactus/internal/catalog"
 	"github.com/Oarrrr/cactus/internal/desktop"
 	"github.com/Oarrrr/cactus/internal/plan"
 	"github.com/Oarrrr/cactus/internal/theme"
@@ -146,6 +148,38 @@ func TestGnomeAccent(t *testing.T) {
 	for hex, want := range map[string]string{"#9DD59A": "green", "#8FD3E8": "teal", "#FFB1C8": "pink", "#F2C48D": "orange", "#808080": "slate", "#A6E36F": "green"} {
 		if got := GnomeAccent(hex); got != want {
 			t.Errorf("%s: %s, quería %s", hex, got, want)
+		}
+	}
+}
+
+// Todas las terminales usan la tipografía del diseño, que viene en la base.
+func TestTerminalFont(t *testing.T) {
+	if !slices.ContainsFunc(catalog.Base, func(p catalog.Package) bool { return p.Name == "ttf-jetbrains-mono-nerd" }) {
+		t.Fatal("la tipografía de las terminales no está en la base")
+	}
+	e, _ := testEnv(t, plan.Selection{})
+	files := map[string]string{"ghostty": "cactus.conf", "kitty": "cactus.conf", "foot": "cactus.ini", "alacritty": "cactus.toml"}
+	for term, name := range files {
+		if _, err := terminalColors(e, term, theme.Palettes["cactus-noche"]); err != nil {
+			t.Fatal(term, err)
+		}
+		b, err := os.ReadFile(filepath.Join(e.ConfigDir, term, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(string(b), TerminalFont) {
+			t.Errorf("%s no usa %s:\n%s", term, TerminalFont, b)
+		}
+		want := map[string][]string{
+			"ghostty":   {"font-size = 10", "adjust-cell-height = 29%"},
+			"kitty":     {"font_size 10", "modify_font cell_height 129%"},
+			"foot":      {":size=10", "line-height=17"},
+			"alacritty": {"size = 10.0", "y = 5"},
+		}[term]
+		for _, w := range want {
+			if !strings.Contains(string(b), w) {
+				t.Errorf("%s: falta %q (tamaño e interlineado del diseño):\n%s", term, w, b)
+			}
 		}
 	}
 }
