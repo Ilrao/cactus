@@ -175,6 +175,24 @@ func hex(c string) string { return strings.TrimPrefix(c, "#") }
 // con los íconos de Nerd Fonts.
 const TerminalFont = "JetBrainsMono Nerd Font"
 
+// Tamaño e interlineado de la terminal de Oasis vivo, el diseño de cactus:
+// 13 px (10 puntos) con un interlineado de 1,7 veces el tamaño de la letra.
+const (
+	TerminalFontSize   = 10
+	TerminalLineHeight = 1.7
+	// JetBrains Mono ya trae 1,32 de interlineado (ascendente 1020 +
+	// descendente 300 sobre 1000).
+	fontLineHeight = 1.32
+)
+
+// extraLineHeight es lo que hay que sumarle al interlineado de la letra:
+// en porcentaje (Ghostty, kitty) y en píxeles a 96 ppp (Alacritty).
+func extraLineHeight() (percent, pixels int) {
+	percent = int(math.Round((TerminalLineHeight/fontLineHeight - 1) * 100))
+	pixels = int(math.Round(TerminalFontSize * 96.0 / 72.0 * (TerminalLineHeight - fontLineHeight)))
+	return
+}
+
 // terminalColors escribe la tipografía y los colores en un archivo propio
 // de cactus y lo incluye desde la configuración de la terminal.
 func terminalColors(e Env, term string, p theme.Palette) ([]string, error) {
@@ -183,11 +201,12 @@ func terminalColors(e Env, term string, p theme.Palette) ([]string, error) {
 		file, content, mainCfg, include string
 		prepend                         bool
 	)
+	extraPct, extraPx := extraLineHeight()
 	switch term {
 	case "ghostty":
 		file = filepath.Join(dir, "cactus.conf")
 		var b strings.Builder
-		fmt.Fprintf(&b, "font-family = %s\n", TerminalFont)
+		fmt.Fprintf(&b, "font-family = %s\nfont-size = %d\nadjust-cell-height = %d%%\n", TerminalFont, TerminalFontSize, extraPct)
 		fmt.Fprintf(&b, "background = %s\nforeground = %s\ncursor-color = %s\nselection-background = %s\n", p.Background, p.Foreground, p.Cursor, p.Selection)
 		for i, c := range p.ANSI {
 			fmt.Fprintf(&b, "palette = %d=%s\n", i, c)
@@ -199,7 +218,7 @@ func terminalColors(e Env, term string, p theme.Palette) ([]string, error) {
 		var b strings.Builder
 		// Cerrar la ventana sin preguntar (kitty avisa si hay algo corriendo).
 		b.WriteString("confirm_os_window_close 0\n")
-		fmt.Fprintf(&b, "font_family %s\n", TerminalFont)
+		fmt.Fprintf(&b, "font_family %s\nfont_size %d\nmodify_font cell_height %d%%\n", TerminalFont, TerminalFontSize, 100+extraPct)
 		fmt.Fprintf(&b, "background %s\nforeground %s\ncursor %s\nselection_background %s\n", p.Background, p.Foreground, p.Cursor, p.Selection)
 		for i, c := range p.ANSI {
 			fmt.Fprintf(&b, "color%d %s\n", i, c)
@@ -209,8 +228,8 @@ func terminalColors(e Env, term string, p theme.Palette) ([]string, error) {
 	case "foot":
 		file = filepath.Join(dir, "cactus.ini")
 		var b strings.Builder
-		// Sin tamaño, foot usa 8 puntos: muy chico.
-		fmt.Fprintf(&b, "[main]\nfont=%s:size=11\n\n", TerminalFont)
+		// line-height va en puntos, como el tamaño.
+		fmt.Fprintf(&b, "[main]\nfont=%s:size=%d\nline-height=%g\n\n", TerminalFont, TerminalFontSize, TerminalFontSize*TerminalLineHeight)
 		fmt.Fprintf(&b, "[colors]\nbackground=%s\nforeground=%s\ncursor=%s %s\nselection-background=%s\n", hex(p.Background), hex(p.Foreground), hex(p.Background), hex(p.Cursor), hex(p.Selection))
 		for i, c := range p.ANSI[:8] {
 			fmt.Fprintf(&b, "regular%d=%s\n", i, hex(c))
@@ -226,7 +245,7 @@ func terminalColors(e Env, term string, p theme.Palette) ([]string, error) {
 		file = filepath.Join(dir, "cactus.toml")
 		names := []string{"black", "red", "green", "yellow", "blue", "magenta", "cyan", "white"}
 		var b strings.Builder
-		fmt.Fprintf(&b, "[font.normal]\nfamily = %q\n\n", TerminalFont)
+		fmt.Fprintf(&b, "[font]\nsize = %d.0\n\n[font.normal]\nfamily = %q\n\n[font.offset]\nx = 0\ny = %d\n\n", TerminalFontSize, TerminalFont, extraPx)
 		fmt.Fprintf(&b, "[colors.primary]\nbackground = %q\nforeground = %q\n\n[colors.cursor]\ncursor = %q\n\n[colors.selection]\nbackground = %q\n\n[colors.normal]\n", p.Background, p.Foreground, p.Cursor, p.Selection)
 		for i, n := range names {
 			fmt.Fprintf(&b, "%s = %q\n", n, p.ANSI[i])

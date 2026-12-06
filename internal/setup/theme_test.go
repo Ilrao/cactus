@@ -170,5 +170,16 @@ func TestTerminalFont(t *testing.T) {
 		if !strings.Contains(string(b), TerminalFont) {
 			t.Errorf("%s no usa %s:\n%s", term, TerminalFont, b)
 		}
+		want := map[string][]string{
+			"ghostty":   {"font-size = 10", "adjust-cell-height = 29%"},
+			"kitty":     {"font_size 10", "modify_font cell_height 129%"},
+			"foot":      {":size=10", "line-height=17"},
+			"alacritty": {"size = 10.0", "y = 5"},
+		}[term]
+		for _, w := range want {
+			if !strings.Contains(string(b), w) {
+				t.Errorf("%s: falta %q (tamaño e interlineado del diseño):\n%s", term, w, b)
+			}
+		}
 	}
 }
