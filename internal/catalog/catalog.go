@@ -27,6 +27,14 @@ type Package struct {
 	// Replaces son paquetes viejos que choca con este y se sacan antes de
 	// instalarlo (pacman -U --noconfirm no los saca solo).
 	Replaces []string
+	// MakeDepends son los paquetes de los repos que hacen falta para
+	// compilar un paquete propio desde el código (por ejemplo rust). Ese
+	// paquete se compila dentro del paso de root, después de instalarlos, así
+	// la contraseña se pide una sola vez; si no estaban, se sacan al final.
+	MakeDepends []string
+	// KernelHeaders: el paquete trae un módulo DKMS y necesita los headers
+	// de los kernels instalados antes de instalarse.
+	KernelHeaders bool
 }
 
 func repo(names ...string) []Package {
@@ -63,6 +71,12 @@ var CJKFonts = Package{Name: "noto-fonts-cjk", Source: Repo}
 // Engram es la memoria persistente que comparten los agentes de código
 // (github.com/Gentleman-Programming/engram): binario oficial de las releases.
 var Engram = Package{Name: "engram-bin", Source: AUR}
+
+// Facecam es facecam-vcam (github.com/oarpy/facecam-4k-elgato): la Elgato
+// Facecam o Facecam 4K como cámara virtual (v4l2loopback) que aceptan el
+// navegador, Zoom y OBS, con ícono en la bandeja. No tiene releases: se
+// compila del código con cargo.
+var Facecam = Package{Name: "facecam-vcam-git", Source: Local, MakeDepends: []string{"rust"}, KernelHeaders: true}
 
 // Option es una elección dentro de una categoría.
 type Option struct {
@@ -113,6 +127,15 @@ var Base = repo(
 	"tmux",          // la terminal de Mod+Enter abre dentro de tmux
 	"swaylock",      // bloqueo de respaldo si cactushell no está corriendo
 	"swaybg",        // fondo de pantalla
+	// Capturas y grabación de pantalla (cactus capture y el selector de
+	// cactushell): grim saca la captura, slurp elige la región sin la shell,
+	// wl-copy la copia, wf-recorder graba, satty la edita y ffmpeg hace GIF.
+	"grim",
+	"slurp",
+	"wl-clipboard",
+	"wf-recorder",
+	"satty",
+	"ffmpeg",
 	// Tipografía de las terminales: JetBrains Mono con los íconos de Nerd
 	// Fonts (los usan yazi, neovim y muchos prompts).
 	"ttf-jetbrains-mono-nerd",
@@ -265,12 +288,13 @@ var Categories = []Category{
 	},
 	{
 		ID:    "hardware",
-		Title: i18n.M("Coolers y RGB"),
-		Help:  i18n.M("Se manejan desde el panel de control de cactushell (Super+S). Las temperaturas se ven igual sin elegir nada."),
+		Title: i18n.M("Hardware"),
+		Help:  i18n.M("Coolers y RGB se manejan desde el panel de control de cactushell (Super+S); las temperaturas se ven igual sin elegir nada. La Facecam se maneja desde su ícono en la bandeja."),
 		Multi: true,
 		Options: []Option{
 			{ID: "fans", Label: i18n.M("Coolers con CoolerControl"), Desc: i18n.M("Curvas y modos de ventilación, también de AIOs"), Packages: repo("coolercontrold", "coolercontrol", "liquidctl")},
 			{ID: "rgb", Label: i18n.M("Luces RGB con OpenRGB"), Desc: i18n.M("Placa madre, memorias, coolers y periféricos; pueden seguir el color del tema"), Packages: repo("openrgb", "i2c-tools")},
+			{ID: "facecam", Label: i18n.M("Elgato Facecam como cámara virtual"), Desc: i18n.M("facecam-vcam: la Facecam o Facecam 4K en el navegador, Zoom y OBS; se compila del código"), Packages: []Package{Facecam}},
 		},
 	},
 	{

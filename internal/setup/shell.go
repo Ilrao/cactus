@@ -87,7 +87,7 @@ func shellConfigFor(e Env) shellConfig {
 	cfg.Cactus = bin
 	cfg.Tuna = inTerminalApp(term, TunaAppID, bin, "tuna")
 	cfg.TunaChat = inTerminalApp(term, TunaAppID, bin, "tuna", "chat")
-	cfg.TunaVoice = inTerminalApp(term, TunaAppID, bin, "tuna", "voice")
+	cfg.TunaVoice = []string{bin, "tuna", "voice"}
 	cfg.Tool = inTerminalApp(term, ToolAppID, bin)
 	cfg.LockAfterMinutes = defaultLockAfterMinutes
 	cfg.DockMode, cfg.DockSize, cfg.Animations = "always", "medium", true

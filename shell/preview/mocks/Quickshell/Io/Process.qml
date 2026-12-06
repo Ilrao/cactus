@@ -1,7 +1,7 @@
 import QtQml
 // Simulación: en vez de ejecutar el comando, devuelve una respuesta guardada
 // en shell/preview/data según el comando (búsqueda de paquetes real de AUR,
-// brillo, monitores, coolers, RGB y una respuesta de Tuna).
+// brillo, monitores, coolers, RGB, capturas y una respuesta de Tuna).
 QtObject {
     property var command
     property bool running
@@ -11,6 +11,10 @@ QtObject {
     function fixture() {
         const c = (command ?? []).join(" ");
         if (c.includes("tuna ask")) return "tuna-ask.jsonl";
+        if (c.includes("capture windows")) return "capture-windows.json";
+        if (c.includes("capture settings")) return "capture-settings.json";
+        if (c.includes("capture shot")) return "capture-shot.jsonl";
+        if (c.includes("capture record")) return "capture-record.jsonl";
         if (c.includes("/proc/stat")) return "proc.txt";
         if (c.includes("weather")) return "weather.json";
         if (c.includes("event-stream")) return "event-stream.jsonl";
@@ -44,6 +48,9 @@ QtObject {
             stdout.text = x.responseText.split("{{DATA}}").join("@DATA@");
             stdout.streamFinished();
         }
+        // Una grabación sigue hasta que se la detiene.
+        if ((command ?? []).join(" ").includes("capture record"))
+            return;
         running = false;
         exited(0);
     }

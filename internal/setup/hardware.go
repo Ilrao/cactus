@@ -37,3 +37,27 @@ func hardwareStep(ctx context.Context, e Env) ([]string, error) {
 	}
 	return []string{i18n.Tf("Acceso a CoolerControl en %s", e.rel(tokenPath))}, nil
 }
+
+// FacecamUnit es el servicio de usuario de facecam-vcam (lo trae su paquete).
+const FacecamUnit = "facecam-vcam.service"
+
+// facecamStep prende el servicio de facecam-vcam, si se eligió: arranca con
+// graphical-session.target (niri-session lo activa), pone el ícono en la
+// bandeja de cactushell y empieza a transmitir al enchufar la cámara.
+func facecamStep(ctx context.Context, e Env) ([]string, error) {
+	if !e.has("hardware", "facecam") || e.SystemctlUser == nil {
+		return nil, nil
+	}
+	if e.LookPath != nil {
+		if _, err := e.LookPath("facecam-vcam"); err != nil {
+			return []string{"facecam-vcam no está instalado: corré cactus install"}, nil
+		}
+	}
+	if err := e.SystemctlUser(ctx, "daemon-reload"); err != nil {
+		return nil, err
+	}
+	if err := e.SystemctlUser(ctx, "enable", "--now", FacecamUnit); err != nil {
+		return nil, err
+	}
+	return []string{"Facecam lista: en el navegador, Zoom u OBS elegí «Facecam Virtual»"}, nil
+}

@@ -130,6 +130,13 @@ func runTuna(ctx context.Context, args []string) error {
 	}
 
 	if len(args) == 1 && args[0] == "voice" {
+		// El atajo corre esto sin terminal: si ya está escuchando (se
+		// apretó dos veces), la segunda no abre otra escucha.
+		unlock, ok := tryLock(voiceLockPath())
+		if !ok {
+			return nil
+		}
+		defer unlock()
 		return voiceTurn(ctx, home, voiceCfg, sessionFor(), notify)
 	}
 	if len(args) == 1 && args[0] == "listen" {

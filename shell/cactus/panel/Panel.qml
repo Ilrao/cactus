@@ -511,6 +511,8 @@ PanelWindow {
                     return "DockPage.qml";
                 case "language":
                     return "LanguagePage.qml";
+                case "capture":
+                    return "CapturePage.qml";
                 case "bar":
                     return "BarPage.qml";
                 default:

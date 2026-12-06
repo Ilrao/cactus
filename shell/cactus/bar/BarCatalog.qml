@@ -323,6 +323,15 @@ Singleton {
             ]
         },
         {
+            id: "capture",
+            label: "Capturas",
+            icon: "screenshot_region",
+            description: "Botón para capturar o grabar la pantalla (Impr Pant); grabando, muestra el tiempo y la detiene",
+            file: "CaptureModule.qml",
+            button: true,
+            options: []
+        },
+        {
             id: "layout",
             label: I18n.tr("Cambiar diseño"),
             icon: "splitscreen_top",
@@ -378,7 +387,7 @@ Singleton {
     readonly property var defaultLayout: ({
             left: [["launcher"], ["workspaces"], ["media"]],
             center: [["clock", "weather"]],
-            right: [["notifications"], ["tray"], ["system"], ["keyboard", "network", "bluetooth", "volume", "battery"], ["control", "layout", "power"], ["tuna"]]
+            right: [["notifications"], ["tray"], ["system"], ["keyboard", "network", "bluetooth", "volume", "battery"], ["capture", "control", "layout", "power"], ["tuna"]]
         })
 
     readonly property var layout: Layout.normalize(Config.bar.layout ?? root.defaultLayout, root.ids)

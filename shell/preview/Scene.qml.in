@@ -16,6 +16,7 @@ import qs.greeter
 import qs.notch
 import qs.osd
 import qs.tuna
+import qs.capture
 import qs.common
 
 Rectangle {
@@ -77,6 +78,25 @@ Rectangle {
     NotchWindow {
         id: notchWin
         modelData: ({ name: "DP-1" })
+        anchors.fill: parent
+    }
+
+    CaptureFrame {
+        modelData: ({ name: "DP-1", x: 0, y: 0, width: 1440, height: 900 })
+        anchors.fill: parent
+    }
+
+    CaptureToast {
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.rightMargin: 24
+        anchors.bottomMargin: 96
+        width: implicitWidth
+        height: implicitHeight
+    }
+
+    CaptureOverlay {
+        modelData: ({ name: "DP-1", x: 0, y: 0, width: 1440, height: 900 })
         anchors.fill: parent
     }
 

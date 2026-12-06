@@ -87,6 +87,7 @@ var Steps = []Step{
 	{Name: i18n.M("Voz de Tuna"), Run: voiceStep},
 	{Name: i18n.M("Agentes de código"), Run: agentsStep},
 	{Name: i18n.M("Coolers"), Run: hardwareStep},
+	{Name: i18n.M("Facecam"), Run: facecamStep},
 }
 
 // Report es el resultado de un paso.

@@ -42,6 +42,12 @@ Singleton {
             keywords: I18n.tr("fondo de pantalla imagen wallpaper carpeta")
         },
         {
+            id: "capture",
+            label: "Capturas",
+            icon: "screenshot_region",
+            keywords: "captura de pantalla screenshot grabar grabacion video portapapeles carpeta imprimir pantalla impr pant gif editor"
+        },
+        {
             id: "dock",
             label: I18n.tr("Dock"),
             icon: "dock_to_bottom",
