@@ -180,3 +180,17 @@ func TestExecuteDirect(t *testing.T) {
 		t.Fatal("un script que falla tiene que dar error")
 	}
 }
+
+// Con algún agente de código va Engram, la memoria que comparten.
+func TestBuildAgentsMemory(t *testing.T) {
+	sel := Defaults()
+	sel["agents"] = []string{"codex", "opencode"}
+	p := Build(sel, arch, nil)
+	if countOf(p.AUR, "engram-bin") != 1 || countOf(p.Repo, "openai-codex") != 1 || countOf(p.Repo, "opencode") != 1 {
+		t.Errorf("plan: %+v", p)
+	}
+	sel["agents"] = nil
+	if countOf(Build(sel, arch, nil).AUR, "engram-bin") != 0 {
+		t.Error("sin agentes no hace falta Engram")
+	}
+}
