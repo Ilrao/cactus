@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/progress"
 )
 
@@ -23,17 +24,17 @@ import (
 // shell y el tema a la pantalla de inicio (`cactus greeter update`, que sí).
 func updateCmd(ctx context.Context, args []string) error {
 	if os.Geteuid() == 0 {
-		return fmt.Errorf("no ejecutes cactus update como root: actualiza el cactus de tu usuario")
+		return i18n.New("no ejecutes cactus update como root: actualiza el cactus de tu usuario")
 	}
 	fl := flag.NewFlagSet("update", flag.ContinueOnError)
-	ref := fl.String("ref", "", "rama o etiqueta (por defecto, la que ya está)")
-	force := fl.Bool("force", false, "compilar y aplicar aunque no haya cambios")
-	withGreeter := fl.Bool("greeter", false, "actualizar también la pantalla de inicio (pide la contraseña)")
+	ref := fl.String("ref", "", i18n.T("rama o etiqueta (por defecto, la que ya está)"))
+	force := fl.Bool("force", false, i18n.T("compilar y aplicar aunque no haya cambios"))
+	withGreeter := fl.Bool("greeter", false, i18n.T("actualizar también la pantalla de inicio (pide la contraseña)"))
 	if err := fl.Parse(args); err != nil {
 		return err
 	}
 	if fl.NArg() > 0 {
-		return fmt.Errorf("uso: cactus update [--ref <rama>] [--force] [--greeter]")
+		return i18n.New("uso: cactus update [--ref <rama>] [--force] [--greeter]")
 	}
 	home, err := os.UserHomeDir()
 	if err != nil {
@@ -56,16 +57,16 @@ func updateCmd(ctx context.Context, args []string) error {
 		return nil
 	}
 	// El binario que está corriendo es el viejo: setup (y greeter) van con el nuevo.
-	fmt.Fprintln(u.Out, "\nAplicando la configuración…")
+	fmt.Fprintln(u.Out, "\n"+i18n.T("Aplicando la configuración…"))
 	if err := runNewSetup(ctx, u.Bin, u.Out); err != nil {
 		return err
 	}
 	if *withGreeter {
-		fmt.Fprintln(u.Out, "\nActualizando la pantalla de inicio…")
+		fmt.Fprintln(u.Out, "\n"+i18n.T("Actualizando la pantalla de inicio…"))
 		return runIn(ctx, "", u.Bin, "greeter", "update")
 	}
 	if _, err := os.Stat("/usr/share/cactus/greeter"); err == nil {
-		fmt.Fprintln(u.Out, "\nPara pasar los cambios a la pantalla de inicio: cactus greeter update")
+		fmt.Fprintln(u.Out, "\n"+i18n.T("Para pasar los cambios a la pantalla de inicio: cactus greeter update"))
 	}
 	return nil
 }
@@ -84,7 +85,7 @@ type updater struct {
 // Update deja el binario nuevo en Bin. Devuelve false si ya estaba al día.
 func (u updater) Update(ctx context.Context) (bool, error) {
 	if _, err := os.Stat(filepath.Join(u.Dir, ".git")); err != nil {
-		return false, fmt.Errorf("no está el código de cactus en %s; instalalo con: curl -fsSL https://oarpy.github.io/cactus/install.sh | bash", u.Dir)
+		return false, i18n.Errorf("no está el código de cactus en %s; instalalo con: curl -fsSL https://oarpy.github.io/cactus/install.sh | bash", u.Dir)
 	}
 	ref := u.Ref
 	if ref == "" {
@@ -102,26 +103,26 @@ func (u updater) Update(ctx context.Context) (bool, error) {
 		return false, err
 	}
 
-	fmt.Fprintf(u.Out, "Buscando la última versión de %s…\n", ref)
+	fmt.Fprintln(u.Out, i18n.Tf("Buscando la última versión de %s…", ref))
 	if err := u.Run(ctx, u.Dir, "git", "fetch", "-q", "--depth", "1", "origin", ref); err != nil {
-		return false, fmt.Errorf("no se pudo bajar %s: %w", ref, err)
+		return false, i18n.Errorf("no se pudo bajar %s: %w", ref, err)
 	}
 	after, err := u.Output(ctx, u.Dir, "git", "rev-parse", "FETCH_HEAD")
 	if err != nil {
 		return false, err
 	}
 	if after == before && !u.Force {
-		fmt.Fprintf(u.Out, "cactus ya está al día (%s).\n", short(after))
+		fmt.Fprintln(u.Out, i18n.Tf("cactus ya está al día (%s).", short(after)))
 		return false, nil
 	}
 	if err := u.Run(ctx, u.Dir, "git", "checkout", "-q", "-B", ref, "FETCH_HEAD"); err != nil {
 		return false, err
 	}
 	if after != before {
-		fmt.Fprintf(u.Out, "Código nuevo: %s → %s\n", short(before), short(after))
+		fmt.Fprintln(u.Out, i18n.Tf("Código nuevo: %s → %s", short(before), short(after)))
 	}
 
-	fmt.Fprintln(u.Out, "Compilando cactus…")
+	fmt.Fprintln(u.Out, i18n.T("Compilando cactus…"))
 	if err := os.MkdirAll(filepath.Dir(u.Bin), 0o755); err != nil {
 		return false, err
 	}
@@ -130,13 +131,13 @@ func (u updater) Update(ctx context.Context) (bool, error) {
 	tmp := u.Bin + ".new"
 	if err := u.Run(ctx, u.Dir, "go", "build", "-o", tmp, "./cmd/cactus"); err != nil {
 		os.Remove(tmp)
-		return false, fmt.Errorf("no se pudo compilar: %w", err)
+		return false, i18n.Errorf("no se pudo compilar: %w", err)
 	}
 	if err := os.Rename(tmp, u.Bin); err != nil {
 		os.Remove(tmp)
 		return false, err
 	}
-	fmt.Fprintln(u.Out, "✓ cactus actualizado en", u.Bin)
+	fmt.Fprintln(u.Out, i18n.Tf("✓ cactus actualizado en %s", u.Bin))
 	return true, nil
 }
 
@@ -195,10 +196,11 @@ func tidySetup(r io.Reader, w io.Writer) {
 	for sc.Scan() {
 		line := sc.Text()
 		if rest, ok := strings.CutPrefix(line, progress.Marker+" step "); ok {
-			fmt.Fprintln(w, "  ·", rest)
+			fmt.Fprintln(w, "  ·", i18n.T(rest))
 			continue
 		}
-		if strings.HasPrefix(line, progress.Marker) || strings.TrimSpace(line) == "Configurando…" {
+		// setup corre en el mismo idioma que este cactus (lo elige igual).
+		if t := strings.TrimSpace(line); strings.HasPrefix(line, progress.Marker) || t == "Configurando…" || t == i18n.T("Configurando…") {
 			continue
 		}
 		fmt.Fprintln(w, line)

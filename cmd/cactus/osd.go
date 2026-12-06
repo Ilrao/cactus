@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/system"
 	"github.com/oarpy/cactus/internal/weather"
 )
@@ -22,12 +23,12 @@ import (
 //	cactus osd watch-capslock       imprime on/off cada vez que cambia Bloq Mayús
 func osdCmd(ctx context.Context, args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("uso: cactus osd brightness up|down | watch-capslock")
+		return i18n.New("uso: cactus osd brightness up|down | watch-capslock")
 	}
 	switch args[0] {
 	case "brightness":
 		if len(args) != 2 || (args[1] != "up" && args[1] != "down") {
-			return fmt.Errorf("uso: cactus osd brightness up|down")
+			return i18n.New("uso: cactus osd brightness up|down")
 		}
 		step := "+5%"
 		if args[1] == "down" {
@@ -47,7 +48,7 @@ func osdCmd(ctx context.Context, args []string) error {
 		alive := func() bool { return os.Getppid() == parent }
 		return watchCapsLock(ctx, os.Stdout, capsLockLEDs, 250*time.Millisecond, alive)
 	}
-	return fmt.Errorf("uso: cactus osd brightness up|down | watch-capslock")
+	return i18n.New("uso: cactus osd brightness up|down | watch-capslock")
 }
 
 // brightnessPercent saca el porcentaje de la salida de `brightnessctl -m`
@@ -126,7 +127,7 @@ func weatherCmd(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
-	fmt.Printf("%s: %d° (%s), sensación %d°\n", r.Place, r.Temp, r.Desc, r.Feels)
+	fmt.Println(i18n.Tf("%s: %d° (%s), sensación %d°", r.Place, r.Temp, r.Desc, r.Feels))
 	for _, d := range r.Days {
 		fmt.Printf("  %-4s %d° / %d°\n", d.Label, d.Max, d.Min)
 	}

@@ -14,6 +14,7 @@ import (
 
 	"github.com/oarpy/cactus/internal/agents"
 	"github.com/oarpy/cactus/internal/distro"
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/plan"
 	"github.com/oarpy/cactus/internal/setup"
 	"github.com/oarpy/cactus/internal/snapshot"
@@ -140,7 +141,7 @@ func runTuna(ctx context.Context, args []string) error {
 		if err != nil {
 			return err
 		}
-		fmt.Println(msg)
+		fmt.Println(i18n.T(msg))
 		return nil
 	}
 
@@ -194,7 +195,7 @@ func runTuna(ctx context.Context, args []string) error {
 		return nil
 	}
 
-	fmt.Println("Tuna te escucha. Escribí tu pedido; para salir, Ctrl+D.")
+	fmt.Println(i18n.T("Tuna te escucha. Escribí tu pedido; para salir, Ctrl+D."))
 	in := bufio.NewScanner(os.Stdin)
 	for {
 		fmt.Print("\n› ")
@@ -213,17 +214,17 @@ func runTuna(ctx context.Context, args []string) error {
 // proveedor no hace nada: el modelo ocuparía la GPU sin usarse.
 func warmTuna(ctx context.Context, cfg tuna.Config) error {
 	if cfg.Provider != "ollama" {
-		fmt.Println("Tuna usa Claude (provider = \"" + cfg.Provider + "\" en tuna.toml): no hace falta cargar el modelo local")
+		fmt.Println(i18n.Tf("Tuna usa Claude (provider = %q en tuna.toml): no hace falta cargar el modelo local", cfg.Provider))
 		return nil
 	}
 	if !cfg.OllamaPreload {
-		fmt.Println("La carga al iniciar está apagada (ollama_preload = false en tuna.toml)")
+		fmt.Println(i18n.T("La carga al iniciar está apagada (ollama_preload = false en tuna.toml)"))
 		return nil
 	}
 	if err := tuna.WarmOllama(ctx, cfg, 2*time.Minute); err != nil {
-		return fmt.Errorf("no se pudo cargar %s: %w", cfg.OllamaModel, err)
+		return i18n.Errorf("no se pudo cargar %s: %w", cfg.OllamaModel, err)
 	}
-	fmt.Println(cfg.OllamaModel + " quedó cargado en la GPU")
+	fmt.Println(i18n.Tf("%s quedó cargado en la GPU", cfg.OllamaModel))
 	return nil
 }
 
@@ -239,40 +240,40 @@ type tunaEvent struct {
 func undoTuna(ctx context.Context, home string) error {
 	list := tuna.LastUndo(home)
 	if len(list) == 0 {
-		fmt.Println("No hay nada de Tuna para deshacer.")
+		fmt.Println(i18n.T("No hay nada de Tuna para deshacer."))
 		return nil
 	}
 	pres := make([]int, len(list))
 	for i, e := range list {
 		pres[i] = e.Pre
-		fmt.Println("Deshaciendo:", e.Command)
+		fmt.Println(i18n.Tf("Deshaciendo: %s", e.Command))
 	}
 	if err := snapshot.UndoMany(ctx, pres); err != nil {
-		return fmt.Errorf("no se pudo deshacer: %w", err)
+		return i18n.Errorf("no se pudo deshacer: %w", err)
 	}
 	if err := tuna.DropUndo(home, list[0].Turn); err != nil {
 		return err
 	}
-	fmt.Println("Listo: el sistema volvió a como estaba antes de ese pedido.")
+	fmt.Println(i18n.T("Listo: el sistema volvió a como estaba antes de ese pedido."))
 	return nil
 }
 
 // voiceTurn escucha un pedido, se lo pasa a Tuna y lee la respuesta. La
 // shell lo muestra en el notch.
 func voiceTurn(ctx context.Context, home string, cfg voice.Config, session tuna.Session, notify *tuna.Shell) error {
-	fmt.Println("Escuchando… hablá cuando quieras.")
+	fmt.Println(i18n.T("Escuchando… hablá cuando quieras."))
 	notify.Listening()
 	pcm, err := voice.RecordLevels(ctx, notify.Level)
 	if errors.Is(err, voice.ErrNoSpeech) {
 		notify.Idle()
-		fmt.Println("No escuché nada.")
+		fmt.Println(i18n.T("No escuché nada."))
 		return nil
 	}
 	if err != nil {
 		notify.Error(err.Error())
 		return err
 	}
-	fmt.Println("\x1b[2mTranscribiendo…\x1b[0m")
+	fmt.Println("\x1b[2m" + i18n.T("Transcribiendo…") + "\x1b[0m")
 	notify.Thinking()
 	text, err := voice.Transcribe(ctx, cfg, pcm)
 	if err != nil {
@@ -281,7 +282,7 @@ func voiceTurn(ctx context.Context, home string, cfg voice.Config, session tuna.
 	}
 	if text == "" {
 		notify.Idle()
-		fmt.Println("No te entendí.")
+		fmt.Println(i18n.T("No te entendí."))
 		return nil
 	}
 	fmt.Println("› " + text)
@@ -301,12 +302,12 @@ func answerAloud(ctx context.Context, home string, cfg voice.Config, session tun
 		msg := explainTunaError(err)
 		fmt.Fprintln(os.Stderr, "Tuna:", msg)
 		notify.Error(msg)
-		_ = voice.Speak(ctx, cfg, "Uy, no pude: "+msg)
+		_ = voice.Speak(ctx, cfg, i18n.Tf("Uy, no pude: %s", msg))
 		return ""
 	}
 	notify.Speaking(reply)
 	if err := voice.Speak(ctx, cfg, reply); err != nil {
-		fmt.Fprintln(os.Stderr, "\x1b[2m  › no pude hablar: "+err.Error()+"\x1b[0m")
+		fmt.Fprintln(os.Stderr, "\x1b[2m  › "+i18n.Tf("no pude hablar: %v", err)+"\x1b[0m")
 	}
 	notify.Answer(reply, len(tuna.TurnUndo(home, turn)))
 	return reply
@@ -322,7 +323,7 @@ func listenForWake(ctx context.Context, home string, cfg voice.Config, newSessio
 	l.Record = func(ctx context.Context) ([]byte, error) { return voice.RecordLevels(ctx, notify.Level) }
 	l.OnListen = notify.Listening
 	l.OnIdle = notify.Idle
-	l.OnHeard = func(text string) { fmt.Println("Pedido:", text) }
+	l.OnHeard = func(text string) { fmt.Println(i18n.Tf("Pedido: %s", text)) }
 	// La respuesta queda en el notch después de leerla (salvo con la
 	// pantalla bloqueada: ahí no se muestra nada).
 	var reply string
@@ -357,9 +358,9 @@ func listenForWake(ctx context.Context, home string, cfg voice.Config, newSessio
 		text, err := s.Send(ctx, command)
 		if err != nil {
 			msg := explainTunaError(err)
-			fmt.Println("Error:", msg)
+			fmt.Println(i18n.Tf("Error: %s", msg))
 			notify.Error(msg)
-			return "Uy, no pude: " + msg
+			return i18n.Tf("Uy, no pude: %s", msg)
 		}
 		fmt.Println("Tuna:", text)
 		if !locked {
@@ -367,7 +368,7 @@ func listenForWake(ctx context.Context, home string, cfg voice.Config, newSessio
 		}
 		return text
 	}
-	fmt.Println("Tuna escucha su nombre.")
+	fmt.Println(i18n.T("Tuna escucha su nombre."))
 	return l.Run(ctx)
 }
 
@@ -386,7 +387,8 @@ func (a *autoSession) Send(ctx context.Context, text string) (string, error) {
 	if err != nil && !a.switched && errors.Is(err, tuna.ErrUnavailable) {
 		a.switched = true
 		a.primary = a.fallback()
-		fmt.Fprintln(os.Stderr, "\x1b[2m  › Claude no está disponible ("+strings.TrimPrefix(err.Error(), tuna.ErrUnavailable.Error()+": ")+"); sigo con "+a.primary.Provider()+"\x1b[0m")
+		why := strings.TrimPrefix(err.Error(), tuna.ErrUnavailable.Error()+": ")
+		fmt.Fprintln(os.Stderr, "\x1b[2m  › "+i18n.Tf("Claude no está disponible (%s); sigo con %s", why, a.primary.Provider())+"\x1b[0m")
 		return a.primary.Send(ctx, text)
 	}
 	return reply, err
@@ -397,14 +399,16 @@ func explainTunaError(err error) string {
 	if errors.Is(err, tuna.ErrUnavailable) {
 		low := strings.ToLower(msg)
 		switch {
-		case strings.Contains(low, "no está instalado"):
-			return "Claude Code no está instalado. Corré cactus setup para instalarlo."
+		// tuna arma ese error con el texto traducido: se compara con el mismo.
+		case strings.Contains(low, "no está instalado") ||
+			msg == i18n.Errorf("%w: Claude Code no está instalado", tuna.ErrUnavailable).Error():
+			return i18n.T("Claude Code no está instalado. Corré cactus setup para instalarlo.")
 		case strings.Contains(low, "login"):
-			return "falta iniciar sesión en Claude Code. Abrí una terminal, ejecutá claude y entrá con tu cuenta."
+			return i18n.T("falta iniciar sesión en Claude Code. Abrí una terminal, ejecutá claude y entrá con tu cuenta.")
 		}
 	}
 	if strings.Contains(msg, "model") && strings.Contains(msg, "not found") {
-		return msg + "\nDescargá el modelo con: ollama pull " + tuna.DefaultOllamaModel
+		return msg + "\n" + i18n.Tf("Descargá el modelo con: ollama pull %s", tuna.DefaultOllamaModel)
 	}
 	return msg
 }
@@ -415,19 +419,18 @@ func describeTool(name string, input json.RawMessage) string {
 	_ = json.Unmarshal(input, &p)
 	if tool, ok := strings.CutPrefix(name, "memory:"); ok {
 		if strings.Contains(tool, "save") || strings.Contains(tool, "update") {
-			return "guardando en la memoria"
+			return i18n.T("guardando en la memoria")
 		}
-		return "buscando en la memoria"
+		return i18n.T("buscando en la memoria")
 	}
 	switch name {
 	case "open_app":
-		return fmt.Sprintf("abriendo %v", p["name"])
+		return i18n.Tf("abriendo %v", p["name"])
 	case "run_command":
-		root := ""
 		if b, _ := p["as_root"].(bool); b {
-			root = " (como root, con pkexec)"
+			return i18n.Tf("ejecutando: %v (como root, con pkexec)", p["command"])
 		}
-		return fmt.Sprintf("ejecutando: %v%s", p["command"], root)
+		return i18n.Tf("ejecutando: %v", p["command"])
 	}
 	return name
 }

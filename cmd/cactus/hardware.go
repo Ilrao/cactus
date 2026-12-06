@@ -13,6 +13,7 @@ import (
 
 	"github.com/oarpy/cactus/internal/display"
 	"github.com/oarpy/cactus/internal/fans"
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/rgb"
 	"github.com/oarpy/cactus/internal/theme"
 )
@@ -43,7 +44,7 @@ func fansCmd(ctx context.Context, args []string) error {
 			return printJSON(st)
 		}
 		if st.NeedsToken {
-			fmt.Println("CoolerControl está corriendo, pero cactus no tiene acceso: corré cactus fans connect.")
+			fmt.Println(i18n.T("CoolerControl está corriendo, pero cactus no tiene acceso: corré cactus fans connect."))
 		}
 		for _, t := range st.Temps {
 			fmt.Printf("%-24s %-16s %5.1f °C\n", t.Device, t.Label, t.C)
@@ -60,39 +61,39 @@ func fansCmd(ctx context.Context, args []string) error {
 			if m.UID == st.ActiveMode {
 				mark = "*"
 			}
-			fmt.Printf("%s modo %s\n", mark, m.Name)
+			fmt.Println(i18n.Tf("%s modo %s", mark, m.Name))
 		}
 		return nil
 	case "mode":
 		if len(args) != 1 {
-			return fmt.Errorf("uso: cactus fans mode <nombre del modo de CoolerControl>")
+			return i18n.New("uso: cactus fans mode <nombre del modo de CoolerControl>")
 		}
 		m, err := r.CC.SetMode(ctx, args[0])
 		if err == fans.ErrUnauthorized {
-			return fmt.Errorf("%w: corré cactus fans connect", err)
+			return i18n.Errorf("%w: corré cactus fans connect", err)
 		}
 		if err == nil {
-			fmt.Println("Modo de ventilación:", m.Name)
+			fmt.Println(i18n.Tf("Modo de ventilación: %s", m.Name))
 		}
 		return err
 	case "connect":
 		return waitBeforeClosing(fansConnect(ctx, r.CC))
 	}
-	return fmt.Errorf("uso: cactus fans [status [--json] | mode <nombre> | connect]")
+	return i18n.New("uso: cactus fans [status [--json] | mode <nombre> | connect]")
 }
 
 // fansConnect crea el token de acceso de cactus. Prueba primero la
 // contraseña de fábrica de CoolerControl; si la cambiaste, la pide.
 func fansConnect(ctx context.Context, cc *fans.CoolerControl) error {
 	if !cc.Running(ctx) {
-		return fmt.Errorf("coolercontrold no está corriendo (se instala eligiendo Coolers en cactus install)")
+		return i18n.New("coolercontrold no está corriendo (se instala eligiendo Coolers en cactus install)")
 	}
 	err := cc.Connect(ctx, fans.DefaultPassword)
 	if err == fans.ErrUnauthorized {
 		if !term.IsTerminal(os.Stdin.Fd()) {
-			return fmt.Errorf("la contraseña de CoolerControl no es la de fábrica: corré cactus fans connect en una terminal")
+			return i18n.New("la contraseña de CoolerControl no es la de fábrica: corré cactus fans connect en una terminal")
 		}
-		fmt.Print("Contraseña de CoolerControl: ")
+		fmt.Print(i18n.T("Contraseña de CoolerControl: "))
 		pass, rerr := term.ReadPassword(os.Stdin.Fd())
 		fmt.Println()
 		if rerr != nil {
@@ -101,7 +102,7 @@ func fansConnect(ctx context.Context, cc *fans.CoolerControl) error {
 		err = cc.Connect(ctx, string(pass))
 	}
 	if err == nil {
-		fmt.Println("Listo: cactus ya puede leer y cambiar los coolers.")
+		fmt.Println(i18n.T("Listo: cactus ya puede leer y cambiar los coolers."))
 	}
 	return err
 }
@@ -130,7 +131,7 @@ func rgbCmd(ctx context.Context, args []string) error {
 			return err
 		}
 		if !rgb.Installed() {
-			return fmt.Errorf("falta OpenRGB (se instala eligiendo RGB en cactus install)")
+			return i18n.New("falta OpenRGB (se instala eligiendo RGB en cactus install)")
 		}
 		warnings, err := rgb.Apply(ctx, rgb.OpenRGB, s)
 		for _, w := range warnings {
@@ -161,14 +162,14 @@ func rgbCmd(ctx context.Context, args []string) error {
 		if len(args) > 0 && args[0] == "--json" {
 			return printJSON(out)
 		}
-		fmt.Printf("Efecto: %s, color: #%s, sigue el tema: %t\n", out.Effect, out.Color, out.FollowTheme)
+		fmt.Println(i18n.Tf("Efecto: %s, color: #%s, sigue el tema: %t", out.Effect, out.Color, out.FollowTheme))
 		for _, d := range out.Devices {
 			fmt.Println("  " + d)
 		}
 		return nil
 	case "set":
 		if len(args) < 1 {
-			return fmt.Errorf("uso: cactus rgb set static|breathing|spectrum|off [RRGGBB]")
+			return i18n.New("uso: cactus rgb set static|breathing|spectrum|off [RRGGBB]")
 		}
 		s.Effect = rgb.Effect(args[0])
 		if len(args) > 1 {
@@ -191,7 +192,7 @@ func rgbCmd(ctx context.Context, args []string) error {
 		}
 		return apply(s)
 	}
-	return fmt.Errorf("uso: cactus rgb [status [--json] | set <efecto> [color] | theme | restore]")
+	return i18n.New("uso: cactus rgb [status [--json] | set <efecto> [color] | theme | restore]")
 }
 
 // displayCmd: cactus display [status [--json]] | set <monitor> <opción> <valor> | reset <monitor>.
@@ -211,11 +212,11 @@ func displayCmd(ctx context.Context, args []string) error {
 			return printJSON(outs)
 		}
 		for _, o := range outs {
-			state := "apagado"
+			state := i18n.T("apagado")
 			if o.Current >= 0 {
 				state = o.CurrentMode + " Hz"
 				if o.Logical != nil {
-					state += fmt.Sprintf(", escala %g, en %d,%d", o.Logical.Scale, o.Logical.X, o.Logical.Y)
+					state += i18n.Tf(", escala %g, en %d,%d", o.Logical.Scale, o.Logical.X, o.Logical.Y)
 				}
 			}
 			fmt.Printf("%s (%s): %s\n", o.Name, o.Title, state)
@@ -223,23 +224,23 @@ func displayCmd(ctx context.Context, args []string) error {
 				fmt.Printf("  VRR: %t\n", o.VRREnabled)
 			}
 			if o.HDR.Supported {
-				fmt.Printf("  HDR: %s (Niri todavía no lo usa)\n", strings.Join(o.HDR.Formats, ", "))
+				fmt.Println(i18n.Tf("  HDR: %s (Niri todavía no lo usa)", strings.Join(o.HDR.Formats, ", ")))
 			}
 			if o.Overridden {
-				fmt.Println("  config.kdl ya configura este monitor y tiene prioridad")
+				fmt.Println("  " + i18n.T("config.kdl ya configura este monitor y tiene prioridad"))
 			}
 		}
 		return nil
 	case "set":
 		if len(args) != 3 {
-			return fmt.Errorf("uso: cactus display set <monitor> mode|scale|transform|vrr|bpc|position|power <valor>")
+			return i18n.New("uso: cactus display set <monitor> mode|scale|transform|vrr|bpc|position|power <valor>")
 		}
 		return m.Set(ctx, args[0], args[1], args[2])
 	case "reset":
 		if len(args) != 1 {
-			return fmt.Errorf("uso: cactus display reset <monitor>")
+			return i18n.New("uso: cactus display reset <monitor>")
 		}
 		return m.Reset(args[0])
 	}
-	return fmt.Errorf("uso: cactus display [status [--json] | set <monitor> <opción> <valor> | reset <monitor>]")
+	return i18n.New("uso: cactus display [status [--json] | set <monitor> <opción> <valor> | reset <monitor>]")
 }

@@ -8,19 +8,20 @@ import (
 	"os"
 	"strings"
 
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/pkgsearch"
 )
 
 // pkgCmd atiende `cactus pkg search|install`.
 func pkgCmd(ctx context.Context, args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("uso: cactus pkg search [--json] <búsqueda> | install [--x11] [--json] <paquete>")
+		return i18n.New("uso: cactus pkg search [--json] <búsqueda> | install [--x11] [--json] <paquete>")
 	}
 	switch args[0] {
 	case "search":
 		fs := flag.NewFlagSet("search", flag.ContinueOnError)
-		asJSON := fs.Bool("json", false, "salida en JSON (la usa el launcher)")
-		limit := fs.Int("limit", 40, "cantidad máxima de resultados")
+		asJSON := fs.Bool("json", false, i18n.T("salida en JSON (la usa el launcher)"))
+		limit := fs.Int("limit", 40, i18n.T("cantidad máxima de resultados"))
 		if err := fs.Parse(args[1:]); err != nil {
 			return err
 		}
@@ -41,7 +42,7 @@ func pkgCmd(ctx context.Context, args []string) error {
 		for _, p := range pkgs {
 			mark := ""
 			if p.Installed {
-				mark = " [instalado]"
+				mark = " [" + i18n.T("instalado") + "]"
 			}
 			if p.X11 {
 				mark += " [X11]"
@@ -51,13 +52,13 @@ func pkgCmd(ctx context.Context, args []string) error {
 		return err
 	case "install":
 		fs := flag.NewFlagSet("install", flag.ContinueOnError)
-		x11 := fs.Bool("x11", false, "permitir un paquete de X11")
-		asJSON := fs.Bool("json", false, "sin preguntar nada y con el avance en JSON, una línea por evento (lo usa el launcher)")
+		x11 := fs.Bool("x11", false, i18n.T("permitir un paquete de X11"))
+		asJSON := fs.Bool("json", false, i18n.T("sin preguntar nada y con el avance en JSON, una línea por evento (lo usa el launcher)"))
 		if err := fs.Parse(args[1:]); err != nil {
 			return err
 		}
 		if fs.NArg() != 1 {
-			return fmt.Errorf("uso: cactus pkg install [--x11] [--json] <paquete>")
+			return i18n.New("uso: cactus pkg install [--x11] [--json] <paquete>")
 		}
 		name := fs.Arg(0)
 		if *asJSON {
@@ -66,14 +67,14 @@ func pkgCmd(ctx context.Context, args []string) error {
 			}
 			return nil
 		}
-		fmt.Printf("Instalando %s…\n", name)
+		fmt.Println(i18n.Tf("Instalando %s…", name))
 		err := pkgsearch.Install(ctx, name, *x11)
 		if err == nil {
-			fmt.Printf("\n%s quedó instalado.\n", name)
+			fmt.Println("\n" + i18n.Tf("%s quedó instalado.", name))
 		}
 		return waitBeforeClosing(err)
 	}
-	return fmt.Errorf("uso: cactus pkg search [--json] <búsqueda> | install [--x11] [--json] <paquete>")
+	return i18n.New("uso: cactus pkg search [--json] <búsqueda> | install [--x11] [--json] <paquete>")
 }
 
 // waitBeforeClosing: las ventanas flotantes de cactus se cierran al
@@ -84,7 +85,7 @@ func waitBeforeClosing(err error) error {
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "\ncactus:", err)
 		}
-		fmt.Print("\nApretá Enter para cerrar.")
+		fmt.Print("\n" + i18n.T("Apretá Enter para cerrar."))
 		fmt.Scanln()
 		return nil
 	}

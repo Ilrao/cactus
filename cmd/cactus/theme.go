@@ -10,6 +10,7 @@ import (
 	"github.com/oarpy/cactus/internal/catalog"
 	"github.com/oarpy/cactus/internal/desktop"
 	"github.com/oarpy/cactus/internal/greeter"
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/plan"
 	"github.com/oarpy/cactus/internal/setup"
 	"github.com/oarpy/cactus/internal/theme"
@@ -55,15 +56,15 @@ func applyTheme(ctx context.Context) error {
 	for _, r := range setup.ApplyTheme(ctx, env) {
 		if r.Err != nil {
 			failed++
-			fmt.Fprintf(os.Stderr, "✗ %s: %v\n", r.Step, r.Err)
+			fmt.Fprintf(os.Stderr, "✗ %s: %v\n", i18n.T(r.Step), r.Err)
 			continue
 		}
 		for _, a := range r.Actions {
-			fmt.Printf("✓ %s: %s\n", r.Step, a)
+			fmt.Printf("✓ %s: %s\n", i18n.T(r.Step), a)
 		}
 	}
 	if failed > 0 {
-		return fmt.Errorf("no se pudo aplicar todo el tema")
+		return i18n.New("no se pudo aplicar todo el tema")
 	}
 	return nil
 }
@@ -75,7 +76,7 @@ func onOff(v string) (bool, error) {
 	case "off":
 		return false, nil
 	}
-	return false, fmt.Errorf("usá on u off, no %q", v)
+	return false, i18n.Errorf("usá on u off, no %q", v)
 }
 
 // themeCmd: cactus theme list [--json] | set [--style s] [--palette p] [--terminal on|off] [--apps on|off] [--rgb on|off].
@@ -120,23 +121,23 @@ func themeCmd(ctx context.Context, args []string) error {
 		if len(args) > 0 && args[0] == "--json" {
 			return printJSON(out)
 		}
-		fmt.Printf("Estilo: %s, paleta: %s\n\nEstilos:\n", s.Style, s.Palette)
+		fmt.Print(i18n.Tf("Estilo: %s, paleta: %s\n\nEstilos:\n", s.Style, s.Palette))
 		for _, st := range out.Styles {
-			fmt.Printf("  %-14s %s\n", st.ID, st.Label)
+			fmt.Printf("  %-14s %s\n", st.ID, i18n.T(st.Label))
 		}
-		fmt.Println("Paletas:")
+		fmt.Println(i18n.T("Paletas:"))
 		for _, p := range out.Palettes {
-			fmt.Printf("  %-14s %s\n", p.Name, p.Label)
+			fmt.Printf("  %-14s %s\n", p.Name, i18n.T(p.Label))
 		}
 		return nil
 	case "set":
 		fs := flag.NewFlagSet("theme set", flag.ContinueOnError)
-		style := fs.String("style", string(s.Style), "estilo")
-		palette := fs.String("palette", s.Palette, "paleta (o fondo)")
-		term := fs.String("terminal", "", "aplicar a la terminal: on u off")
-		apps := fs.String("apps", "", "aplicar a las apps GTK: on u off")
-		lights := fs.String("rgb", "", "aplicar a las luces: on u off")
-		greet := fs.String("greeter", "", "aplicar a la pantalla de inicio: on u off")
+		style := fs.String("style", string(s.Style), i18n.T("estilo"))
+		palette := fs.String("palette", s.Palette, i18n.T("paleta (o fondo)"))
+		term := fs.String("terminal", "", i18n.T("aplicar a la terminal: on u off"))
+		apps := fs.String("apps", "", i18n.T("aplicar a las apps GTK: on u off"))
+		lights := fs.String("rgb", "", i18n.T("aplicar a las luces: on u off"))
+		greet := fs.String("greeter", "", i18n.T("aplicar a la pantalla de inicio: on u off"))
 		if err := fs.Parse(args); err != nil {
 			return err
 		}
@@ -162,7 +163,7 @@ func themeCmd(ctx context.Context, args []string) error {
 		}
 		return applyTheme(ctx)
 	}
-	return fmt.Errorf("uso: cactus theme list [--json] | set [--style s] [--palette p] [--terminal on|off] [--apps on|off] [--rgb on|off] [--greeter on|off]")
+	return i18n.New("uso: cactus theme list [--json] | set [--style s] [--palette p] [--terminal on|off] [--apps on|off] [--rgb on|off] [--greeter on|off]")
 }
 
 // wallpaperCmd: cactus wallpaper pick | list [--json] | set <imagen> | restore.
@@ -210,5 +211,5 @@ func wallpaperCmd(ctx context.Context, args []string) error {
 		}
 		return nil
 	}
-	return fmt.Errorf("uso: cactus wallpaper pick | list [--json] | set <imagen> | restore")
+	return i18n.New("uso: cactus wallpaper pick | list [--json] | set <imagen> | restore")
 }

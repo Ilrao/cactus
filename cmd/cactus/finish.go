@@ -13,9 +13,11 @@ import (
 	"github.com/oarpy/cactus/internal/distro"
 	"github.com/oarpy/cactus/internal/greeter"
 	"github.com/oarpy/cactus/internal/hardware"
+	"github.com/oarpy/cactus/internal/i18n"
 	"github.com/oarpy/cactus/internal/plan"
 	"github.com/oarpy/cactus/internal/progress"
 	"github.com/oarpy/cactus/internal/setup"
+	"github.com/oarpy/cactus/internal/system"
 )
 
 // finishCmd: cactus finish --user <usuario>. Lo corre la instalación limpia
@@ -27,20 +29,24 @@ import (
 // gsettings) lo completa cactus setup --pending en el primer inicio de Niri.
 func finishCmd(ctx context.Context, args []string) error {
 	fl := flag.NewFlagSet("finish", flag.ContinueOnError)
-	name := fl.String("user", "", "el usuario de la instalación")
+	name := fl.String("user", "", i18n.T("el usuario de la instalación"))
 	if err := fl.Parse(args); err != nil {
 		return err
 	}
 	if os.Geteuid() != 0 {
-		return fmt.Errorf("cactus finish corre como root, dentro del sistema recién instalado")
+		return i18n.New("cactus finish corre como root, dentro del sistema recién instalado")
 	}
 	u, err := user.Lookup(*name)
 	if err != nil {
-		return fmt.Errorf("no existe el usuario %q: %w", *name, err)
+		return i18n.Errorf("no existe el usuario %q: %w", *name, err)
 	}
 	sel, err := plan.Load(filepath.Join(u.HomeDir, ".config", "cactus", "selection.json"))
 	if err != nil {
-		return fmt.Errorf("no está la selección de la instalación: %w", err)
+		return i18n.Errorf("no está la selección de la instalación: %w", err)
+	}
+	// Los mensajes del final de la instalación, en el idioma elegido.
+	if locale := first(sel["language"]); locale != "" {
+		i18n.Set(system.UILanguage(locale))
 	}
 	exe, err := os.Executable()
 	if err != nil {
@@ -66,7 +72,7 @@ func finishCmd(ctx context.Context, args []string) error {
 	// La configuración del usuario, como el usuario. Que falle algún paso
 	// (los que necesitan la sesión) no corta: se repite en el primer inicio.
 	if err := runAs(ctx, u, os.Stdout, exe, "setup"); err != nil {
-		fmt.Fprintln(os.Stdout, "La configuración del usuario no terminó:", err)
+		fmt.Fprintln(os.Stdout, i18n.Tf("La configuración del usuario no terminó: %v", err))
 	}
 	if err := markSetupPending(u); err != nil {
 		return err
@@ -80,7 +86,7 @@ func finishCmd(ctx context.Context, args []string) error {
 			fonts[i] = greeter.Font{URL: f[0], Name: f[1]}
 		}
 		if _, err := greeter.Install(ctx, greeter.Options{User: u.Username, Home: u.HomeDir, Keyboard: first(sel["keyboard"]), Fonts: fonts}); err != nil {
-			fmt.Fprintln(os.Stdout, "La pantalla de inicio queda con el tema de cactus:", err)
+			fmt.Fprintln(os.Stdout, i18n.Tf("La pantalla de inicio queda con el tema de cactus: %v", err))
 		}
 	}
 	fmt.Fprintln(os.Stdout, progress.Marker+" done")
@@ -91,6 +97,8 @@ func finishCmd(ctx context.Context, args []string) error {
 func runAs(ctx context.Context, u *user.User, out io.Writer, prog string, args ...string) error {
 	c := exec.CommandContext(ctx, prog, args...)
 	c.SysProcAttr, c.Env = plan.Credential(u)
+	// Que cactus setup hable en el idioma de la instalación.
+	c.Env = append(c.Env, "CACTUS_LANG="+i18n.Lang())
 	c.Dir = u.HomeDir
 	c.Stdout, c.Stderr = out, out
 	return c.Run()
