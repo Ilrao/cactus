@@ -3,7 +3,6 @@ package capture
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"image"
 	_ "image/jpeg"
@@ -18,6 +17,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // Result es lo que queda de una captura o grabación; cactushell lo muestra
@@ -190,7 +191,7 @@ func FocusedWindow(ctx context.Context, run Runner) (Window, error) {
 			return w, nil
 		}
 	}
-	return Window{}, errors.New("no hay ninguna ventana enfocada a la vista")
+	return Window{}, i18n.New("no hay ninguna ventana enfocada a la vista")
 }
 
 // FocusedOutput es el nombre del monitor enfocado.
@@ -203,7 +204,7 @@ func FocusedOutput(ctx context.Context, run Runner) (string, error) {
 		Name string `json:"name"`
 	}
 	if err := json.Unmarshal(b, &o); err != nil || o.Name == "" {
-		return "", fmt.Errorf("niri no dijo qué monitor está enfocado")
+		return "", i18n.New("niri no dijo qué monitor está enfocado")
 	}
 	return o.Name, nil
 }
@@ -237,7 +238,7 @@ func Shot(ctx context.Context, run Runner, s Settings, req ShotRequest) (Result,
 		action = s.Action
 	}
 	if !contains(Actions, action) {
-		return Result{}, fmt.Errorf("destino inválido: %q (file, clipboard o both)", action)
+		return Result{}, i18n.Errorf("destino inválido: %q (file, clipboard o both)", action)
 	}
 	if req.Now.IsZero() {
 		req.Now = time.Now()
@@ -409,7 +410,7 @@ func Recording() (RecordState, bool) {
 func Stop() error {
 	st, ok := Recording()
 	if !ok {
-		return errors.New("no se está grabando")
+		return i18n.New("no se está grabando")
 	}
 	return syscall.Kill(st.PID, syscall.SIGINT)
 }
@@ -447,7 +448,7 @@ func Record(ctx context.Context, run Runner, s Settings, req RecordRequest, stop
 		return Result{}, err
 	}
 	if _, ok := Recording(); ok {
-		return Result{}, errors.New("ya se está grabando: cactus capture stop la termina")
+		return Result{}, i18n.New("ya se está grabando: cactus capture stop la termina")
 	}
 	action := req.Action
 	if action == "" {
@@ -458,7 +459,7 @@ func Record(ctx context.Context, run Runner, s Settings, req RecordRequest, stop
 		audio = s.Audio
 	}
 	if !contains(AudioOptions, audio) {
-		return Result{}, fmt.Errorf("audio inválido: %q (none, mic o system)", audio)
+		return Result{}, i18n.Errorf("audio inválido: %q (none, mic o system)", audio)
 	}
 	if req.Now.IsZero() {
 		req.Now = time.Now()
@@ -509,7 +510,7 @@ func Record(ctx context.Context, run Runner, s Settings, req RecordRequest, stop
 		if msg == "" && err != nil {
 			msg = err.Error()
 		}
-		return r, fmt.Errorf("wf-recorder no grabó nada: %s", lastLine(msg))
+		return r, i18n.Errorf("wf-recorder no grabó nada: %s", lastLine(msg))
 	}
 	r.fill()
 	if action != "file" {
@@ -544,7 +545,7 @@ func Elapsed(d time.Duration) string {
 func ParseSeconds(v string) (int, error) {
 	n, err := strconv.Atoi(v)
 	if err != nil || n < 0 || n > 60 {
-		return 0, fmt.Errorf("espera inválida: %q (de 0 a 60 segundos)", v)
+		return 0, i18n.Errorf("espera inválida: %q (de 0 a 60 segundos)", v)
 	}
 	return n, nil
 }

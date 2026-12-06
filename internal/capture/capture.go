@@ -15,6 +15,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/oarpy/cactus/internal/i18n"
 )
 
 // Settings es capture.toml.
@@ -110,7 +112,7 @@ var Keys = []string{"action", "image_dir", "image_format", "editor", "video_dir"
 // Set cambia una clave y devuelve un error si el valor no es válido.
 func (s *Settings) Set(key, value, home string) error {
 	if !s.set(key, value, home) {
-		return fmt.Errorf("valor inválido para %s: %q", key, value)
+		return i18n.Errorf("valor inválido para %s: %q", key, value)
 	}
 	return nil
 }
@@ -211,7 +213,7 @@ func Geometry(x, y, w, h int) string {
 // ParseGeometry revisa una geometría "X,Y WxH" con tamaño positivo.
 func ParseGeometry(g string) (x, y, w, h int, err error) {
 	if _, err = fmt.Sscanf(strings.TrimSpace(g), "%d,%d %dx%d", &x, &y, &w, &h); err != nil || w <= 0 || h <= 0 {
-		return 0, 0, 0, 0, fmt.Errorf("geometría inválida: %q (usá \"X,Y ANCHOxALTO\")", g)
+		return 0, 0, 0, 0, i18n.Errorf("geometría inválida: %q (usá \"X,Y ANCHOxALTO\")", g)
 	}
 	return x, y, w, h, nil
 }
@@ -219,17 +221,17 @@ func ParseGeometry(g string) (x, y, w, h int, err error) {
 func (t Target) validate() error {
 	switch {
 	case t.Geometry != "" && t.Output != "":
-		return fmt.Errorf("elegí una región o una pantalla, no las dos")
+		return i18n.New("elegí una región o una pantalla, no las dos")
 	case t.Geometry != "":
 		_, _, _, _, err := ParseGeometry(t.Geometry)
 		return err
 	case t.Output != "":
 		if strings.ContainsAny(t.Output, " \t\n") {
-			return fmt.Errorf("pantalla inválida: %q", t.Output)
+			return i18n.Errorf("pantalla inválida: %q", t.Output)
 		}
 		return nil
 	}
-	return fmt.Errorf("falta qué capturar (--geometry o --output)")
+	return i18n.New("falta qué capturar (--geometry o --output)")
 }
 
 // FileName es el nombre de una captura ("captura") o grabación

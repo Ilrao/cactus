@@ -68,7 +68,7 @@ Item {
 
             Text {
                 width: parent.width
-                text: root.counting ? (root.video ? "Grabación en " : "Captura en ") + CaptureState.countdown + " s" : (CaptureState.starting ? "Empezando a grabar…" : "Grabando · " + CaptureState.elapsed)
+                text: root.counting ? (root.video ? I18n.tr("Grabación en %1 s") : I18n.tr("Captura en %1 s")).arg(CaptureState.countdown) : (CaptureState.starting ? I18n.tr("Empezando a grabar…") : I18n.tr("Grabando · %1").arg(CaptureState.elapsed))
                 color: Theme.notchFg
                 font.family: Theme.fontDisplay
                 font.pixelSize: Theme.pixel ? 11 : 16
@@ -126,7 +126,7 @@ Item {
                 Text {
                     id: actionText
                     anchors.verticalCenter: parent.verticalCenter
-                    text: root.counting ? "Cancelar" : "Detener"
+                    text: root.counting ? I18n.tr("Cancelar") : I18n.tr("Detener")
                     color: root.counting ? Theme.notchFg : Theme.c.onAccent
                     font.family: Theme.fontBody
                     font.pixelSize: Theme.pixel ? 18 : 14

@@ -345,7 +345,7 @@ func prepareSource(dir string, names []string, as *user.User) (SourceBuild, erro
 	for _, name := range names {
 		pkgbuild, err := packaging.PKGBUILD(name)
 		if err != nil {
-			return SourceBuild{}, fmt.Errorf("no hay PKGBUILD para %s: %w", name, err)
+			return SourceBuild{}, i18n.Errorf("no hay PKGBUILD para %s: %w", name, err)
 		}
 		d := filepath.Join(dir, name)
 		if err := os.MkdirAll(d, 0o755); err != nil {

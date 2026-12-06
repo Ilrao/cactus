@@ -9,8 +9,8 @@ import qs.capture
 Page {
     id: root
 
-    title: "Capturas"
-    subtitle: "Capturas y grabaciones de pantalla"
+    title: I18n.tr("Capturas")
+    subtitle: I18n.tr("Capturas y grabaciones de pantalla")
 
     readonly property var s: CaptureState.settings
     readonly property string home: Quickshell.env("HOME") ?? ""
@@ -60,15 +60,15 @@ Page {
         Button {
             anchors.verticalCenter: parent.verticalCenter
             icon: "folder_open"
-            text: "Abrir"
+            text: I18n.tr("Abrir")
             onClicked: Quickshell.execDetached(["xdg-open", folder.value])
         }
     }
 
     SettingsRow {
         icon: "photo_camera"
-        title: "Al capturar"
-        description: "Lo que elige el selector al abrirse y lo que hace Alt+Impr Pant"
+        title: I18n.tr("Al capturar")
+        description: I18n.tr("Lo que elige el selector al abrirse y lo que hace Alt+Impr Pant")
 
         Segmented {
             options: CaptureState.actions.map(a => ({
@@ -82,8 +82,8 @@ Page {
 
     SettingsRow {
         icon: "folder"
-        title: "Carpeta de capturas"
-        description: "Escribí otra ruta y apretá Enter"
+        title: I18n.tr("Carpeta de capturas")
+        description: I18n.tr("Escribí otra ruta y apretá Enter")
 
         Folder {
             key: "image_dir"
@@ -93,8 +93,8 @@ Page {
 
     SettingsRow {
         icon: "image"
-        title: "Formato de imagen"
-        description: "PNG no pierde calidad; JPG ocupa menos"
+        title: I18n.tr("Formato de imagen")
+        description: I18n.tr("PNG no pierde calidad; JPG ocupa menos")
 
         Segmented {
             options: [{
@@ -111,8 +111,8 @@ Page {
 
     SettingsRow {
         icon: "draw"
-        title: "Abrir el editor después de capturar"
-        description: "Recortar, flechas, texto y tapar datos (satty)"
+        title: I18n.tr("Abrir el editor después de capturar")
+        description: I18n.tr("Recortar, flechas, texto y tapar datos (satty)")
 
         Switch {
             checked: root.s.editor ?? false
@@ -122,8 +122,8 @@ Page {
 
     SettingsRow {
         icon: "videocam"
-        title: "Carpeta de grabaciones"
-        description: "Escribí otra ruta y apretá Enter"
+        title: I18n.tr("Carpeta de grabaciones")
+        description: I18n.tr("Escribí otra ruta y apretá Enter")
 
         Folder {
             key: "video_dir"
@@ -133,8 +133,8 @@ Page {
 
     SettingsRow {
         icon: "movie"
-        title: "Formato de video"
-        description: "MP4 se abre en todos lados; WebM para la web; MKV aguanta cortes"
+        title: I18n.tr("Formato de video")
+        description: I18n.tr("MP4 se abre en todos lados; WebM para la web; MKV aguanta cortes")
 
         Segmented {
             options: [{
@@ -154,8 +154,8 @@ Page {
 
     SettingsRow {
         icon: "speed"
-        title: "Cuadros por segundo"
-        description: "60 se ve más fluido; 30 ocupa menos"
+        title: I18n.tr("Cuadros por segundo")
+        description: I18n.tr("60 se ve más fluido; 30 ocupa menos")
 
         Segmented {
             options: [{
@@ -172,19 +172,19 @@ Page {
 
     SettingsRow {
         icon: "graphic_eq"
-        title: "Audio de las grabaciones"
-        description: "Una fuente por grabación: el micrófono o lo que suena en la compu"
+        title: I18n.tr("Audio de las grabaciones")
+        description: I18n.tr("Una fuente por grabación: el micrófono o lo que suena en la compu")
 
         Segmented {
             options: [{
                     id: "none",
-                    label: "Ninguno"
+                    label: I18n.tr("Ninguno")
                 }, {
                     id: "mic",
-                    label: "Micrófono"
+                    label: I18n.tr("Micrófono")
                 }, {
                     id: "system",
-                    label: "Sistema"
+                    label: I18n.tr("Sistema")
                 }]
             current: root.s.audio
             onPicked: id => CaptureState.set("audio", id)
@@ -193,7 +193,7 @@ Page {
 
     Card {
         width: parent.width
-        title: "Atajos"
+        title: I18n.tr("Atajos")
         icon: "keyboard"
 
         Grid {
@@ -203,7 +203,7 @@ Page {
             rowSpacing: 10
 
             Repeater {
-                model: [["Impr Pant o Mod+Shift+S", "Abrir el selector"], ["Shift+Impr Pant", "La pantalla entera al portapapeles"], ["Alt+Impr Pant", "La ventana enfocada"], ["Mod+Shift+R", "Grabar o detener la grabación"]]
+                model: [[I18n.tr("Impr Pant o Mod+Shift+S"), I18n.tr("Abrir el selector")], [I18n.tr("Shift+Impr Pant"), I18n.tr("La pantalla entera al portapapeles")], [I18n.tr("Alt+Impr Pant"), I18n.tr("La ventana enfocada")], ["Mod+Shift+R", I18n.tr("Grabar o detener la grabación")]]
 
                 delegate: Column {
                     required property var modelData
