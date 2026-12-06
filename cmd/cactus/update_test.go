@@ -160,3 +160,13 @@ func TestUpdateWithoutSource(t *testing.T) {
 		t.Fatalf("err=%v", err)
 	}
 }
+
+func TestTidySetup(t *testing.T) {
+	in := "\nConfigurando…\n::cactus:: phase setup\n::cactus:: steps 2\n::cactus:: step Tema\n::cactus:: step-done\n::cactus:: step cactushell\n::cactus:: step-done\n  ✓ Tema: Paleta Cactus noche\n  ✗ Shell predeterminada: zsh no está instalada\n"
+	var b strings.Builder
+	tidySetup(strings.NewReader(in), &b)
+	want := "\n  · Tema\n  · cactushell\n  ✓ Tema: Paleta Cactus noche\n  ✗ Shell predeterminada: zsh no está instalada\n"
+	if b.String() != want {
+		t.Fatalf("%q", b.String())
+	}
+}

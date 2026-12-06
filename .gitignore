@@ -31,3 +31,9 @@ rustc-ice-*.txt
 
 # Vista previa de cactushell
 /shell/preview/.cache/
+
+# Datos de cactus que quedan en la misma carpeta que el código
+# (~/.local/share/cactus, donde lo clona install.sh)
+/wallpapers/
+/voice/
+/datasets/

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"flag"
@@ -10,6 +11,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+
+	"github.com/oarpy/cactus/internal/progress"
 )
 
 // updateCmd: cactus update [--ref <rama>] [--force] [--greeter]. Actualiza
@@ -37,7 +40,7 @@ func updateCmd(ctx context.Context, args []string) error {
 		return err
 	}
 	u := updater{
-		Dir:    sourceDir(home),
+		Dir:    checkoutDir(),
 		Bin:    filepath.Join(home, ".local", "bin", "cactus"),
 		Ref:    *ref,
 		Force:  *force,
@@ -54,7 +57,7 @@ func updateCmd(ctx context.Context, args []string) error {
 	}
 	// El binario que está corriendo es el viejo: setup (y greeter) van con el nuevo.
 	fmt.Fprintln(u.Out, "\nAplicando la configuración…")
-	if err := runIn(ctx, "", u.Bin, "setup"); err != nil {
+	if err := runNewSetup(ctx, u.Bin, u.Out); err != nil {
 		return err
 	}
 	if *withGreeter {
@@ -65,14 +68,6 @@ func updateCmd(ctx context.Context, args []string) error {
 		fmt.Fprintln(u.Out, "\nPara pasar los cambios a la pantalla de inicio: cactus greeter update")
 	}
 	return nil
-}
-
-// sourceDir es donde install.sh deja el código de cactus.
-func sourceDir(home string) string {
-	if d := os.Getenv("CACTUS_DIR"); d != "" {
-		return d
-	}
-	return filepath.Join(home, ".local", "share", "cactus")
 }
 
 // updater baja, compila y reemplaza el binario. Run corre un comando
@@ -174,4 +169,38 @@ func outputIn(ctx context.Context, dir, name string, args ...string) (string, er
 		return "", err
 	}
 	return strings.TrimSpace(string(out)), nil
+}
+
+// runNewSetup corre `cactus setup` con el binario nuevo y muestra su salida sin
+// los avisos para la pantalla de progreso: cada paso como "· Nombre".
+func runNewSetup(ctx context.Context, bin string, out io.Writer) error {
+	cmd := exec.CommandContext(ctx, bin, "setup")
+	cmd.Stdin = os.Stdin
+	cmd.Stderr = os.Stderr
+	pipe, err := cmd.StdoutPipe()
+	if err != nil {
+		return err
+	}
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	tidySetup(pipe, out)
+	return cmd.Wait()
+}
+
+// tidySetup copia la salida de setup sacando las líneas de progress.Marker
+// (los pasos quedan como "· Nombre") y el "Configurando…" del principio.
+func tidySetup(r io.Reader, w io.Writer) {
+	sc := bufio.NewScanner(r)
+	for sc.Scan() {
+		line := sc.Text()
+		if rest, ok := strings.CutPrefix(line, progress.Marker+" step "); ok {
+			fmt.Fprintln(w, "  ·", rest)
+			continue
+		}
+		if strings.HasPrefix(line, progress.Marker) || strings.TrimSpace(line) == "Configurando…" {
+			continue
+		}
+		fmt.Fprintln(w, line)
+	}
 }
