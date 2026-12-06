@@ -130,12 +130,13 @@ cactus wallpaper list
 
 `cactus display` でモニターを表示します。`cactus display set DP-1 mode 2560x1440@143.998`（ほかに `scale`、`transform`、`vrr on|on-demand|off`、`bpc`、`position X,Y|auto`、`power on|off`）で変更して保存し、`cactus display reset DP-1` で Niri の自動判断に戻します。唯一オンになっているモニターはオフにできません。「ゲームのみ」は、Steam のゲームや gamescope が表示されているときに VRR を有効にします。
 
-### クーラーと RGB
+### クーラー、RGB、Facecam
 
-インストーラーの **クーラーと RGB** で選ぶと、cactus がそのサービスを有効にします。
+インストーラーの **ハードウェア** で選ぶと、cactus がそのサービスを有効にします。
 
 - **CoolerControl**（`coolercontrold`、公式リポジトリから）。バージョン 4 以降は読み取りだけでもパスワードが必要なため、`cactus setup` が初期パスワードで cactus 用のアクセストークンを作成し、`~/.config/cactus/coolercontrol.token` に保存します。パスワードをすでに変更している場合は、`cactus fans connect`（またはパネルの「アクセスを許可」）を実行して一度入力してください。`cactus fans` で温度とファンを表示し、`cactus fans mode Silencioso` でモードを有効にします。
 - **OpenRGB**（デバイスを一度だけ検出するサービスと、マザーボードとメモリー用の `i2c-dev` モジュール付き）。`cactus rgb set static 9DD59A`、`cactus rgb set breathing FF6F91`、`cactus rgb set spectrum`、`cactus rgb set off`、`cactus rgb theme` でライトを変更し、選んだ設定を `~/.config/cactus/rgb.toml` に保存します。そのエフェクトに対応していないデバイスは警告を出し、そのままの状態を保ちます。
+- **Elgato Facecam / Facecam 4K**（[facecam-vcam](https://github.com/oarpy/facecam-4k-elgato) を使用）。カメラの映像を仮想カメラ（`/dev/video10`、「Facecam Virtual」）にコピーし、ブラウザー、Zoom、OBS で使えるようにします。cactushell のトレイにアイコンも表示されます。公開されたバイナリーがないため、同じパスワード入力の中でソースコード（`packaging/facecam-vcam-git`）からビルドします。cactus は `rust` とお使いのカーネルのヘッダー（DKMS が `v4l2loopback` をビルドするため）をインストールし、あなたのユーザーとしてビルドしてパッケージをインストールし、もともと `rust` がなかった場合は削除します。そのあと `facecam-vcam.service`（ユーザーサービス）を有効にします。`facecam-vcam doctor` で診断結果を表示します。
 
 ### Tuna
 
