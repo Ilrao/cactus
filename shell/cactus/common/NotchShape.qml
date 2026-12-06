@@ -10,7 +10,7 @@ Item {
 
     property color color: Theme.notch
     property real radius: Theme.radius(26)
-    readonly property real flare: Theme.pixel ? 0 : 16
+    readonly property real flare: Theme.hard ? 0 : 16
 
     // El cuerpo: un rectángulo con las esquinas de arriba escondidas.
     Item {

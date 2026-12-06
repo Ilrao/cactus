@@ -29,8 +29,8 @@ Item {
         width: parent.width
         height: parent.height
         // Con el mouse encima: en Material crece con rebote; en Pixel Art salta.
-        y: Theme.pixel && area.containsMouse ? -4 : 0
-        scale: !Theme.pixel && area.containsMouse ? 1.12 : 1
+        y: Theme.hard && area.containsMouse ? -4 : 0
+        scale: !Theme.hard && area.containsMouse ? 1.12 : 1
         transformOrigin: Item.Bottom
         // Material: la app enfocada pasa de cuadrado redondeado a círculo.
         radius: Theme.radius(root.focused ? root.size / 2 : root.size * 0.32)
@@ -44,7 +44,7 @@ Item {
         }
         color: root.focused ? Theme.c.accentContainer : Theme.c.surfaceHigh
         border.width: Theme.border
-        border.color: root.focused && Theme.pixel ? Theme.c.accent : Theme.c.outline
+        border.color: root.focused && Theme.hard ? Theme.c.accent : Theme.c.outline
 
         Behavior on radius {
             NumberAnimation {
@@ -69,8 +69,8 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.bottom
         anchors.topMargin: 4
-        width: Theme.pixel ? 8 : 6
-        height: Theme.pixel ? 4 : 6
+        width: Theme.hard ? 8 : 6
+        height: Theme.hard ? 4 : 6
         radius: Theme.radius(3)
         color: Theme.c.accent
     }

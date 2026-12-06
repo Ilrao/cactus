@@ -28,7 +28,7 @@ Item {
             visible: reading.withGlyph
             anchors.verticalCenter: parent.verticalCenter
             name: reading.icon
-            size: Theme.pixel ? 18 : 16
+            size: Theme.hard ? 18 : 16
             color: reading.tint
         }
 

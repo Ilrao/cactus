@@ -23,11 +23,11 @@ Flow {
             required property var modelData
             readonly property bool active: modelData.id === root.current
 
-            width: label.implicitWidth + (Theme.pixel ? 22 : 32)
-            height: Theme.pixel ? 36 : 36
+            width: label.implicitWidth + (Theme.hard ? 22 : 32)
+            height: Theme.hard ? 36 : 36
 
             Rectangle {
-                visible: Theme.pixel
+                visible: Theme.hard
                 x: 4
                 y: 4
                 width: parent.width
@@ -38,9 +38,9 @@ Flow {
             Rectangle {
                 anchors.fill: parent
                 radius: Theme.radius(chip.active ? 18 : 8)
-                color: chip.active ? Theme.c.accentContainer : (Theme.pixel ? Theme.c.surfaceHighest : "transparent")
-                border.width: Theme.pixel ? Theme.border : (chip.active ? 0 : 1)
-                border.color: Theme.pixel && chip.active ? Theme.c.accent : Theme.c.outline
+                color: chip.active ? Theme.c.accentContainer : (Theme.hard ? Theme.c.surfaceHighest : "transparent")
+                border.width: Theme.hard ? Theme.border : (chip.active ? 0 : 1)
+                border.color: Theme.hard && chip.active ? Theme.c.accent : Theme.c.outline
 
                 Behavior on radius {
                     NumberAnimation {
@@ -52,7 +52,7 @@ Flow {
             Text {
                 id: label
                 anchors.centerIn: parent
-                text: (chip.active && !Theme.pixel ? "✓ " : "") + chip.modelData.label
+                text: (chip.active && !Theme.hard ? "✓ " : "") + chip.modelData.label
                 color: chip.active ? Theme.c.onAccentContainer : Theme.c.text
                 font.family: Theme.fontBody
                 font.pixelSize: Theme.pixel ? 21 : 14

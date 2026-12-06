@@ -55,7 +55,7 @@ Item {
                 x: 4
                 text: root.capitalize(root.month.toLocaleDateString(Qt.locale(), "MMMM yyyy"))
                 color: Theme.notchFg
-                font.family: Theme.pixel ? Theme.fontDisplay : Theme.fontBody
+                font.family: Theme.fontDisplay
                 font.pixelSize: Theme.pixel ? 12 : 15
                 font.weight: Font.Medium
             }
@@ -141,13 +141,13 @@ Item {
                         width: 36
                         height: 26
                         radius: Theme.radius(13)
-                        color: Theme.c.accent
+                        color: Theme.notchAccent
                     }
 
                     Text {
                         anchors.centerIn: parent
                         text: parent.modelData > 0 ? String(parent.modelData) : ""
-                        color: parent.isToday ? Theme.c.onAccent : Theme.notchFg
+                        color: parent.isToday ? Theme.notchOnAccent : Theme.notchFg
                         font.family: Theme.fontBody
                         font.pixelSize: Theme.pixel ? 17 : 12
                         font.weight: parent.isToday ? Font.Bold : Font.Normal

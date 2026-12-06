@@ -13,15 +13,15 @@ Item {
     property bool enabled: true
     signal clicked
 
-    implicitWidth: content.implicitWidth + (Theme.pixel ? 28 : 36)
-    implicitHeight: Theme.pixel ? 38 : 40
+    implicitWidth: content.implicitWidth + (Theme.hard ? 28 : 36)
+    implicitHeight: Theme.hard ? 38 : 40
     opacity: enabled ? 1 : 0.4
 
     readonly property bool pressed: area.pressed && root.enabled
-    readonly property color ink: root.filled ? Theme.c.onAccent : (Theme.pixel ? Theme.c.text : Theme.c.accent)
+    readonly property color ink: root.filled ? Theme.c.onAccent : (Theme.hard ? Theme.c.text : Theme.c.accent)
 
     Rectangle {
-        visible: Theme.pixel
+        visible: Theme.hard
         x: 4
         y: 4
         width: parent.width
@@ -35,9 +35,9 @@ Item {
         width: parent.width
         height: parent.height
         // Pixel Art: apretado, el botón baja sobre su sombra.
-        x: Theme.pixel && root.pressed ? 4 : 0
-        y: Theme.pixel && root.pressed ? 4 : 0
-        scale: !Theme.pixel && root.pressed ? 0.95 : 1
+        x: Theme.hard && root.pressed ? 4 : 0
+        y: Theme.hard && root.pressed ? 4 : 0
+        scale: !Theme.hard && root.pressed ? 0.95 : 1
 
         Behavior on scale {
             NumberAnimation {
@@ -49,8 +49,8 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: Theme.radius(root.pressed ? 12 : height / 2)
-            color: root.filled ? Theme.c.accent : (Theme.pixel ? Theme.c.surfaceHighest : "transparent")
-            border.width: Theme.pixel ? Theme.border : (root.filled ? 0 : 1)
+            color: root.filled ? Theme.c.accent : (Theme.hard ? Theme.c.surfaceHighest : "transparent")
+            border.width: Theme.hard ? Theme.border : (root.filled ? 0 : 1)
             border.color: Theme.c.outline
 
             Behavior on radius {

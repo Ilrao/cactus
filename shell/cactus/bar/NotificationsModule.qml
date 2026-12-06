@@ -22,7 +22,7 @@ BarModule {
         Icon {
             anchors.verticalCenter: parent.verticalCenter
             name: Notifs.dnd ? "notifications_off" : "notifications"
-            size: Theme.pixel ? 18 : 16
+            size: Theme.hard ? 18 : 16
             filled: Notifs.centerOpen
             color: root.fg
         }

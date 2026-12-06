@@ -20,7 +20,7 @@ Item {
         x: 4
         text: root.text
         color: Theme.notchFg
-        font.family: Theme.pixel ? Theme.fontDisplay : Theme.fontBody
+        font.family: Theme.fontDisplay
         font.pixelSize: Theme.pixel ? 12 : 15
         font.weight: Font.Medium
     }

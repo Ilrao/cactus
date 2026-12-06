@@ -16,7 +16,7 @@ Rectangle {
     implicitWidth: 440
     implicitHeight: row.implicitHeight + 28
     radius: Theme.radius(28)
-    color: Theme.pixel ? Theme.c.surface : Theme.mix(Theme.c.surface, Theme.c.bg, 0.25)
+    color: Theme.hard ? Theme.c.surface : Theme.mix(Theme.c.surface, Theme.c.bg, 0.25)
     border.width: Theme.border
     border.color: Theme.c.outline
 
@@ -34,7 +34,7 @@ Rectangle {
             TunaFace {
                 id: face
                 y: 10
-                width: Theme.pixel ? 40 : 42
+                width: Theme.hard ? 40 : 42
                 mood: "sleep"
             }
 
@@ -49,7 +49,7 @@ Rectangle {
                     y: 6 - index * 8
                     text: "z"
                     color: Theme.c.accent
-                    font.family: Theme.pixel ? Theme.fontDisplay : Theme.fontBody
+                    font.family: Theme.fontDisplay
                     font.pixelSize: Theme.pixel ? 10 - index * 2 : 16 - index * 3
                     font.weight: Font.Bold
 

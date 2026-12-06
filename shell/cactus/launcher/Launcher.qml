@@ -109,7 +109,7 @@ PanelWindow {
     // Fondo oscurecido; un clic afuera cierra.
     Rectangle {
         anchors.fill: parent
-        color: Theme.pixel ? "#99000000" : "#66000000"
+        color: Theme.hard ? "#99000000" : "#66000000"
         opacity: Theme.frames(Math.min(1, reveal.value))
 
         MouseArea {
@@ -122,7 +122,7 @@ PanelWindow {
         id: card
 
         width: 640
-        height: body.implicitHeight + (Theme.pixel ? 36 : 0) + 40
+        height: body.implicitHeight + (Theme.hard ? 36 : 0) + 40
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.round(parent.height * 0.14) + reveal.shift
         opacity: reveal.opacity
@@ -135,7 +135,7 @@ PanelWindow {
         }
 
         Rectangle {
-            visible: Theme.pixel
+            visible: Theme.hard
             x: Theme.shadowOffset + 2
             y: Theme.shadowOffset + 2
             width: parent.width
@@ -154,11 +154,11 @@ PanelWindow {
         // Barra de título, solo en Pixel Art.
         Rectangle {
             id: titleBar
-            visible: Theme.pixel
+            visible: Theme.hard
             x: Theme.border
             y: Theme.border
             width: parent.width - Theme.border * 2
-            height: Theme.pixel ? 36 : 0
+            height: Theme.hard ? 36 : 0
             color: Theme.c.accent
 
             Text {
@@ -167,7 +167,7 @@ PanelWindow {
                 text: "Launcher"
                 color: Theme.c.onAccent
                 font.family: Theme.fontDisplay
-                font.pixelSize: 12
+                font.pixelSize: Theme.pixel ? 12 : 17
             }
         }
 
@@ -175,7 +175,7 @@ PanelWindow {
             id: body
 
             x: 20
-            y: (Theme.pixel ? titleBar.height + Theme.border : 0) + 20
+            y: (Theme.hard ? titleBar.height + Theme.border : 0) + 20
             width: parent.width - 40
             spacing: 14
 
@@ -184,14 +184,17 @@ PanelWindow {
                 width: parent.width
                 height: 56
                 radius: Theme.radius(28)
-                color: Theme.pixel ? Theme.c.outline : Theme.c.surfaceHigh
+                // Pixel Art: una consola oscura; Neobrutalismo: un bloque con borde.
+                color: Theme.pixel ? Theme.c.outline : (Theme.brutal ? Theme.c.surface : Theme.c.surfaceHigh)
+                border.width: Theme.brutal ? Theme.border : 0
+                border.color: Theme.c.outline
 
                 Text {
                     id: prompt
                     anchors.verticalCenter: parent.verticalCenter
                     x: 20
-                    text: Theme.pixel ? ">" : "Buscar"
-                    visible: Theme.pixel || input.text === ""
+                    text: Theme.hard ? ">" : "Buscar"
+                    visible: Theme.hard || input.text === ""
                     color: Theme.c.textDim
                     font.family: Theme.fontBody
                     font.pixelSize: Theme.pixel ? 26 : 17
@@ -201,7 +204,7 @@ PanelWindow {
                     id: input
 
                     anchors.verticalCenter: parent.verticalCenter
-                    x: Theme.pixel ? 44 : 20
+                    x: Theme.hard ? 44 : 20
                     width: parent.width - x - 64
                     color: Theme.c.text
                     font.family: Theme.fontBody
@@ -209,7 +212,7 @@ PanelWindow {
                     clip: true
                     focus: true
                     cursorDelegate: Rectangle {
-                        width: Theme.pixel ? 12 : 2
+                        width: Theme.hard ? 12 : 2
                         color: Theme.c.accent
                     }
 
@@ -251,7 +254,7 @@ PanelWindow {
                     width: 40
                     height: 40
                     radius: Theme.radius(20)
-                    color: Theme.pixel ? Theme.c.surfaceHigh : Theme.c.surfaceHighest
+                    color: Theme.hard ? Theme.c.surfaceHigh : Theme.c.surfaceHighest
 
                     Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -296,15 +299,15 @@ PanelWindow {
                         width: label.implicitWidth + 28
                         height: 34
                         radius: Theme.radius(17)
-                        color: active ? (Theme.pixel ? Theme.c.text : Theme.c.accentContainer) : (Theme.pixel ? Theme.c.surfaceHigh : "transparent")
-                        border.width: active || Theme.pixel ? 0 : 1
+                        color: active ? (Theme.hard ? Theme.c.text : Theme.c.accentContainer) : (Theme.hard ? Theme.c.surfaceHigh : "transparent")
+                        border.width: active || Theme.hard ? 0 : 1
                         border.color: Theme.c.outline
 
                         Text {
                             id: label
                             anchors.centerIn: parent
                             text: parent.modelData.label
-                            color: parent.active ? (Theme.pixel ? Theme.c.onAccent : Theme.c.onAccentContainer) : Theme.c.textDim
+                            color: parent.active ? (Theme.hard ? Theme.c.onAccent : Theme.c.onAccentContainer) : Theme.c.textDim
                             font.family: Theme.fontBody
                             font.pixelSize: Theme.pixel ? 20 : 14
                             font.weight: parent.active ? Font.DemiBold : Font.Normal
@@ -366,7 +369,7 @@ PanelWindow {
                     readonly property bool isPkg: row.modelData.pkg !== undefined
 
                     width: list.width
-                    height: Theme.pixel ? 54 : 60
+                    height: Theme.hard ? 54 : 60
                     radius: Theme.radius(30)
                     // La elegida va con el color de acento en los dos estilos:
                     // accentContainer casi no se distingue de surface en
@@ -379,7 +382,7 @@ PanelWindow {
                         spacing: 14
 
                         Text {
-                            visible: Theme.pixel
+                            visible: Theme.hard
                             anchors.verticalCenter: parent.verticalCenter
                             width: 14
                             text: row.current ? "▶" : ""
@@ -473,11 +476,11 @@ PanelWindow {
                         anchors.right: parent.right
                         anchors.rightMargin: 12
                         width: actionLabel.implicitWidth + 28
-                        height: Theme.pixel ? 32 : 34
+                        height: Theme.hard ? 32 : 34
                         radius: Theme.radius(17)
                         color: kind === "install" ? (row.current ? Theme.c.onAccent : Theme.c.accent) : kind === "installed" ? (row.current ? Theme.c.onAccent : Theme.c.surfaceHighest) : "transparent"
                         opacity: kind === "install" && Packages.busy ? 0.45 : 1
-                        border.width: Theme.pixel && kind === "install" ? 2 : 0
+                        border.width: Theme.hard && kind === "install" ? 2 : 0
                         border.color: Theme.c.outline
 
                         Text {

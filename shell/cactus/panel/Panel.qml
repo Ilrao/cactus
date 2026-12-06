@@ -26,7 +26,7 @@ PanelWindow {
 
     // La página abierta (la usa la vista previa).
     readonly property var currentPage: page.item
-    readonly property bool searchShown: Theme.pixel || PanelState.searching
+    readonly property bool searchShown: Theme.hard || PanelState.searching
 
     Reveal {
         id: reveal
@@ -81,7 +81,7 @@ PanelWindow {
         }
 
         Rectangle {
-            visible: Theme.pixel
+            visible: Theme.hard
             x: Theme.shadowOffset
             y: Theme.shadowOffset
             width: parent.width
@@ -100,11 +100,11 @@ PanelWindow {
         // Pixel Art: barra de título de ventana.
         Rectangle {
             id: titleBar
-            visible: Theme.pixel
+            visible: Theme.hard
             x: Theme.border
             y: Theme.border
             width: parent.width - Theme.border * 2
-            height: Theme.pixel ? 40 : 0
+            height: Theme.hard ? 40 : 0
             color: Theme.c.accent
 
             Text {
@@ -113,7 +113,7 @@ PanelWindow {
                 text: "AJUSTES"
                 color: Theme.c.onAccent
                 font.family: Theme.fontDisplay
-                font.pixelSize: 12
+                font.pixelSize: Theme.pixel ? 12 : 18
             }
 
             Icon {
@@ -137,7 +137,7 @@ PanelWindow {
         Item {
             id: nav
 
-            anchors.top: Theme.pixel ? titleBar.bottom : parent.top
+            anchors.top: Theme.hard ? titleBar.bottom : parent.top
             anchors.bottom: parent.bottom
             anchors.bottomMargin: Theme.border
             x: Theme.border
@@ -146,12 +146,12 @@ PanelWindow {
             // Fondo de la barra lateral (con las esquinas de la izquierda del panel).
             Rectangle {
                 anchors.fill: parent
-                visible: Theme.pixel
+                visible: Theme.hard
                 color: Theme.c.bg
             }
 
             Rectangle {
-                visible: !Theme.pixel
+                visible: !Theme.hard
                 anchors.fill: parent
                 anchors.rightMargin: -28
                 radius: 28
@@ -170,13 +170,13 @@ PanelWindow {
                 id: header
 
                 x: 14
-                y: Theme.pixel ? 14 : 18
+                y: Theme.hard ? 14 : 18
                 width: parent.width - 28
                 height: 40
 
                 Rectangle {
                     id: gear
-                    visible: !win.searchShown && !Theme.pixel
+                    visible: !win.searchShown && !Theme.hard
                     anchors.verticalCenter: parent.verticalCenter
                     x: 6
                     width: 40
@@ -195,7 +195,7 @@ PanelWindow {
                 Text {
                     visible: !win.searchShown
                     anchors.verticalCenter: parent.verticalCenter
-                    x: Theme.pixel ? 10 : 58
+                    x: Theme.hard ? 10 : 58
                     text: "Ajustes"
                     color: Theme.c.text
                     font.family: Theme.fontDisplay
@@ -232,9 +232,9 @@ PanelWindow {
                     visible: win.searchShown
                     anchors.fill: parent
                     radius: Theme.radius(12)
-                    color: Theme.pixel ? Theme.c.surface : Theme.c.surfaceHigh
-                    border.width: Theme.pixel ? Theme.border : (search.activeFocus ? 2 : 0)
-                    border.color: Theme.pixel ? Theme.c.outline : Theme.c.accent
+                    color: Theme.hard ? Theme.c.surface : Theme.c.surfaceHigh
+                    border.width: Theme.hard ? Theme.border : (search.activeFocus ? 2 : 0)
+                    border.color: Theme.hard ? Theme.c.outline : Theme.c.accent
 
                     Icon {
                         id: searchIcon
@@ -262,7 +262,7 @@ PanelWindow {
                         onTextChanged: PanelState.query = text
 
                         Keys.onEscapePressed: {
-                            if (text !== "" || !Theme.pixel)
+                            if (text !== "" || !Theme.hard)
                                 win.stopSearch();
                             else
                                 PanelState.open = false;
@@ -286,7 +286,7 @@ PanelWindow {
 
                     Icon {
                         id: clear
-                        visible: search.text !== "" || !Theme.pixel
+                        visible: search.text !== "" || !Theme.hard
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.right: parent.right
                         anchors.rightMargin: 10
@@ -334,10 +334,10 @@ PanelWindow {
                             // Los hijos de un grupo cerrado se pliegan.
                             readonly property bool folded: !separator && modelData.group !== "" && !PanelState.expanded[modelData.group]
                             readonly property int indent: separator ? 0 : modelData.depth * 16
-                            readonly property color ink: active ? (Theme.pixel ? Theme.c.onAccent : Theme.c.onAccentContainer) : Theme.c.text
+                            readonly property color ink: active ? (Theme.hard ? Theme.c.onAccent : Theme.c.onAccentContainer) : Theme.c.text
 
                             width: nav.width
-                            height: folded ? 0 : (separator ? 17 : (Theme.pixel ? 40 : 44))
+                            height: folded ? 0 : (separator ? 17 : (Theme.hard ? 40 : 44))
                             opacity: folded ? 0 : 1
                             clip: true
 
@@ -358,8 +358,8 @@ PanelWindow {
                                 anchors.verticalCenter: parent.verticalCenter
                                 x: 24
                                 width: parent.width - 48
-                                height: Theme.pixel ? 4 : 1
-                                color: Theme.pixel ? Theme.c.outline : Theme.c.surfaceHighest
+                                height: Theme.hard ? 4 : 1
+                                color: Theme.hard ? Theme.c.outline : Theme.c.surfaceHighest
                             }
 
                             Rectangle {
@@ -371,7 +371,7 @@ PanelWindow {
                                 width: parent.width - 28 - entry.indent
                                 height: parent.height - 4
                                 radius: Theme.radius(14)
-                                color: entry.active ? (Theme.pixel ? Theme.c.accent : Theme.c.accentContainer) : (rowArea.containsMouse ? Theme.c.surfaceHigh : "transparent")
+                                color: entry.active ? (Theme.hard ? Theme.c.accent : Theme.c.accentContainer) : (rowArea.containsMouse ? Theme.c.surfaceHigh : "transparent")
 
                                 Behavior on color {
                                     ColorAnimation {
@@ -472,16 +472,16 @@ PanelWindow {
         Loader {
             id: page
 
-            anchors.top: Theme.pixel ? titleBar.bottom : parent.top
-            anchors.topMargin: Theme.pixel ? 24 : 28
+            anchors.top: Theme.hard ? titleBar.bottom : parent.top
+            anchors.topMargin: Theme.hard ? 24 : 28
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: Theme.pixel ? 24 : 28
+            anchors.bottomMargin: Theme.hard ? 24 : 28
             anchors.left: nav.right
-            anchors.leftMargin: Theme.pixel ? 28 : 16
+            anchors.leftMargin: Theme.hard ? 28 : 16
             anchors.right: parent.right
-            anchors.rightMargin: Theme.pixel ? 28 : 32
+            anchors.rightMargin: Theme.hard ? 28 : 32
 
-            opacity: Theme.pixel ? 1 : frame.pageT
+            opacity: Theme.hard ? 1 : frame.pageT
             transform: Translate {
                 y: (1 - Theme.frames(frame.pageT)) * 16
             }

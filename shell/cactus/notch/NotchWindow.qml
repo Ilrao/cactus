@@ -224,6 +224,7 @@ PanelWindow {
             width: frame.contentWidth - 32
             sourceComponent: win.open || win.activity === "" && win.shownActivity === "" ? (({
                         notifications: notificationsPanel,
+                        control: controlPanel,
                         calendar: calendarPanel,
                         media: mediaPanel,
                         network: networkPanel,
@@ -251,6 +252,10 @@ PanelWindow {
         MediaActivity {
             player: win.player
         }
+    }
+    Component {
+        id: controlPanel
+        ControlPanel {}
     }
     Component {
         id: notificationsPanel

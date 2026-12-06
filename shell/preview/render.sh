@@ -30,6 +30,9 @@ get() { [[ -s $fonts/$2 ]] || curl -fsSL -o "$fonts/$2" "$1"; }
 get "https://raw.githubusercontent.com/google/fonts/main/ofl/robotoflex/RobotoFlex%5BGRAD%2Copsz%2Cslnt%2Cwdth%2Cwght%5D.ttf" RobotoFlex.ttf
 get "https://raw.githubusercontent.com/google/fonts/main/ofl/vt323/VT323-Regular.ttf" VT323-Regular.ttf
 get "https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/PressStart2P-Regular.ttf" PressStart2P-Regular.ttf
+get "https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf" SpaceGrotesk.ttf
+get "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf" Inter.ttf
+get "https://raw.githubusercontent.com/google/fonts/main/ofl/archivoblack/ArchivoBlack-Regular.ttf" ArchivoBlack-Regular.ttf
 get "https://raw.githubusercontent.com/google/material-design-icons/master/variablefont/MaterialSymbolsRounded%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf" MaterialSymbolsRounded.ttf
 get "https://raw.githubusercontent.com/google/material-design-icons/master/variablefont/MaterialSymbolsSharp%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf" MaterialSymbolsSharp.ttf
 
@@ -39,8 +42,10 @@ trap 'rm -rf "$work"' EXIT
 preview_modules "$work"
 
 mkdir -p "$out"
-for pair in m3-expressive:cactus-noche pixel-art:cactus-pixel; do
+# STYLES="bento neo-brutalism" renderiza solo esos estilos.
+for pair in m3-expressive:cactus-noche pixel-art:cactus-pixel bento:cactus-noche neo-brutalism:papel; do
   style=${pair%%:*} palette=${pair#*:}
+  [[ -n ${STYLES:-} && " $STYLES " != *" $style "* ]] && continue
   cfg="$work/config-$style"
   mkdir -p "$cfg/cactus"
   printf 'style = "%s"\npalette = "%s"\n' "$style" "$palette" > "$cfg/cactus/theme.toml"
@@ -71,6 +76,7 @@ packages-auth||LauncherState.mode = "packages"; LauncherState.query = "zen brows
 packages-progress||LauncherState.mode = "packages"; LauncherState.query = "zen browser"; LauncherState.open = true; Packages.job = "zen-browser-bin"; Packages.phase = "running"; Packages.percent = 46; Packages.label = "Bajando zen-browser-bin"; Packages.log = ["resolving dependencies...", "Packages (1) zen-browser-bin-1.2.1-1", "zen-browser-bin-1.2.1-1-x86_64 downloading..."];
 notifications|1|
 notifications-center|1|NotchState.open("notifications", null);
+notch-control||NotchState.open("control", null);
 notch-calendar||NotchState.open("calendar", null);
 notch-media||NotchState.open("media", null);
 notch-network||NotchState.open("network", null);

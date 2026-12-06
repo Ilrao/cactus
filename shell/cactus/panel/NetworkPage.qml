@@ -190,7 +190,7 @@ Page {
                         width: parent.width - join.width - 10
                         height: 44
                         radius: Theme.radius(22)
-                        color: Theme.pixel ? Theme.c.surface : Theme.c.surfaceHighest
+                        color: Theme.hard ? Theme.c.surface : Theme.c.surfaceHighest
                         border.width: Theme.border
                         border.color: Theme.c.outline
 

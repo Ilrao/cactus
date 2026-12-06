@@ -26,8 +26,8 @@ Row {
             readonly property bool first: index === 0
             readonly property bool last: index === root.options.length - 1
 
-            width: label.implicitWidth + (Theme.pixel ? 24 : (active ? 52 : 44))
-            height: Theme.pixel ? 40 : 48
+            width: label.implicitWidth + (Theme.hard ? 24 : (active ? 52 : 44))
+            height: Theme.hard ? 40 : 48
 
             Behavior on width {
                 NumberAnimation {
@@ -37,7 +37,7 @@ Row {
             }
 
             Rectangle {
-                visible: Theme.pixel
+                visible: Theme.hard
                 x: Theme.shadowOffset
                 y: Theme.shadowOffset
                 width: parent.width
@@ -50,7 +50,7 @@ Row {
             // rectángulo con su radio; juntos forman el botón.
             Item {
                 anchors.fill: parent
-                visible: !Theme.pixel
+                visible: !Theme.hard
 
                 readonly property real leftRadius: button.active || button.first ? height / 2 : 8
                 readonly property real rightRadius: button.active || button.last ? height / 2 : 8
@@ -76,7 +76,7 @@ Row {
 
             Rectangle {
                 anchors.fill: parent
-                visible: Theme.pixel
+                visible: Theme.hard
                 color: button.active ? Theme.c.accent : Theme.c.surfaceHighest
                 border.width: Theme.border
                 border.color: button.active ? Theme.c.accent : Theme.c.outline

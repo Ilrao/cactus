@@ -41,7 +41,7 @@ type Palette struct {
 const FromWallpaper = "fondo"
 
 // Order es el orden en que se muestran las paletas.
-var Order = []string{"cactus-noche", "desierto", "flor-de-tuna", "oasis", "cactus-pixel", "cactus-dia"}
+var Order = []string{"cactus-noche", "desierto", "flor-de-tuna", "oasis", "cactus-pixel", "cactus-dia", "papel"}
 
 // Palettes son las paletas incluidas.
 var Palettes = map[string]Palette{
@@ -88,6 +88,22 @@ var Palettes = map[string]Palette{
 		ANSI: [16]string{
 			"#181D17", "#BA1A1A", "#3B6939", "#7A5900", "#2F5F87", "#9C4462", "#1E6B5F", "#D6E1CF",
 			"#424940", "#D93A3A", "#4E8A4B", "#9C7400", "#3F78A8", "#B85B7A", "#2B8A7B", "#EAF1E4",
+		},
+	},
+	// Papel: clara, para el neobrutalismo. Fondo crema, negro como acento
+	// (con letras lima), lima en los contenedores y rosa como segundo acento.
+	"papel": {
+		Name: "papel", Label: "Papel", Light: true,
+		Shell: Roles{
+			Bg: "#FFF1D6", Surface: "#FFFFFF", SurfaceHigh: "#FFF8EA", SurfaceHighest: "#F3E3C3",
+			Text: "#111111", TextDim: "#4A4236", Accent: "#111111", OnAccent: "#B9F26A",
+			AccentContainer: "#B9F26A", OnAccentContainer: "#111111", Accent2: "#FF6F9C",
+			Outline: "#111111", Shadow: "#111111", Decor: "#FFE7A8", Decor2: "#FFD9E5",
+		},
+		Background: "#FFF8EA", Foreground: "#111111", Cursor: "#111111", Selection: "#B9F26A",
+		ANSI: [16]string{
+			"#111111", "#C42B2B", "#2E7D1F", "#8A6400", "#1F5FA8", "#B0306A", "#1F7A70", "#E9DCC0",
+			"#4A4236", "#E04848", "#3E9A2A", "#A67A00", "#2F78C4", "#CC4785", "#2A9488", "#FFF8EA",
 		},
 	},
 }
@@ -163,8 +179,11 @@ func FromColor(seed RGB) Palette {
 
 // DefaultPalette devuelve la paleta que va con cada estilo.
 func DefaultPalette(s Style) Palette {
-	if s == PixelArt {
+	switch s {
+	case PixelArt:
 		return Palettes["cactus-pixel"]
+	case NeoBrutalism:
+		return Palettes["papel"]
 	}
 	return Palettes["cactus-noche"]
 }

@@ -29,7 +29,7 @@ Item {
                 width: 46
                 height: 46
                 radius: Theme.radius(23)
-                color: root.done ? Theme.c.accent : Theme.notchRaised
+                color: root.done ? Theme.notchAccent : Theme.notchRaised
                 border.width: Theme.pixel ? 3 : 0
                 border.color: Theme.c.shadow
 
@@ -38,7 +38,7 @@ Item {
                     name: root.done ? "check" : "package_2"
                     size: 24
                     filled: true
-                    color: root.done ? Theme.c.onAccent : Theme.c.accent
+                    color: root.done ? Theme.notchOnAccent : Theme.notchAccent
                 }
             }
 
@@ -51,7 +51,7 @@ Item {
                     width: parent.width
                     text: (root.done ? "Se instaló " : "Instalando ") + Packages.job
                     color: Theme.notchFg
-                    font.family: Theme.pixel ? Theme.fontDisplay : Theme.fontBody
+                    font.family: Theme.fontDisplay
                     font.pixelSize: Theme.pixel ? 11 : 16
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
@@ -71,8 +71,8 @@ Item {
                 id: pct
                 anchors.verticalCenter: parent.verticalCenter
                 text: Math.round(root.percent) + " %"
-                color: Theme.c.accent
-                font.family: Theme.pixel ? Theme.fontDisplay : Theme.fontBody
+                color: Theme.notchAccent
+                font.family: Theme.fontDisplay
                 font.pixelSize: Theme.pixel ? 16 : 26
                 font.weight: Font.Bold
             }
@@ -90,7 +90,7 @@ Item {
                 width: parent.width * root.percent / 100
                 height: parent.height
                 radius: 4
-                color: Theme.c.accent
+                color: Theme.notchAccent
 
                 Behavior on width {
                     NumberAnimation {
@@ -112,7 +112,7 @@ Item {
                     required property int index
                     width: (parent.width - 3 * 19) / 20
                     height: 14
-                    color: (index + 1) * 5 <= root.percent ? Theme.c.accent : Theme.notchTrack
+                    color: (index + 1) * 5 <= root.percent ? Theme.notchAccent : Theme.notchTrack
                 }
             }
         }

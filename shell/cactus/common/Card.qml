@@ -10,13 +10,13 @@ Item {
     property string subtitle
     property string icon // nombre de Material Symbols
     default property alias content: column.data
-    property int padding: Theme.pixel ? 18 : 20
+    property int padding: Theme.hard ? 18 : 20
     property alias spacing: column.spacing
 
     implicitHeight: column.implicitHeight + padding * 2
 
     Rectangle {
-        visible: Theme.pixel
+        visible: Theme.hard
         x: Theme.shadowOffset
         y: Theme.shadowOffset
         width: parent.width
@@ -27,9 +27,10 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Theme.radius(20)
-        color: Theme.pixel ? Theme.c.bg : Theme.c.surfaceHigh
-        border.width: Theme.border
-        border.color: Theme.c.outline
+        color: Theme.hard ? Theme.c.bg : (Theme.bento ? Theme.c.surface : Theme.c.surfaceHigh)
+        // En Bento, cada tarjeta es un tile con un borde finito.
+        border.width: Theme.bento ? 1 : Theme.border
+        border.color: Theme.bento ? Theme.mix(Theme.c.surfaceHighest, Theme.c.outline, 0.3) : Theme.c.outline
     }
 
     Column {
@@ -48,7 +49,7 @@ Item {
             Icon {
                 visible: root.icon !== ""
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: Theme.pixel ? 0 : -3
+                anchors.verticalCenterOffset: Theme.hard ? 0 : -3
                 name: root.icon
                 size: 22
                 color: Theme.c.accent
@@ -57,7 +58,7 @@ Item {
             Text {
                 text: root.title
                 color: Theme.c.text
-                font.family: Theme.pixel ? Theme.fontDisplay : Theme.fontBody
+                font.family: Theme.fontDisplay
                 font.pixelSize: Theme.pixel ? 12 : 19
                 font.weight: Font.DemiBold
                 anchors.baseline: sub.baseline

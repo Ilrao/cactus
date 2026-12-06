@@ -121,7 +121,7 @@ Item {
                     width: parent.width * Math.max(0, Math.min(1, (root.player?.position ?? 0) / Math.max(1, root.player?.length ?? 1)))
                     height: parent.height
                     radius: parent.radius
-                    color: Theme.c.accent
+                    color: Theme.notchAccent
                 }
             }
 
@@ -160,7 +160,7 @@ Item {
                 width: big ? 52 : 36
                 height: 36
                 radius: Theme.radius(big ? 14 : 18)
-                color: big ? Theme.c.accent : (controlArea.containsMouse ? Theme.notchTrack : Theme.notchRaised)
+                color: big ? Theme.notchAccent : (controlArea.containsMouse ? Theme.notchTrack : Theme.notchRaised)
                 opacity: active ? 1 : 0.4
 
                 Icon {
@@ -168,7 +168,7 @@ Item {
                     name: parent.icon
                     size: 20
                     filled: parent.big
-                    color: parent.big ? Theme.c.onAccent : Theme.notchFg
+                    color: parent.big ? Theme.notchOnAccent : Theme.notchFg
                 }
 
                 MouseArea {

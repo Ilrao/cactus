@@ -17,7 +17,7 @@ Item {
 
     readonly property bool hovered: hover.hovered
     readonly property bool expanded: BarCatalog.expand && root.hoverEnabled && hover.hovered && NotchState.panel === ""
-    readonly property int pad: Theme.pixel ? 16 : 22
+    readonly property int pad: Theme.hard ? 16 : 22
 
     implicitWidth: row.implicitWidth + root.pad * 2 + shape.flare * 2
     implicitHeight: BarCatalog.height

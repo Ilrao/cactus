@@ -24,7 +24,7 @@ Rectangle {
         x: 12
         name: root.icon
         size: 18
-        color: root.highlighted ? Theme.c.accent : Theme.notchFg
+        color: root.highlighted ? Theme.notchAccent : Theme.notchFg
     }
 
     Text {
@@ -35,7 +35,7 @@ Rectangle {
         anchors.rightMargin: 8
         elide: Text.ElideRight
         text: root.label
-        color: root.highlighted ? Theme.c.accent : Theme.notchFg
+        color: root.highlighted ? Theme.notchAccent : Theme.notchFg
         font.family: Theme.fontBody
         font.pixelSize: Theme.pixel ? 19 : 13
         font.weight: root.highlighted ? Font.Medium : Font.Normal

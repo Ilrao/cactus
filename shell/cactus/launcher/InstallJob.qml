@@ -19,8 +19,8 @@ Rectangle {
     visible: active
     height: active ? column.implicitHeight + 28 : 0
     radius: Theme.radius(24)
-    color: Theme.pixel ? Theme.c.bg : Theme.c.surfaceHigh
-    border.width: Theme.pixel ? Theme.border : 0
+    color: Theme.hard ? Theme.c.bg : Theme.c.surfaceHigh
+    border.width: Theme.hard ? Theme.border : 0
     border.color: Theme.c.outline
 
     // Cuando polkit pide la contraseña, el campo toma el foco.
@@ -114,9 +114,9 @@ Rectangle {
         Rectangle {
             id: track
             width: parent.width
-            height: Theme.pixel ? 8 : 6
+            height: Theme.hard ? 8 : 6
             radius: Theme.radius(3)
-            color: Theme.pixel ? Theme.c.surfaceHigh : Theme.c.surfaceHighest
+            color: Theme.hard ? Theme.c.surfaceHigh : Theme.c.surfaceHighest
             clip: true
 
             Rectangle {
@@ -158,7 +158,7 @@ Rectangle {
             height: visible ? form.implicitHeight + 28 : 0
             radius: Theme.radius(20)
             color: Theme.c.surface
-            border.width: Theme.pixel ? 2 : 0
+            border.width: Theme.hard ? 2 : 0
             border.color: Theme.c.outline
 
             AuthForm {

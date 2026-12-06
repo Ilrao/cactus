@@ -10,7 +10,7 @@ Text {
     property string name
     property int size: 20
     property bool filled: false
-    readonly property bool fill: filled || Theme.pixel
+    readonly property bool fill: filled || Theme.hard
 
     text: name
     color: Theme.c.text

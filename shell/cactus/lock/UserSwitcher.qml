@@ -23,7 +23,7 @@ Row {
         height: 36
         radius: Theme.radius(18)
         color: area.containsMouse ? Theme.c.surfaceHigh : "transparent"
-        border.width: Theme.pixel ? 2 : 0
+        border.width: Theme.hard ? 2 : 0
         border.color: Theme.c.outline
 
         Icon {

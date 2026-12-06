@@ -78,13 +78,13 @@ Page {
         z: 1000
         visible: root.dragging
         width: ghostRow.implicitWidth + 20
-        height: Theme.pixel ? 34 : 32
+        height: Theme.hard ? 34 : 32
         radius: Theme.radius(16)
         color: Theme.c.accent
-        border.width: Theme.pixel ? 2 : 0
+        border.width: Theme.hard ? 2 : 0
         border.color: Theme.c.outline
         opacity: 0.92
-        scale: Theme.pixel ? 1 : 1.06
+        scale: Theme.hard ? 1 : 1.06
 
         Drag.active: root.dragging
         Drag.keys: [root.dragKey]
@@ -170,10 +170,10 @@ Page {
         readonly property bool active: root.current === moduleId
 
         width: chipRow.implicitWidth + 20
-        height: Theme.pixel ? 32 : 30
+        height: Theme.hard ? 32 : 30
         radius: Theme.radius(chipArea.containsMouse && !active ? 15 : 8)
         color: active ? Theme.c.accentContainer : (chipArea.containsMouse ? Theme.c.surfaceHighest : Theme.c.surfaceHigh)
-        border.width: Theme.pixel ? 2 : 1
+        border.width: Theme.hard ? 2 : 1
         border.color: active ? Theme.c.accentContainer : Theme.c.outline
 
         Behavior on color {
@@ -427,7 +427,7 @@ Page {
             height: Math.round(BarCatalog.height * preview.scale) + 40
             radius: Theme.radius(16)
             color: Theme.c.bg
-            border.width: Theme.pixel ? 2 : 0
+            border.width: Theme.hard ? 2 : 0
             border.color: Theme.c.outline
             clip: true
 
@@ -465,9 +465,9 @@ Page {
                     width: (zones.width - zones.spacing * 2) / 3
                     height: Math.max(zoneColumn.implicitHeight + 24, 132)
                     radius: Theme.radius(18)
-                    color: Theme.pixel ? Theme.c.surface : Theme.c.surface
-                    border.width: Theme.pixel ? Theme.border : (zoneDrop.newPillHere ? 2 : 1)
-                    border.color: zoneDrop.newPillHere ? Theme.c.accent2 : (Theme.pixel ? Theme.c.outline : Theme.c.surfaceHighest)
+                    color: Theme.hard ? Theme.c.surface : Theme.c.surface
+                    border.width: Theme.hard ? Theme.border : (zoneDrop.newPillHere ? 2 : 1)
+                    border.color: zoneDrop.newPillHere ? Theme.c.accent2 : (Theme.hard ? Theme.c.outline : Theme.c.surfaceHighest)
 
                     readonly property var groups: BarCatalog.layout[zoneBox.modelData] ?? []
 
@@ -550,7 +550,7 @@ Page {
                                 height: groupFlow.implicitHeight + 12
                                 radius: Theme.radius(22)
                                 color: group.dropHere ? Qt.rgba(Theme.c.accent2.r, Theme.c.accent2.g, Theme.c.accent2.b, 0.12) : "transparent"
-                                border.width: Theme.pixel ? 2 : (group.dropHere ? 2 : 1)
+                                border.width: Theme.hard ? 2 : (group.dropHere ? 2 : 1)
                                 border.color: group.dropHere ? Theme.c.accent2 : (group.modelData.includes(root.current) ? Theme.c.accent : Theme.c.outline)
 
                                 // Soltar en la píldora (no sobre un módulo): al final.
@@ -741,10 +741,10 @@ Page {
                         required property var modelData
                         readonly property bool extraChip: true
                         width: extraRow.implicitWidth + 20
-                        height: Theme.pixel ? 32 : 30
+                        height: Theme.hard ? 32 : 30
                         radius: Theme.radius(15)
                         color: extraArea.containsMouse ? Theme.c.surfaceHighest : "transparent"
-                        border.width: Theme.pixel ? 2 : 1
+                        border.width: Theme.hard ? 2 : 1
                         border.color: Theme.c.outline
                         opacity: root.dragId === modelData.id ? 0.35 : 1
 
@@ -807,10 +807,10 @@ Page {
                     required property var modelData
                     readonly property bool active: root.tabInfo?.id === modelData.id
                     width: tabLabel.implicitWidth + 24
-                    height: Theme.pixel ? 32 : 30
+                    height: Theme.hard ? 32 : 30
                     radius: Theme.radius(8)
                     color: active ? Theme.c.accentContainer : "transparent"
-                    border.width: Theme.pixel ? 2 : 1
+                    border.width: Theme.hard ? 2 : 1
                     border.color: active ? Theme.c.accentContainer : Theme.c.outline
 
                     Text {
@@ -848,8 +848,8 @@ Page {
                     width: (designs.width - designs.spacing * 2) / 3
                     height: 112
                     radius: Theme.radius(16)
-                    color: Theme.pixel ? Theme.c.surface : Theme.c.surface
-                    border.width: active ? 2 : (Theme.pixel ? 2 : 0)
+                    color: Theme.hard ? Theme.c.surface : Theme.c.surface
+                    border.width: active ? 2 : (Theme.hard ? 2 : 0)
                     border.color: active ? Theme.c.accent : Theme.c.outline
 
                     // La muestra: el módulo en una píldora.

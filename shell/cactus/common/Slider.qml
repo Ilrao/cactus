@@ -21,7 +21,7 @@ Item {
 
     // Material
     Item {
-        visible: !Theme.pixel
+        visible: !Theme.hard
         anchors.fill: parent
 
         Rectangle {
@@ -54,7 +54,7 @@ Item {
 
     // Pixel Art
     Row {
-        visible: Theme.pixel
+        visible: Theme.hard
         anchors.verticalCenter: parent.verticalCenter
         spacing: 2
 

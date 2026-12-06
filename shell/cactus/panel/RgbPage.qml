@@ -117,7 +117,7 @@ Page {
                 height: 48
 
                 Rectangle {
-                    visible: Theme.pixel
+                    visible: Theme.hard
                     x: 4
                     y: 4
                     width: parent.width

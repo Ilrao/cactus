@@ -1,16 +1,17 @@
-// Estilo de las capturas (Material 3 Expressive o Pixel Art) y el visor.
+// Estilo de las capturas (Material 3 Expressive, Pixel Art, Bento o
+// Neobrutalismo) y el visor.
 (() => {
-  const styles = { m3: "m3-expressive", pixel: "pixel-art" };
+  const styles = { m3: "m3-expressive", pixel: "pixel-art", bento: "bento", brutal: "neo-brutalism" };
 
   // Una captura con data-shot="nombre" es capturas/nombre-<estilo>.png; con
   // data-m3 y data-pixel, cada estilo tiene su archivo.
   function srcFor(img, style) {
     if (img.dataset.shot) return `capturas/${img.dataset.shot}-${styles[style]}.png`;
-    return img.dataset[style] || img.getAttribute("src");
+    return img.dataset[style] || img.dataset.m3 || img.getAttribute("src");
   }
 
   function apply(style) {
-    document.body.classList.toggle("pixel", style === "pixel");
+    for (const k of Object.keys(styles)) document.body.classList.toggle(k, k === style && k !== "m3");
     for (const img of document.querySelectorAll("img[data-shot], img[data-m3]")) img.src = srcFor(img, style);
     for (const b of document.querySelectorAll(".toggle button")) b.setAttribute("aria-pressed", String(b.dataset.style === style));
     try { localStorage.setItem("cactus-style", style); } catch (e) {}

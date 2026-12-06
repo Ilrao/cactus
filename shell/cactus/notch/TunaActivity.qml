@@ -50,8 +50,8 @@ Item {
                             answer: "Tuna",
                             error: "Tuna no pudo"
                         })[root.phase] ?? "Tuna"
-                    color: root.phase === "error" ? Theme.c.accent2 : Theme.c.accent
-                    font.family: Theme.pixel ? Theme.fontDisplay : Theme.fontBody
+                    color: root.phase === "error" ? Theme.c.accent2 : Theme.notchAccent
+                    font.family: Theme.fontDisplay
                     font.pixelSize: Theme.pixel ? 10 : 12
                     font.weight: Font.DemiBold
                     font.letterSpacing: Theme.pixel ? 0 : 1
@@ -135,7 +135,7 @@ Item {
                     width: (wave.width - wave.spacing * (wave.bars - 1)) / wave.bars
                     height: Theme.pixel ? Math.ceil(full / 6) * 6 : full
                     radius: Theme.radius(2)
-                    color: Theme.c.accent
+                    color: Theme.notchAccent
 
                     Behavior on height {
                         enabled: !Theme.pixel
@@ -162,7 +162,7 @@ Item {
                     width: 8
                     height: 8
                     radius: Theme.radius(4)
-                    color: Theme.c.accent
+                    color: Theme.notchAccent
 
                     SequentialAnimation on opacity {
                         running: root.thinking

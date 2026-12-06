@@ -18,8 +18,8 @@ Rectangle {
     visible: active
     height: active ? column.implicitHeight + 28 : 0
     radius: Theme.radius(24)
-    color: Theme.pixel ? Theme.c.bg : Theme.c.surfaceHigh
-    border.width: Theme.pixel ? Theme.border : 0
+    color: Theme.hard ? Theme.c.bg : Theme.c.surfaceHigh
+    border.width: Theme.hard ? Theme.border : 0
     border.color: Theme.c.outline
 
     Row {

@@ -14,11 +14,11 @@ Item {
 
     readonly property bool armed: root.auth.armed === action
 
-    implicitWidth: content.implicitWidth + (Theme.pixel ? 32 : 40)
-    implicitHeight: Theme.pixel ? 44 : 48
+    implicitWidth: content.implicitWidth + (Theme.hard ? 32 : 40)
+    implicitHeight: Theme.hard ? 44 : 48
 
     Rectangle {
-        visible: Theme.pixel
+        visible: Theme.hard
         x: Theme.shadowOffset / 2
         y: Theme.shadowOffset / 2
         width: parent.width
@@ -29,7 +29,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Theme.radius(height / 2)
-        color: root.armed ? Theme.c.accent2 : (Theme.pixel ? Theme.c.surface : Theme.c.surfaceHigh)
+        color: root.armed ? Theme.c.accent2 : (Theme.hard ? Theme.c.surface : Theme.c.surfaceHigh)
         border.width: Theme.border
         border.color: Theme.c.outline
     }
