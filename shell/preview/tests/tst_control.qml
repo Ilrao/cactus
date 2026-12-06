@@ -12,6 +12,14 @@ Item {
     width: 1000
     height: 700
 
+    NotchSlider {
+        id: slider
+        y: 600
+        width: 300
+        label: "Salida · Navi 48 HDMI/DP Audio Controller Digital Stereo (HDMI)"
+        value: 0.4
+    }
+
     ControlPanel {
         id: panel
         width: implicitWidth
@@ -60,6 +68,15 @@ Item {
             compare(tile.status, "Los avisos esperan");
             mouseClick(tile);
             verify(!Notifs.dnd, "y lo apaga");
+        }
+
+        // Un nombre largo no pisa el porcentaje: se corta con "…".
+        function test_long_slider_label() {
+            const label = find(slider, it => it.text === slider.label);
+            const value = find(slider, it => it.text === "40%");
+            verify(label && value, "están el nombre y el valor");
+            verify(label.truncated, "el nombre se corta");
+            verify(label.x + label.width < value.x, "y termina antes del valor");
         }
 
         function test_workspaces() {

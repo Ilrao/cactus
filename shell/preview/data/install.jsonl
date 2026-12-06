@@ -1,9 +1,11 @@
 {"event":"start","name":"scrcpy","source":"repo"}
-{"event":"log","text":"resolving dependencies..."}
-{"event":"log","text":"Packages (1) scrcpy-3.1-1"}
+{"event":"log","text":"$ pkexec pacman -S --needed --noconfirm scrcpy"}
+{"event":"log","text":"resolviendo dependencias..."}
+{"event":"log","text":"Paquetes (1) scrcpy-3.1-1"}
 {"event":"progress","percent":12,"label":"Instalando"}
-{"event":"log","text":"scrcpy-3.1-1-x86_64 downloading..."}
+{"event":"log","text":"descargando scrcpy-3.1-1-x86_64..."}
 {"event":"progress","percent":35,"label":"Bajando scrcpy"}
-{"event":"log","text":"(1/1) installing scrcpy"}
+{"event":"log","text":"(1/1) instalando scrcpy"}
 {"event":"progress","percent":100,"label":"Instalando scrcpy"}
+{"event":"log","text":"scrcpy se instaló correctamente"}
 {"event":"done","name":"scrcpy"}

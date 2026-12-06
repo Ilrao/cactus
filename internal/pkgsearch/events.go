@@ -86,6 +86,8 @@ func InstallEvents(ctx context.Context, name string, allowX11 bool, out io.Write
 		return fail(err, false)
 	}
 	emit(Event{Event: "start", Name: name, Source: source})
+	// La primera línea del registro es el comando, como en una terminal.
+	emit(Event{Event: "log", Text: "$ " + shownCommand(source, name)})
 
 	pr, pw := io.Pipe()
 	cmd.Stdout, cmd.Stderr = pw, pw
@@ -110,7 +112,9 @@ func InstallEvents(ctx context.Context, name string, allowX11 bool, out io.Write
 		if line == "" {
 			continue
 		}
-		emit(Event{Event: "log", Text: line})
+		if !progressBar.MatchString(line) {
+			emit(Event{Event: "log", Text: Spanish(line)})
+		}
 		if p, label := follow.feed(line); p != last {
 			last = p
 			emit(Event{Event: "progress", Percent: p, Label: label})
@@ -129,8 +133,63 @@ func InstallEvents(ctx context.Context, name string, allowX11 bool, out io.Write
 		return fail(fmt.Errorf("no se pudo instalar %s (%v)", name, err), false)
 	}
 	emit(Event{Event: "progress", Percent: 100, Label: "Listo"})
+	emit(Event{Event: "log", Text: name + " se instaló correctamente"})
 	emit(Event{Event: "done", Name: name})
 	return nil
+}
+
+// shownCommand es el comando como lo escribiría una persona (sin la ruta
+// de pacman ni las opciones de color).
+func shownCommand(source, name string) string {
+	if source == "aur" {
+		return plan.AURHelper() + " -S --needed --noconfirm " + name
+	}
+	return "pkexec pacman -S --needed --noconfirm " + name
+}
+
+// progressBar reconoce las barras de descarga de pacman ("… [####--] 45%"):
+// cuentan para el avance, pero en el registro serían cientos de líneas.
+var progressBar = regexp.MustCompile(`\[[#\-o c]*\]\s+\d+%$|\d+(\.\d+)?\s*[KMG]iB/s`)
+
+// spanish traduce las líneas más comunes de pacman (que corre en inglés
+// para poder leer su salida) para mostrarlas en el launcher.
+var spanish = []struct {
+	re   *regexp.Regexp
+	with string
+}{
+	{regexp.MustCompile(`^resolving dependencies\.\.\.$`), "resolviendo dependencias..."},
+	{regexp.MustCompile(`^looking for conflicting packages\.\.\.$`), "buscando conflictos entre paquetes..."},
+	{regexp.MustCompile(`^Packages \((\d+)\)`), "Paquetes ($1)"},
+	{regexp.MustCompile(`^Total Download Size:`), "Tamaño de la descarga:"},
+	{regexp.MustCompile(`^Total Installed Size:`), "Tamaño instalado:"},
+	{regexp.MustCompile(`^Net Upgrade Size:`), "Cambio de tamaño:"},
+	{regexp.MustCompile(`^:: Proceed with installation\?.*$`), ":: Procediendo con la instalación..."},
+	{regexp.MustCompile(`^:: Retrieving packages\.\.\.$`), ":: Descargando paquetes..."},
+	{regexp.MustCompile(`^(\S+) downloading\.\.\.$`), "descargando $1..."},
+	{regexp.MustCompile(`^checking keyring\.\.\.$`), "revisando el llavero..."},
+	{regexp.MustCompile(`^checking package integrity\.\.\.$`), "verificando la integridad de los paquetes..."},
+	{regexp.MustCompile(`^loading package files\.\.\.$`), "cargando los paquetes..."},
+	{regexp.MustCompile(`^checking for file conflicts\.\.\.$`), "buscando conflictos de archivos..."},
+	{regexp.MustCompile(`^checking available disk space\.\.\.$`), "revisando el espacio en disco..."},
+	{regexp.MustCompile(`^:: Processing package changes\.\.\.$`), ":: Procesando los cambios..."},
+	{regexp.MustCompile(`^\((\d+/\d+)\) installing (\S+)`), "($1) instalando $2"},
+	{regexp.MustCompile(`^\((\d+/\d+)\) upgrading (\S+)`), "($1) actualizando $2"},
+	{regexp.MustCompile(`^installing (\S+)\.\.\.$`), "instalando $1..."},
+	{regexp.MustCompile(`^:: Running post-transaction hooks\.\.\.$`), ":: Ejecutando hooks posteriores a la transacción..."},
+	{regexp.MustCompile(`^warning: (\S+) is up to date -- skipping$`), "aviso: $1 ya está al día"},
+	{regexp.MustCompile(`^there is nothing to do$`), "no hay nada para hacer"},
+	{regexp.MustCompile(`^==> Making package: (\S+)`), "==> Compilando $1"},
+	{regexp.MustCompile(`^==> Finished making: (\S+)`), "==> Terminó de compilar $1"},
+}
+
+// Spanish devuelve la línea traducida si es una de las conocidas.
+func Spanish(line string) string {
+	for _, t := range spanish {
+		if t.re.MatchString(line) {
+			return t.re.ReplaceAllString(line, t.with)
+		}
+	}
+	return line
 }
 
 // splitLines corta en \n y también en \r: pacman redibuja las barras de

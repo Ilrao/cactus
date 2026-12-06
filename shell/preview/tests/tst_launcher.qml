@@ -123,9 +123,17 @@ Item {
             verify(button !== null, "hay un botón Instalar");
             mouseClick(button);
             tryCompare(Packages, "phase", "done", 2000);
+            wait(450); // la tarjeta crece al aparecer
             verify(find(it => it.text === Packages.job + " instalado" && it.visible) !== null, "el aviso dice que se instaló");
             verify(Packages.results.find(p => p.name === Packages.job).installed, "la fila queda como instalada");
-            Packages.dismiss();
+            // El registro queda a la vista: el comando primero y el final.
+            compare(Packages.log[0], "$ pkexec pacman -S --needed --noconfirm scrcpy");
+            verify(find(it => it.text === Packages.log[0] && it.visible) !== null, "se ve el comando en el registro");
+            verify(find(it => it.text === "scrcpy se instaló correctamente" && it.visible) !== null, "y la línea final");
+            const listo = find(it => it.text === "Listo" && it.visible);
+            verify(listo !== null, "al terminar, Listo");
+            mouseClick(listo);
+            compare(Packages.phase, "", "Listo cierra el aviso");
         }
 
         // Mientras instala con el launcher abierto, la contraseña se pide ahí

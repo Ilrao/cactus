@@ -145,3 +145,35 @@ func TestSessionFallsBackToTuigreet(t *testing.T) {
 		}
 	}
 }
+
+// El tema de la pantalla de inicio sigue al del usuario sin contraseña
+// cuando sus archivos se pueden escribir; si no, avisa que hay que
+// autorizarla una vez.
+func TestSyncTheme(t *testing.T) {
+	root := t.TempDir()
+	if got := ThemeState(root); got != ThemeNone {
+		t.Fatalf("sin pantalla de inicio: %q", got)
+	}
+	dst := filepath.Join(root, ConfigDir, "cactus")
+	os.MkdirAll(dst, 0o755)
+	os.WriteFile(filepath.Join(dst, "theme.toml"), []byte("viejo"), 0o644)
+	os.WriteFile(filepath.Join(dst, "palette.json"), []byte("viejo"), 0o644)
+
+	src := t.TempDir()
+	os.WriteFile(filepath.Join(src, "theme.toml"), []byte(`style = "neo-brutalism"`), 0o644)
+	os.WriteFile(filepath.Join(src, "palette.json"), []byte(`{"name":"papel"}`), 0o644)
+	state, err := SyncTheme(root, src)
+	if err != nil || state != ThemeWritable {
+		t.Fatalf("%q %v", state, err)
+	}
+	if b, _ := os.ReadFile(filepath.Join(dst, "theme.toml")); string(b) != `style = "neo-brutalism"` {
+		t.Fatalf("no se copió: %q", b)
+	}
+
+	if os.Geteuid() != 0 {
+		os.Chmod(filepath.Join(dst, "palette.json"), 0o444)
+		if got := ThemeState(root); got != ThemeNeedsAuth {
+			t.Fatalf("sin permiso: %q", got)
+		}
+	}
+}

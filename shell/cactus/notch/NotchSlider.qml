@@ -19,15 +19,20 @@ Column {
         width: parent.width
         height: 18
 
+        // Un nombre largo (la salida de audio) se corta con "…" antes del
+        // valor, sin pisarlo.
         Text {
             x: 4
+            width: parent.width - 4 - value.implicitWidth - 12
             text: root.label
+            elide: Text.ElideRight
             color: Theme.notchFg
             font.family: Theme.fontBody
             font.pixelSize: Theme.pixel ? 18 : 13
         }
 
         Text {
+            id: value
             anchors.right: parent.right
             text: root.muted ? "Silencio" : Math.round(root.value * 100) + "%"
             color: Theme.notchFgDim

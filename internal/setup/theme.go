@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/Oarrrr/cactus/internal/desktop"
+	"github.com/Oarrrr/cactus/internal/greeter"
 	"github.com/Oarrrr/cactus/internal/theme"
 )
 
@@ -161,11 +162,30 @@ func GnomeAccent(hex string) string {
 // colores de las ventanas). Lo usa `cactus theme set`.
 func ApplyTheme(ctx context.Context, e Env) []Report {
 	var out []Report
-	for _, s := range []Step{{Name: "Tema", Run: themeStep}, {Name: "Niri", Run: niriStep}} {
+	for _, s := range []Step{{Name: "Tema", Run: themeStep}, {Name: "Niri", Run: niriStep}, {Name: "Pantalla de inicio", Run: greeterThemeStep}} {
 		acts, err := s.Run(ctx, e)
 		out = append(out, Report{Step: s.Name, Actions: acts, Err: err})
 	}
 	return out
+}
+
+// greeterThemeStep pasa el tema a la pantalla de inicio de cactus, si está
+// marcado "Pantalla de inicio" (apply_greeter) y se puede sin contraseña.
+func greeterThemeStep(_ context.Context, e Env) ([]string, error) {
+	s, _ := theme.LoadSettings(e.themePath())
+	if !s.ApplyGreeter {
+		return nil, nil
+	}
+	state, err := greeter.SyncTheme(e.greeterRoot, filepath.Dir(e.themePath()))
+	switch {
+	case err != nil:
+		return nil, err
+	case state == greeter.ThemeNeedsAuth:
+		return []string{"La pantalla de inicio todavía no puede seguir al tema: autorizala una vez (cactus greeter update)"}, nil
+	case state == greeter.ThemeNone:
+		return nil, nil
+	}
+	return []string{"La pantalla de inicio sigue al tema"}, nil
 }
 
 func hex(c string) string { return strings.TrimPrefix(c, "#") }

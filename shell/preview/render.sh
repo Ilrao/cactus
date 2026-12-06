@@ -73,7 +73,8 @@ launcher||LauncherState.mode = "all"; LauncherState.query = "android"; LauncherS
 launcher-tuna||LauncherState.mode = "tuna"; LauncherState.query = "instalá obs y dejalo en el dock"; LauncherState.open = true; TunaAsk.ask("instalá obs y dejalo en el dock");
 packages||LauncherState.mode = "packages"; LauncherState.query = "zen browser"; LauncherState.open = true;
 packages-auth||LauncherState.mode = "packages"; LauncherState.query = "zen browser"; LauncherState.open = true; Packages.job = "zen-browser-bin"; Packages.phase = "running"; Quickshell.previewPolkit = "ask";
-packages-progress||LauncherState.mode = "packages"; LauncherState.query = "zen browser"; LauncherState.open = true; Packages.job = "zen-browser-bin"; Packages.phase = "running"; Packages.percent = 46; Packages.label = "Bajando zen-browser-bin"; Packages.log = ["resolving dependencies...", "Packages (1) zen-browser-bin-1.2.1-1", "zen-browser-bin-1.2.1-1-x86_64 downloading..."];
+packages-progress||LauncherState.mode = "packages"; LauncherState.query = "zen browser"; LauncherState.open = true; Packages.job = "zen-browser-bin"; Packages.phase = "running"; Packages.percent = 46; Packages.label = "Bajando zen-browser-bin"; Packages.log = ["$ paru -S --needed --noconfirm zen-browser-bin", "==> Compilando zen-browser-bin", "==> Terminó de compilar zen-browser-bin", "resolviendo dependencias...", "Paquetes (1) zen-browser-bin-1.2.1-1", "(1/1) instalando zen-browser-bin"];
+packages-done||LauncherState.mode = "packages"; LauncherState.query = "zen browser"; LauncherState.open = true; Packages.job = "zen-browser-bin"; Packages.phase = "done"; Packages.percent = 100; Packages.log = ["$ paru -S --needed --noconfirm zen-browser-bin", "==> Terminó de compilar zen-browser-bin", "Paquetes (1) zen-browser-bin-1.2.1-1", "(1/1) instalando zen-browser-bin", ":: Ejecutando hooks posteriores a la transacción...", "zen-browser-bin se instaló correctamente"];
 notifications|1|
 notifications-center|1|NotchState.open("notifications", null);
 notch-control||NotchState.open("control", null);
@@ -89,6 +90,8 @@ tuna-thinking||TunaState.listening(); TunaState.heard = "instalá obs y dejalo e
 tuna-answer||TunaState.answer("Listo: instalé obs-studio y lo dejé en el dock. Antes guardé un punto de restauración, por si querés volver atrás.", 1);
 notch-install||Packages.job = "obs-studio"; Packages.phase = "running"; Packages.percent = 64; Packages.label = "Bajando obs-studio";
 notch-music||notchWin.mediaFlash = true;
+bar-island-bottom||Config.bar = { mode: "island", position: "bottom" }; NotchState.open("calendar", null);
+bar-island-bottom-music||Config.bar = { mode: "island", position: "bottom" }; notchWin.mediaFlash = true;
 bar-bottom-panel||Config.bar = { position: "bottom" }; NotchState.open("calendar", null, 1000);
 osd-volume||OsdState.ready = true; OsdState.show("volume", 45, "45%");
 osd-brightness||OsdState.ready = true; OsdState.show("brightness", 80, "80%");
@@ -104,8 +107,9 @@ panel-power||PanelState.show("power");
 panel-fans||PanelState.show("fans");
 panel-rgb||PanelState.show("rgb");
 panel-themes||PanelState.show("themes");
-panel-themes-preview||PanelState.show("themes"); root.later = () => { const p = root.findPage(); p.paletteId = "desierto"; };
-panel-themes-light||PanelState.show("themes"); root.later = () => { const p = root.findPage(); p.paletteId = "cactus-dia"; };
+panel-themes-preview||PanelState.show("themes"); root.later = () => { const p = root.findPage(); p.loading = true; p.paletteId = "desierto"; };
+panel-themes-apply||PanelState.show("themes"); root.later = () => { const p = root.findPage(); p.contentY = p.contentHeight - p.height; };
+panel-themes-light||PanelState.show("themes"); root.later = () => { const p = root.findPage(); p.loading = true; p.paletteId = "cactus-dia"; };
 panel-wallpapers||PanelState.showWallpapers();
 panel-dock||PanelState.show("dock");
 panel-search||PanelState.show("display"); root.later = () => { panel.startSearch("fon"); };

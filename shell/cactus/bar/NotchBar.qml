@@ -24,6 +24,7 @@ Item {
 
     NotchShape {
         id: shape
+        flipped: BarCatalog.position === "bottom"
         anchors.fill: parent
     }
 

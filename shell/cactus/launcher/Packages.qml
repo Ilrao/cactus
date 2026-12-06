@@ -69,7 +69,7 @@ Singleton {
                 root.label = e.label;
             break;
         case "log":
-            root.log = root.log.concat([e.text]).slice(-4);
+            root.log = root.log.concat([e.text]).slice(-40);
             break;
         case "done":
             root.percent = 100;

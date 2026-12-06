@@ -1,12 +1,17 @@
 import QtQuick
 import qs.theme
+import qs.config
 import qs.common
 import qs.polkit
 
-// La instalación de un paquete dentro del launcher, sin terminal: qué se
-// instala, el avance y, cuando polkit pide la contraseña, el formulario
-// ahí mismo (AuthForm). Mientras espera la autorización se puede cancelar;
-// una vez que pacman empezó, no (cortarlo dejaría el sistema a medias).
+// La instalación de un paquete dentro del launcher, sin terminal, como en
+// el diseño: la tarjeta crece al aparecer; arriba el paquete, qué está
+// pasando y Cancelar (o Listo al terminar); una barra de carga que va y
+// viene mientras espera la autorización y después el avance; cuando polkit
+// pide la contraseña, el formulario ahí mismo (AuthForm); y el registro de
+// pacman (las últimas líneas, en español), que queda al terminar.
+// Mientras espera la autorización se puede cancelar; una vez que pacman
+// empezó, no (cortarlo dejaría el sistema a medias).
 Rectangle {
     id: job
 
@@ -15,11 +20,30 @@ Rectangle {
     readonly property bool waiting: Packages.busy && Packages.percent <= 0
     readonly property bool done: Packages.phase === "done"
     readonly property bool failed: Packages.phase === "error"
+    readonly property bool installing: Packages.busy && !job.waiting
+    readonly property bool showLog: (job.installing || job.done || job.failed) && Packages.log.length > 0
 
-    visible: active
-    height: active ? column.implicitHeight + 28 : 0
-    radius: Theme.radius(24)
-    color: Theme.hard ? Theme.c.bg : Theme.c.surfaceHigh
+    // Crece al aparecer (y cuando suma la contraseña o el registro).
+    readonly property real wanted: job.active ? column.implicitHeight + 32 : 0
+    height: job.wanted
+    Behavior on height {
+        NumberAnimation {
+            duration: Config.animations ? 380 : 0
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: [0.2, 0, 0, 1, 1, 1]
+        }
+    }
+    visible: job.height > 0.5
+    opacity: job.active ? 1 : 0
+    Behavior on opacity {
+        NumberAnimation {
+            duration: Config.animations ? 240 : 0
+        }
+    }
+    clip: true
+
+    radius: Theme.radius(20)
+    color: Theme.hard ? Theme.c.bg : Theme.mix(Theme.c.surface, Theme.c.bg, 0.55)
     border.width: Theme.hard ? Theme.border : 0
     border.color: Theme.c.outline
 
@@ -37,11 +61,12 @@ Rectangle {
     Column {
         id: column
 
-        x: 14
-        y: 14
-        width: parent.width - 28
+        x: 16
+        y: 16
+        width: parent.width - 32
         spacing: 12
 
+        // El paquete, qué está pasando y el botón.
         Item {
             width: parent.width
             height: 40
@@ -50,13 +75,15 @@ Rectangle {
                 id: badge
                 width: 40
                 height: 40
-                radius: Theme.radius(12)
+                radius: Theme.radius(14)
                 color: job.done ? Theme.c.accentContainer : Theme.c.surfaceHighest
+                border.width: Theme.hard ? 2 : 0
+                border.color: Theme.c.outline
 
                 Icon {
                     anchors.centerIn: parent
                     name: job.done ? "check" : job.failed ? "error" : "package_2"
-                    size: 22
+                    size: 20
                     color: job.done ? Theme.c.onAccentContainer : job.failed ? Theme.c.accent2 : Theme.c.accent
                 }
             }
@@ -64,7 +91,7 @@ Rectangle {
             Column {
                 anchors.left: badge.right
                 anchors.leftMargin: 12
-                anchors.right: close.left
+                anchors.right: action.left
                 anchors.rightMargin: 12
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 2
@@ -82,53 +109,77 @@ Rectangle {
                 Text {
                     width: parent.width
                     elide: Text.ElideRight
-                    text: job.done ? "Listo. Ya podés abrirlo desde Aplicaciones." : job.failed ? Packages.message : job.asking ? "Ingresá tu contraseña para continuar" : job.waiting ? "Esperando autorización…" : Packages.label + " · " + Math.round(Packages.percent) + "%"
+                    text: {
+                        if (job.done)
+                            return "Listo. Ya podés abrirlo desde Aplicaciones.";
+                        if (job.failed)
+                            return Packages.message;
+                        if (job.asking)
+                            return "Ingresá tu contraseña para continuar";
+                        if (job.waiting)
+                            return "Esperando autorización…";
+                        return (Packages.label || "Descargando e instalando") + " · " + Math.round(Packages.percent) + "%";
+                    }
                     color: job.failed ? Theme.c.accent2 : Theme.c.textDim
                     font.family: Theme.fontBody
                     font.pixelSize: Theme.pixel ? 18 : 13
                 }
             }
 
-            // Cancelar (solo antes de que empiece pacman) o cerrar el aviso.
-            Text {
-                id: close
+            // Cancelar (solo antes de que empiece pacman), Listo al terminar
+            // o Cerrar si falló.
+            Rectangle {
+                id: action
                 visible: job.waiting || !Packages.busy
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                text: Packages.busy ? "Cancelar" : "Cerrar"
-                color: Theme.c.accent
-                font.family: Theme.fontBody
-                font.pixelSize: Theme.pixel ? 18 : 14
-                font.weight: Font.DemiBold
+                width: actionText.implicitWidth + 28
+                height: 36
+                radius: Theme.radius(18)
+                color: job.done ? Theme.c.accentContainer : (actionArea.containsMouse ? Theme.c.surfaceHighest : "transparent")
+                border.width: Theme.hard && job.done ? 2 : 0
+                border.color: Theme.c.outline
+
+                Text {
+                    id: actionText
+                    anchors.centerIn: parent
+                    text: Packages.busy ? "Cancelar" : (job.done ? "Listo" : "Cerrar")
+                    color: job.done ? Theme.c.onAccentContainer : Theme.c.accent
+                    font.family: Theme.fontBody
+                    font.pixelSize: Theme.pixel ? 18 : 14
+                    font.weight: Font.DemiBold
+                }
 
                 MouseArea {
+                    id: actionArea
                     anchors.fill: parent
-                    anchors.margins: -8
+                    hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: Packages.busy ? job.cancel() : Packages.dismiss()
                 }
             }
         }
 
-        // Avance: mientras espera la autorización no se sabe cuánto falta.
+        // La barra: va y viene mientras espera la autorización (no se sabe
+        // cuánto falta) y después muestra el avance.
         Rectangle {
             id: track
             width: parent.width
             height: Theme.hard ? 8 : 6
             radius: Theme.radius(3)
-            color: Theme.hard ? Theme.c.surfaceHigh : Theme.c.surfaceHighest
+            color: Theme.c.surfaceHighest
             clip: true
 
             Rectangle {
                 visible: !job.waiting
-                width: parent.width * Math.min(1, Packages.percent / 100)
+                width: parent.width * Math.min(1, job.done ? 1 : Packages.percent / 100)
                 height: parent.height
                 radius: parent.radius
                 color: job.failed ? Theme.c.accent2 : Theme.c.accent
 
                 Behavior on width {
                     NumberAnimation {
-                        duration: Theme.animMs
+                        duration: Config.animations ? 300 : 0
                     }
                 }
             }
@@ -136,17 +187,20 @@ Rectangle {
             Rectangle {
                 id: sweep
                 visible: job.waiting
-                width: parent.width * 0.3
+                width: parent.width * 0.4
                 height: parent.height
                 radius: parent.radius
                 color: Theme.c.accent
+                x: Config.animations ? 0 : track.width * 0.3
 
+                // En Pixel Art salta por cuadros, como un sprite.
                 NumberAnimation on x {
-                    running: job.waiting && Theme.animMs > 0
+                    running: job.waiting && job.visible && Config.animations
                     loops: Animation.Infinite
-                    from: -track.width * 0.3
+                    from: -track.width * 0.4
                     to: track.width
-                    duration: 1400
+                    duration: 1200
+                    easing.type: Theme.pixel ? Easing.Linear : Easing.InOutSine
                 }
             }
         }
@@ -155,38 +209,52 @@ Rectangle {
         Rectangle {
             visible: job.asking
             width: parent.width
-            height: visible ? form.implicitHeight + 28 : 0
-            radius: Theme.radius(20)
+            height: visible ? form.implicitHeight + 32 : 0
+            radius: Theme.radius(16)
             color: Theme.c.surface
             border.width: Theme.hard ? 2 : 0
             border.color: Theme.c.outline
 
             AuthForm {
                 id: form
-                x: 14
-                y: 14
-                width: parent.width - 28
+                x: 16
+                y: 16
+                width: parent.width - 32
                 detail: "Para instalar " + Packages.job + " como administrador"
             }
         }
 
-        // Las últimas líneas de pacman.
-        Column {
-            visible: Packages.busy && !job.waiting && Packages.log.length > 0
+        // El registro: las últimas líneas de pacman (o paru/yay), el comando
+        // en color y el final en el de acento.
+        Rectangle {
+            visible: job.showLog
             width: parent.width
-            spacing: 2
+            height: visible ? logColumn.implicitHeight + 20 : 0
+            radius: Theme.radius(12)
+            color: Theme.light ? Qt.darker(Theme.c.bg, 1.06) : Qt.darker(Theme.c.bg, 1.5)
+            border.width: Theme.hard ? 2 : 0
+            border.color: Theme.c.outline
 
-            Repeater {
-                model: Packages.log.slice(-3)
+            Column {
+                id: logColumn
+                x: 12
+                y: 10
+                width: parent.width - 24
+                spacing: 2
 
-                Text {
-                    required property string modelData
-                    width: parent.width
-                    elide: Text.ElideRight
-                    text: modelData
-                    color: Theme.c.textDim
-                    font.family: "monospace"
-                    font.pixelSize: Theme.pixel ? 14 : 11
+                Repeater {
+                    model: Packages.log.slice(-6)
+
+                    delegate: Text {
+                        required property string modelData
+                        width: logColumn.width
+                        elide: Text.ElideRight
+                        text: modelData
+                        color: modelData.startsWith("$") ? Theme.c.accent2 : (modelData.endsWith("se instaló correctamente") ? Theme.c.accent : Theme.c.textDim)
+                        font.family: Theme.pixel ? Theme.fontBody : "JetBrainsMono Nerd Font"
+                        font.pixelSize: Theme.pixel ? 16 : 11
+                        lineHeight: Theme.pixel ? 1 : 1.3
+                    }
                 }
             }
         }
