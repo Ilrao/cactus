@@ -88,7 +88,7 @@ Column {
 
             Text {
                 width: parent.width
-                text: "Se necesita autorización"
+                text: I18n.tr("Se necesita autorización")
                 color: Theme.c.text
                 font.family: Theme.fontDisplay
                 font.pixelSize: Theme.pixel ? 13 : 17
@@ -104,7 +104,7 @@ Column {
                     if (!f)
                         return form.detail;
                     const who = f.selectedIdentity ? f.selectedIdentity.displayName || f.selectedIdentity.string : "";
-                    return (form.detail || f.message) + (who ? " · usuario «" + who.replace(/^unix-user:/, "") + "»" : "");
+                    return (form.detail || f.message) + (who ? I18n.tr(" · usuario «%1»").arg(who.replace(/^unix-user:/, "")) : "");
                 }
                 color: Theme.c.textDim
                 font.family: Theme.fontBody
@@ -194,7 +194,7 @@ Column {
             Text {
                 visible: input.text === ""
                 anchors.verticalCenter: parent.verticalCenter
-                text: form.flow && form.flow.inputPrompt && !/^password:?\s*$/i.test(form.flow.inputPrompt) ? form.flow.inputPrompt : "Contraseña"
+                text: form.flow && form.flow.inputPrompt && !/^password:?\s*$/i.test(form.flow.inputPrompt) ? form.flow.inputPrompt : I18n.tr("Contraseña")
                 color: Theme.c.textDim
                 font: input.font
             }
@@ -204,7 +204,7 @@ Column {
     Text {
         visible: form.wrong
         width: parent.width
-        text: "Contraseña incorrecta. Probá de nuevo."
+        text: I18n.tr("Contraseña incorrecta. Probá de nuevo.")
         color: Theme.c.accent2
         font.family: Theme.fontBody
         font.pixelSize: Theme.pixel ? 18 : 13
@@ -227,12 +227,12 @@ Column {
         spacing: 8
 
         Button {
-            text: "Cancelar"
+            text: I18n.tr("Cancelar")
             onClicked: form.cancel()
         }
 
         Button {
-            text: "Autorizar"
+            text: I18n.tr("Autorizar")
             icon: "check"
             filled: true
             enabled: form.asking

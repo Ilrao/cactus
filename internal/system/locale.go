@@ -1,5 +1,7 @@
 package system
 
+import "strings"
+
 // Keyboard es una distribución de teclado. La consola (y archinstall) usan
 // un nombre de keymap; Niri usa el nombre de XKB.
 type Keyboard struct {
@@ -22,6 +24,7 @@ var Keyboards = []Keyboard{
 	{ID: "fr", Label: "Francés", Console: "fr", XKB: "fr"},
 	{ID: "de", Label: "Alemán", Console: "de", XKB: "de"},
 	{ID: "it", Label: "Italiano", Console: "it", XKB: "it"},
+	{ID: "jp", Label: "Japonés", Console: "jp106", XKB: "jp"},
 }
 
 // KeyboardByID busca una distribución.
@@ -54,6 +57,28 @@ var Languages = []Language{
 	{"en_US", "Inglés (Estados Unidos)", "America/New_York", "us"},
 	{"en_GB", "Inglés (Reino Unido)", "Europe/London", "uk"},
 	{"pt_BR", "Portugués (Brasil)", "America/Sao_Paulo", "br"},
+	{"pt_PT", "Portugués (Portugal)", "Europe/Lisbon", "pt"},
+	{"ja_JP", "Japonés (Japón)", "Asia/Tokyo", "jp"},
+}
+
+// UILanguages son los idiomas de la interfaz de cactus (la shell, Ajustes,
+// la pantalla de inicio). El resto queda en español.
+var UILanguages = []string{"es", "en", "pt", "ja"}
+
+// UILanguage elige el idioma de la interfaz para un locale (es_AR,
+// en_US.UTF-8, ja_JP…): el de sus dos primeras letras si cactus lo tiene;
+// si no, español.
+func UILanguage(locale string) string {
+	l := strings.ToLower(locale)
+	if i := strings.IndexAny(l, "_.@-"); i >= 0 {
+		l = l[:i]
+	}
+	for _, u := range UILanguages {
+		if l == u {
+			return u
+		}
+	}
+	return "es"
 }
 
 // LanguageByLocale busca un idioma.

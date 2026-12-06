@@ -53,7 +53,7 @@ Item {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 x: 4
-                text: root.capitalize(root.month.toLocaleDateString(Qt.locale(), "MMMM yyyy"))
+                text: root.capitalize(root.month.toLocaleDateString(I18n.locale, I18n.tr("MMMM yyyy")))
                 color: Theme.notchFg
                 font.family: Theme.fontDisplay
                 font.pixelSize: Theme.pixel ? 12 : 15
@@ -68,7 +68,7 @@ Item {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     rightPadding: 6
-                    text: root.capitalize(root.today.toLocaleDateString(Qt.locale(), "dddd d"))
+                    text: root.capitalize(root.today.toLocaleDateString(I18n.locale, I18n.tr("dddd d")))
                     color: Theme.notchFgDim
                     font.family: Theme.fontBody
                     font.pixelSize: Theme.pixel ? 16 : 11
@@ -110,7 +110,7 @@ Item {
             readonly property real cell: width / 7
 
             Repeater {
-                model: ["L", "M", "M", "J", "V", "S", "D"]
+                model: I18n.tr("L M M J V S D").split(" ")
 
                 delegate: Text {
                     required property string modelData
@@ -185,7 +185,7 @@ Item {
 
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: parent.parent.modelData.label
+                            text: I18n.tr(parent.parent.modelData.label)
                             color: Theme.notchFgDim
                             font.family: Theme.fontBody
                             font.pixelSize: Theme.pixel ? 15 : 11

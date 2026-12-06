@@ -181,7 +181,7 @@ Item {
                         id: app
                         width: parent.width - when.implicitWidth - 8
                         elide: Text.ElideRight
-                        text: root.notification.appName || "Notificación"
+                        text: root.notification.appName || I18n.tr("Notificación")
                         color: root.fgDim
                         font.family: Theme.fontBody
                         font.pixelSize: Theme.pixel ? 17 : 12

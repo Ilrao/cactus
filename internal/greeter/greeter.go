@@ -7,6 +7,7 @@ package greeter
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"io/fs"
@@ -14,6 +15,7 @@ import (
 	"os/exec"
 	"os/user"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -143,7 +145,24 @@ func installTheme(_ context.Context, o Options) error {
 		return err
 	}
 	// Sin animaciones de salida largas: greetd espera que se cierre rápido.
-	return write(filepath.Join(dst, "shell.json"), "{}\n", 0o644)
+	// Del shell.json del usuario solo se lleva el idioma.
+	cfg := "{}\n"
+	if o.Home != "" {
+		cfg = greeterShellJSON(filepath.Join(src, "shell.json"))
+	}
+	return write(filepath.Join(dst, "shell.json"), cfg, 0o644)
+}
+
+// greeterShellJSON es el shell.json de la pantalla de inicio: el idioma del
+// usuario (el de su shell.json), o vacío si no tiene uno de los de cactus.
+func greeterShellJSON(userShellJSON string) string {
+	var cfg struct {
+		Language string `json:"language"`
+	}
+	if b, err := os.ReadFile(userShellJSON); err == nil && json.Unmarshal(b, &cfg) == nil && slices.Contains(system.UILanguages, cfg.Language) {
+		return `{"language": "` + cfg.Language + `"}` + "\n"
+	}
+	return "{}\n"
 }
 
 // chownToUser le da los archivos al usuario de o (si existe y corremos como

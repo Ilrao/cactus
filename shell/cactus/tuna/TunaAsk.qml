@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
+import qs.common
 
 // Un pedido a Tuna desde el launcher, con la respuesta ahí mismo:
 // `cactus tuna ask --json <pedido>` escribe una línea JSON por evento
@@ -62,7 +63,7 @@ Singleton {
         onExited: code => {
             root.tool = "";
             if (root.answer === "" && root.error === "")
-                root.error = code === 0 ? "Tuna no respondió nada." : "No se pudo hablar con Tuna (cactus tuna ask salió con " + code + ").";
+                root.error = code === 0 ? I18n.tr("Tuna no respondió nada.") : I18n.tr("No se pudo hablar con Tuna (cactus tuna ask salió con %1).").arg(code);
         }
     }
 }

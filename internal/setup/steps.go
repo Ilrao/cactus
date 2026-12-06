@@ -128,6 +128,7 @@ func SystemEnvTo(home string, out io.Writer) Env {
 		SystemApps: "/usr/share/applications",
 		LookPath:   exec.LookPath,
 		CactusBin:  cactusBin(),
+		Lang:       os.Getenv("LANG"),
 		RefreshFonts: func(ctx context.Context) error {
 			return exec.CommandContext(ctx, "fc-cache", "-f").Run()
 		},

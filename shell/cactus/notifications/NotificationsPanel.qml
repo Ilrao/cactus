@@ -27,7 +27,7 @@ Item {
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Notificaciones"
+                    text: I18n.tr("Notificaciones")
                     color: Theme.notchFg
                     font.family: Theme.fontDisplay
                     font.pixelSize: Theme.pixel ? 13 : 16
@@ -62,7 +62,7 @@ Item {
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "No molestar"
+                    text: I18n.tr("No molestar")
                     color: Theme.notchFgDim
                     font.family: Theme.fontBody
                     font.pixelSize: Theme.pixel ? 18 : 13
@@ -104,7 +104,7 @@ Item {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - 28
-                    text: "No molestar: los avisos esperan acá y no aparecen arriba."
+                    text: I18n.tr("No molestar: los avisos esperan acá y no aparecen arriba.")
                     color: Theme.notchFg
                     font.family: Theme.fontBody
                     font.pixelSize: Theme.pixel ? 18 : 13
@@ -136,7 +136,7 @@ Item {
             topPadding: 16
             bottomPadding: 16
             horizontalAlignment: Text.AlignHCenter
-            text: "No hay notificaciones"
+            text: I18n.tr("No hay notificaciones")
             color: Theme.notchFgDim
             font.family: Theme.fontBody
             font.pixelSize: Theme.pixel ? 20 : 14
@@ -151,7 +151,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
-                text: "Borrar todo"
+                text: I18n.tr("Borrar todo")
                 color: Theme.notchFg
                 font.family: Theme.fontBody
                 font.pixelSize: Theme.pixel ? 19 : 14

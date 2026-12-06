@@ -49,7 +49,7 @@ Item {
 
                 Text {
                     width: parent.width
-                    text: (root.done ? "Se instaló " : "Instalando ") + Packages.job
+                    text: (root.done ? I18n.tr("Se instaló %1") : I18n.tr("Instalando %1")).arg(Packages.job)
                     color: Theme.notchFg
                     font.family: Theme.fontDisplay
                     font.pixelSize: Theme.pixel ? 11 : 16
@@ -59,7 +59,7 @@ Item {
 
                 Text {
                     width: parent.width
-                    text: root.done ? "Ya está en el launcher" : (Packages.label || "Preparando")
+                    text: root.done ? I18n.tr("Ya está en el launcher") : (Packages.label || I18n.tr("Preparando"))
                     color: Theme.notchFgDim
                     font.family: Theme.fontBody
                     font.pixelSize: Theme.pixel ? 19 : 13

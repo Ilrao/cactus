@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import qs.theme
+import qs.common
 
 // Lo que se ve en cada pantalla mientras está bloqueada. El campo de
 // contraseña real está oculto; cada estilo dibuja el suyo.
@@ -19,7 +20,7 @@ Item {
     readonly property string hours: Qt.formatDateTime(clock.date, "HH")
     readonly property string minutes: Qt.formatDateTime(clock.date, "mm")
     readonly property string day: {
-        const d = clock.date.toLocaleDateString(Qt.locale(), "dddd d 'de' MMMM");
+        const d = clock.date.toLocaleDateString(I18n.locale, I18n.tr("dddd d 'de' MMMM"));
         return d.charAt(0).toUpperCase() + d.slice(1);
     }
 

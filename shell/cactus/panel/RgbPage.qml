@@ -13,7 +13,7 @@ Page {
     property bool messageIsError: false
 
     title: "RGB"
-    subtitle: !status ? "Buscando dispositivos…" : (!status.installed ? "OpenRGB no está instalado" : (status.devices.length === 0 ? "No se encontraron dispositivos" : status.devices.length + (status.devices.length === 1 ? " dispositivo" : " dispositivos")))
+    subtitle: !status ? I18n.tr("Buscando dispositivos…") : (!status.installed ? I18n.tr("OpenRGB no está instalado") : (status.devices.length === 0 ? I18n.tr("No se encontraron dispositivos") : I18n.n(status.devices.length, "%1 dispositivo", "%1 dispositivos")))
 
     readonly property var presets: ["FFFFFF", "FFB4AB", "E6C97A", "9DD59A", "A0D6C8", "9CC9E8", "B39DFF", "FFB1C8"]
 
@@ -38,7 +38,7 @@ Page {
         onExited: code => {
             const warn = applyErr.text.trim();
             root.messageIsError = code !== 0;
-            root.message = code !== 0 ? (warn || "OpenRGB no pudo aplicar el cambio.") : (warn ? "Algunos dispositivos no tienen ese efecto." : "Listo.");
+            root.message = code !== 0 ? (warn || I18n.tr("OpenRGB no pudo aplicar el cambio.")) : (warn ? I18n.tr("Algunos dispositivos no tienen ese efecto.") : I18n.tr("Listo."));
         }
     }
 
@@ -48,7 +48,7 @@ Page {
             color: color,
             followTheme: follow
         });
-        root.message = "Aplicando…";
+        root.message = I18n.tr("Aplicando…");
         root.messageIsError = false;
         applier.command = [Config.cactus, "rgb"].concat(args);
         applier.running = true;
@@ -62,7 +62,7 @@ Page {
     Text {
         visible: !!root.status && !root.installed
         width: parent.width
-        text: "Para manejar las luces, elegí RGB en cactus install (instala OpenRGB y activa su servicio)."
+        text: I18n.tr("Para manejar las luces, elegí RGB en cactus install (instala OpenRGB y activa su servicio).")
         color: Theme.c.textDim
         font.family: Theme.fontBody
         font.pixelSize: Theme.pixel ? 22 : 15
@@ -72,26 +72,26 @@ Page {
     Card {
         visible: root.installed
         width: parent.width
-        title: "Efecto"
+        title: I18n.tr("Efecto")
         icon: "auto_awesome"
 
         Segmented {
             options: [
                 {
                     id: "static",
-                    label: "Fijo"
+                    label: I18n.tr("Fijo")
                 },
                 {
                     id: "breathing",
-                    label: "Respiración"
+                    label: I18n.tr("Respiración")
                 },
                 {
                     id: "spectrum",
-                    label: "Arcoíris"
+                    label: I18n.tr("Arcoíris")
                 },
                 {
                     id: "off",
-                    label: "Apagado"
+                    label: I18n.tr("Apagado")
                 }
             ]
             current: root.effect
@@ -103,9 +103,9 @@ Page {
     Card {
         visible: root.installed
         width: parent.width
-        title: "Color"
+        title: I18n.tr("Color")
         icon: "colorize"
-        subtitle: root.status?.followTheme ? "Sigue el color del tema" : ""
+        subtitle: root.status?.followTheme ? I18n.tr("Sigue el color del tema") : ""
         opacity: root.usesColor ? 1 : 0.4
 
         Row {
@@ -136,7 +136,7 @@ Page {
                 Text {
                     id: themeChip
                     anchors.centerIn: parent
-                    text: "Seguir el tema"
+                    text: I18n.tr("Seguir el tema")
                     color: root.status?.followTheme ? Theme.c.onAccent : Theme.c.text
                     font.family: Theme.fontBody
                     font.pixelSize: Theme.pixel ? 22 : 15
@@ -193,7 +193,7 @@ Page {
     Card {
         visible: root.installed && (root.status?.devices ?? []).length > 0
         width: parent.width
-        title: "Dispositivos"
+        title: I18n.tr("Dispositivos")
         icon: "memory"
 
         Repeater {

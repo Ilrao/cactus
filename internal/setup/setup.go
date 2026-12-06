@@ -26,6 +26,7 @@ type Env struct {
 	DataDir    string // normalmente ~/.local/share
 	SystemApps string // normalmente /usr/share/applications
 	CactusBin  string // ruta absoluta del binario de cactus, para los atajos de Niri
+	Lang       string // LANG del usuario: el idioma de la interfaz si la selección no trae uno
 	// greeterRoot es el prefijo de las rutas de la pantalla de inicio ("" = /;
 	// las pruebas usan una carpeta temporal).
 	greeterRoot string

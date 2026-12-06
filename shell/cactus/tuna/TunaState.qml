@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
+import qs.common
 
 // Qué está haciendo Tuna, para el notch: lo avisan `cactus tuna voice`, el
 // servicio de la palabra "Tuna" y los pedidos escritos (tuna.Shell en Go)
@@ -110,9 +111,9 @@ Singleton {
         onExited: code => {
             root.undoing = false;
             if (code === 0) {
-                root.answer("Listo: deshice lo que había cambiado.", 0);
+                root.answer(I18n.tr("Listo: deshice lo que había cambiado."), 0);
             } else {
-                root.fail("No se pudo deshacer (¿se canceló la contraseña?).");
+                root.fail(I18n.tr("No se pudo deshacer (¿se canceló la contraseña?)."));
             }
         }
     }

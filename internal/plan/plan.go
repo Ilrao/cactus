@@ -100,6 +100,11 @@ func Build(sel Selection, d distro.Info, gpus []catalog.GPU) Plan {
 		p.Notes = append(p.Notes, "La API key de Claude se carga después con cactus tuna.")
 	}
 
+	// La interfaz en japonés necesita sus letras.
+	if l := sel["language"]; len(l) > 0 && strings.HasPrefix(l[0], "ja") {
+		add([]catalog.Package{catalog.CJKFonts})
+	}
+
 	// Los agentes de código comparten la memoria de Engram.
 	if len(sel["agents"]) > 0 {
 		add([]catalog.Package{catalog.Engram})

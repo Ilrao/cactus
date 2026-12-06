@@ -44,11 +44,11 @@ Item {
 
                 Text {
                     text: ({
-                            listening: "Tuna te escucha",
-                            thinking: "Pensando",
+                            listening: I18n.tr("Tuna te escucha"),
+                            thinking: I18n.tr("Pensando"),
                             speaking: "Tuna",
                             answer: "Tuna",
-                            error: "Tuna no pudo"
+                            error: I18n.tr("Tuna no pudo")
                         })[root.phase] ?? "Tuna"
                     color: root.phase === "error" ? Theme.c.accent2 : Theme.notchAccent
                     font.family: Theme.fontDisplay
@@ -63,9 +63,9 @@ Item {
                     width: parent.width
                     text: {
                         if (root.listening)
-                            return TunaState.heard || "Hablá cuando quieras…";
+                            return TunaState.heard || I18n.tr("Hablá cuando quieras…");
                         if (root.thinking)
-                            return TunaState.heard ? "«" + TunaState.heard + "»" : "Un segundo…";
+                            return TunaState.heard ? I18n.tr("«%1»").arg(TunaState.heard) : I18n.tr("Un segundo…");
                         return TunaState.text;
                     }
                     color: root.listening && !TunaState.heard ? Theme.notchFgDim : Theme.notchFg
@@ -197,20 +197,20 @@ Item {
                 visible: TunaState.undo > 0 || TunaState.undoing
                 filled: true
                 icon: "undo"
-                text: TunaState.undoing ? "Deshaciendo…" : "Deshacer"
+                text: TunaState.undoing ? I18n.tr("Deshaciendo…") : I18n.tr("Deshacer")
                 enabled: !TunaState.undoing
                 onClicked: TunaState.revert()
             }
 
             NotchChip {
-                text: "Cerrar"
+                text: I18n.tr("Cerrar")
                 onClicked: TunaState.dismiss()
             }
 
             Text {
                 visible: TunaState.undo > 0
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Hay un punto de restauración de antes"
+                text: I18n.tr("Hay un punto de restauración de antes")
                 color: Theme.notchFgDim
                 font.family: Theme.fontBody
                 font.pixelSize: Theme.pixel ? 18 : 12

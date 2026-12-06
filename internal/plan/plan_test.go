@@ -194,3 +194,16 @@ func TestBuildAgentsMemory(t *testing.T) {
 		t.Error("sin agentes no hace falta Engram")
 	}
 }
+
+// Con la interfaz en japonés hacen falta sus letras; con otro idioma, no.
+func TestBuildCJKFonts(t *testing.T) {
+	for locale, want := range map[string]bool{"ja_JP": true, "es_AR": false, "": false} {
+		sel := Defaults()
+		if locale != "" {
+			sel["language"] = []string{locale}
+		}
+		if got := slices.Contains(Build(sel, arch, nil).Repo, catalog.CJKFonts.Name); got != want {
+			t.Errorf("%q: noto-fonts-cjk %v, quiero %v", locale, got, want)
+		}
+	}
+}

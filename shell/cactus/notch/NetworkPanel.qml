@@ -46,8 +46,8 @@ Item {
         NotchRow {
             visible: !!root.wired
             icon: "lan"
-            label: "Cable"
-            detail: "Conectado"
+            label: I18n.tr("Cable")
+            detail: I18n.tr("Conectado")
             highlighted: true
         }
 
@@ -58,7 +58,7 @@ Item {
                 required property var modelData
                 icon: ["signal_wifi_0_bar", "network_wifi_1_bar", "network_wifi_2_bar", "network_wifi_3_bar", "signal_wifi_4_bar"][Math.max(1, Math.ceil(modelData.signalStrength * 4))]
                 label: modelData.name
-                detail: modelData.connected ? "Conectada" : (modelData.known ? "Guardada" : (root.secured(modelData) ? "Protegida" : "Abierta"))
+                detail: modelData.connected ? I18n.tr("Conectada") : (modelData.known ? I18n.tr("Guardada") : (root.secured(modelData) ? I18n.tr("Protegida") : I18n.tr("Abierta")))
                 highlighted: modelData.connected
                 onClicked: {
                     if (modelData.connected)
@@ -77,7 +77,7 @@ Item {
             topPadding: 8
             bottomPadding: 8
             horizontalAlignment: Text.AlignHCenter
-            text: "Buscando redes…"
+            text: I18n.tr("Buscando redes…")
             color: Theme.notchFgDim
             font.family: Theme.fontBody
             font.pixelSize: Theme.pixel ? 18 : 13
@@ -89,7 +89,7 @@ Item {
         }
 
         NotchButton {
-            text: "Configuración de red"
+            text: I18n.tr("Configuración de red")
             onClicked: root.settings()
         }
     }

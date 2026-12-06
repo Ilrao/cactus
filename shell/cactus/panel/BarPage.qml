@@ -15,11 +15,11 @@ import qs.bar
 Page {
     id: root
 
-    title: "Barra"
-    subtitle: "Diseño general, ubicación de cada módulo y su estilo"
+    title: I18n.tr("Barra")
+    subtitle: I18n.tr("Diseño general, ubicación de cada módulo y su estilo")
 
     header: Text {
-        text: "Los cambios se aplican al instante"
+        text: I18n.tr("Los cambios se aplican al instante")
         color: Theme.c.textDim
         font.family: Theme.fontBody
         font.pixelSize: Theme.pixel ? 18 : 12
@@ -156,9 +156,9 @@ Page {
     readonly property var selectedInfo: BarCatalog.module(root.current)
     readonly property var can: BarCatalog.can(root.current)
     readonly property var zoneNames: ({
-            left: "Izquierda",
-            center: BarCatalog.mode === "island" ? "Centro (todo va al notch)" : (BarCatalog.notch ? "Centro · notch" : "Centro"),
-            right: "Derecha"
+            left: I18n.tr("Izquierda"),
+            center: BarCatalog.mode === "island" ? I18n.tr("Centro (todo va al notch)") : (BarCatalog.notch ? I18n.tr("Centro · notch") : I18n.tr("Centro")),
+            right: I18n.tr("Derecha")
         })
 
     // Un módulo en el diseño: ícono y nombre; el elegido, con color de acento.
@@ -247,21 +247,21 @@ Page {
 
     Card {
         width: parent.width
-        title: "Diseño general"
+        title: I18n.tr("Diseño general")
 
         CardRow {
-            title: "Diseño"
-            description: "Píldoras a los lados con notch central, o todo dentro de un notch"
+            title: I18n.tr("Diseño")
+            description: I18n.tr("Píldoras a los lados con notch central, o todo dentro de un notch")
 
             Segmented {
                 options: [
                     {
                         id: "split",
-                        label: "Barra completa"
+                        label: I18n.tr("Barra completa")
                     },
                     {
                         id: "island",
-                        label: "Notch único"
+                        label: I18n.tr("Notch único")
                     }
                 ]
                 current: BarCatalog.mode
@@ -270,18 +270,18 @@ Page {
         }
 
         CardRow {
-            title: "Estilo"
-            description: "Cada grupo en su píldora o una franja de fondo"
+            title: I18n.tr("Estilo")
+            description: I18n.tr("Cada grupo en su píldora o una franja de fondo")
 
             Segmented {
                 options: [
                     {
                         id: "pills",
-                        label: "Modular"
+                        label: I18n.tr("Modular")
                     },
                     {
                         id: "solid",
-                        label: "Sólida"
+                        label: I18n.tr("Sólida")
                     }
                 ]
                 current: BarCatalog.style
@@ -290,8 +290,8 @@ Page {
         }
 
         CardRow {
-            title: "Notch central"
-            description: BarCatalog.mode === "island" ? "En notch único, todo va en el notch" : (BarCatalog.position === "bottom" ? "Solo con la barra arriba" : "Los paneles se despliegan desde el notch")
+            title: I18n.tr("Notch central")
+            description: BarCatalog.mode === "island" ? I18n.tr("En notch único, todo va en el notch") : (BarCatalog.position === "bottom" ? I18n.tr("Solo con la barra arriba") : I18n.tr("Los paneles se despliegan desde el notch"))
 
             Switch {
                 checked: BarCatalog.notch
@@ -304,8 +304,8 @@ Page {
         }
 
         CardRow {
-            title: "Expandir al pasar el mouse"
-            description: "Muestra la fecha completa"
+            title: I18n.tr("Expandir al pasar el mouse")
+            description: I18n.tr("Muestra la fecha completa")
 
             Switch {
                 checked: BarCatalog.expand
@@ -314,7 +314,7 @@ Page {
         }
 
         CardRow {
-            title: "Alto de la barra"
+            title: I18n.tr("Alto de la barra")
 
             Row {
                 spacing: 10
@@ -387,18 +387,18 @@ Page {
         }
 
         CardRow {
-            title: "Posición"
-            description: "Arriba o abajo de la pantalla"
+            title: I18n.tr("Posición")
+            description: I18n.tr("Arriba o abajo de la pantalla")
 
             Segmented {
                 options: [
                     {
                         id: "top",
-                        label: "Arriba"
+                        label: I18n.tr("Arriba")
                     },
                     {
                         id: "bottom",
-                        label: "Abajo"
+                        label: I18n.tr("Abajo")
                     }
                 ]
                 current: BarCatalog.position
@@ -407,8 +407,8 @@ Page {
         }
 
         CardRow {
-            title: "Ocultar sola"
-            description: "Aparece al llevar el mouse al borde; las ventanas usan todo el alto"
+            title: I18n.tr("Ocultar sola")
+            description: I18n.tr("Aparece al llevar el mouse al borde; las ventanas usan todo el alto")
 
             Switch {
                 checked: BarCatalog.autohide
@@ -420,7 +420,7 @@ Page {
     // La barra de verdad, en chiquito.
     Card {
         width: parent.width
-        title: "Vista previa"
+        title: I18n.tr("Vista previa")
 
         Rectangle {
             id: previewBox
@@ -446,8 +446,8 @@ Page {
 
     Card {
         width: parent.width
-        title: "Ubicación de los módulos"
-        subtitle: "Tocá o arrastrá un módulo · los que están juntos comparten píldora"
+        title: I18n.tr("Ubicación de los módulos")
+        subtitle: I18n.tr("Tocá o arrastrá un módulo · los que están juntos comparten píldora")
 
         // La barra en chiquito: tres zonas lado a lado.
         Row {
@@ -591,7 +591,7 @@ Page {
                         Text {
                             visible: (BarCatalog.layout[zoneBox.modelData] ?? []).length === 0
                             width: parent.width
-                            text: "Vacía"
+                            text: I18n.tr("Vacía")
                             color: Theme.c.textDim
                             font.family: Theme.fontBody
                             font.pixelSize: Theme.pixel ? 18 : 12
@@ -610,7 +610,7 @@ Page {
                 height: 36
                 verticalAlignment: Text.AlignVCenter
                 rightPadding: 4
-                text: root.current === "" ? "Elegí un módulo" : "Seleccionado: " + (root.selectedInfo?.label ?? "")
+                text: root.current === "" ? I18n.tr("Elegí un módulo") : I18n.tr("Seleccionado: %1").arg(root.selectedInfo?.label ?? "")
                 color: Theme.c.textDim
                 font.family: Theme.fontBody
                 font.pixelSize: Theme.pixel ? 19 : 13
@@ -648,42 +648,42 @@ Page {
 
             Tool {
                 visible: root.current !== ""
-                text: "◀ Izquierda"
+                text: I18n.tr("◀ Izquierda")
                 active: root.can.zoneLeft
                 onClicked: BarCatalog.moveZone(root.current, -1)
             }
 
             Tool {
                 visible: root.current !== ""
-                text: "Derecha ▶"
+                text: I18n.tr("Derecha ▶")
                 active: root.can.zoneRight
                 onClicked: BarCatalog.moveZone(root.current, 1)
             }
 
             Tool {
                 visible: root.current !== ""
-                text: "▲ Antes"
+                text: I18n.tr("▲ Antes")
                 active: root.can.before
                 onClicked: BarCatalog.step(root.current, -1)
             }
 
             Tool {
                 visible: root.current !== ""
-                text: "▼ Después"
+                text: I18n.tr("▼ Después")
                 active: root.can.after
                 onClicked: BarCatalog.step(root.current, 1)
             }
 
             Tool {
                 visible: root.current !== ""
-                text: root.can.split ? "Separar de la píldora" : "Unir con el anterior"
+                text: root.can.split ? I18n.tr("Separar de la píldora") : I18n.tr("Unir con el anterior")
                 active: root.can.split || root.can.join
                 onClicked: root.can.split ? BarCatalog.split(root.current) : BarCatalog.joinPrevious(root.current)
             }
 
             Tool {
                 visible: root.current !== ""
-                text: "Quitar"
+                text: I18n.tr("Quitar")
                 danger: true
                 onClicked: {
                     BarCatalog.remove(root.current);
@@ -693,7 +693,7 @@ Page {
 
             Tool {
                 visible: root.current === ""
-                text: "Volver al diseño de cactus"
+                text: I18n.tr("Volver al diseño de cactus")
                 onClicked: BarCatalog.resetLayout()
             }
         }
@@ -728,7 +728,7 @@ Page {
                     height: 30
                     verticalAlignment: Text.AlignVCenter
                     rightPadding: 6
-                    text: root.dragging && !BarCatalog.available.some(m => m.id === root.dragId) ? "Soltalo acá para sacarlo" : (BarCatalog.available.length === 0 ? "Ya están todos en la barra" : "Agregar:")
+                    text: root.dragging && !BarCatalog.available.some(m => m.id === root.dragId) ? I18n.tr("Soltalo acá para sacarlo") : (BarCatalog.available.length === 0 ? I18n.tr("Ya están todos en la barra") : I18n.tr("Agregar:"))
                     color: Theme.c.textDim
                     font.family: Theme.fontBody
                     font.pixelSize: Theme.pixel ? 19 : 13
@@ -794,7 +794,7 @@ Page {
 
     Card {
         width: parent.width
-        title: "Diseño de cada módulo"
+        title: I18n.tr("Diseño de cada módulo")
 
         Flow {
             width: parent.width

@@ -52,6 +52,10 @@ func local(names ...string) []Package {
 // piper es Piper 1.8 desde el wheel oficial; reemplaza a piper-tts-bin (1.2).
 var piper = Package{Name: "piper-tts-whl", Source: Local, Replaces: []string{"piper-tts-bin"}}
 
+// CJKFonts son las letras japonesas (y chinas y coreanas): las de la shell
+// no las tienen, y sin estas el japonés se ve con cuadraditos.
+var CJKFonts = Package{Name: "noto-fonts-cjk", Source: Repo}
+
 // Engram es la memoria persistente que comparten los agentes de código
 // (github.com/Gentleman-Programming/engram): binario oficial de las releases.
 var Engram = Package{Name: "engram-bin", Source: AUR}

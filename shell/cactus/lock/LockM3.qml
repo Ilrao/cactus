@@ -1,5 +1,6 @@
 import QtQuick
 import qs.theme
+import qs.common
 import qs.notifications
 
 // Bloqueo en Material 3 Expressive: reloj grande apilado a la izquierda y
@@ -152,7 +153,7 @@ Item {
                         visible: root.auth.input === ""
                         anchors.verticalCenter: parent.verticalCenter
                         x: 26
-                        text: root.auth.busy ? "Verificando…" : "Contraseña"
+                        text: root.auth.busy ? I18n.tr("Verificando…") : I18n.tr("Contraseña")
                         color: Theme.c.textDim
                         font.family: Theme.fontBody
                         font.pixelSize: 17
@@ -268,7 +269,7 @@ Item {
                 spacing: 2
 
                 Text {
-                    text: Notifs.all.length === 1 ? "notificación nueva" : "notificaciones nuevas"
+                    text: Notifs.all.length === 1 ? I18n.tr("notificación nueva") : I18n.tr("notificaciones nuevas")
                     color: Theme.c.text
                     font.family: Theme.fontBody
                     font.pixelSize: 16

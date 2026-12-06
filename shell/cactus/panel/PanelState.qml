@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.common
 import qs.theme
 
 // Estado de Ajustes (el panel de control). Se abre con Mod+S, desde la barra
@@ -18,75 +19,84 @@ Singleton {
     readonly property var nav: [
         {
             id: "bar",
-            label: "Barra",
+            label: I18n.tr("Barra"),
             icon: "toolbar",
-            keywords: "barra notch posicion arriba abajo estilo modular solida alto ocultar modulos agregar quitar mover orden reloj clima bateria red volumen bandeja multimedia musica bluetooth microfono sistema cpu memoria teclado workspaces"
+            keywords: I18n.tr("barra notch posicion arriba abajo estilo modular solida alto ocultar modulos agregar quitar mover orden reloj clima bateria red volumen bandeja multimedia musica bluetooth microfono sistema cpu memoria teclado workspaces")
         },
         {
             id: "display",
-            label: "Pantalla",
+            label: I18n.tr("Pantalla"),
             icon: "desktop_windows",
-            keywords: "monitor resolucion brillo escala rotacion tasa refresco hz vrr hdr"
+            keywords: I18n.tr("monitor resolucion brillo escala rotacion tasa refresco hz vrr hdr")
         },
         {
             id: "themes",
-            label: "Temas",
+            label: I18n.tr("Temas"),
             icon: "palette",
-            keywords: "tema estilo paleta colores material pixel art bento neobrutalismo claro oscuro terminal animaciones transiciones efectos"
+            keywords: I18n.tr("tema estilo paleta colores material pixel art bento neobrutalismo claro oscuro terminal animaciones transiciones efectos")
         },
         {
             id: "wallpapers",
-            label: "Fondo de pantalla",
+            label: I18n.tr("Fondo de pantalla"),
             icon: "wallpaper",
-            keywords: "fondo de pantalla imagen wallpaper carpeta"
+            keywords: I18n.tr("fondo de pantalla imagen wallpaper carpeta")
         },
         {
             id: "dock",
-            label: "Dock",
+            label: I18n.tr("Dock"),
             icon: "dock_to_bottom",
-            keywords: "dock ocultar esconder automatico tamaño iconos"
+            keywords: I18n.tr("dock ocultar esconder automatico tamaño iconos")
         },
         {
             separator: true
         },
         {
             id: "network",
-            label: "Red",
+            label: I18n.tr("Red"),
             icon: "wifi",
-            keywords: "wifi internet cable ethernet conexion contraseña"
+            keywords: I18n.tr("wifi internet cable ethernet conexion contraseña")
         },
         {
             id: "bluetooth",
-            label: "Bluetooth",
+            label: I18n.tr("Bluetooth"),
             icon: "bluetooth",
-            keywords: "vincular auriculares mouse teclado joystick"
+            keywords: I18n.tr("vincular auriculares mouse teclado joystick")
         },
         {
             id: "sound",
-            label: "Sonido",
+            label: I18n.tr("Sonido"),
             icon: "volume_up",
-            keywords: "volumen audio parlantes auriculares microfono silenciar"
+            keywords: I18n.tr("volumen audio parlantes auriculares microfono silenciar")
         },
         {
             separator: true
         },
         {
             id: "power",
-            label: "Energía",
+            label: I18n.tr("Energía"),
             icon: "bolt",
-            keywords: "bateria perfil ahorro rendimiento bloqueo automatico suspender"
+            keywords: I18n.tr("bateria perfil ahorro rendimiento bloqueo automatico suspender")
         },
         {
             id: "fans",
-            label: "Coolers",
+            label: I18n.tr("Coolers"),
             icon: "mode_fan",
-            keywords: "ventiladores temperatura curvas coolercontrol rpm"
+            keywords: I18n.tr("ventiladores temperatura curvas coolercontrol rpm")
         },
         {
             id: "rgb",
-            label: "RGB",
+            label: I18n.tr("RGB"),
             icon: "lightbulb",
-            keywords: "luces leds color openrgb"
+            keywords: I18n.tr("luces leds color openrgb")
+        },
+        {
+            separator: true
+        },
+        {
+            id: "language",
+            label: I18n.tr("Idioma"),
+            icon: "translate",
+            keywords: I18n.tr("idioma lenguaje traduccion español ingles portugues japones language english")
         }
     ]
 
@@ -228,7 +238,7 @@ Singleton {
         }
 
         // bar, display, themes, wallpapers, dock, network, bluetooth, sound,
-        // power, fans o rgb.
+        // power, fans, rgb o language.
         function open(section: string): void {
             root.show(section);
         }

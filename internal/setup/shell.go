@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"slices"
 
+	"github.com/oarpy/cactus/internal/system"
 	"github.com/oarpy/cactus/shell"
 	"golang.org/x/sys/unix"
 )
@@ -54,6 +55,9 @@ type shellConfig struct {
 	DockSize string `json:"dockSize"`
 	// Animations: transiciones de la shell.
 	Animations bool `json:"animations"`
+	// Language es el idioma de la interfaz (system.UILanguages): el que se
+	// eligió al instalar y después el de Ajustes → Idioma.
+	Language string `json:"language"`
 	// Bar es lo elegido en Ajustes → Barra (posición, estilo, módulos y sus
 	// opciones). Lo arma y lo valida la shell; setup solo lo conserva.
 	Bar json.RawMessage `json:"bar,omitempty"`
@@ -86,12 +90,23 @@ func shellConfigFor(e Env) shellConfig {
 	cfg.Tool = inTerminalApp(term, ToolAppID, bin)
 	cfg.LockAfterMinutes = defaultLockAfterMinutes
 	cfg.DockMode, cfg.DockSize, cfg.Animations = "always", "medium", true
+	cfg.Language = e.uiLanguage()
 	return cfg
 }
 
+// uiLanguage es el idioma de la interfaz: el elegido en la instalación
+// limpia (categoría language de la selección) o, sobre un sistema que ya
+// existía, el de su LANG.
+func (e Env) uiLanguage() string {
+	if l := first(e.chosen("language")); l != "" {
+		return system.UILanguage(l)
+	}
+	return system.UILanguage(e.Lang)
+}
+
 // keepUserSettings conserva lo que el usuario eligió en Ajustes y quedó en
-// shell.json: los minutos hasta el bloqueo, el dock, las animaciones y la
-// barra.
+// shell.json: los minutos hasta el bloqueo, el dock, las animaciones, el
+// idioma y la barra.
 func keepUserSettings(path string, cfg *shellConfig) {
 	b, err := os.ReadFile(path)
 	if err != nil {
@@ -102,6 +117,7 @@ func keepUserSettings(path string, cfg *shellConfig) {
 		DockMode         string          `json:"dockMode"`
 		DockSize         string          `json:"dockSize"`
 		Animations       *bool           `json:"animations"`
+		Language         string          `json:"language"`
 		Bar              json.RawMessage `json:"bar"`
 	}
 	if json.Unmarshal(b, &old) != nil {
@@ -118,6 +134,9 @@ func keepUserSettings(path string, cfg *shellConfig) {
 	}
 	if old.Animations != nil {
 		cfg.Animations = *old.Animations
+	}
+	if slices.Contains(system.UILanguages, old.Language) {
+		cfg.Language = old.Language
 	}
 	if len(old.Bar) > 0 && old.Bar[0] == '{' {
 		cfg.Bar = old.Bar

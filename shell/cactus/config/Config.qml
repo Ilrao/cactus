@@ -7,7 +7,7 @@ import Quickshell.Io
 // Lo que cactus setup deja en ~/.config/cactus/shell.json: apps fijadas en
 // el dock ({id, name} de su .desktop), la ruta de cactus, los comandos de Tuna
 // los minutos sin uso hasta bloquear la pantalla (0 lo desactiva), y lo
-// que se elige en Ajustes: el dock y las animaciones.
+// que se elige en Ajustes: el dock, las animaciones y el idioma.
 Singleton {
     id: root
 
@@ -26,6 +26,9 @@ Singleton {
     property string dockSize: "medium"
     // Con false, las ventanas de la shell aparecen y se van sin animación.
     property bool animations: true
+    // Idioma de la interfaz: "es", "en", "pt" o "ja" (vacío = el de LANG).
+    // Lo deja la instalación y se cambia en Ajustes → Idioma; I18n lo usa.
+    property string language: ""
     // Ya se leyó shell.json (o no está): hasta entonces cactus es "cactus" a
     // secas, que falla si ~/.local/bin no está en el PATH de la sesión. Lo
     // que corre cactus al arrancar espera esto.
@@ -80,6 +83,11 @@ Singleton {
         save("bar", b);
     }
 
+    function setLanguage(lang) {
+        root.language = lang;
+        save("language", lang);
+    }
+
     function setAnimations(on) {
         root.animations = on;
         save("animations", on);
@@ -104,6 +112,7 @@ Singleton {
                 root.dockMode = ["always", "auto", "hidden"].includes(cfg.dockMode) ? cfg.dockMode : "always";
                 root.dockSize = ["small", "medium", "large"].includes(cfg.dockSize) ? cfg.dockSize : "medium";
                 root.animations = cfg.animations ?? true;
+                root.language = typeof cfg.language === "string" ? cfg.language : "";
                 root.bar = (cfg.bar && typeof cfg.bar === "object") ? cfg.bar : {};
             } catch (e) {
                 console.warn("cactushell: shell.json inválido:", e);

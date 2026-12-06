@@ -1,5 +1,6 @@
 import QtQuick
 import qs.theme
+import qs.common
 import qs.notifications
 
 // Bloqueo en Pixel Art: reloj arriba, ventana "Sesión bloqueada" al medio
@@ -104,7 +105,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 x: 14
                 // Press Start 2P no tiene mayúsculas acentuadas.
-                text: root.greeter ? "INICIAR SESION" : "PANTALLA BLOQUEADA"
+                text: root.greeter ? I18n.tr("INICIAR SESION") : I18n.tr("PANTALLA BLOQUEADA")
                 color: Theme.c.onAccent
                 font.family: Theme.fontDisplay
                 font.pixelSize: 12
@@ -180,7 +181,7 @@ Item {
                     }
 
                     Text {
-                        text: root.auth.busy ? "Verificando..." : "Escribí tu contraseña"
+                        text: root.auth.busy ? I18n.tr("Verificando...") : I18n.tr("Escribí tu contraseña")
                         color: Theme.c.textDim
                         font.family: Theme.fontBody
                         font.pixelSize: 22
@@ -269,7 +270,7 @@ Item {
                     Text {
                         id: enterLabel
                         anchors.centerIn: parent
-                        text: "ENTRAR"
+                        text: I18n.tr("ENTRAR")
                         color: Theme.c.onAccent
                         font.family: Theme.fontDisplay
                         font.pixelSize: 12
@@ -308,7 +309,7 @@ Item {
                 if (root.greeter)
                     return root.auth.batteryText;
                 const n = Notifs.all.length;
-                const parts = [n === 1 ? "1 notificación" : n + " notificaciones"];
+                const parts = [I18n.n(n, "%1 notificación", "%1 notificaciones")];
                 if (root.auth.batteryText !== "")
                     parts.push(root.auth.batteryText);
                 return parts.join("  ·  ");
