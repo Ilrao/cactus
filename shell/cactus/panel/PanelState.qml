@@ -32,7 +32,7 @@ Singleton {
             id: "themes",
             label: "Temas",
             icon: "palette",
-            keywords: "tema estilo paleta colores material pixel art claro oscuro terminal"
+            keywords: "tema estilo paleta colores material pixel art bento neobrutalismo claro oscuro terminal animaciones transiciones efectos"
         },
         {
             id: "wallpapers",
@@ -44,7 +44,7 @@ Singleton {
             id: "dock",
             label: "Dock",
             icon: "dock_to_bottom",
-            keywords: "dock ocultar esconder automatico tamaño iconos animaciones transiciones"
+            keywords: "dock ocultar esconder automatico tamaño iconos"
         },
         {
             separator: true

@@ -8,7 +8,6 @@ Flow {
 
     property var options: []
     property var current
-    property bool enabled: true
     signal picked(var id)
 
     spacing: Theme.pixel ? 12 : 8

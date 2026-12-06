@@ -7,7 +7,6 @@ Item {
     id: root
 
     property real value: 0
-    property bool enabled: true
     // Mientras se arrastra se muestra lo que marca el mouse, no el valor real.
     property real shown: area.pressed ? dragValue : value
     property real dragValue: 0
