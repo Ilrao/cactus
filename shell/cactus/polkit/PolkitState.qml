@@ -9,7 +9,7 @@ import Quickshell.Services.Polkit
 // (pkexec, instalar un paquete), AuthDialog pide la contraseña. La
 // contraseña va directo del campo a polkit: no se guarda ni pasa por
 // cactus. Si ya hay otro agente en la sesión, polkit rechaza este y el
-// diálogo nunca aparece. El diseño sigue el de foo-shell (Oarrrr/foo-shell,
+// diálogo nunca aparece. El diseño sigue el de foo-shell (oarpy/foo-shell,
 // MIT).
 Singleton {
     id: root

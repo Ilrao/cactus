@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Oarrrr/cactus/internal/catalog"
+	"github.com/oarpy/cactus/internal/catalog"
 )
 
 // IDs PCI de fabricante.

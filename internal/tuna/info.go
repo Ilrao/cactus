@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Oarrrr/cactus/internal/desktop"
+	"github.com/oarpy/cactus/internal/desktop"
 )
 
 var (

@@ -8,8 +8,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/Oarrrr/cactus/internal/tuna"
-	"github.com/Oarrrr/cactus/internal/voice"
+	"github.com/oarpy/cactus/internal/tuna"
+	"github.com/oarpy/cactus/internal/voice"
 )
 
 // voiceFiles son los modelos que necesita la voz de Tuna: whisper y la voz

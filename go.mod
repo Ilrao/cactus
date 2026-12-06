@@ -1,4 +1,4 @@
-module github.com/Oarrrr/cactus
+module github.com/oarpy/cactus
 
 go 1.25
 

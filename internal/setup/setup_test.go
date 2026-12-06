@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Oarrrr/cactus/internal/plan"
+	"github.com/oarpy/cactus/internal/plan"
 )
 
 type fakeSys struct {

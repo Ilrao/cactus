@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Oarrrr/cactus/internal/theme"
+	"github.com/oarpy/cactus/internal/theme"
 )
 
 func TestPowerActions(t *testing.T) {

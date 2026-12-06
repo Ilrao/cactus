@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Oarrrr/cactus/internal/plan"
+	"github.com/oarpy/cactus/internal/plan"
 )
 
 func TestShellConfigZsh(t *testing.T) {

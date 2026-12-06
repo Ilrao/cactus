@@ -7,13 +7,13 @@ package tui
 import (
 	"strings"
 
-	"github.com/Oarrrr/cactus/internal/archinstall"
-	"github.com/Oarrrr/cactus/internal/catalog"
-	"github.com/Oarrrr/cactus/internal/distro"
-	"github.com/Oarrrr/cactus/internal/plan"
 	"github.com/charmbracelet/bubbles/cursor"
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/oarpy/cactus/internal/archinstall"
+	"github.com/oarpy/cactus/internal/catalog"
+	"github.com/oarpy/cactus/internal/distro"
+	"github.com/oarpy/cactus/internal/plan"
 )
 
 type screen int

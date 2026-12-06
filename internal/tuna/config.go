@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Oarrrr/cactus/internal/voice"
+	"github.com/oarpy/cactus/internal/voice"
 )
 
 // Config es ~/.config/cactus/tuna.toml.

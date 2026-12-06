@@ -11,8 +11,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Oarrrr/cactus/internal/termcolors"
-	"github.com/Oarrrr/cactus/internal/theme"
+	"github.com/oarpy/cactus/internal/termcolors"
+	"github.com/oarpy/cactus/internal/theme"
 )
 
 // shellStep pone como predeterminada la shell elegida.

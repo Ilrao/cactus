@@ -13,9 +13,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Oarrrr/cactus/internal/archinstall"
-	"github.com/Oarrrr/cactus/internal/plan"
-	"github.com/Oarrrr/cactus/internal/system"
+	"github.com/oarpy/cactus/internal/archinstall"
+	"github.com/oarpy/cactus/internal/plan"
+	"github.com/oarpy/cactus/internal/system"
 )
 
 // Ref es la rama de cactus que se está instalando (CACTUS_REF, que pone
@@ -30,7 +30,7 @@ func Ref() string {
 // BootstrapURL es el script que termina la instalación en el sistema nuevo,
 // de la misma rama.
 func BootstrapURL(ref string) string {
-	return "https://raw.githubusercontent.com/Oarrrr/cactus/" + ref + "/install.sh"
+	return "https://raw.githubusercontent.com/oarpy/cactus/" + ref + "/install.sh"
 }
 
 // Input arma la entrada de archinstall a partir de la selección.

@@ -10,7 +10,7 @@ import (
 
 	kdl "github.com/sblinch/kdl-go"
 
-	"github.com/Oarrrr/cactus/internal/system"
+	"github.com/oarpy/cactus/internal/system"
 )
 
 func read(t *testing.T, path string) string {

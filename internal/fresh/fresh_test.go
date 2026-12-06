@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Oarrrr/cactus/internal/plan"
-	"github.com/Oarrrr/cactus/internal/system"
+	"github.com/oarpy/cactus/internal/plan"
+	"github.com/oarpy/cactus/internal/system"
 )
 
 func TestInputAndFiles(t *testing.T) {

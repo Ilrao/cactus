@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Oarrrr/cactus/internal/plan"
-	"github.com/Oarrrr/cactus/shell"
+	"github.com/oarpy/cactus/internal/plan"
+	"github.com/oarpy/cactus/shell"
 )
 
 func TestCactushellStep(t *testing.T) {

@@ -11,12 +11,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Oarrrr/cactus/internal/distro"
-	"github.com/Oarrrr/cactus/internal/plan"
-	"github.com/Oarrrr/cactus/internal/setup"
-	"github.com/Oarrrr/cactus/internal/snapshot"
-	"github.com/Oarrrr/cactus/internal/tuna"
-	"github.com/Oarrrr/cactus/internal/voice"
+	"github.com/oarpy/cactus/internal/distro"
+	"github.com/oarpy/cactus/internal/plan"
+	"github.com/oarpy/cactus/internal/setup"
+	"github.com/oarpy/cactus/internal/snapshot"
+	"github.com/oarpy/cactus/internal/tuna"
+	"github.com/oarpy/cactus/internal/voice"
 )
 
 // newTunaAgent arma a Tuna con el prompt y las herramientas del sistema.

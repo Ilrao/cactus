@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/Oarrrr/cactus/shell"
+	"github.com/oarpy/cactus/shell"
 	"golang.org/x/sys/unix"
 )
 

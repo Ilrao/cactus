@@ -3,9 +3,9 @@ package tui
 import (
 	"strings"
 
-	"github.com/Oarrrr/cactus/internal/catalog"
-	"github.com/Oarrrr/cactus/internal/plan"
-	"github.com/Oarrrr/cactus/internal/system"
+	"github.com/oarpy/cactus/internal/catalog"
+	"github.com/oarpy/cactus/internal/plan"
+	"github.com/oarpy/cactus/internal/system"
 )
 
 // Options configura la TUI según el modo de instalación.

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Oarrrr/cactus/internal/fans"
-	"github.com/Oarrrr/cactus/internal/plan"
+	"github.com/oarpy/cactus/internal/fans"
+	"github.com/oarpy/cactus/internal/plan"
 )
 
 func TestHardwareStep(t *testing.T) {

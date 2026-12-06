@@ -8,7 +8,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/Oarrrr/cactus/internal/pkgsearch"
+	"github.com/oarpy/cactus/internal/pkgsearch"
 )
 
 // pkgCmd atiende `cactus pkg search|install`.
