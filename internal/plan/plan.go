@@ -44,24 +44,48 @@ type Plan struct {
 	// Replace son paquetes viejos que chocan con los nuevos: se sacan, si
 	// están, antes de instalar los compilados.
 	Replace []string
-	Notes   []string // avisos para mostrar antes de instalar
+	// Source son paquetes propios que se compilan desde el código dentro del
+	// paso de root (como el usuario, con runuser), después de instalar
+	// MakeDepends: así la contraseña se pide una sola vez.
+	Source      []string
+	MakeDepends []string
+	// KernelHeaders: hay un módulo DKMS; antes de instalar los compilados se
+	// instalan los headers de cada kernel instalado.
+	KernelHeaders bool
+	Notes         []string // avisos para mostrar antes de instalar
+}
+
+// SourceBuild dice dónde quedan los PKGBUILD de Plan.Source (una carpeta
+// por paquete adentro de Dir) y qué usuario los compila.
+type SourceBuild struct {
+	Dir, User, Home string
 }
 
 // Build arma el plan para una selección, una distro y las GPUs detectadas.
 func Build(sel Selection, d distro.Info, gpus []catalog.GPU) Plan {
 	p := Plan{}
 	repo, aur, local := map[string]bool{}, map[string]bool{}, map[string]bool{}
-	replace := map[string]bool{}
+	replace, source, makedeps := map[string]bool{}, map[string]bool{}, map[string]bool{}
 	add := func(pkgs []catalog.Package) {
 		for _, pk := range pkgs {
 			for _, old := range pk.Replaces {
 				replace[old] = true
 			}
+			if pk.KernelHeaders {
+				p.KernelHeaders = true
+			}
 			switch pk.Source {
 			case catalog.AUR:
 				aur[pk.Name] = true
 			case catalog.Local:
-				local[pk.Name] = true
+				if len(pk.MakeDepends) > 0 {
+					source[pk.Name] = true
+					for _, d := range pk.MakeDepends {
+						makedeps[d] = true
+					}
+				} else {
+					local[pk.Name] = true
+				}
 			default:
 				repo[pk.Name] = true
 			}
@@ -109,6 +133,8 @@ func Build(sel Selection, d distro.Info, gpus []catalog.GPU) Plan {
 	p.AUR = keys(aur)
 	p.Local = keys(local)
 	p.Replace = keys(replace)
+	p.Source = keys(source)
+	p.MakeDepends = keys(makedeps)
 	return p
 }
 
@@ -147,6 +173,12 @@ type Options struct {
 // pasó la contraseña, los paquetes de los repos, los compilados (files) y
 // la configuración del sistema.
 func (p Plan) RootScript(rootScript string, files []string) string {
+	return p.RootScriptWith(rootScript, files, SourceBuild{})
+}
+
+// RootScriptWith es RootScript compilando además, después de los paquetes
+// de los repos, los de Plan.Source (src dice dónde y como quién).
+func (p Plan) RootScriptWith(rootScript string, files []string, src SourceBuild) string {
 	script := []string{"set -e", "echo '" + Marker + " phase repo'"}
 	if len(p.Repo) > 0 {
 		script = append(script, "pacman -S --needed --noconfirm "+strings.Join(p.Repo, " "))
@@ -157,8 +189,48 @@ func (p Plan) RootScript(rootScript string, files []string) string {
 		q := shellJoin([]string{old})
 		script = append(script, "if pacman -Q "+q+" >/dev/null 2>&1; then pacman -Rdd --noconfirm "+q+"; fi")
 	}
-	if len(files) > 0 {
-		// pacman -U baja de los repos las dependencias que falten.
+	if p.KernelHeaders {
+		// Los headers de cada kernel instalado (linux, linux-zen,
+		// linux-cachyos…): pkgbase dice de qué paquete es cada uno. Van antes
+		// del módulo DKMS para que se compile al instalarlo.
+		script = append(script,
+			"cactus_headers=()",
+			`for f in /usr/lib/modules/*/pkgbase; do [ -r "$f" ] || continue; read -r k < "$f"; if pacman -Si "$k-headers" >/dev/null 2>&1; then cactus_headers+=("$k-headers"); fi; done`,
+			`if [ ${#cactus_headers[@]} -gt 0 ]; then pacman -S --needed --noconfirm "${cactus_headers[@]}"; fi`,
+		)
+	}
+	building := len(p.Source) > 0 && src.Dir != "" && src.User != ""
+	if building {
+		script = append(script, "cactus_files=("+shellJoin(files)+")")
+		// pacman -T dice cuáles faltan (rustup ya provee rust): esos se
+		// instalan como dependencias y se sacan al terminar.
+		script = append(script,
+			"cactus_makedeps=$(pacman -T "+shellJoin(p.MakeDepends)+" || true)",
+			`if [ -n "$cactus_makedeps" ]; then pacman -S --needed --noconfirm --asdeps $cactus_makedeps; fi`,
+		)
+		home := src.Home
+		if home == "" {
+			home = "/home/" + src.User
+		}
+		for _, name := range p.Source {
+			dir := shellJoin([]string{filepath.Join(src.Dir, name)})
+			// makepkg no corre como root: va como el usuario, con su HOME
+			// (cargo guarda lo que baja en ~/.cargo).
+			as := "runuser -u " + shellJoin([]string{src.User}) + " -- env HOME=" + shellJoin([]string{home}) + " "
+			script = append(script,
+				"echo '"+Marker+" step Compilando "+name+"'",
+				"(cd "+dir+" && "+as+"makepkg --nodeps --noconfirm --cleanbuild --force)",
+				`while IFS= read -r f; do case "$f" in *-debug-*) ;; *) if [ -e "$f" ]; then cactus_files+=("$f"); fi ;; esac; done < <(cd `+dir+" && "+as+"makepkg --packagelist)",
+			)
+		}
+	}
+	// pacman -U baja de los repos las dependencias que falten.
+	if building {
+		script = append(script,
+			`if [ ${#cactus_files[@]} -gt 0 ]; then pacman -U --needed --noconfirm "${cactus_files[@]}"; fi`,
+			`if [ -n "$cactus_makedeps" ]; then pacman -Rns --noconfirm $cactus_makedeps || true; fi`,
+		)
+	} else if len(files) > 0 {
 		script = append(script, "pacman -U --needed --noconfirm "+shellJoin(files))
 	}
 	script = append(script, "echo '"+Marker+" phase root'")
@@ -226,8 +298,12 @@ func Execute(ctx context.Context, p Plan, rootScript string, out io.Writer, o Op
 		}
 	}
 
+	src, err := prepareSource(dir, p.Source, o.BuildAs)
+	if err != nil {
+		return err
+	}
 	if o.Direct {
-		c := exec.CommandContext(ctx, "bash", "-c", p.RootScript(rootScript, files))
+		c := exec.CommandContext(ctx, "bash", "-c", p.RootScriptWith(rootScript, files, src))
 		c.Stdout, c.Stderr = out, out
 		if err := c.Run(); err != nil {
 			return fmt.Errorf("instalación como root: %w", err)
@@ -238,11 +314,49 @@ func Execute(ctx context.Context, p Plan, rootScript string, out io.Writer, o Op
 		o.BeforeAuth()
 	}
 	// Entre dos snapshots, para poder deshacer la instalación entera.
-	w := snapshot.Wrap(p.RootScript(rootScript, files), "cactus install")
+	w := snapshot.Wrap(p.RootScriptWith(rootScript, files, src), "cactus install")
 	if err := privilege.RunTo(ctx, out, w[0], w[1:]...); err != nil {
 		return fmt.Errorf("instalación como root: %w", err)
 	}
 	return nil
+}
+
+// prepareSource deja el PKGBUILD de cada paquete de names en dir/<nombre>,
+// del usuario que los va a compilar dentro del paso de root (as, o el
+// actual si es nil).
+func prepareSource(dir string, names []string, as *user.User) (SourceBuild, error) {
+	if len(names) == 0 {
+		return SourceBuild{}, nil
+	}
+	u := as
+	if u == nil {
+		cur, err := user.Current()
+		if err != nil {
+			return SourceBuild{}, err
+		}
+		u = cur
+	}
+	for _, name := range names {
+		pkgbuild, err := packaging.PKGBUILD(name)
+		if err != nil {
+			return SourceBuild{}, fmt.Errorf("no hay PKGBUILD para %s: %w", name, err)
+		}
+		d := filepath.Join(dir, name)
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			return SourceBuild{}, err
+		}
+		if err := os.WriteFile(filepath.Join(d, "PKGBUILD"), pkgbuild, 0o644); err != nil {
+			return SourceBuild{}, err
+		}
+		if as != nil {
+			for _, f := range []string{d, filepath.Join(d, "PKGBUILD")} {
+				if err := chownTo(f, as); err != nil {
+					return SourceBuild{}, err
+				}
+			}
+		}
+	}
+	return SourceBuild{Dir: dir, User: u.Username, Home: u.HomeDir}, nil
 }
 
 // BuildPackage compila un paquete con makepkg en dir, como usuario, y devuelve los

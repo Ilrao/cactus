@@ -23,6 +23,14 @@ type Package struct {
 	// Replaces son paquetes viejos que choca con este y se sacan antes de
 	// instalarlo (pacman -U --noconfirm no los saca solo).
 	Replaces []string
+	// MakeDepends son los paquetes de los repos que hacen falta para
+	// compilar un paquete propio desde el código (por ejemplo rust). Ese
+	// paquete se compila dentro del paso de root, después de instalarlos, así
+	// la contraseña se pide una sola vez; si no estaban, se sacan al final.
+	MakeDepends []string
+	// KernelHeaders: el paquete trae un módulo DKMS y necesita los headers
+	// de los kernels instalados antes de instalarse.
+	KernelHeaders bool
 }
 
 func repo(names ...string) []Package {
@@ -55,6 +63,12 @@ var piper = Package{Name: "piper-tts-whl", Source: Local, Replaces: []string{"pi
 // Engram es la memoria persistente que comparten los agentes de código
 // (github.com/Gentleman-Programming/engram): binario oficial de las releases.
 var Engram = Package{Name: "engram-bin", Source: AUR}
+
+// Facecam es facecam-vcam (github.com/oarpy/facecam-4k-elgato): la Elgato
+// Facecam o Facecam 4K como cámara virtual (v4l2loopback) que aceptan el
+// navegador, Zoom y OBS, con ícono en la bandeja. No tiene releases: se
+// compila del código con cargo.
+var Facecam = Package{Name: "facecam-vcam-git", Source: Local, MakeDepends: []string{"rust"}, KernelHeaders: true}
 
 // Option es una elección dentro de una categoría.
 type Option struct {
@@ -266,12 +280,13 @@ var Categories = []Category{
 	},
 	{
 		ID:    "hardware",
-		Title: "Coolers y RGB",
-		Help:  "Se manejan desde el panel de control de cactushell (Super+S). Las temperaturas se ven igual sin elegir nada.",
+		Title: "Hardware",
+		Help:  "Coolers y RGB se manejan desde el panel de control de cactushell (Super+S); las temperaturas se ven igual sin elegir nada. La Facecam se maneja desde su ícono en la bandeja.",
 		Multi: true,
 		Options: []Option{
 			{ID: "fans", Label: "Coolers con CoolerControl", Desc: "Curvas y modos de ventilación, también de AIOs", Packages: repo("coolercontrold", "coolercontrol", "liquidctl")},
 			{ID: "rgb", Label: "Luces RGB con OpenRGB", Desc: "Placa madre, memorias, coolers y periféricos; pueden seguir el color del tema", Packages: repo("openrgb", "i2c-tools")},
+			{ID: "facecam", Label: "Elgato Facecam como cámara virtual", Desc: "facecam-vcam: la Facecam o Facecam 4K en el navegador, Zoom y OBS; se compila del código", Packages: []Package{Facecam}},
 		},
 	},
 	{
