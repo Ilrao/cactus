@@ -48,7 +48,7 @@ msg() {
     en:unsupported) echo "${1:-this distro} isn't supported yet; for now: Arch Linux and CachyOS" ;;
     pt:unsupported) echo "${1:-esta distro} ainda não é suportada; por enquanto: Arch Linux e CachyOS" ;;
     ja:unsupported) echo "${1:-このディストリビューション} にはまだ対応していません。現在の対応: Arch Linux と CachyOS" ;;
-    es:keyring) msg keyring ;;
+    es:keyring) echo "Actualizando el llavero…" ;;
     en:keyring) echo "Updating the keyring…" ;;
     pt:keyring) echo "Atualizando o chaveiro…" ;;
     ja:keyring) echo "キーリングを更新しています…" ;;
@@ -64,7 +64,7 @@ msg() {
     en:installing-pkexec) echo "Installing $1 with pkexec…" ;;
     pt:installing-pkexec) echo "Instalando $1 com pkexec…" ;;
     ja:installing-pkexec) echo "pkexec で $1 をインストールしています…" ;;
-    es:building) msg building ;;
+    es:building) echo "Compilando cactus…" ;;
     en:building) echo "Building cactus…" ;;
     pt:building) echo "Compilando o cactus…" ;;
     ja:building) echo "cactus をビルドしています…" ;;
