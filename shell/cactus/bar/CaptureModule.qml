@@ -24,7 +24,7 @@ BarModule {
     }
 
     Accessible.role: Accessible.Button
-    Accessible.name: root.busy ? "Detener la grabación" : "Capturar la pantalla"
+    Accessible.name: root.busy ? I18n.tr("Detener la grabación") : I18n.tr("Capturar la pantalla")
 
     Rectangle {
         anchors.fill: parent

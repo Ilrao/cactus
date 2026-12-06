@@ -194,7 +194,7 @@ Item {
         Text {
             visible: buttons.visible && TunaState.undo > 0
             width: parent.width
-            text: "Hay un punto de restauración de antes"
+            text: I18n.tr("Hay un punto de restauración de antes")
             color: Theme.notchFgDim
             font.family: Theme.fontBody
             font.pixelSize: Theme.pixel ? 18 : 12

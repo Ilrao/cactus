@@ -324,9 +324,9 @@ Singleton {
         },
         {
             id: "capture",
-            label: "Capturas",
+            label: I18n.tr("Capturas"),
             icon: "screenshot_region",
-            description: "Botón para capturar o grabar la pantalla (Impr Pant); grabando, muestra el tiempo y la detiene",
+            description: I18n.tr("Botón para capturar o grabar la pantalla (Impr Pant); grabando, muestra el tiempo y la detiene"),
             file: "CaptureModule.qml",
             button: true,
             options: []

@@ -56,21 +56,21 @@ PanelWindow {
 
     readonly property string title: {
         if (win.failed)
-            return win.video ? "No se pudo grabar" : "No se pudo capturar";
+            return win.video ? I18n.tr("No se pudo grabar") : I18n.tr("No se pudo capturar");
         if (!win.r)
             return "";
         if (win.video)
-            return win.r.copied ? "Grabación guardada y copiada" : "Grabación guardada";
+            return win.r.copied ? I18n.tr("Grabación guardada y copiada") : I18n.tr("Grabación guardada");
         if (win.r.saved && win.r.copied)
-            return "Captura guardada y copiada";
-        return win.r.saved ? "Captura guardada" : "Captura copiada";
+            return I18n.tr("Captura guardada y copiada");
+        return win.r.saved ? I18n.tr("Captura guardada") : I18n.tr("Captura copiada");
     }
 
     readonly property string home: Quickshell.env("HOME") ?? ""
     readonly property string path: {
         const f = win.r?.file ?? "";
         if (!win.r?.saved)
-            return "Solo en el portapapeles: Guardar la deja en la carpeta";
+            return I18n.tr("Solo en el portapapeles: Guardar la deja en la carpeta");
         return win.home !== "" && f.startsWith(win.home + "/") ? "~" + f.slice(win.home.length) : f;
     }
 
@@ -184,7 +184,7 @@ PanelWindow {
 
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: (win.video ? "Grabación" : "Captura") + " · ahora"
+                            text: win.video ? I18n.tr("Grabación · ahora") : I18n.tr("Captura · ahora")
                             color: Theme.c.textDim
                             font.family: Theme.fontBody
                             font.pixelSize: Theme.pixel ? 16 : 12
@@ -239,7 +239,7 @@ PanelWindow {
 
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: win.video ? "Archivo copiado" : "En el portapapeles"
+                                    text: win.video ? I18n.tr("Archivo copiado") : I18n.tr("En el portapapeles")
                                     color: Theme.c.onAccentContainer
                                     font.family: Theme.fontBody
                                     font.pixelSize: Theme.pixel ? 15 : 12
@@ -276,14 +276,14 @@ PanelWindow {
                 Button {
                     filled: true
                     icon: win.video ? "play_circle" : "draw"
-                    text: win.video ? "Ver" : "Editar"
+                    text: win.video ? I18n.tr("Ver") : I18n.tr("Editar")
                     onClicked: win.video ? CaptureState.openFile() : CaptureState.edit()
                 }
 
                 Button {
                     visible: win.video
                     icon: "gif_box"
-                    text: win.r?.gif ? "GIF listo" : "Hacer GIF"
+                    text: win.r?.gif ? I18n.tr("GIF listo") : I18n.tr("Hacer GIF")
                     enabled: !win.r?.gif
                     onClicked: CaptureState.gif()
                 }
@@ -291,13 +291,13 @@ PanelWindow {
                 Button {
                     visible: !win.video
                     icon: "content_copy"
-                    text: "Copiar"
+                    text: I18n.tr("Copiar")
                     onClicked: CaptureState.copy()
                 }
 
                 Button {
                     icon: win.r?.saved ? "folder_open" : "save"
-                    text: win.r?.saved ? "Carpeta" : "Guardar"
+                    text: win.r?.saved ? I18n.tr("Carpeta") : I18n.tr("Guardar")
                     onClicked: win.r?.saved ? CaptureState.openFolder() : CaptureState.keep()
                 }
             }
@@ -314,7 +314,7 @@ PanelWindow {
                 width: 40
                 height: 40
                 Accessible.role: Accessible.Button
-                Accessible.name: "Borrar el archivo"
+                Accessible.name: I18n.tr("Borrar el archivo")
 
                 Rectangle {
                     anchors.fill: parent

@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
+import qs.common
 import qs.theme
 
 // Capturas y grabación de pantalla. El selector (CaptureOverlay, uno por
@@ -76,45 +77,45 @@ Singleton {
 
     readonly property var areas: [{
             id: "region",
-            label: "Región",
+            label: I18n.tr("Región"),
             icon: "crop_free"
         }, {
             id: "window",
-            label: "Ventana",
+            label: I18n.tr("Ventana"),
             icon: "web_asset"
         }, {
             id: "screen",
-            label: "Pantalla",
+            label: I18n.tr("Pantalla"),
             icon: "desktop_windows"
         }]
     readonly property var actions: [{
             id: "file",
-            label: "Archivo",
+            label: I18n.tr("Archivo"),
             icon: "save"
         }, {
             id: "clipboard",
-            label: "Portapapeles",
+            label: I18n.tr("Portapapeles"),
             icon: "content_paste"
         }, {
             id: "both",
-            label: "Ambos",
+            label: I18n.tr("Ambos"),
             icon: "library_add_check"
         }]
     // Audio de la grabación: el botón de la barra pasa de uno al otro.
     readonly property var audioModes: [
         {
             id: "none",
-            label: "Sin audio",
+            label: I18n.tr("Sin audio"),
             icon: "volume_off"
         },
         {
             id: "mic",
-            label: "Micrófono",
+            label: I18n.tr("Micrófono"),
             icon: "mic"
         },
         {
             id: "system",
-            label: "Audio del sistema",
+            label: I18n.tr("Audio del sistema"),
             icon: "volume_up"
         }
     ]
@@ -285,7 +286,7 @@ Singleton {
             root.setResult(e);
         } else if (e.event === "error") {
             root.finish();
-            root.error = e.message ?? "No se pudo capturar.";
+            root.error = e.message ?? I18n.tr("No se pudo capturar.");
             root.result = null;
             root.showResult = true;
         }
@@ -451,7 +452,7 @@ Singleton {
             if (root.recording || root.starting) {
                 root.finish();
                 if (code !== 0) {
-                    root.error = "La grabación se cortó.";
+                    root.error = I18n.tr("La grabación se cortó.");
                     root.showResult = true;
                 }
             }
