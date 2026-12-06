@@ -130,12 +130,13 @@ cactus wallpaper list
 
 `cactus display` mostra os monitores; `cactus display set DP-1 mode 2560x1440@143.998` (e `scale`, `transform`, `vrr on|on-demand|off`, `bpc`, `position X,Y|auto`, `power on|off`) os altera e salva, e `cactus display reset DP-1` deixa o Niri decidir de novo. Não deixa desligar o único monitor ligado. "Só em jogos" ativa o VRR com os jogos da Steam e o gamescope na tela.
 
-### Coolers e RGB
+### Coolers, RGB e Facecam
 
-São escolhidos no instalador (**Coolers e RGB**) e o cactus ativa os serviços deles:
+São escolhidos no instalador (**Hardware**) e o cactus ativa os serviços deles:
 
 - **CoolerControl** (`coolercontrold`, dos repositórios oficiais). Desde a versão 4 ele pede senha até para leitura, então `cactus setup` cria um token de acesso para o cactus com a senha de fábrica e o salva em `~/.config/cactus/coolercontrol.token`. Se você já a trocou, rode `cactus fans connect` (ou "Dar acesso" no painel) e digite-a uma vez. `cactus fans` mostra temperaturas e ventoinhas, e `cactus fans mode Silencioso` ativa um modo.
 - **OpenRGB** (com o serviço dele, que detecta os dispositivos uma vez só, e o módulo `i2c-dev` para a placa-mãe e as memórias). `cactus rgb set static 9DD59A`, `cactus rgb set breathing FF6F91`, `cactus rgb set spectrum`, `cactus rgb set off` e `cactus rgb theme` mudam as luzes e salvam o que foi escolhido em `~/.config/cactus/rgb.toml`. Os dispositivos que não têm um efeito avisam e ficam como estavam.
+- **Elgato Facecam / Facecam 4K** com o [facecam-vcam](https://github.com/oarpy/facecam-4k-elgato): copia o vídeo da câmera para uma câmera virtual (`/dev/video10`, «Facecam Virtual») que o navegador, o Zoom e o OBS aceitam, com ícone na bandeja do cactushell. Ele não tem binários publicados, então é compilado a partir do código (`packaging/facecam-vcam-git`) dentro do mesmo pedido de senha: o cactus instala `rust` e os headers dos seus kernels (para que o DKMS compile o `v4l2loopback`), compila como o seu usuário, instala o pacote e remove o `rust` se você não o tinha. Depois liga o `facecam-vcam.service` (serviço de usuário). `facecam-vcam doctor` mostra o diagnóstico.
 
 ### Tuna
 

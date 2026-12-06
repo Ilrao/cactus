@@ -130,12 +130,13 @@ cactus wallpaper list
 
 `cactus display` shows the monitors; `cactus display set DP-1 mode 2560x1440@143.998` (and `scale`, `transform`, `vrr on|on-demand|off`, `bpc`, `position X,Y|auto`, `power on|off`) changes and saves them, and `cactus display reset DP-1` lets Niri decide again. It won't let you turn off the only monitor that's on. "Games only" enables VRR when Steam games and gamescope are on screen.
 
-### Fans and RGB
+### Fans, RGB and Facecam
 
-You pick them in the installer (**Fans and RGB**) and cactus enables their services:
+You pick them in the installer (**Hardware**) and cactus enables their services:
 
 - **CoolerControl** (`coolercontrold`, from the official repos). Since version 4 it asks for a password even for reading, so `cactus setup` creates an access token for cactus with the default password and saves it in `~/.config/cactus/coolercontrol.token`. If you already changed it, run `cactus fans connect` (or "Grant access" in the panel) and type it once. `cactus fans` shows temperatures and fans, and `cactus fans mode Silencioso` activates a mode.
 - **OpenRGB** (with its service, which detects devices only once, and the `i2c-dev` module for the motherboard and RAM). `cactus rgb set static 9DD59A`, `cactus rgb set breathing FF6F91`, `cactus rgb set spectrum`, `cactus rgb set off` and `cactus rgb theme` change the lights and save your choice in `~/.config/cactus/rgb.toml`. Devices that don't support an effect say so and stay as they were.
+- **Elgato Facecam / Facecam 4K** with [facecam-vcam](https://github.com/oarpy/facecam-4k-elgato): it copies the camera's video to a virtual camera (`/dev/video10`, "Facecam Virtual") that browsers, Zoom and OBS accept, with a tray icon in cactushell. It has no published binaries, so it's built from source (`packaging/facecam-vcam-git`) within the same password prompt: cactus installs `rust` and the headers for your kernels (so DKMS can build `v4l2loopback`), builds as your user, installs the package and removes `rust` if you didn't have it. Then it turns on `facecam-vcam.service` (a user service). `facecam-vcam doctor` shows the diagnostics.
 
 ### Tuna
 
