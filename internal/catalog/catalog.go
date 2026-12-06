@@ -121,6 +121,8 @@ var Categories = []Category{
 		Options: []Option{
 			{ID: "m3-expressive", Label: "Material 3 Expressive", Desc: "Formas redondeadas, colores del fondo y animaciones elásticas"},
 			{ID: "pixel-art", Label: "Pixel Art", Desc: "Bordes duros, íconos pixelados y animaciones por cuadros"},
+			{ID: "bento", Label: "Bento", Desc: "Todo en tiles de distintos tamaños, como un tablero"},
+			{ID: "neo-brutalism", Label: "Neobrutalismo", Desc: "Bordes negros, colores planos y sombras duras"},
 		},
 		Defaults: []string{"m3-expressive"},
 	},

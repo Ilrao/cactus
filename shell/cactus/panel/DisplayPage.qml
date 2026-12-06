@@ -327,7 +327,7 @@ Page {
                     height: modelData.logical.height * map.k - 6
                     radius: Theme.radius(12)
                     color: active ? Theme.c.accentContainer : Theme.c.surfaceHighest
-                    border.width: active ? (Theme.pixel ? Theme.border : 3) : Theme.border
+                    border.width: active ? (Theme.hard ? Theme.border : 3) : Theme.border
                     border.color: active ? Theme.c.accent : Theme.c.outline
 
                     Text {
@@ -531,7 +531,7 @@ Page {
 
             Text {
                 visible: !(root.output?.vrrSupported ?? false)
-                y: Theme.pixel ? 6 : 8
+                y: Theme.hard ? 6 : 8
                 text: "Este monitor no tiene VRR."
                 color: Theme.c.textDim
                 font.family: Theme.fontBody
@@ -559,7 +559,7 @@ Page {
 
             Text {
                 width: parent.width
-                y: Theme.pixel ? 6 : 8
+                y: Theme.hard ? 6 : 8
                 text: {
                     const h = root.output?.hdr;
                     if (!h || !h.supported)

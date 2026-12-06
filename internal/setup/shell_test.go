@@ -68,8 +68,9 @@ func TestCactushellStep(t *testing.T) {
 	if cfg.DockMode != "always" || cfg.DockSize != "medium" || !cfg.Animations {
 		t.Fatalf("dock: %q %q, animaciones: %v", cfg.DockMode, cfg.DockSize, cfg.Animations)
 	}
-	// Tres tipografías y las dos de íconos (Material Symbols).
-	if downloads != 5 || refreshed != 1 {
+	// Seis tipografías (Material, Pixel Art, Bento y Neobrutalismo) y las
+	// dos de íconos (Material Symbols).
+	if downloads != len(ShellFonts) || len(ShellFonts) != 8 || refreshed != 1 {
 		t.Fatalf("tipografías: %d descargas, %d fc-cache", downloads, refreshed)
 	}
 
@@ -79,7 +80,7 @@ func TestCactushellStep(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(dir, "viejo.qml")); err == nil {
 		t.Error("los archivos viejos tienen que desaparecer")
 	}
-	if downloads != 5 {
+	if downloads != len(ShellFonts) {
 		t.Error("las tipografías se bajan una sola vez")
 	}
 

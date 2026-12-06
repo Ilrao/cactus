@@ -97,7 +97,7 @@ PanelWindow {
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: Theme.pixel ? "ENERGÍA" : "¿Qué querés hacer?"
+                text: Theme.hard ? "ENERGÍA" : "¿Qué querés hacer?"
                 color: "#FFFFFF"
                 font.family: Theme.fontDisplay
                 font.pixelSize: Theme.pixel ? 18 : 30
@@ -120,12 +120,12 @@ PanelWindow {
                         readonly property bool armed: PowerState.armed === modelData.id
                         readonly property bool danger: modelData.confirm
 
-                        width: Theme.pixel ? 132 : 140
-                        height: Theme.pixel ? 132 : 140
+                        width: Theme.hard ? 132 : 140
+                        height: Theme.hard ? 132 : 140
 
                         // Pixel Art: sombra dura.
                         Rectangle {
-                            visible: Theme.pixel
+                            visible: Theme.hard
                             x: Theme.shadowOffset
                             y: Theme.shadowOffset
                             width: parent.width
@@ -142,7 +142,7 @@ PanelWindow {
                             color: tile.armed ? Theme.c.accent2 : (tile.current ? Theme.c.accent : Theme.c.surfaceHigh)
                             border.width: Theme.border
                             border.color: Theme.c.outline
-                            scale: !Theme.pixel && area.pressed ? 0.94 : 1
+                            scale: !Theme.hard && area.pressed ? 0.94 : 1
 
                             Behavior on radius {
                                 NumberAnimation {

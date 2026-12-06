@@ -43,7 +43,7 @@ PanelWindow {
         }
 
         Rectangle {
-            visible: Theme.pixel
+            visible: Theme.hard
             x: Theme.shadowOffset
             y: Theme.shadowOffset
             width: parent.width
@@ -77,7 +77,7 @@ PanelWindow {
                 visible: OsdState.hasBar
                 anchors.verticalCenter: parent.verticalCenter
                 width: 180
-                height: Theme.pixel ? 10 : 8
+                height: Theme.hard ? 10 : 8
                 radius: Theme.radius(4)
                 color: Theme.c.surfaceHighest
 

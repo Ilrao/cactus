@@ -29,7 +29,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Notificaciones"
                     color: Theme.notchFg
-                    font.family: Theme.pixel ? Theme.fontDisplay : Theme.fontBody
+                    font.family: Theme.fontDisplay
                     font.pixelSize: Theme.pixel ? 13 : 16
                     font.weight: Font.Medium
                 }
@@ -39,7 +39,7 @@ Item {
                     visible: Notifs.all.length > 0
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.max(height, countText.implicitWidth + 12)
-                    height: Theme.pixel ? 22 : 20
+                    height: Theme.hard ? 22 : 20
                     radius: Theme.radius(10)
                     color: Theme.c.accent2
 
@@ -83,7 +83,7 @@ Item {
             height: dndRow.implicitHeight + 20
             radius: Theme.radius(16)
             color: Theme.notchRaised
-            border.width: Theme.pixel ? 3 : 0
+            border.width: Theme.hard ? 3 : 0
             border.color: Theme.c.accent
 
             Row {

@@ -85,7 +85,7 @@ Column {
                     width: parent.width * Math.max(0, Math.min(1, root.value))
                     height: parent.height
                     radius: parent.radius
-                    color: root.muted ? Theme.notchFgDim : Theme.c.accent
+                    color: root.muted ? Theme.notchFgDim : Theme.notchAccent
                 }
             }
 

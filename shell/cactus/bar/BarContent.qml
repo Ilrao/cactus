@@ -20,9 +20,9 @@ readonly property bool atBottom: BarCatalog.position === "bottom"
 
         Rectangle {
             width: parent.width
-            height: Theme.pixel ? Theme.border : 1
+            height: Theme.hard ? Theme.border : 1
             y: content.atBottom ? 0 : parent.height - height
-            color: Theme.pixel ? Theme.c.outline : Theme.c.surfaceHighest
+            color: Theme.hard ? Theme.c.outline : Theme.c.surfaceHighest
         }
     }
 

@@ -153,6 +153,7 @@ binds {
     Mod+N hotkey-overlay-title="Notificaciones" { spawn "qs" "-c" "cactus" "ipc" "call" "notifications" "toggle"; }
     Mod+D hotkey-overlay-title="Mostrar u ocultar el dock" { spawn "qs" "-c" "cactus" "ipc" "call" "dock" "toggle"; }
     Mod+S hotkey-overlay-title="Ajustes" { spawn "qs" "-c" "cactus" "ipc" "call" "panel" "toggle"; }
+    Mod+A hotkey-overlay-title="Centro de control" { spawn "qs" "-c" "cactus" "ipc" "call" "notch" "toggle" "control"; }
     Mod+Escape hotkey-overlay-title="Menú de energía" { spawn "{{.CactusBin}}" "power-menu"; }
     Mod+L hotkey-overlay-title="Bloquear la pantalla" { spawn "{{.CactusBin}}" "lock"; }
     Mod+W hotkey-overlay-title="Elegir fondo de pantalla" { spawn "{{.CactusBin}}" "wallpaper" "pick"; }
@@ -304,9 +305,16 @@ func NiriConfig(e Env) (string, error) {
 		style = theme.Style(first(e.chosen("style")))
 		pal = theme.DefaultPalette(style)
 	}
-	if style == theme.PixelArt {
+	switch style {
+	case theme.PixelArt:
 		d.Gaps, d.Ring, d.Radius, d.Accent, d.Inactive = 8, 4, 0, pal.Shell.Accent, pal.Shell.SurfaceHigh
-	} else {
+	case theme.NeoBrutalism:
+		// Ventanas como bloques: sin redondeo, borde grueso del color del texto.
+		d.Gaps, d.Ring, d.Radius, d.Accent, d.Inactive = 14, 4, 0, pal.Shell.Text, pal.Shell.Outline
+	case theme.Bento:
+		// Tiles: más aire y esquinas más redondas.
+		d.Gaps, d.Ring, d.Radius, d.Accent, d.Inactive = 16, 3, 24, pal.Shell.Accent, pal.Shell.SurfaceHighest
+	default:
 		d.Gaps, d.Ring, d.Radius, d.Accent, d.Inactive = 12, 3, 16, pal.Shell.Accent, pal.Shell.SurfaceHighest
 	}
 	if b, ok := browserCmd[first(e.chosen("browser"))]; ok {

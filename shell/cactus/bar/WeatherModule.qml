@@ -24,7 +24,7 @@ BarModule {
         Icon {
             anchors.verticalCenter: parent.verticalCenter
             name: root.report?.icon ?? "cloud"
-            size: Theme.pixel ? 18 : 16
+            size: Theme.hard ? 18 : 16
             color: root.fgDim
         }
 

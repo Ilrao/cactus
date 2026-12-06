@@ -130,6 +130,10 @@ var ShellFonts = [][2]string{
 	{"https://raw.githubusercontent.com/google/fonts/main/ofl/robotoflex/RobotoFlex%5BGRAD%2Copsz%2Cslnt%2Cwdth%2Cwght%5D.ttf", "RobotoFlex.ttf"},
 	{"https://raw.githubusercontent.com/google/fonts/main/ofl/vt323/VT323-Regular.ttf", "VT323-Regular.ttf"},
 	{"https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/PressStart2P-Regular.ttf", "PressStart2P-Regular.ttf"},
+	// Bento (Space Grotesk e Inter) y Neobrutalismo (Archivo Black y Space Grotesk).
+	{"https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf", "SpaceGrotesk.ttf"},
+	{"https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf", "Inter.ttf"},
+	{"https://raw.githubusercontent.com/google/fonts/main/ofl/archivoblack/ArchivoBlack-Regular.ttf", "ArchivoBlack-Regular.ttf"},
 	{"https://raw.githubusercontent.com/google/material-design-icons/master/variablefont/MaterialSymbolsRounded%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf", "MaterialSymbolsRounded.ttf"},
 	{"https://raw.githubusercontent.com/google/material-design-icons/master/variablefont/MaterialSymbolsSharp%5BFILL%2CGRAD%2Copsz%2Cwght%5D.ttf", "MaterialSymbolsSharp.ttf"},
 }

@@ -12,10 +12,10 @@ Item {
     property real value: 0
     property color color: Theme.c.accent
 
-    implicitHeight: Theme.pixel ? pixelCol.implicitHeight + 32 : 128
+    implicitHeight: Theme.hard ? pixelCol.implicitHeight + 32 : 128
 
     Rectangle {
-        visible: Theme.pixel
+        visible: Theme.hard
         x: Theme.shadowOffset
         y: Theme.shadowOffset
         width: parent.width
@@ -26,14 +26,14 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Theme.radius(28)
-        color: Theme.pixel ? Theme.c.bg : Theme.c.surfaceHigh
+        color: Theme.hard ? Theme.c.bg : Theme.c.surfaceHigh
         border.width: Theme.border
         border.color: Theme.c.outline
     }
 
     // Material
     Row {
-        visible: !Theme.pixel
+        visible: !Theme.hard
         anchors.verticalCenter: parent.verticalCenter
         x: 20
         spacing: 20
@@ -96,7 +96,7 @@ Item {
     // Pixel Art
     Column {
         id: pixelCol
-        visible: Theme.pixel
+        visible: Theme.hard
         x: 16
         y: 16
         width: parent.width - 32

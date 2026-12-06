@@ -13,15 +13,15 @@ Item {
     property string description
     default property alias control: slot.data
 
-    readonly property int padding: Theme.pixel ? 16 : 18
+    readonly property int padding: Theme.hard ? 16 : 18
     // El control baja si deja menos de 220 px para el texto.
     readonly property bool stacked: slot.childrenRect.width > width - padding * 2 - 40 - 14 - 220 - 16
 
     width: parent ? parent.width : 600
-    implicitHeight: Math.max(Theme.pixel ? 68 : 72, (stacked ? texts.implicitHeight + slot.childrenRect.height + 12 : Math.max(texts.implicitHeight, slot.childrenRect.height)) + padding * 2)
+    implicitHeight: Math.max(Theme.hard ? 68 : 72, (stacked ? texts.implicitHeight + slot.childrenRect.height + 12 : Math.max(texts.implicitHeight, slot.childrenRect.height)) + padding * 2)
 
     Rectangle {
-        visible: Theme.pixel
+        visible: Theme.hard
         x: Theme.shadowOffset
         y: Theme.shadowOffset
         width: parent.width
@@ -32,7 +32,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Theme.radius(20)
-        color: Theme.pixel ? Theme.c.bg : Theme.c.surfaceHigh
+        color: Theme.hard ? Theme.c.bg : Theme.c.surfaceHigh
         border.width: Theme.border
         border.color: Theme.c.outline
     }
@@ -45,7 +45,7 @@ Item {
         height: 40
         radius: Theme.radius(12)
         color: Theme.c.surfaceHighest
-        border.width: Theme.pixel ? Theme.border : 0
+        border.width: Theme.hard ? Theme.border : 0
         border.color: Theme.c.outline
 
         Icon {

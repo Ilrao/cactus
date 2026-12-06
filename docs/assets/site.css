@@ -33,6 +33,33 @@ body.pixel {
   --font: "VT323", ui-monospace, monospace;
 }
 
+body.bento {
+  --radius: 30px;
+  --font: "Inter", system-ui, sans-serif;
+}
+body.bento h1, body.bento h2, body.bento h3 { font-family: "Space Grotesk", system-ui, sans-serif; }
+
+body.brutal {
+  --bg: #fff1d6;
+  --surface: #ffffff;
+  --surface-high: #fff8ea;
+  --surface-highest: #f3e3c3;
+  --text: #111111;
+  --dim: #4a4236;
+  --accent: #111111;
+  --on-accent: #b9f26a;
+  --accent-container: #b9f26a;
+  --on-accent-container: #111111;
+  --accent2: #ff6f9c;
+  --outline: #111111;
+  --radius: 0px;
+  --font: "Space Grotesk", system-ui, sans-serif;
+}
+body.brutal h1, body.brutal h2 { font-family: "Archivo Black", system-ui, sans-serif; letter-spacing: 0; }
+body.brutal .card, body.brutal figure img, body.brutal .install, body.brutal pre.block { border-width: 3px; box-shadow: 5px 5px 0 #111; border-radius: 0; }
+body.brutal .toggle, body.brutal .toggle button, body.brutal .button, body.brutal .gh, body.brutal .copy, body.brutal code, body.brutal kbd { border-radius: 0; }
+body.brutal a { color: #111; text-decoration: underline; }
+
 * { box-sizing: border-box; }
 
 html { scroll-behavior: smooth; scroll-padding-top: 84px; }

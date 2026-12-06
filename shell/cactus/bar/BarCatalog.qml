@@ -331,6 +331,15 @@ Singleton {
             options: []
         },
         {
+            id: "control",
+            label: "Centro de control",
+            icon: "dashboard",
+            description: "Botón para el centro de control, en tiles (Mod+A)",
+            file: "ButtonModule.qml",
+            button: true,
+            options: []
+        },
+        {
             id: "settings",
             label: "Ajustes",
             icon: "settings",
@@ -368,7 +377,7 @@ Singleton {
     readonly property var defaultLayout: ({
             left: [["launcher"], ["workspaces"], ["media"]],
             center: [["clock", "weather"]],
-            right: [["notifications"], ["tray"], ["system"], ["keyboard", "network", "bluetooth", "volume", "battery"], ["layout", "power"], ["tuna"]]
+            right: [["notifications"], ["tray"], ["system"], ["keyboard", "network", "bluetooth", "volume", "battery"], ["control", "layout", "power"], ["tuna"]]
         })
 
     readonly property var layout: Layout.normalize(Config.bar.layout ?? root.defaultLayout, root.ids)

@@ -9,17 +9,17 @@ Rectangle {
     property bool checked: false
     signal toggled(bool checked)
 
-    width: Theme.pixel ? 60 : 52
-    height: Theme.pixel ? 28 : 32
+    width: Theme.hard ? 60 : 52
+    height: Theme.hard ? 28 : 32
     radius: Theme.radius(16)
     color: checked ? Theme.c.accent : Theme.c.surfaceHighest
-    border.width: Theme.pixel ? Theme.border : (checked ? 0 : 2)
+    border.width: Theme.hard ? Theme.border : (checked ? 0 : 2)
     border.color: Theme.c.outline
 
     Rectangle {
         anchors.verticalCenter: parent.verticalCenter
-        x: root.checked ? parent.width - width - (Theme.pixel ? 4 : 6) : (Theme.pixel ? 4 : 6)
-        width: Theme.pixel ? 16 : (root.checked ? 22 : 16)
+        x: root.checked ? parent.width - width - (Theme.hard ? 4 : 6) : (Theme.hard ? 4 : 6)
+        width: Theme.hard ? 16 : (root.checked ? 22 : 16)
         height: width
         radius: Theme.radius(width / 2)
         color: root.checked ? Theme.c.onAccent : Theme.c.textDim

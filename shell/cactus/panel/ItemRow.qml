@@ -16,7 +16,7 @@ Item {
     default property alias trailing: trailingRow.data
 
     width: parent ? parent.width : 400
-    implicitHeight: Math.max(Theme.pixel ? 52 : 56, texts.implicitHeight + 16, trailingRow.implicitHeight)
+    implicitHeight: Math.max(Theme.hard ? 52 : 56, texts.implicitHeight + 16, trailingRow.implicitHeight)
 
     Rectangle {
         id: mark
@@ -26,7 +26,7 @@ Item {
         height: 40
         radius: Theme.radius(20)
         color: root.highlighted ? Theme.c.accent : Theme.c.surfaceHighest
-        border.width: Theme.pixel ? Theme.border : 0
+        border.width: Theme.hard ? Theme.border : 0
         border.color: Theme.c.outline
 
         Behavior on color {

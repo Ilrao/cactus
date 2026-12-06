@@ -172,7 +172,8 @@ Page {
         title: "Estilo"
         icon: "shapes"
 
-        Row {
+        // Dos por fila.
+        Flow {
             width: parent.width
             spacing: 20
 
@@ -185,12 +186,17 @@ Page {
                     required property var modelData
                     readonly property bool active: root.styleId === modelData.id
                     readonly property bool isPixel: modelData.id === "pixel-art"
+                    readonly property string kind: ({
+                            "pixel-art": "pixel",
+                            "bento": "bento",
+                            "neo-brutalism": "brutal"
+                        })[modelData.id] ?? "m3"
 
                     width: (parent.width - 20) / 2
                     height: mock.height + texts.implicitHeight + 44
 
                     Rectangle {
-                        visible: Theme.pixel
+                        visible: Theme.hard
                         x: Theme.shadowOffset
                         y: Theme.shadowOffset
                         width: parent.width
@@ -201,8 +207,8 @@ Page {
                     Rectangle {
                         anchors.fill: parent
                         radius: Theme.radius(32)
-                        color: Theme.pixel ? Theme.c.surface : Theme.c.surfaceHighest
-                        border.width: styleCard.active ? (Theme.pixel ? Theme.border : 3) : Theme.border
+                        color: Theme.hard ? Theme.c.surface : Theme.c.surfaceHighest
+                        border.width: styleCard.active ? (Theme.hard ? Theme.border : 3) : Theme.border
                         border.color: styleCard.active ? Theme.c.accent : Theme.c.outline
                     }
 
@@ -212,7 +218,7 @@ Page {
                         y: 16
                         width: parent.width - 32
                         height: 150
-                        pixelStyle: styleCard.isPixel
+                        kind: styleCard.kind
                         r: root.chosenPalette?.shell ?? Theme.c
                     }
 
@@ -227,7 +233,12 @@ Page {
                         Text {
                             text: styleCard.modelData.label
                             color: Theme.c.text
-                            font.family: styleCard.isPixel ? "Press Start 2P" : "Roboto Flex"
+                            // Cada estilo con su letra.
+                            font.family: ({
+                                    pixel: "Press Start 2P",
+                                    bento: "Space Grotesk",
+                                    brutal: "Archivo Black"
+                                })[styleCard.kind] ?? "Roboto Flex"
                             font.pixelSize: styleCard.isPixel ? 12 : 17
                             font.weight: Font.DemiBold
                         }
@@ -319,7 +330,7 @@ Page {
 
                     // Material: los cuartos forman un círculo (máscara con el fondo de la tarjeta).
                     Rectangle {
-                        visible: !Theme.pixel
+                        visible: !Theme.hard
                         anchors.centerIn: quarters
                         width: 64 + 40
                         height: 64 + 40
@@ -330,7 +341,7 @@ Page {
                     }
 
                     Rectangle {
-                        visible: Theme.pixel
+                        visible: Theme.hard
                         anchors.centerIn: quarters
                         width: 64
                         height: 64
@@ -347,7 +358,7 @@ Page {
                         height: 78
                         radius: Theme.radius(39)
                         color: "transparent"
-                        border.width: Theme.pixel ? Theme.border : 3
+                        border.width: Theme.hard ? Theme.border : 3
                         border.color: Theme.c.accent
                     }
 
@@ -403,7 +414,7 @@ Page {
                 checked: root.paletteId === "fondo"
                 enabled: !!root.fondo
                 opacity: enabled ? 1 : 0.4
-                onToggled: on => root.paletteId = on ? "fondo" : (root.current.palette !== "fondo" ? root.current.palette : (root.styleId === "pixel-art" ? "cactus-pixel" : "cactus-noche"))
+                onToggled: on => root.paletteId = on ? "fondo" : (root.current.palette !== "fondo" ? root.current.palette : (root.styleId === "pixel-art" ? "cactus-pixel" : (root.styleId === "neo-brutalism" ? "papel" : "cactus-noche")))
             }
         }
 
@@ -423,7 +434,7 @@ Page {
                     height: 108 + 30
 
                     Rectangle {
-                        visible: Theme.pixel
+                        visible: Theme.hard
                         x: 5
                         y: 5
                         width: 192
@@ -437,13 +448,13 @@ Page {
                         height: 108
                         radius: Theme.radius(18)
                         color: Theme.c.surfaceHighest
-                        border.width: wall.modelData.current ? (Theme.pixel ? Theme.border : 3) : (Theme.pixel ? Theme.border : 0)
+                        border.width: wall.modelData.current ? (Theme.hard ? Theme.border : 3) : (Theme.hard ? Theme.border : 0)
                         border.color: wall.modelData.current ? Theme.c.accent : Theme.c.outline
                         clip: true
 
                         Image {
                             anchors.fill: parent
-                            anchors.margins: wall.modelData.current ? 5 : (Theme.pixel ? Theme.border : 0)
+                            anchors.margins: wall.modelData.current ? 5 : (Theme.hard ? Theme.border : 0)
                             source: "file://" + wall.modelData.path
                             sourceSize: Qt.size(384, 216)
                             fillMode: Image.PreserveAspectCrop
@@ -555,7 +566,7 @@ Page {
                     height: 36
 
                     Rectangle {
-                        visible: Theme.pixel
+                        visible: Theme.hard
                         x: 4
                         y: 4
                         width: parent.width
@@ -566,8 +577,8 @@ Page {
                     Rectangle {
                         anchors.fill: parent
                         radius: Theme.radius(12)
-                        color: target.on ? Theme.c.accentContainer : (Theme.pixel ? Theme.c.surfaceHighest : "transparent")
-                        border.width: Theme.pixel ? Theme.border : (target.on ? 0 : 1)
+                        color: target.on ? Theme.c.accentContainer : (Theme.hard ? Theme.c.surfaceHighest : "transparent")
+                        border.width: Theme.hard ? Theme.border : (target.on ? 0 : 1)
                         border.color: Theme.c.outline
                     }
 

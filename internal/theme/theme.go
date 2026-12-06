@@ -10,10 +10,14 @@ type Style string
 const (
 	MaterialExpressive Style = "m3-expressive"
 	PixelArt           Style = "pixel-art"
+	// Bento: todo en tiles de distintos tamaños, esquinas muy redondeadas.
+	Bento Style = "bento"
+	// NeoBrutalism: bordes negros gruesos, colores planos y sombras duras.
+	NeoBrutalism Style = "neo-brutalism"
 )
 
-// Styles son los estilos disponibles hoy. Se pueden sumar más en themes/styles.
-var Styles = []Style{MaterialExpressive, PixelArt}
+// Styles son los estilos disponibles hoy.
+var Styles = []Style{MaterialExpressive, PixelArt, Bento, NeoBrutalism}
 
 // Theme combina un estilo con una paleta.
 type Theme struct {

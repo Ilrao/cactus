@@ -27,7 +27,7 @@ Item {
             color: Theme.notchRaised
             clip: true
             border.width: Theme.pixel ? 3 : 0
-            border.color: Theme.c.accent
+            border.color: Theme.notchAccent
 
             Icon {
                 anchors.centerIn: parent
@@ -35,7 +35,7 @@ Item {
                 name: "album"
                 size: 26
                 filled: true
-                color: Theme.c.accent
+                color: Theme.notchAccent
             }
 
             CoverArt {
@@ -55,7 +55,7 @@ Item {
                 width: parent.width
                 text: root.player?.trackTitle || "Sin título"
                 color: Theme.notchFg
-                font.family: Theme.pixel ? Theme.fontDisplay : Theme.fontBody
+                font.family: Theme.fontDisplay
                 font.pixelSize: Theme.pixel ? 11 : 16
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight

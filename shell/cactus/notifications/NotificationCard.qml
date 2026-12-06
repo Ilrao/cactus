@@ -32,7 +32,7 @@ Item {
     // Un aviso nuevo entra desde la derecha (una sola vez: la lista se
     // rearma cada vez que llega otro).
     property real enter: 1
-    opacity: Theme.pixel ? 1 : Math.min(1, enter * 1.4)
+    opacity: Theme.hard ? 1 : Math.min(1, enter * 1.4)
     transform: Translate {
         x: (1 - Theme.frames(root.enter)) * 24
     }
@@ -44,7 +44,7 @@ Item {
         from: 0
         to: 1
         duration: Theme.enterMs
-        easing.type: Theme.pixel ? Easing.Linear : Easing.OutCubic
+        easing.type: Theme.hard ? Easing.Linear : Easing.OutCubic
     }
 
     Component.onCompleted: if (root.popup && Notifs.firstShow(root.notification.id))
@@ -59,7 +59,7 @@ Item {
     }
 
     Rectangle {
-        visible: Theme.pixel && root.popup
+        visible: Theme.hard && root.popup
         x: Theme.shadowOffset
         y: Theme.shadowOffset
         width: parent.width
@@ -72,7 +72,7 @@ Item {
         radius: Theme.radius(root.popup ? 24 : 16)
         color: root.popup ? Theme.c.surfaceHigh : Theme.notchRaised
         border.width: root.popup ? Theme.border : 0
-        border.color: root.critical && Theme.pixel ? Theme.c.accent2 : Theme.c.outline
+        border.color: root.critical && Theme.hard ? Theme.c.accent2 : Theme.c.outline
     }
 
     MouseArea {
@@ -282,7 +282,7 @@ Item {
                     width: actionLabel.implicitWidth + 32
                     height: 36
                     radius: Theme.radius(18)
-                    color: primary ? Theme.c.accent : (Theme.pixel ? Theme.c.surfaceHighest : "transparent")
+                    color: primary ? Theme.c.accent : (Theme.hard ? Theme.c.surfaceHighest : "transparent")
 
                     Text {
                         id: actionLabel

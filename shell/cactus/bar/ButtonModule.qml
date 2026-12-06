@@ -22,6 +22,7 @@ BarModule {
             launcher: [Theme.c.accentContainer, Theme.c.onAccentContainer],
             layout: [Theme.mix(Theme.c.surfaceHighest, Theme.c.accent, 0.25), Theme.c.text],
             settings: [Theme.c.surfaceHighest, Theme.c.text],
+            control: [Theme.mix(Theme.c.surfaceHighest, Theme.c.accent2, 0.3), Theme.c.text],
             power: [Theme.c.accent2, Theme.c.onAccent],
             tuna: [Theme.c.accent, Theme.c.onAccent]
         })[root.moduleId] ?? [Theme.c.surfaceHighest, Theme.c.text]
@@ -40,6 +41,9 @@ BarModule {
         case "settings":
             PanelState.show("");
             break;
+        case "control":
+            root.openPanel("control");
+            break;
         case "layout":
             BarCatalog.setMode(BarCatalog.mode === "island" ? "split" : "island");
             break;
@@ -54,7 +58,7 @@ BarModule {
         anchors.fill: parent
         radius: Theme.radius(area.containsMouse ? Math.round(height * 0.3) : height / 2)
         color: root.colors[0]
-        border.width: Theme.pixel ? 2 : 0
+        border.width: Theme.hard ? 2 : 0
         border.color: Theme.c.outline
 
         Behavior on radius {

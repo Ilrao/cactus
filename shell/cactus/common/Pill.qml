@@ -2,7 +2,8 @@ import QtQuick
 import qs.theme
 
 // Contenedor de la barra y el dock. En Material 3 Expressive es una
-// píldora redondeada; en Pixel Art, una caja con borde de 4 px y sombra dura.
+// píldora redondeada; en Bento, un tile; en Pixel Art y Neobrutalismo, una
+// caja con borde y sombra dura.
 Item {
     id: root
 
@@ -20,7 +21,7 @@ Item {
     implicitHeight: fixedHeight > 0 ? fixedHeight : Math.max(row.implicitHeight + padding, 44)
 
     Rectangle {
-        visible: Theme.pixel && !root.flat
+        visible: Theme.hard && !root.flat
         x: Theme.shadowOffset
         y: Theme.shadowOffset
         width: parent.width
@@ -31,10 +32,12 @@ Item {
     Rectangle {
         visible: !root.flat
         anchors.fill: parent
-        radius: Theme.radius(height / 2)
+        // En Bento, un tile (esquinas grandes pero no una píldora) con un
+        // borde finito.
+        radius: Theme.bento ? Math.min(height / 2, 18) : Theme.radius(height / 2)
         color: root.color
-        border.width: Theme.border
-        border.color: Theme.c.outline
+        border.width: Theme.bento ? 1 : Theme.border
+        border.color: Theme.bento ? Theme.mix(Theme.c.surfaceHighest, Theme.c.outline, 0.3) : Theme.c.outline
     }
 
     Row {

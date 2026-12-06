@@ -75,7 +75,7 @@ Item {
                         width: parent.width * Math.max(0, Math.min(1, parent.parent.modelData[1]))
                         height: parent.height
                         radius: parent.radius
-                        color: parent.parent.modelData[1] > 0.85 ? Theme.c.accent2 : Theme.c.accent
+                        color: parent.parent.modelData[1] > 0.85 ? Theme.c.accent2 : Theme.notchAccent
                     }
                 }
             }

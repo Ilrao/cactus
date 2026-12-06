@@ -69,7 +69,7 @@ Column {
             height: 44
             radius: Theme.radius(22)
             color: Theme.c.accentContainer
-            border.width: Theme.pixel ? 2 : 0
+            border.width: Theme.hard ? 2 : 0
             border.color: Theme.c.outline
 
             Icon {
@@ -90,7 +90,7 @@ Column {
                 width: parent.width
                 text: "Se necesita autorización"
                 color: Theme.c.text
-                font.family: Theme.pixel ? Theme.fontDisplay : Theme.fontBody
+                font.family: Theme.fontDisplay
                 font.pixelSize: Theme.pixel ? 13 : 17
                 font.weight: Font.DemiBold
                 wrapMode: Text.Wrap
@@ -119,11 +119,11 @@ Column {
         id: field
 
         width: parent.width
-        height: Theme.pixel ? 46 : 52
+        height: Theme.hard ? 46 : 52
         radius: Theme.radius(16)
-        color: Theme.pixel ? Theme.c.bg : Theme.c.surfaceHigh
-        border.width: Theme.pixel ? Theme.border : 2
-        border.color: form.wrong ? Theme.c.accent2 : (input.activeFocus ? Theme.c.accent : (Theme.pixel ? Theme.c.outline : "transparent"))
+        color: Theme.hard ? Theme.c.bg : Theme.c.surfaceHigh
+        border.width: Theme.hard ? Theme.border : 2
+        border.color: form.wrong ? Theme.c.accent2 : (input.activeFocus ? Theme.c.accent : (Theme.hard ? Theme.c.outline : "transparent"))
         opacity: form.asking ? 1 : 0.6
 
         // Tiembla cuando la contraseña está mal.

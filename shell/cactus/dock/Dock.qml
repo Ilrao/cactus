@@ -124,7 +124,7 @@ PanelWindow {
         Rectangle {
             visible: dock.items.length > 0
             anchors.verticalCenter: parent.verticalCenter
-            width: Theme.pixel ? 4 : 2
+            width: Theme.hard ? 4 : 2
             height: dock.itemSize * 0.64
             radius: Theme.radius(1)
             color: Theme.c.outline
@@ -137,7 +137,7 @@ PanelWindow {
             width: dock.itemSize
             height: dock.itemSize
             radius: Theme.radius(appsArea.containsMouse ? dock.itemSize / 2 : dock.itemSize * 0.36)
-            color: Theme.pixel ? Theme.c.accent2 : Theme.c.accent
+            color: Theme.hard ? Theme.c.accent2 : Theme.c.accent
             border.width: Theme.border
             border.color: Theme.c.outline
 

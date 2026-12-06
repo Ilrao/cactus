@@ -14,9 +14,9 @@ Item {
 
     Column {
         id: labels
-        width: Theme.pixel ? 190 : 170
+        width: Theme.hard ? 190 : 170
         anchors.top: parent.top
-        anchors.topMargin: Theme.pixel ? 6 : 8
+        anchors.topMargin: Theme.hard ? 6 : 8
         spacing: 2
 
         Text {

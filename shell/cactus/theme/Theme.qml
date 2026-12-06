@@ -26,7 +26,17 @@ Singleton {
 
     readonly property string style: previewStyle || savedStyle
     readonly property bool pixel: style === "pixel-art"
-    readonly property bool light: previewColors ? previewLight : savedLight
+    // Bento: todo en tiles, esquinas muy redondeadas, Space Grotesk e Inter.
+    readonly property bool bento: style === "bento"
+    // Neobrutalismo: bordes gruesos del color del texto, sombras duras sin
+    // desenfoque, colores planos, Archivo Black y Space Grotesk.
+    readonly property bool brutal: style === "neo-brutalism"
+    // Formas duras (sin redondeo, borde y sombra corrida): Pixel Art y
+    // Neobrutalismo. Lo propio de Pixel Art (letras de 8 bits y sus
+    // tamaños, animaciones por cuadros) sigue en pixel.
+    readonly property bool hard: pixel || brutal
+    // Sin palette.json, la de la paleta de respaldo (Papel es clara).
+    readonly property bool light: previewColors ? previewLight : (savedColors ? savedLight : !!base.light)
 
     function preview(style, colors, light) {
         root.previewStyle = style;
@@ -73,17 +83,44 @@ Singleton {
                 shadow: "#0C0B14",
                 decor: "#2A2547",
                 decor2: "#332D57"
+            },
+            "papel": {
+                light: true,
+                bg: "#FFF1D6",
+                surface: "#FFFFFF",
+                surfaceHigh: "#FFF8EA",
+                surfaceHighest: "#F3E3C3",
+                text: "#111111",
+                textDim: "#4A4236",
+                accent: "#111111",
+                onAccent: "#B9F26A",
+                accentContainer: "#B9F26A",
+                onAccentContainer: "#111111",
+                accent2: "#FF6F9C",
+                outline: "#111111",
+                shadow: "#111111",
+                decor: "#FFE7A8",
+                decor2: "#FFD9E5"
             }
         })
     // Sin palette.json (antes del primer cactus setup), la del estilo.
-    readonly property var c: previewColors ?? savedColors ?? palettes[paletteName] ?? palettes[pixel ? "cactus-pixel" : "cactus-noche"]
+    readonly property var base: previewColors ?? savedColors ?? palettes[paletteName] ?? palettes[pixel ? "cactus-pixel" : (brutal ? "papel" : "cactus-noche")]
+    // En Neobrutalismo los bordes y las sombras son del color del texto
+    // (negros en paletas claras; claros en las oscuras).
+    readonly property var c: brutal ? Object.assign({}, base, {
+        outline: base.text,
+        shadow: base.text
+    }) : base
 
-    // Letras: Roboto Flex en Material 3 Expressive; VT323 y Press Start 2P en Pixel Art.
-    readonly property string fontBody: pixel ? "VT323" : "Roboto Flex"
-    readonly property string fontDisplay: pixel ? "Press Start 2P" : "Roboto Flex"
+    // Letras: Roboto Flex en Material 3 Expressive; VT323 y Press Start 2P en
+    // Pixel Art; Inter y Space Grotesk en Bento; Space Grotesk y Archivo
+    // Black en Neobrutalismo.
+    readonly property string fontBody: pixel ? "VT323" : (bento ? "Inter" : (brutal ? "Space Grotesk" : "Roboto Flex"))
+    readonly property string fontDisplay: pixel ? "Press Start 2P" : (bento ? "Space Grotesk" : (brutal ? "Archivo Black" : "Roboto Flex"))
     readonly property int fontSize: pixel ? 20 : 14
-    // Íconos de Material Symbols: Rounded en Material; Sharp (rectos) en Pixel Art.
-    readonly property string fontIcon: pixel ? "Material Symbols Sharp" : "Material Symbols Rounded"
+    // Íconos de Material Symbols: Rounded en Material y Bento; Sharp (rectos)
+    // en Pixel Art y Neobrutalismo.
+    readonly property string fontIcon: hard ? "Material Symbols Sharp" : "Material Symbols Rounded"
 
     // Mezcla dos colores: t = 0 es a, t = 1 es b.
     function mix(a, b, t) {
@@ -101,21 +138,27 @@ Singleton {
     // Tarjetas y botones dentro del notch, y el elemento elegido.
     readonly property color notchRaised: mix(notch, notchFg, 0.08)
     readonly property color notchTrack: mix(notch, notchFg, 0.16)
-    readonly property color notchActive: mix(notch, c.accent, 0.22)
+    readonly property color notchActive: mix(notch, notchAccent, 0.22)
+    // El acento dentro del notch: en paletas claras el acento es oscuro (en
+    // Papel, negro) y no se vería sobre el notch, así que va el contenedor.
+    readonly property color notchAccent: light ? c.accentContainer : c.accent
+    readonly property color notchOnAccent: light ? c.onAccentContainer : c.onAccent
 
-    // Pixel Art: bordes de 4 px y sombra dura; Material: esquinas redondeadas.
-    readonly property int border: pixel ? 4 : 0
-    readonly property int shadowOffset: pixel ? 6 : 0
+    // Pixel Art: bordes de 4 px y sombra dura; Neobrutalismo: de 3 px y
+    // sombra de 5; Material y Bento: esquinas redondeadas (más en Bento).
+    readonly property int border: pixel ? 4 : (brutal ? 3 : 0)
+    readonly property int shadowOffset: pixel ? 6 : (brutal ? 5 : 0)
     function radius(size) {
-        return pixel ? 0 : size;
+        return hard ? 0 : (bento ? Math.round(size * 1.3) : size);
     }
-    // Animaciones elásticas en Material; por cuadros (sin interpolar) en Pixel Art.
+    // Animaciones elásticas en Material y Bento; por cuadros (sin
+    // interpolar) en Pixel Art; cortas y secas en Neobrutalismo.
     // Config.animations en false (Ajustes → Dock y animaciones) las apaga todas.
-    readonly property int animMs: pixel || !Config.animations ? 0 : 280
+    readonly property int animMs: pixel || !Config.animations ? 0 : (brutal ? 140 : 280)
     // Entrada y salida de ventanas (panel, launcher, notificaciones): en
     // Material, con rebote suave al entrar; en Pixel Art, cortas y por cuadros.
-    readonly property int enterMs: !Config.animations ? 0 : (pixel ? 180 : 420)
-    readonly property int exitMs: !Config.animations ? 0 : (pixel ? 140 : 220)
+    readonly property int enterMs: !Config.animations ? 0 : (pixel ? 180 : (brutal ? 160 : 420))
+    readonly property int exitMs: !Config.animations ? 0 : (pixel ? 140 : (brutal ? 120 : 220))
     // Pixel Art avanza a saltos (4 cuadros), como un sprite.
     function frames(t) {
         return pixel ? Math.round(Math.max(0, Math.min(1, t)) * 4) / 4 : t;
