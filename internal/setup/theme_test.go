@@ -11,10 +11,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Oarrrr/cactus/internal/catalog"
-	"github.com/Oarrrr/cactus/internal/desktop"
-	"github.com/Oarrrr/cactus/internal/plan"
-	"github.com/Oarrrr/cactus/internal/theme"
+	"github.com/oarpy/cactus/internal/catalog"
+	"github.com/oarpy/cactus/internal/desktop"
+	"github.com/oarpy/cactus/internal/plan"
+	"github.com/oarpy/cactus/internal/theme"
 )
 
 func init() {

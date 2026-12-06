@@ -14,12 +14,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Oarrrr/cactus/internal/plan"
-	"github.com/Oarrrr/cactus/internal/privilege"
-	"github.com/Oarrrr/cactus/internal/setup"
-	"github.com/Oarrrr/cactus/internal/tuna"
-	"github.com/Oarrrr/cactus/internal/voice"
-	"github.com/Oarrrr/cactus/packaging"
+	"github.com/oarpy/cactus/internal/plan"
+	"github.com/oarpy/cactus/internal/privilege"
+	"github.com/oarpy/cactus/internal/setup"
+	"github.com/oarpy/cactus/internal/tuna"
+	"github.com/oarpy/cactus/internal/voice"
+	"github.com/oarpy/cactus/packaging"
 )
 
 const voiceUsage = `Uso:

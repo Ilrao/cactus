@@ -11,10 +11,10 @@ import (
 
 	"github.com/charmbracelet/x/term"
 
-	"github.com/Oarrrr/cactus/internal/display"
-	"github.com/Oarrrr/cactus/internal/fans"
-	"github.com/Oarrrr/cactus/internal/rgb"
-	"github.com/Oarrrr/cactus/internal/theme"
+	"github.com/oarpy/cactus/internal/display"
+	"github.com/oarpy/cactus/internal/fans"
+	"github.com/oarpy/cactus/internal/rgb"
+	"github.com/oarpy/cactus/internal/theme"
 )
 
 func printJSON(v any) error {

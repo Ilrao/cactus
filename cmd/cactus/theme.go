@@ -7,12 +7,12 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/Oarrrr/cactus/internal/catalog"
-	"github.com/Oarrrr/cactus/internal/desktop"
-	"github.com/Oarrrr/cactus/internal/greeter"
-	"github.com/Oarrrr/cactus/internal/plan"
-	"github.com/Oarrrr/cactus/internal/setup"
-	"github.com/Oarrrr/cactus/internal/theme"
+	"github.com/oarpy/cactus/internal/catalog"
+	"github.com/oarpy/cactus/internal/desktop"
+	"github.com/oarpy/cactus/internal/greeter"
+	"github.com/oarpy/cactus/internal/plan"
+	"github.com/oarpy/cactus/internal/setup"
+	"github.com/oarpy/cactus/internal/theme"
 )
 
 func themePath() string { return filepath.Join(configDir(), "cactus", "theme.toml") }

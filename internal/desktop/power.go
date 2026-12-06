@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/Oarrrr/cactus/internal/theme"
+	"github.com/oarpy/cactus/internal/theme"
 )
 
 // powerAction es una opción del menú de energía.

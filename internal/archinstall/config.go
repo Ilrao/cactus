@@ -11,7 +11,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/Oarrrr/cactus/internal/system"
+	"github.com/oarpy/cactus/internal/system"
 )
 
 // Input es lo que eligió el usuario para la instalación limpia.

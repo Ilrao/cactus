@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Oarrrr/cactus/internal/catalog"
+	"github.com/oarpy/cactus/internal/catalog"
 )
 
 func TestGPUsIn(t *testing.T) {

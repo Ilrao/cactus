@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Oarrrr/cactus/internal/catalog"
 	"github.com/charmbracelet/lipgloss"
+	"github.com/oarpy/cactus/internal/catalog"
 )
 
 func (m Model) theme() theme {

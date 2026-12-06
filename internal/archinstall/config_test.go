@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Oarrrr/cactus/internal/system"
+	"github.com/oarpy/cactus/internal/system"
 )
 
 func input() Input {

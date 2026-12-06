@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Oarrrr/cactus/internal/plan"
-	"github.com/Oarrrr/cactus/internal/theme"
-	"github.com/Oarrrr/cactus/internal/tuna"
+	"github.com/oarpy/cactus/internal/plan"
+	"github.com/oarpy/cactus/internal/theme"
+	"github.com/oarpy/cactus/internal/tuna"
 	kdl "github.com/sblinch/kdl-go"
 )
 

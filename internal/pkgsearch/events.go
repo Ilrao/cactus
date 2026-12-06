@@ -13,8 +13,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/Oarrrr/cactus/internal/plan"
-	"github.com/Oarrrr/cactus/internal/progress"
+	"github.com/oarpy/cactus/internal/plan"
+	"github.com/oarpy/cactus/internal/progress"
 )
 
 // Event es una línea de `cactus pkg install --json`: lo que lee el launcher

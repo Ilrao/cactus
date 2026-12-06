@@ -17,9 +17,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Oarrrr/cactus/internal/system"
-	"github.com/Oarrrr/cactus/internal/theme"
-	"github.com/Oarrrr/cactus/shell"
+	"github.com/oarpy/cactus/internal/system"
+	"github.com/oarpy/cactus/internal/theme"
+	"github.com/oarpy/cactus/shell"
 )
 
 // Rutas del sistema (relativas a Options.Root).

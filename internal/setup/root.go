@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Oarrrr/cactus/internal/plan"
-	snap "github.com/Oarrrr/cactus/internal/snapshot"
+	"github.com/oarpy/cactus/internal/plan"
+	snap "github.com/oarpy/cactus/internal/snapshot"
 )
 
 // greetdConfig abre tuigreet en la tty1 y, al entrar, inicia Niri.

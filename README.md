@@ -2,7 +2,7 @@
 
 Capa de escritorio para Linux que se instala sobre una distro existente. Por ahora soporta Arch Linux y CachyOS.
 
-**Documentación con capturas de todo:** https://oarrrr.github.io/cactus/
+**Documentación con capturas de todo:** https://oarpy.github.io/cactus/
 
 Tiene tres partes:
 
@@ -20,13 +20,13 @@ Tiene tres partes:
 El comando es el mismo para las dos formas de instalar; `install.sh` se da cuenta solo de si está en el ISO o en un sistema instalado:
 
 ```bash
-curl -fsSL https://oarrrr.github.io/cactus/install.sh | bash
+curl -fsSL https://oarpy.github.io/cactus/install.sh | bash
 ```
 
 Es el mismo `install.sh` del repo, publicado en el sitio de la documentación (`docs/install.sh`). Para probar otra rama, la rama va dos veces: en la URL (el script que se baja) y en `CACTUS_REF` (el código que el script clona y compila, y el que después usa `cactus-continue`):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Oarrrr/cactus/<rama>/install.sh | CACTUS_REF=<rama> bash
+curl -fsSL https://raw.githubusercontent.com/oarpy/cactus/<rama>/install.sh | CACTUS_REF=<rama> bash
 ```
 
 **Sobre un Arch o CachyOS ya instalado:** correlo con tu usuario, no como root ni con `sudo`. Lo que necesita root lo pide con `pkexec`.
@@ -95,7 +95,7 @@ La shell de escritorio, hecha con [Quickshell](https://quickshell.org) (QML). Po
   - **Barra:** en una sola página, como en el diseño: **Diseño general** (barra completa o notch único, Modular o Sólida, notch central, expandir al pasar el mouse, alto, posición y ocultar sola), una **Vista previa** con la barra de verdad, la **Ubicación de los módulos** (las tres zonas con sus píldoras: los módulos se **arrastran** a otro lugar, a otra píldora, al espacio libre de una zona o a "Agregar" para sacarlos; o se tocan y se mueven con los botones ◀ Izquierda, Derecha ▶, ▲ Antes, ▼ Después, Separar de la píldora y Quitar) y el **Diseño de cada módulo**, con una muestra de cada diseño y sus opciones.
   - **Dock:** cómo se muestra el dock (siempre, automático u oculto), el tamaño de sus íconos y si la shell usa animaciones.
   - **Tema** (Apariencia y Fondos; `Super+W` abre directo los fondos): el **estilo** (Material 3 Expressive, Pixel Art, Bento o Neobrutalismo), la **paleta** (Cactus noche, Desierto, Flor de tuna, Oasis, Cactus pixel, Cactus día y Papel, que son claras, y **Del fondo**, que saca los colores del fondo de pantalla) y el **fondo**. Todo se aplica al tocarlo, sin botón: el tema cambia en el momento la shell y Niri (bordes de las ventanas) y, según lo que marques en "Aplicar también a", la terminal (también las que ya están abiertas) y tmux, las apps GTK y los navegadores (modo oscuro o claro y color de acento), las luces RGB y la pantalla de inicio. La pantalla de inicio pide la contraseña una sola vez ("Autorizar"); después sigue al tema sola. Los fondos son dos propios de cactus (Formas y Desierto pixel), que se dibujan con los colores de la paleta y cambian con ella, más las imágenes de `~/Pictures/Wallpapers`.
-- **Pedido de contraseña:** cactushell es el agente de polkit (no hace falta polkit-kde-agent). Cuando algo necesita permisos de root (`pkexec`, instalar un paquete), aparece una tarjeta en el medio de la pantalla, con el diseño de la de [foo-shell](https://github.com/Oarrrr/foo-shell): qué se pide y para qué usuario, la contraseña, Cancelar y Autorizar. Enter autoriza y Esc cancela; un clic afuera no la cierra. Si la contraseña está mal, el campo se pone rojo, tiembla y lo avisa. La contraseña va directo a polkit: no se guarda ni pasa por cactus. Con la shell corriendo, `cactus install` también la pide en esta ventana; sin la shell (por ejemplo en el primer inicio), la pide en la terminal.
+- **Pedido de contraseña:** cactushell es el agente de polkit (no hace falta polkit-kde-agent). Cuando algo necesita permisos de root (`pkexec`, instalar un paquete), aparece una tarjeta en el medio de la pantalla, con el diseño de la de [foo-shell](https://github.com/oarpy/foo-shell): qué se pide y para qué usuario, la contraseña, Cancelar y Autorizar. Enter autoriza y Esc cancela; un clic afuera no la cierra. Si la contraseña está mal, el campo se pone rojo, tiembla y lo avisa. La contraseña va directo a polkit: no se guarda ni pasa por cactus. Con la shell corriendo, `cactus install` también la pide en esta ventana; sin la shell (por ejemplo en el primer inicio), la pide en la terminal.
 - **Menú de energía** (`Super+Esc`, el botón de energía de la barra o el launcher): cinco botones grandes en el medio de la pantalla para bloquear, suspender, cerrar sesión, reiniciar o apagar. Se maneja con las flechas y Enter, con las letras B, S, C, R y A, o con el mouse; cerrar sesión, reiniciar y apagar piden un segundo Enter o clic. Si cactushell no está corriendo, `cactus power-menu` muestra uno de texto.
 - **Pantalla de bloqueo** (`Super+L` o `cactus lock`): usa el protocolo de bloqueo de Wayland (el mismo que swaylock), así que si la shell se cierra la sesión sigue bloqueada. Muestra la hora, la fecha, tu usuario (y tu foto si tenés `~/.face`), cuántas notificaciones hay sin mostrar su contenido, la batería y botones para suspender, reiniciar y apagar (reiniciar y apagar piden un segundo clic). La contraseña la verifica PAM (`lock/pam/password.conf`, solo `pam_unix`: por ahora sin huella). Se bloquea sola después de 10 minutos sin uso, salvo que algo lo impida (un video, por ejemplo); se cambia en Ajustes (Energía) o con `lockAfterMinutes` en `~/.config/cactus/shell.json` (0 lo apaga; `setup` respeta tu valor). "Suspender" del menú de energía bloquea antes de suspender. Si cactushell no está corriendo, `cactus lock` usa swaylock.
 

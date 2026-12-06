@@ -7,7 +7,7 @@ import qs.common
 // (AuthDialog) y el launcher cuando instala un paquete. Enter autoriza, Esc
 // cancela; si la contraseña está mal, el campo se pone rojo, tiembla y lo
 // dice. La contraseña va directo del campo a polkit y el campo se borra.
-// Diseño de foo-shell (Oarrrr/foo-shell, MIT).
+// Diseño de foo-shell (oarpy/foo-shell, MIT).
 Column {
     id: form
 

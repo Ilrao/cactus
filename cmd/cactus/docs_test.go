@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// El sitio publica el instalador en https://oarrrr.github.io/cactus/install.sh:
+// El sitio publica el instalador en https://oarpy.github.io/cactus/install.sh:
 // docs/install.sh tiene que ser igual a install.sh (make docs lo copia).
 func TestDocsInstallScript(t *testing.T) {
 	src, err := os.ReadFile("../../install.sh")

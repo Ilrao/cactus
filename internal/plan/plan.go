@@ -16,11 +16,11 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/Oarrrr/cactus/internal/catalog"
-	"github.com/Oarrrr/cactus/internal/distro"
-	"github.com/Oarrrr/cactus/internal/privilege"
-	"github.com/Oarrrr/cactus/internal/snapshot"
-	"github.com/Oarrrr/cactus/packaging"
+	"github.com/oarpy/cactus/internal/catalog"
+	"github.com/oarpy/cactus/internal/distro"
+	"github.com/oarpy/cactus/internal/privilege"
+	"github.com/oarpy/cactus/internal/snapshot"
+	"github.com/oarpy/cactus/packaging"
 )
 
 // Selection guarda las opciones elegidas por categoría.

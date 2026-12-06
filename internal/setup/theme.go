@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Oarrrr/cactus/internal/desktop"
-	"github.com/Oarrrr/cactus/internal/greeter"
-	"github.com/Oarrrr/cactus/internal/theme"
+	"github.com/oarpy/cactus/internal/desktop"
+	"github.com/oarpy/cactus/internal/greeter"
+	"github.com/oarpy/cactus/internal/theme"
 )
 
 // themePath es ~/.config/cactus/theme.toml.

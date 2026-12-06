@@ -7,8 +7,8 @@ import (
 
 	"bytes"
 	"context"
-	"github.com/Oarrrr/cactus/internal/catalog"
-	"github.com/Oarrrr/cactus/internal/distro"
+	"github.com/oarpy/cactus/internal/catalog"
+	"github.com/oarpy/cactus/internal/distro"
 	"os"
 	"path/filepath"
 )

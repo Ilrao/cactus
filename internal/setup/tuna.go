@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"github.com/Oarrrr/cactus/internal/tuna"
+	"github.com/oarpy/cactus/internal/tuna"
 )
 
 // tunaProvider traduce la elección del instalador a tuna.toml.

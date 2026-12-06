@@ -13,8 +13,8 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/muesli/termenv"
 
-	"github.com/Oarrrr/cactus/internal/plan"
-	"github.com/Oarrrr/cactus/internal/progress"
+	"github.com/oarpy/cactus/internal/plan"
+	"github.com/oarpy/cactus/internal/progress"
 )
 
 // TestScreenshots arma las pantallas del instalador con colores y las

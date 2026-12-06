@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Bootstrap de cactus:
-#   curl -fsSL https://oarrrr.github.io/cactus/install.sh | bash
+#   curl -fsSL https://oarpy.github.io/cactus/install.sh | bash
 #
 # (docs/install.sh es una copia de este archivo para el sitio: make docs la
 # actualiza y TestDocsInstallScript revisa que sean iguales.)
@@ -14,7 +14,7 @@
 # pkexec, así que instala con pacman directo y abre el instalador limpio.
 set -euo pipefail
 
-REPO="${CACTUS_REPO:-https://github.com/Oarrrr/cactus.git}"
+REPO="${CACTUS_REPO:-https://github.com/oarpy/cactus.git}"
 REF="${CACTUS_REF:-main}"
 DEST="${CACTUS_DIR:-$HOME/.local/share/cactus}"
 export CACTUS_REF="$REF" # para que cactus-continue use la misma rama

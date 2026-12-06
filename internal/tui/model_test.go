@@ -8,10 +8,10 @@ import (
 	"github.com/muesli/termenv"
 	"testing"
 
-	"github.com/Oarrrr/cactus/internal/distro"
-	"github.com/Oarrrr/cactus/internal/plan"
-	"github.com/Oarrrr/cactus/internal/system"
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/oarpy/cactus/internal/distro"
+	"github.com/oarpy/cactus/internal/plan"
+	"github.com/oarpy/cactus/internal/system"
 )
 
 func newModel() Model {

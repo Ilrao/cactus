@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Oarrrr/cactus/shell"
+	"github.com/oarpy/cactus/shell"
 )
 
 // Prueba las ediciones del diseño de la barra (shell/cactus/bar/layout.js)
