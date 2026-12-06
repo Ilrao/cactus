@@ -58,7 +58,7 @@ El instalador configura solo, sin root:
 - La shell elegida como predeterminada (la cambia el paso de root, así no pide contraseña aparte).
 - Variables para que las apps usen Wayland (`~/.config/environment.d`).
 - Flags de Wayland para VS Code y Brave, y un acceso directo de Android Studio con su modo Wayland nativo.
-- El tema elegido y sus colores en la terminal.
+- El tema elegido y sus colores en la terminal, con la tipografía JetBrains Mono (con los íconos de Nerd Fonts) en todas: Ghostty, foot, kitty y Alacritty.
 - Niri: teclado, atajos, colores y bordes según el estilo (en `~/.config/niri/cactus.kdl`, incluido al final de tu `config.kdl`). Necesita Niri 25.11 o más nuevo.
 
 Además, como root y con un solo pedido de contraseña, configura la pantalla de inicio.
