@@ -82,6 +82,11 @@ Uso:
   cactus rgb set <efecto> [c] Efecto static, breathing, spectrum u off, con color RRGGBB
   cactus rgb theme            Las luces siguen el color del tema
   cactus rgb restore          Vuelve a aplicar lo elegido (al iniciar la sesión)
+  cactus capture              Abre el selector de capturas: región, ventana o pantalla (Impr Pant)
+  cactus capture record       Graba la pantalla, o detiene la grabación en curso (Mod+Shift+R)
+  cactus capture screen|window  Captura la pantalla (Shift+Impr Pant) o la ventana enfocada (Alt+Impr Pant)
+  cactus capture set <c> <v>  Cambia action, image_dir, image_format, editor, video_dir,
+                              video_format, fps o audio (capture.toml)
   cactus osd brightness up|down  Cambia el brillo y lo muestra en la shell (teclas de brillo)
   cactus osd watch-capslock   Avisa cada vez que cambia Bloq Mayús (lo usa la shell)
   cactus weather [--json] [lugar]  El clima (de wttr.in; sin lugar, el de tu IP)
@@ -130,6 +135,8 @@ func main() {
 		err = rgbCmd(context.Background(), os.Args[2:])
 	case "osd":
 		err = osdCmd(context.Background(), os.Args[2:])
+	case "capture":
+		err = captureCmd(context.Background(), os.Args[2:])
 	case "weather":
 		err = weatherCmd(context.Background(), os.Args[2:])
 	case "agents":

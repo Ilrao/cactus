@@ -509,6 +509,8 @@ PanelWindow {
                     return "ThemesPage.qml";
                 case "dock":
                     return "DockPage.qml";
+                case "capture":
+                    return "CapturePage.qml";
                 case "bar":
                     return "BarPage.qml";
                 default:

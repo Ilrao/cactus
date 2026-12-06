@@ -3,6 +3,7 @@
 import QtQuick
 import Quickshell
 import qs.bar
+import qs.capture
 import qs.dock
 import qs.launcher
 import qs.lock
@@ -34,12 +35,26 @@ ShellRoot {
         NotchWindow {}
     }
 
+    // El selector de capturas y el borde de lo que se graba.
+    Variants {
+        model: Quickshell.screens
+
+        CaptureOverlay {}
+    }
+
+    Variants {
+        model: Quickshell.screens
+
+        CaptureFrame {}
+    }
+
     // Una sola ventana de cada una: el compositor las abre en la pantalla
     // enfocada.
     Launcher {}
     Toasts {}
     Osd {}
     Panel {}
+    CaptureToast {}
 
     // El menú de energía y el pedido de contraseña (agente de polkit). Van
     // directo y no en un LazyLoader con source: Quickshell sirve estos
@@ -57,4 +72,5 @@ ShellRoot {
     readonly property var polkit: PolkitState
     readonly property var osd: OsdState
     readonly property var tuna: TunaState
+    readonly property var capture: CaptureState
 }

@@ -8,6 +8,7 @@ import qs.bar
 import qs.notifications
 import qs.launcher
 import qs.tuna
+import qs.capture
 
 // El panel que se despliega desde el notch: arriba lo mismo que el notch de
 // la barra (que queda tapado) y abajo el panel elegido en NotchState:
@@ -19,7 +20,7 @@ import qs.tuna
 // tomar el teclado y dejando pasar los clics fuera de él: Tuna escuchando,
 // pensando o respondiendo (TunaState), una instalación del launcher
 // (Packages, con el launcher cerrado) y, unos segundos, lo que empezó a
-// sonar.
+// sonar, y la cuenta regresiva o la grabación de una captura (CaptureState).
 PanelWindow {
     id: win
 
@@ -29,11 +30,15 @@ PanelWindow {
     readonly property bool here: (NotchState.screen === null ? Quickshell.screens[0]?.name : NotchState.screen?.name) === modelData?.name
     readonly property bool open: NotchState.panel !== "" && here
 
-    // Lo que está pasando, si no hay un panel abierto: "tuna", "install",
-    // "media" o "".
+    // Lo que está pasando, si no hay un panel abierto: "capture", "tuna",
+    // "install", "media" o "".
     readonly property string activity: {
         if (!win.here || NotchState.panel !== "")
             return "";
+        // La cuenta regresiva de una captura y la grabación de una región
+        // (grabando la pantalla entera, el notch saldría en el video).
+        if (CaptureState.countdown > 0 || ((CaptureState.recording || CaptureState.starting) && CaptureState.recordRect !== null))
+            return "capture";
         // Lo que se le pide desde el launcher se ve ahí (TunaReply).
         if (TunaState.active && !(LauncherState.open && TunaAsk.active))
             return "tuna";
@@ -238,6 +243,7 @@ PanelWindow {
                         volume: volumePanel,
                         system: systemPanel
                     })[win.shown] ?? null) : (({
+                        capture: captureActivity,
                         tuna: tunaActivity,
                         install: installActivity,
                         media: mediaActivity
@@ -245,6 +251,10 @@ PanelWindow {
         }
     }
 
+    Component {
+        id: captureActivity
+        CaptureActivity {}
+    }
     Component {
         id: tunaActivity
         TunaActivity {}

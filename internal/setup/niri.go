@@ -157,7 +157,8 @@ binds {
     Mod+Escape hotkey-overlay-title="Menú de energía" { spawn "{{.CactusBin}}" "power-menu"; }
     Mod+L hotkey-overlay-title="Bloquear la pantalla" { spawn "{{.CactusBin}}" "lock"; }
     Mod+W hotkey-overlay-title="Elegir fondo de pantalla" { spawn "{{.CactusBin}}" "wallpaper" "pick"; }
-    Mod+Shift+S hotkey-overlay-title="Captura de una zona" { screenshot; }
+    Mod+Shift+S hotkey-overlay-title="Capturar la pantalla" { spawn "{{.CactusBin}}" "capture"; }
+    Mod+Shift+R hotkey-overlay-title="Grabar la pantalla o detener la grabación" { spawn "{{.CactusBin}}" "capture" "record"; }
 {{- if .HasBrowser}}
     Mod+B hotkey-overlay-title="Abrir el navegador" { spawn {{args .Browser}}; }
 {{- end}}
@@ -218,9 +219,12 @@ binds {
     Mod+Minus { set-column-width "-10%"; }
     Mod+Equal { set-column-width "+10%"; }
 
-    Print { screenshot; }
-    Ctrl+Print { screenshot-screen; }
-    Alt+Print { screenshot-window; }
+    // Capturas de cactus: el selector (región, ventana o pantalla; guardar,
+    // copiar o las dos), la pantalla entera al portapapeles y la ventana
+    // enfocada. Sin cactushell, Impr Pant elige la región con slurp.
+    Print hotkey-overlay-title="Capturar la pantalla" { spawn "{{.CactusBin}}" "capture"; }
+    Shift+Print hotkey-overlay-title="Copiar la pantalla entera" { spawn "{{.CactusBin}}" "capture" "screen"; }
+    Alt+Print hotkey-overlay-title="Capturar la ventana enfocada" { spawn "{{.CactusBin}}" "capture" "window"; }
 
     XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05+ -l 1.0"; }
     XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05-"; }
