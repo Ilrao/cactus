@@ -82,6 +82,14 @@ func hardwareServices(sel plan.Selection) []string {
 		// servicio deja a OpenRGB detectando los dispositivos una sola vez.
 		lines = append(lines, "modprobe i2c-dev 2>/dev/null || true", enableService("openrgb.service"))
 	}
+	if has(sel["hardware"], "facecam") {
+		// El paquete carga v4l2loopback en cada arranque con sus opciones
+		// (/dev/video10, «Facecam Virtual»); acá se carga ya, salvo que esté
+		// cargado con otras (por ejemplo, de OBS): ese queda hasta reiniciar.
+		// Dentro del chroot de la instalación limpia no se puede: queda para
+		// el arranque.
+		lines = append(lines, "if [ ! -d /sys/module/v4l2loopback ]; then modprobe v4l2loopback 2>/dev/null || true; fi")
+	}
 	return lines
 }
 
