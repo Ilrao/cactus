@@ -12,7 +12,7 @@ Singleton {
 
     // file: el QML del módulo. bare: si queda solo en su grupo, va sin
     // píldora (un botón redondo). options: lo que se puede cambiar en
-    // Ajustes → Barra → Módulos.
+    // Ajustes → Barra → Módulos (un interruptor; con choices, elegir uno).
     // styles: los diseños de "Diseño de cada módulo" (el primero es el de
     // siempre); se guardan en options[id].style.
     readonly property var modules: [
@@ -48,7 +48,36 @@ Singleton {
                     description: "Todos iguales, el activo en color"
                 }
             ],
-            options: []
+            options: [
+                {
+                    key: "effect",
+                    label: "Animación al cambiar",
+                    description: "Qué pasa cuando vas a otro escritorio",
+                    default: "explode",
+                    choices: [
+                        {
+                            id: "explode",
+                            label: "Explosión"
+                        },
+                        {
+                            id: "jelly",
+                            label: "Gelatina"
+                        },
+                        {
+                            id: "bounce",
+                            label: "Salto"
+                        },
+                        {
+                            id: "portal",
+                            label: "Portal"
+                        },
+                        {
+                            id: "none",
+                            label: "Ninguna"
+                        }
+                    ]
+                }
+            ]
         },
         {
             id: "media",
@@ -396,6 +425,10 @@ Singleton {
 
     // Los módulos que no están en la barra.
     readonly property var available: root.modules.filter(m => !Layout.contains(root.layout, m.id))
+
+    // Sube cuando se elige el efecto de los workspaces en Ajustes: la barra
+    // lo muestra una vez.
+    property int effectDemo: 0
 
     function option(id, key) {
         const saved = (Config.bar.options ?? {})[id] ?? {};

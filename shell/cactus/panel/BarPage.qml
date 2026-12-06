@@ -909,9 +909,9 @@ Page {
             }
         }
 
-        // Las opciones del módulo.
+        // Las opciones del módulo: interruptores…
         Repeater {
-            model: root.tabInfo?.options ?? []
+            model: (root.tabInfo?.options ?? []).filter(o => !o.choices)
 
             CardRow {
                 id: optionRow
@@ -922,6 +922,48 @@ Page {
                 Switch {
                     checked: BarCatalog.option(root.tabInfo.id, optionRow.modelData.key) === true
                     onToggled: on => BarCatalog.setOption(root.tabInfo.id, optionRow.modelData.key, on)
+                }
+            }
+        }
+
+        // …y opciones de elegir una (como la animación de los workspaces).
+        Repeater {
+            model: (root.tabInfo?.options ?? []).filter(o => !!o.choices)
+
+            Column {
+                id: choiceRow
+                required property var modelData
+                width: parent.width
+                spacing: 8
+                topPadding: 4
+                bottomPadding: 6
+
+                Text {
+                    width: parent.width
+                    text: choiceRow.modelData.label
+                    color: Theme.c.text
+                    font.family: Theme.fontBody
+                    font.pixelSize: Theme.pixel ? 21 : 14
+                    wrapMode: Text.Wrap
+                }
+
+                Text {
+                    visible: (choiceRow.modelData.description ?? "") !== ""
+                    width: parent.width
+                    text: choiceRow.modelData.description ?? ""
+                    color: Theme.c.textDim
+                    font.family: Theme.fontBody
+                    font.pixelSize: Theme.pixel ? 18 : 12
+                    wrapMode: Text.Wrap
+                }
+
+                Segmented {
+                    options: choiceRow.modelData.choices
+                    current: BarCatalog.option(root.tabInfo.id, choiceRow.modelData.key)
+                    onPicked: id => {
+                        BarCatalog.setOption(root.tabInfo.id, choiceRow.modelData.key, id);
+                        BarCatalog.effectDemo++;
+                    }
                 }
             }
         }
