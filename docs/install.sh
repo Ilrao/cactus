@@ -21,6 +21,56 @@ export CACTUS_REF="$REF" # para que cactus-continue use la misma rama
 
 die() { printf 'cactus: %s\n' "$*" >&2; exit 1; }
 
+# Idioma de los mensajes: CACTUS_LANG o el locale (es, en, pt o ja; si no,
+# español). cactus usa el mismo (CACTUS_LANG primero).
+lang=${CACTUS_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}
+lang=${lang:0:2}
+case $lang in en|pt|ja) ;; *) lang=es ;; esac
+
+# msg <clave> [datos…]: el mensaje en el idioma elegido.
+msg() {
+  local k=$1
+  shift
+  case $lang:$k in
+    es:root-iso) echo "en el ISO de Arch hay que correrlo como root (el usuario por defecto)" ;;
+    en:root-iso) echo "on the Arch ISO it has to run as root (the default user)" ;;
+    pt:root-iso) echo "no ISO do Arch é preciso rodá-lo como root (o usuário padrão)" ;;
+    ja:root-iso) echo "Arch の ISO では root（デフォルトのユーザー）で実行してください" ;;
+    es:no-root) echo "no lo ejecutes como root ni con sudo; cactus pide permisos con pkexec cuando los necesita" ;;
+    en:no-root) echo "don't run it as root or with sudo; cactus asks for permission with pkexec when it needs it" ;;
+    pt:no-root) echo "não o execute como root nem com sudo; o cactus pede permissão com pkexec quando precisa" ;;
+    ja:no-root) echo "root や sudo で実行しないでください。必要なときは cactus が pkexec で権限を求めます" ;;
+    es:no-os-release) echo "no se encontró /etc/os-release" ;;
+    en:no-os-release) echo "/etc/os-release not found" ;;
+    pt:no-os-release) echo "/etc/os-release não foi encontrado" ;;
+    ja:no-os-release) echo "/etc/os-release が見つかりません" ;;
+    es:unsupported) echo "${1:-esta distro} todavía no está soportada; por ahora: Arch Linux y CachyOS" ;;
+    en:unsupported) echo "${1:-this distro} isn't supported yet; for now: Arch Linux and CachyOS" ;;
+    pt:unsupported) echo "${1:-esta distro} ainda não é suportada; por enquanto: Arch Linux e CachyOS" ;;
+    ja:unsupported) echo "${1:-このディストリビューション} にはまだ対応していません。現在の対応: Arch Linux と CachyOS" ;;
+    es:keyring) msg keyring ;;
+    en:keyring) echo "Updating the keyring…" ;;
+    pt:keyring) echo "Atualizando o chaveiro…" ;;
+    ja:keyring) echo "キーリングを更新しています…" ;;
+    es:installing) echo "Instalando $1…" ;;
+    en:installing) echo "Installing $1…" ;;
+    pt:installing) echo "Instalando $1…" ;;
+    ja:installing) echo "$1 をインストールしています…" ;;
+    es:no-pkexec) echo "falta pkexec (paquete polkit). Instalalo y volvé a correr este script" ;;
+    en:no-pkexec) echo "pkexec is missing (polkit package). Install it and run this script again" ;;
+    pt:no-pkexec) echo "falta o pkexec (pacote polkit). Instale e rode este script de novo" ;;
+    ja:no-pkexec) echo "pkexec がありません（polkit パッケージ）。インストールしてから、このスクリプトをもう一度実行してください" ;;
+    es:installing-pkexec) echo "Instalando $1 con pkexec…" ;;
+    en:installing-pkexec) echo "Installing $1 with pkexec…" ;;
+    pt:installing-pkexec) echo "Instalando $1 com pkexec…" ;;
+    ja:installing-pkexec) echo "pkexec で $1 をインストールしています…" ;;
+    es:building) msg building ;;
+    en:building) echo "Building cactus…" ;;
+    pt:building) echo "Compilando o cactus…" ;;
+    ja:building) echo "cactus をビルドしています…" ;;
+  esac
+}
+
 # as_root corre un comando con pkexec. Si hay una terminal, antes arranca
 # pkttyagent para este proceso: el agente de texto que trae pkexec adentro
 # falla con polkit 127 y 128 aunque la contraseña sea correcta
@@ -53,17 +103,17 @@ live_iso=false
 [[ -d /run/archiso ]] && live_iso=true
 
 if $live_iso; then
-  [[ $EUID -eq 0 ]] || die "en el ISO de Arch hay que correrlo como root (el usuario por defecto)"
+  [[ $EUID -eq 0 ]] || die "$(msg root-iso)"
 else
-  [[ $EUID -ne 0 ]] || die "no lo ejecutes como root ni con sudo; cactus pide permisos con pkexec cuando los necesita"
+  [[ $EUID -ne 0 ]] || die "$(msg no-root)"
 fi
-[[ -r /etc/os-release ]] || die "no se encontró /etc/os-release"
+[[ -r /etc/os-release ]] || die "$(msg no-os-release)"
 
 # shellcheck source=/dev/null
 . /etc/os-release
 case "${ID:-}" in
   arch|cachyos) ;;
-  *) die "${PRETTY_NAME:-esta distro} todavía no está soportada; por ahora: Arch Linux y CachyOS" ;;
+  *) die "$(msg unsupported "${PRETTY_NAME:-}")" ;;
 esac
 
 need=()
@@ -82,7 +132,7 @@ if $live_iso; then
   mount -o remount,size=75% /run/archiso/cowspace 2>/dev/null || true
   # El llavero al día: cactus le pide a archinstall que no espere la
   # sincronización por WKD (en el ISO de CachyOS no arranca nunca).
-  echo "Actualizando el llavero…"
+  msg keyring
   if [[ ${ID:-} == cachyos ]]; then
     # CachyOS: también su llavero, y las dos confiables (cactus usa su
     # pacman.conf con firmas verificadas para el sistema nuevo).
@@ -92,13 +142,13 @@ if $live_iso; then
     pacman -Sy --noconfirm archlinux-keyring
   fi
   if ((${#need[@]})); then
-    echo "Instalando ${need[*]}…"
+    msg installing "${need[*]}"
     pacman -S --needed --noconfirm "${need[@]}"
   fi
 else
-  command -v pkexec >/dev/null || die "falta pkexec (paquete polkit). Instalalo y volvé a correr este script"
+  command -v pkexec >/dev/null || die "$(msg no-pkexec)"
   if ((${#need[@]})); then
-    echo "Instalando ${need[*]} con pkexec…"
+    msg installing-pkexec "${need[*]}"
     as_root "$(command -v pacman)" -S --needed --noconfirm "${need[@]}"
   fi
 fi
@@ -112,6 +162,6 @@ fi
 
 cd "$DEST"
 mkdir -p "$HOME/.local/bin"
-echo "Compilando cactus…"
+msg building
 go build -o "$HOME/.local/bin/cactus" ./cmd/cactus
 exec "$HOME/.local/bin/cactus" install
