@@ -14,6 +14,7 @@ import (
 	"github.com/Oarrrr/cactus/internal/distro"
 	"github.com/Oarrrr/cactus/internal/plan"
 	"github.com/Oarrrr/cactus/internal/setup"
+	"github.com/Oarrrr/cactus/internal/snapshot"
 	"github.com/Oarrrr/cactus/internal/tuna"
 	"github.com/Oarrrr/cactus/internal/voice"
 )
@@ -75,9 +76,18 @@ func runTuna(ctx context.Context, args []string) error {
 		return voice.Speak(ctx, voiceCfg, strings.Join(args[1:], " "))
 	}
 
+	if len(args) >= 1 && args[0] == "undo" {
+		return undoTuna(ctx, home)
+	}
+
+	// La shell muestra en el notch lo que hace Tuna (TunaState en QML).
+	notify := tuna.NewShell()
 	dim := func(s string) string { return "\x1b[2m" + s + "\x1b[0m" }
+	showTool := func(desc string) { fmt.Fprintln(os.Stderr, dim("  › "+desc)) }
 	onTool := func(name string, input json.RawMessage) {
-		fmt.Fprintln(os.Stderr, dim("  › "+describeTool(name, input)))
+		desc := describeTool(name, input)
+		showTool(desc)
+		notify.Tool(desc)
 	}
 	if len(args) == 1 && args[0] == "warm" {
 		return warmTuna(ctx, cfg)
@@ -114,10 +124,10 @@ func runTuna(ctx context.Context, args []string) error {
 	}
 
 	if len(args) == 1 && args[0] == "voice" {
-		return voiceTurn(ctx, voiceCfg, sessionFor())
+		return voiceTurn(ctx, home, voiceCfg, sessionFor(), notify)
 	}
 	if len(args) == 1 && args[0] == "listen" {
-		return listenForWake(ctx, voiceCfg, newSession)
+		return listenForWake(ctx, home, voiceCfg, newSession, notify)
 	}
 	if len(args) == 2 && args[0] == "wake" && (args[1] == "on" || args[1] == "off") {
 		env := setup.SystemEnv(home)
@@ -129,13 +139,41 @@ func runTuna(ctx context.Context, args []string) error {
 		return nil
 	}
 
-	ask := func(text string) {
+	// send atiende un pedido escrito y le cuenta a la shell cómo va.
+	send := func(text string) (string, int, error) {
+		turn := tuna.BeginTurn(home)
+		notify.Heard(text)
+		notify.Thinking()
 		reply, err := sessionFor().Send(ctx, text)
+		if err != nil {
+			notify.Error(explainTunaError(err))
+			return "", 0, err
+		}
+		undo := len(tuna.TurnUndo(home, turn))
+		notify.Answer(reply, undo)
+		return reply, undo, nil
+	}
+	ask := func(text string) {
+		reply, _, err := send(text)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "Tuna:", explainTunaError(err))
 			return
 		}
 		fmt.Println(reply)
+	}
+
+	// ask --json: lo usa el launcher para mostrar la respuesta adentro.
+	// Una línea JSON por evento: tool, answer (con undo) o error.
+	if len(args) >= 2 && args[0] == "ask" && args[1] == "--json" {
+		enc := json.NewEncoder(os.Stdout)
+		showTool = func(desc string) { enc.Encode(tunaEvent{Event: "tool", Text: desc}) }
+		reply, undo, err := send(strings.Join(args[2:], " "))
+		if err != nil {
+			enc.Encode(tunaEvent{Event: "error", Text: explainTunaError(err)})
+			return nil
+		}
+		enc.Encode(tunaEvent{Event: "answer", Text: reply, Undo: undo})
+		return nil
 	}
 
 	// chat: responde el pedido y sigue la conversación (lo usa el launcher).
@@ -184,50 +222,119 @@ func warmTuna(ctx context.Context, cfg tuna.Config) error {
 	return nil
 }
 
-// voiceTurn escucha un pedido, se lo pasa a Tuna y lee la respuesta.
-func voiceTurn(ctx context.Context, cfg voice.Config, session tuna.Session) error {
+// tunaEvent es una línea de `cactus tuna ask --json`.
+type tunaEvent struct {
+	Event string `json:"event"`
+	Text  string `json:"text,omitempty"`
+	Undo  int    `json:"undo,omitempty"`
+}
+
+// undoTuna deshace los cambios como root del último pedido de Tuna que hizo
+// alguno (vuelve al snapshot de antes de cada uno), con una sola contraseña.
+func undoTuna(ctx context.Context, home string) error {
+	list := tuna.LastUndo(home)
+	if len(list) == 0 {
+		fmt.Println("No hay nada de Tuna para deshacer.")
+		return nil
+	}
+	pres := make([]int, len(list))
+	for i, e := range list {
+		pres[i] = e.Pre
+		fmt.Println("Deshaciendo:", e.Command)
+	}
+	if err := snapshot.UndoMany(ctx, pres); err != nil {
+		return fmt.Errorf("no se pudo deshacer: %w", err)
+	}
+	if err := tuna.DropUndo(home, list[0].Turn); err != nil {
+		return err
+	}
+	fmt.Println("Listo: el sistema volvió a como estaba antes de ese pedido.")
+	return nil
+}
+
+// voiceTurn escucha un pedido, se lo pasa a Tuna y lee la respuesta. La
+// shell lo muestra en el notch.
+func voiceTurn(ctx context.Context, home string, cfg voice.Config, session tuna.Session, notify *tuna.Shell) error {
 	fmt.Println("Escuchando… hablá cuando quieras.")
-	pcm, err := voice.Record(ctx)
+	notify.Listening()
+	pcm, err := voice.RecordLevels(ctx, notify.Level)
 	if errors.Is(err, voice.ErrNoSpeech) {
+		notify.Idle()
 		fmt.Println("No escuché nada.")
 		return nil
 	}
 	if err != nil {
+		notify.Error(err.Error())
 		return err
 	}
 	fmt.Println("\x1b[2mTranscribiendo…\x1b[0m")
+	notify.Thinking()
 	text, err := voice.Transcribe(ctx, cfg, pcm)
 	if err != nil {
+		notify.Error(err.Error())
 		return err
 	}
 	if text == "" {
+		notify.Idle()
 		fmt.Println("No te entendí.")
 		return nil
 	}
 	fmt.Println("› " + text)
+	reply := answerAloud(ctx, home, cfg, session, notify, text)
+	fmt.Println(reply)
+	return nil
+}
+
+// answerAloud le pasa el pedido a Tuna, lee la respuesta en voz alta y la
+// deja en el notch (con Deshacer si cambió algo como root).
+func answerAloud(ctx context.Context, home string, cfg voice.Config, session tuna.Session, notify *tuna.Shell, text string) string {
+	turn := tuna.BeginTurn(home)
+	notify.Heard(text)
+	notify.Thinking()
 	reply, err := session.Send(ctx, text)
 	if err != nil {
 		msg := explainTunaError(err)
 		fmt.Fprintln(os.Stderr, "Tuna:", msg)
+		notify.Error(msg)
 		_ = voice.Speak(ctx, cfg, "Uy, no pude: "+msg)
-		return nil
+		return ""
 	}
-	fmt.Println(reply)
+	notify.Speaking(reply)
 	if err := voice.Speak(ctx, cfg, reply); err != nil {
 		fmt.Fprintln(os.Stderr, "\x1b[2m  › no pude hablar: "+err.Error()+"\x1b[0m")
 	}
-	return nil
+	notify.Answer(reply, len(tuna.TurnUndo(home, turn)))
+	return reply
 }
 
 // listenForWake es el servicio que escucha "Tuna". Cada pedido sigue la
 // conversación anterior, salvo que hayan pasado más de 10 minutos.
-func listenForWake(ctx context.Context, cfg voice.Config, newSession func(locked bool) tuna.Session) error {
+func listenForWake(ctx context.Context, home string, cfg voice.Config, newSession func(locked bool) tuna.Session, notify *tuna.Shell) error {
 	var session tuna.Session
 	var last time.Time
 	l := voice.NewListener(cfg)
 	l.Locked = tuna.ScreenLocked
+	l.Record = func(ctx context.Context) ([]byte, error) { return voice.RecordLevels(ctx, notify.Level) }
+	l.OnListen = notify.Listening
+	l.OnIdle = notify.Idle
 	l.OnHeard = func(text string) { fmt.Println("Pedido:", text) }
+	// La respuesta queda en el notch después de leerla (salvo con la
+	// pantalla bloqueada: ahí no se muestra nada).
+	var reply string
+	var undo int
+	speak := l.Speak
+	l.Speak = func(ctx context.Context, text string) error {
+		notify.Speaking(text)
+		err := speak(ctx, text)
+		if text != "" && text == reply {
+			notify.Answer(reply, undo)
+		} else {
+			notify.Idle()
+		}
+		return err
+	}
 	l.Handle = func(ctx context.Context, command string, locked bool) string {
+		reply, undo = "", 0
 		s := session
 		if locked {
 			// Bloqueada: sesión nueva, sin memoria y solo preguntas.
@@ -238,15 +345,22 @@ func listenForWake(ctx context.Context, cfg voice.Config, newSession func(locked
 			}
 			last = time.Now()
 			s = session
+			notify.Heard(command)
 		}
-		reply, err := s.Send(ctx, command)
+		turn := tuna.BeginTurn(home)
+		notify.Thinking()
+		text, err := s.Send(ctx, command)
 		if err != nil {
 			msg := explainTunaError(err)
 			fmt.Println("Error:", msg)
+			notify.Error(msg)
 			return "Uy, no pude: " + msg
 		}
-		fmt.Println("Tuna:", reply)
-		return reply
+		fmt.Println("Tuna:", text)
+		if !locked {
+			reply, undo = text, len(tuna.TurnUndo(home, turn))
+		}
+		return text
 	}
 	fmt.Println("Tuna escucha su nombre.")
 	return l.Run(ctx)

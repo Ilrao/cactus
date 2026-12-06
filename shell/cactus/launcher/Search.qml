@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import qs.config
+import qs.tuna
 
 // Arma los resultados del launcher: apps instaladas, acciones de cactus y
 // la opción de preguntarle a Tuna.
@@ -144,6 +145,13 @@ Singleton {
             command: Config.tunaVoice
         },
         {
+            title: "Deshacer lo último de Tuna",
+            subtitle: "Vuelve al punto de restauración de antes · pide la contraseña",
+            symbol: "undo",
+            extra: "tuna deshacer revertir volver atras snapshot",
+            command: [Config.cactus, "tuna", "undo"]
+        },
+        {
             title: "Sacar un snapshot del sistema",
             subtitle: "Pide la contraseña",
             symbol: "history",
@@ -240,7 +248,9 @@ Singleton {
                 subtitle: "“" + query.trim() + "”",
                 icon: "",
                 symbol: "auto_awesome",
-                run: () => Quickshell.execDetached(Config.tunaChat.concat([query.trim()]))
+                keepOpen: true,
+                // La respuesta aparece en el launcher (TunaReply).
+                run: () => TunaAsk.ask(query)
             });
         return out;
     }

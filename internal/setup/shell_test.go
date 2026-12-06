@@ -141,7 +141,7 @@ func TestQMLSyntax(t *testing.T) {
 
 // Quickshell sirve los archivos de la shell con el esquema qs:, que Qt carga
 // de forma asíncrona: un LazyLoader (o un QQmlComponent) con source nunca
-// llega a crear nada. Los singletons con IPC (polkit, power, lock) además
+// llega a crear nada. Los singletons con IPC (polkit, power, lock, tuna) además
 // se tienen que crear al iniciar, desde shell.qml.
 var lazySource = regexp.MustCompile(`LazyLoader\s*\{[^}]*\bsource:`)
 
@@ -160,7 +160,7 @@ func TestShellLoadsSingletons(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"PowerMenu {}", "AuthDialog {}", ": LockState", ": PowerState", ": PolkitState"} {
+	for _, want := range []string{"PowerMenu {}", "AuthDialog {}", ": LockState", ": PowerState", ": PolkitState", ": TunaState"} {
 		if !strings.Contains(string(b), want) {
 			t.Errorf("shell.qml no tiene %q", want)
 		}

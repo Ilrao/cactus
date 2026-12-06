@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -50,7 +51,21 @@ var ErrNoSpeech = errors.New("no escuché nada")
 
 // Record graba del micrófono hasta que el usuario termina de hablar.
 // Devuelve audio s16le mono a 16 kHz.
-func Record(ctx context.Context) ([]byte, error) {
+func Record(ctx context.Context) ([]byte, error) { return RecordLevels(ctx, nil) }
+
+// Level pasa el volumen de un cuadro (raíz cuadrática media de s16le) a un
+// número de 0 a 1 para dibujar la onda: escala logarítmica entre el ruido
+// de fondo y una voz fuerte.
+func Level(r float64) float64 {
+	if r <= 100 {
+		return 0
+	}
+	return math.Min(1, math.Log10(r/100)/math.Log10(80))
+}
+
+// RecordLevels es Record y además llama a onLevel (si no es nil) con el
+// volumen de cada cuadro, de 0 a 1 (la onda del notch).
+func RecordLevels(ctx context.Context, onLevel func(float64)) ([]byte, error) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "parecord", "--raw", "--format=s16le", "--rate=16000", "--channels=1")
@@ -61,14 +76,14 @@ func Record(ctx context.Context) ([]byte, error) {
 	if err := cmd.Start(); err != nil {
 		return nil, fmt.Errorf("no se pudo grabar (¿está instalado libpulse?): %w", err)
 	}
-	pcm, err := listen(out, NewVAD())
+	pcm, err := listen(out, NewVAD(), onLevel)
 	cancel()
 	_ = cmd.Wait()
 	return pcm, err
 }
 
 // listen lee cuadros hasta que el VAD dice basta.
-func listen(r io.Reader, v *VAD) ([]byte, error) {
+func listen(r io.Reader, v *VAD, onLevel func(float64)) ([]byte, error) {
 	var pcm bytes.Buffer
 	frame := make([]byte, frameLen*2)
 	for {
@@ -79,6 +94,9 @@ func listen(r io.Reader, v *VAD) ([]byte, error) {
 			return nil, fmt.Errorf("se cortó la grabación: %w", err)
 		}
 		pcm.Write(frame)
+		if onLevel != nil {
+			onLevel(Level(rms(frame)))
+		}
 		switch v.Feed(frame) {
 		case Done, TooLong:
 			return pcm.Bytes(), nil

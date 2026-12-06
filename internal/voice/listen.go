@@ -23,6 +23,10 @@ type Listener struct {
 	Handle func(ctx context.Context, command string, locked bool) string
 	// OnHeard muestra lo que se transcribió (para el registro del servicio).
 	OnHeard func(text string)
+	// OnListen avisa que, después del pitido, se está escuchando el pedido.
+	OnListen func()
+	// OnIdle avisa que terminó sin pedido (no se escuchó o no se entendió).
+	OnIdle func()
 }
 
 // NewListener arma un Listener con el micrófono, whisper y Piper reales.
@@ -87,6 +91,12 @@ func (l *Listener) waitForWake(ctx context.Context) (wake, error) {
 	}
 }
 
+func (l *Listener) idle() {
+	if l.OnIdle != nil {
+		l.OnIdle()
+	}
+}
+
 func (l *Listener) heard(s string) {
 	if l.OnHeard != nil {
 		l.OnHeard(s)
@@ -99,8 +109,12 @@ func (l *Listener) respond(ctx context.Context, w wake) {
 	if command == "" {
 		// Solo la llamaron: pitido y se escucha el pedido.
 		_ = l.Play(ctx, Beep())
+		if l.OnListen != nil {
+			l.OnListen()
+		}
 		pcm, err := l.Record(ctx)
 		if err != nil {
+			l.idle()
 			if errors.Is(err, ErrNoSpeech) {
 				return
 			}
@@ -109,6 +123,7 @@ func (l *Listener) respond(ctx context.Context, w wake) {
 		}
 		command, err = l.Transcribe(ctx, l.Cfg.WhisperModel, "", pcm)
 		if err != nil || command == "" {
+			l.idle()
 			_ = l.Speak(ctx, "No te entendí.")
 			return
 		}

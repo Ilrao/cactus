@@ -263,7 +263,13 @@ func SystemEnv(home string) Env {
 			if ee, ok := err.(*exec.ExitError); ok {
 				code, err = ee.ExitCode(), nil
 			}
-			return limit(out.String(), 8000), code, err
+			// Los cambios como root quedan entre dos snapshots: se guardan
+			// para poder deshacerlos (cactus tuna undo).
+			text, pres := snapshot.TakeMarkers(out.String())
+			for _, pre := range pres {
+				_ = RecordUndo(home, pre, command)
+			}
+			return limit(text, 8000), code, err
 		},
 	}
 }

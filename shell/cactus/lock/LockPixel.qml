@@ -318,14 +318,14 @@ Item {
             font.pixelSize: 26
         }
 
-        Text {
-            visible: !root.greeter
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: "Tuna solo responde preguntas y maneja la música."
-            color: Theme.c.textDim
-            font.family: Theme.fontBody
-            font.pixelSize: 22
-        }
+    }
+
+    LockTuna {
+        visible: !root.greeter
+        anchors.left: parent.left
+        anchors.leftMargin: 32
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 36
     }
 
     PowerRow {

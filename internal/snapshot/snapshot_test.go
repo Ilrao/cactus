@@ -9,7 +9,7 @@ import (
 )
 
 func TestScriptsAreValidBash(t *testing.T) {
-	for name, s := range map[string]string{"setup": SetupScript, "wrap": wrapScript, "undo": undoScript} {
+	for name, s := range map[string]string{"setup": SetupScript, "wrap": wrapScript, "undo": undoScript, "undoMany": undoManyScript} {
 		if out, err := exec.Command("bash", "-n", "-c", s).CombinedOutput(); err != nil {
 			t.Errorf("%s: %v\n%s", name, err, out)
 		}
@@ -87,5 +87,18 @@ func TestDescribe(t *testing.T) {
 	}
 	if got := Describe(strings.Repeat("a", 200)); len([]rune(got)) != 80 {
 		t.Fatalf("largo %d", len([]rune(got)))
+	}
+}
+
+func TestTakeMarkers(t *testing.T) {
+	out, pres := TakeMarkers("hola\n" + Marker + "41\nchau\n" + Marker + "43\n")
+	if out != "hola\nchau\n" || len(pres) != 2 || pres[0] != 41 || pres[1] != 43 {
+		t.Fatalf("%q %v", out, pres)
+	}
+	if out, pres := TakeMarkers("nada"); out != "nada" || pres != nil {
+		t.Fatalf("%q %v", out, pres)
+	}
+	if !strings.Contains(wrapScript, `echo "`+Marker+`$pre"`) {
+		t.Fatal("Wrap no avisa el número del snapshot")
 	}
 }
