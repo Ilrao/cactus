@@ -60,8 +60,51 @@ func TestInstallEventsRepo(t *testing.T) {
 			}
 		}
 	}
-	if last != 100 || logs != 7 {
+	// Las 7 de pacman, el comando al principio y el final.
+	if last != 100 || logs != 9 {
 		t.Fatalf("avance %v, %d líneas", last, logs)
+	}
+	var texts []string
+	for _, e := range ev {
+		if e.Event == "log" {
+			texts = append(texts, e.Text)
+		}
+	}
+	if texts[0] != "$ pkexec pacman -S --needed --noconfirm scrcpy" || texts[len(texts)-1] != "scrcpy se instaló correctamente" {
+		t.Fatalf("registro: %q", texts)
+	}
+	if !strings.Contains(strings.Join(texts, "\n"), "(2/2) instalando scrcpy") || !strings.Contains(strings.Join(texts, "\n"), "resolviendo dependencias...") {
+		t.Fatalf("las líneas de pacman van en español: %q", texts)
+	}
+}
+
+// Las barras de descarga cuentan para el avance pero no llenan el registro.
+func TestInstallEventsSkipsProgressBars(t *testing.T) {
+	fakeInstall(t, "repo", "Packages (1) obs-studio-31.0-1\n obs-studio-31.0-1-x86_64   12.3 MiB  5.20 MiB/s 00:02 [######----------] 38%\r obs-studio-31.0-1-x86_64   32.0 MiB  6.10 MiB/s 00:00 [################] 100%\n(1/1) installing obs-studio\n", 0)
+	var buf bytes.Buffer
+	if err := InstallEvents(context.Background(), "obs-studio", false, &buf); err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range events(t, &buf) {
+		if e.Event == "log" && strings.Contains(e.Text, "MiB/s") {
+			t.Fatalf("una barra de descarga quedó en el registro: %q", e.Text)
+		}
+	}
+}
+
+func TestSpanish(t *testing.T) {
+	for in, want := range map[string]string{
+		"resolving dependencies...":              "resolviendo dependencias...",
+		"Packages (2) a-1 b-2":                   "Paquetes (2) a-1 b-2",
+		":: Proceed with installation? [Y/n]":    ":: Procediendo con la instalación...",
+		"(3/7) installing qt6-base":              "(3/7) instalando qt6-base",
+		":: Running post-transaction hooks...":   ":: Ejecutando hooks posteriores a la transacción...",
+		"warning: zsh is up to date -- skipping": "aviso: zsh ya está al día",
+		"algo que no se conoce":                  "algo que no se conoce",
+	} {
+		if got := Spanish(in); got != want {
+			t.Errorf("%q → %q, quería %q", in, got, want)
+		}
 	}
 }
 
