@@ -1,0 +1,177 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+)
+
+// updateCmd: cactus update [--ref <rama>] [--force] [--greeter]. Actualiza
+// cactus en un sistema que ya lo tiene, sin abrir el instalador: baja el
+// código a la carpeta donde lo dejó install.sh, compila el binario nuevo, lo
+// pone en lugar del viejo y corre `cactus setup` con el nuevo (que es el que
+// trae la shell nueva adentro). No pide contraseña; --greeter además pasa la
+// shell y el tema a la pantalla de inicio (`cactus greeter update`, que sí).
+func updateCmd(ctx context.Context, args []string) error {
+	if os.Geteuid() == 0 {
+		return fmt.Errorf("no ejecutes cactus update como root: actualiza el cactus de tu usuario")
+	}
+	fl := flag.NewFlagSet("update", flag.ContinueOnError)
+	ref := fl.String("ref", "", "rama o etiqueta (por defecto, la que ya está)")
+	force := fl.Bool("force", false, "compilar y aplicar aunque no haya cambios")
+	withGreeter := fl.Bool("greeter", false, "actualizar también la pantalla de inicio (pide la contraseña)")
+	if err := fl.Parse(args); err != nil {
+		return err
+	}
+	if fl.NArg() > 0 {
+		return fmt.Errorf("uso: cactus update [--ref <rama>] [--force] [--greeter]")
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return err
+	}
+	u := updater{
+		Dir:    sourceDir(home),
+		Bin:    filepath.Join(home, ".local", "bin", "cactus"),
+		Ref:    *ref,
+		Force:  *force,
+		Out:    os.Stdout,
+		Run:    runIn,
+		Output: outputIn,
+	}
+	changed, err := u.Update(ctx)
+	if err != nil {
+		return err
+	}
+	if !changed {
+		return nil
+	}
+	// El binario que está corriendo es el viejo: setup (y greeter) van con el nuevo.
+	fmt.Fprintln(u.Out, "\nAplicando la configuración…")
+	if err := runIn(ctx, "", u.Bin, "setup"); err != nil {
+		return err
+	}
+	if *withGreeter {
+		fmt.Fprintln(u.Out, "\nActualizando la pantalla de inicio…")
+		return runIn(ctx, "", u.Bin, "greeter", "update")
+	}
+	if _, err := os.Stat("/usr/share/cactus/greeter"); err == nil {
+		fmt.Fprintln(u.Out, "\nPara pasar los cambios a la pantalla de inicio: cactus greeter update")
+	}
+	return nil
+}
+
+// sourceDir es donde install.sh deja el código de cactus.
+func sourceDir(home string) string {
+	if d := os.Getenv("CACTUS_DIR"); d != "" {
+		return d
+	}
+	return filepath.Join(home, ".local", "share", "cactus")
+}
+
+// updater baja, compila y reemplaza el binario. Run corre un comando
+// mostrando su salida y Output devuelve la salida de uno (los dos en la
+// carpeta dir; se cambian en las pruebas).
+type updater struct {
+	Dir, Bin, Ref string
+	Force         bool
+	Out           io.Writer
+	Run           func(ctx context.Context, dir, name string, args ...string) error
+	Output        func(ctx context.Context, dir, name string, args ...string) (string, error)
+}
+
+// Update deja el binario nuevo en Bin. Devuelve false si ya estaba al día.
+func (u updater) Update(ctx context.Context) (bool, error) {
+	if _, err := os.Stat(filepath.Join(u.Dir, ".git")); err != nil {
+		return false, fmt.Errorf("no está el código de cactus en %s; instalalo con: curl -fsSL https://oarpy.github.io/cactus/install.sh | bash", u.Dir)
+	}
+	ref := u.Ref
+	if ref == "" {
+		cur, err := u.Output(ctx, u.Dir, "git", "rev-parse", "--abbrev-ref", "HEAD")
+		if err != nil {
+			return false, err
+		}
+		ref = cur
+		if ref == "" || ref == "HEAD" {
+			ref = "main"
+		}
+	}
+	before, err := u.Output(ctx, u.Dir, "git", "rev-parse", "HEAD")
+	if err != nil {
+		return false, err
+	}
+
+	fmt.Fprintf(u.Out, "Buscando la última versión de %s…\n", ref)
+	if err := u.Run(ctx, u.Dir, "git", "fetch", "--depth", "1", "origin", ref); err != nil {
+		return false, fmt.Errorf("no se pudo bajar %s: %w", ref, err)
+	}
+	after, err := u.Output(ctx, u.Dir, "git", "rev-parse", "FETCH_HEAD")
+	if err != nil {
+		return false, err
+	}
+	if after == before && !u.Force {
+		fmt.Fprintf(u.Out, "cactus ya está al día (%s).\n", short(after))
+		return false, nil
+	}
+	if err := u.Run(ctx, u.Dir, "git", "checkout", "-q", "-B", ref, "FETCH_HEAD"); err != nil {
+		return false, err
+	}
+	if after != before {
+		fmt.Fprintf(u.Out, "Código nuevo: %s → %s\n", short(before), short(after))
+	}
+
+	fmt.Fprintln(u.Out, "Compilando cactus…")
+	if err := os.MkdirAll(filepath.Dir(u.Bin), 0o755); err != nil {
+		return false, err
+	}
+	// Se compila al lado y se cambia de una: el binario viejo puede estar
+	// corriendo (la shell, Niri) y nunca queda uno a medio escribir.
+	tmp := u.Bin + ".new"
+	if err := u.Run(ctx, u.Dir, "go", "build", "-o", tmp, "./cmd/cactus"); err != nil {
+		os.Remove(tmp)
+		return false, fmt.Errorf("no se pudo compilar: %w", err)
+	}
+	if err := os.Rename(tmp, u.Bin); err != nil {
+		os.Remove(tmp)
+		return false, err
+	}
+	fmt.Fprintln(u.Out, "✓ cactus actualizado en", u.Bin)
+	return true, nil
+}
+
+func short(rev string) string {
+	if len(rev) > 7 {
+		return rev[:7]
+	}
+	return rev
+}
+
+func runIn(ctx context.Context, dir, name string, args ...string) error {
+	cmd := exec.CommandContext(ctx, name, args...)
+	cmd.Dir = dir
+	cmd.Stdin = os.Stdin
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	return cmd.Run()
+}
+
+func outputIn(ctx context.Context, dir, name string, args ...string) (string, error) {
+	cmd := exec.CommandContext(ctx, name, args...)
+	cmd.Dir = dir
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	out, err := cmd.Output()
+	if err != nil {
+		if msg := strings.TrimSpace(stderr.String()); msg != "" {
+			return "", fmt.Errorf("%s: %s", name, msg)
+		}
+		return "", err
+	}
+	return strings.TrimSpace(string(out)), nil
+}
