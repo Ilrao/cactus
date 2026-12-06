@@ -5,6 +5,7 @@ import qs.theme
 import qs.config
 import qs.common
 import qs.polkit
+import qs.tuna
 
 // Launcher: busca apps, acciones de cactus y le pregunta a Tuna.
 // Flechas para moverse, Enter para abrir, Tab para cambiar de filtro,
@@ -73,6 +74,8 @@ PanelWindow {
     function prime() {
         input.text = LauncherState.query;
         input.forceActiveFocus();
+        // Una respuesta vieja de Tuna no queda al volver a abrir.
+        TunaAsk.dismiss();
     }
 
     onVisibleChanged: if (visible)
@@ -525,6 +528,10 @@ PanelWindow {
 
             InstallJob {
                 id: job
+                width: parent.width
+            }
+
+            TunaReply {
                 width: parent.width
             }
 

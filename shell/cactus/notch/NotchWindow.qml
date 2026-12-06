@@ -1,16 +1,25 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Services.Mpris
 import qs.theme
 import qs.common
 import qs.bar
 import qs.notifications
+import qs.launcher
+import qs.tuna
 
 // El panel que se despliega desde el notch: arriba lo mismo que el notch de
 // la barra (que queda tapado) y abajo el panel elegido en NotchState:
 // notificaciones, calendario, reproductor, Wi-Fi, Bluetooth, sonido o
 // sistema. Con la barra abajo (o sin notch), una tarjeta pegada a la barra
 // sobre el módulo tocado. Un clic afuera o Esc lo cierra.
+//
+// Sin panel abierto, el notch está vivo: muestra lo que pasa (activity) sin
+// tomar el teclado y dejando pasar los clics fuera de él: Tuna escuchando,
+// pensando o respondiendo (TunaState), una instalación del launcher
+// (Packages, con el launcher cerrado) y, unos segundos, lo que empezó a
+// sonar.
 PanelWindow {
     id: win
 
@@ -19,6 +28,64 @@ PanelWindow {
 
     readonly property bool here: (NotchState.screen === null ? Quickshell.screens[0]?.name : NotchState.screen?.name) === modelData?.name
     readonly property bool open: NotchState.panel !== "" && here
+
+    // Lo que está pasando, si no hay un panel abierto: "tuna", "install",
+    // "media" o "".
+    readonly property string activity: {
+        if (!win.here || NotchState.panel !== "")
+            return "";
+        // Lo que se le pide desde el launcher se ve ahí (TunaReply).
+        if (TunaState.active && !(LauncherState.open && TunaAsk.active))
+            return "tuna";
+        if ((Packages.busy || win.installFlash) && Packages.job !== "" && !LauncherState.open)
+            return "install";
+        if (win.mediaFlash && win.player)
+            return "media";
+        return "";
+    }
+    readonly property bool showing: win.open || win.activity !== ""
+    // La última actividad: se sigue viendo mientras se va.
+    property string shownActivity: ""
+    onActivityChanged: if (activity !== "")
+        shownActivity = activity
+
+    // Al terminar una instalación, el aviso queda unos segundos.
+    property bool installFlash: false
+    Connections {
+        target: Packages
+        function onPhaseChanged() {
+            if (Packages.phase === "done") {
+                win.installFlash = true;
+                installTimer.restart();
+            }
+        }
+    }
+    Timer {
+        id: installTimer
+        interval: 4000
+        onTriggered: win.installFlash = false
+    }
+
+    // Lo que suena: cuando cambia el tema y está sonando, se muestra un rato.
+    readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? null
+    readonly property string track: win.player ? (win.player.trackTitle ?? "") + "\u0001" + (win.player.trackArtist ?? "") : ""
+    property bool mediaFlash: false
+    property bool mediaReady: false
+    onTrackChanged: if (win.mediaReady && win.player && win.player.trackTitle) {
+        win.mediaFlash = true;
+        mediaTimer.restart();
+    }
+    Timer {
+        id: mediaTimer
+        interval: 5000
+        onTriggered: win.mediaFlash = false
+    }
+    // Lo que ya sonaba al arrancar la shell no se anuncia.
+    Timer {
+        interval: 3000
+        running: true
+        onTriggered: win.mediaReady = true
+    }
     // El último panel abierto: se sigue viendo mientras se cierra.
     property string shown: ""
     onOpenChanged: if (open)
@@ -26,12 +93,28 @@ PanelWindow {
     Connections {
         target: NotchState
         function onPanelChanged() {
-            if (NotchState.panel !== "")
+            if (NotchState.panel !== "") {
                 win.shown = NotchState.panel;
+                win.shownActivity = "";
+            }
         }
     }
 
     visible: reveal.active
+
+    // Con un panel abierto, toda la pantalla (un clic afuera lo cierra);
+    // con una actividad, solo el notch.
+    mask: Region {
+        item: hit
+    }
+
+    Item {
+        id: hit
+        x: win.open ? 0 : frame.x + frame.flare
+        y: 0
+        width: win.open ? parent.width : Math.max(0, frame.width - frame.flare * 2)
+        height: win.open ? parent.height : frame.y + frame.height
+    }
     anchors {
         top: true
         bottom: true
@@ -53,12 +136,13 @@ PanelWindow {
 
     Reveal {
         id: reveal
-        open: win.open
+        open: win.showing
         distance: !win.attached && win.atBottom ? 12 : -12
     }
 
     MouseArea {
         anchors.fill: parent
+        enabled: win.open
         onClicked: NotchState.close()
     }
 
@@ -73,7 +157,7 @@ PanelWindow {
         readonly property real centerX: {
             if (win.attached)
                 return NotchState.centers[win.modelData?.name ?? ""] ?? parent.width / 2;
-            return NotchState.anchorX >= 0 ? NotchState.anchorX : parent.width / 2;
+            return win.open && NotchState.anchorX >= 0 ? NotchState.anchorX : parent.width / 2;
         }
 
         focus: win.open
@@ -103,11 +187,21 @@ PanelWindow {
             border.color: Theme.c.outline
         }
 
-        // Que un clic adentro no lo cierre.
+        // Que un clic adentro no lo cierre. En una actividad, tocar la
+        // música abre el reproductor y tocar la instalación, el launcher.
         MouseArea {
             x: frame.flare
             width: parent.width - frame.flare * 2
             height: parent.height
+            cursorShape: !win.open && (win.shownActivity === "media" || win.shownActivity === "install") ? Qt.PointingHandCursor : Qt.ArrowCursor
+            onClicked: {
+                if (win.open)
+                    return;
+                if (win.shownActivity === "media")
+                    NotchState.open("media", win.modelData);
+                else if (win.shownActivity === "install")
+                    LauncherState.show();
+            }
         }
 
         // Lo mismo que el notch de la barra, en el mismo lugar.
@@ -128,18 +222,36 @@ PanelWindow {
             x: frame.flare + 16
             y: win.attached ? frame.headHeight : 16
             width: frame.contentWidth - 32
-            sourceComponent: ({
-                    notifications: notificationsPanel,
-                    calendar: calendarPanel,
-                    media: mediaPanel,
-                    network: networkPanel,
-                    bluetooth: bluetoothPanel,
-                    volume: volumePanel,
-                    system: systemPanel
-                })[win.shown] ?? null
+            sourceComponent: win.open || win.activity === "" && win.shownActivity === "" ? (({
+                        notifications: notificationsPanel,
+                        calendar: calendarPanel,
+                        media: mediaPanel,
+                        network: networkPanel,
+                        bluetooth: bluetoothPanel,
+                        volume: volumePanel,
+                        system: systemPanel
+                    })[win.shown] ?? null) : (({
+                        tuna: tunaActivity,
+                        install: installActivity,
+                        media: mediaActivity
+                    })[win.shownActivity] ?? null)
         }
     }
 
+    Component {
+        id: tunaActivity
+        TunaActivity {}
+    }
+    Component {
+        id: installActivity
+        InstallActivity {}
+    }
+    Component {
+        id: mediaActivity
+        MediaActivity {
+            player: win.player
+        }
+    }
     Component {
         id: notificationsPanel
         NotificationsPanel {}

@@ -12,6 +12,7 @@ import qs.osd
 import qs.panel
 import qs.polkit
 import qs.power
+import qs.tuna
 
 ShellRoot {
     Variants {
@@ -55,4 +56,5 @@ ShellRoot {
     readonly property var power: PowerState
     readonly property var polkit: PolkitState
     readonly property var osd: OsdState
+    readonly property var tuna: TunaState
 }

@@ -15,6 +15,7 @@ import qs.polkit
 import qs.greeter
 import qs.notch
 import qs.osd
+import qs.tuna
 import qs.common
 
 Rectangle {
@@ -71,6 +72,7 @@ Rectangle {
     }
 
     NotchWindow {
+        id: notchWin
         modelData: ({ name: "DP-1" })
         anchors.fill: parent
     }

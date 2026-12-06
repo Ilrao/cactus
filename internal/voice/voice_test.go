@@ -25,7 +25,7 @@ func audio(parts ...[]byte) *bytes.Reader { return bytes.NewReader(bytes.Join(pa
 
 func TestListenStopsAfterSilence(t *testing.T) {
 	r := audio(tone(500, 0), tone(1500, 6000), tone(3000, 0))
-	pcm, err := listen(r, NewVAD())
+	pcm, err := listen(r, NewVAD(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -37,7 +37,7 @@ func TestListenStopsAfterSilence(t *testing.T) {
 }
 
 func TestListenNoSpeech(t *testing.T) {
-	_, err := listen(audio(tone(8000, 0)), NewVAD())
+	_, err := listen(audio(tone(8000, 0)), NewVAD(), nil)
 	if !errors.Is(err, ErrNoSpeech) {
 		t.Fatalf("err = %v", err)
 	}
@@ -46,7 +46,7 @@ func TestListenNoSpeech(t *testing.T) {
 func TestListenMaxLength(t *testing.T) {
 	v := NewVAD()
 	v.MaxMs = 2000
-	pcm, err := listen(audio(tone(300, 0), tone(5000, 6000)), v)
+	pcm, err := listen(audio(tone(300, 0), tone(5000, 6000)), v, nil)
 	if err != nil || len(pcm)/2*1000/SampleRate > 2100 {
 		t.Fatalf("%d ms, %v", len(pcm)/2*1000/SampleRate, err)
 	}
@@ -54,7 +54,7 @@ func TestListenMaxLength(t *testing.T) {
 
 func TestListenAdaptsToNoisyRoom(t *testing.T) {
 	// Ruido fuerte de fondo: no tiene que confundirlo con voz.
-	_, err := listen(audio(tone(8000, 900)), NewVAD())
+	_, err := listen(audio(tone(8000, 900)), NewVAD(), nil)
 	if !errors.Is(err, ErrNoSpeech) {
 		t.Fatalf("el ruido parejo no es voz: %v", err)
 	}

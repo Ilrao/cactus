@@ -65,6 +65,7 @@ JSON
   done <<'VARIANTS'
 ||
 launcher||LauncherState.mode = "all"; LauncherState.query = "android"; LauncherState.open = true;
+launcher-tuna||LauncherState.mode = "tuna"; LauncherState.query = "instalá obs y dejalo en el dock"; LauncherState.open = true; TunaAsk.ask("instalá obs y dejalo en el dock");
 packages||LauncherState.mode = "packages"; LauncherState.query = "zen browser"; LauncherState.open = true;
 packages-auth||LauncherState.mode = "packages"; LauncherState.query = "zen browser"; LauncherState.open = true; Packages.job = "zen-browser-bin"; Packages.phase = "running"; Quickshell.previewPolkit = "ask";
 packages-progress||LauncherState.mode = "packages"; LauncherState.query = "zen browser"; LauncherState.open = true; Packages.job = "zen-browser-bin"; Packages.phase = "running"; Packages.percent = 46; Packages.label = "Bajando zen-browser-bin"; Packages.log = ["resolving dependencies...", "Packages (1) zen-browser-bin-1.2.1-1", "zen-browser-bin-1.2.1-1-x86_64 downloading..."];
@@ -77,6 +78,11 @@ notch-bluetooth||NotchState.open("bluetooth", null);
 notch-volume||NotchState.open("volume", null);
 notch-system||NotchState.open("system", null);
 bar-island||Config.bar = { mode: "island" };
+tuna-listening||TunaState.listening(); TunaState.heard = "poné algo tranquilo y bajá el brillo"; Qt.createQmlObject("import QtQuick; import qs.tuna; Timer { interval: 100; repeat: true; running: true; onTriggered: TunaState.level = 0.8 }", root);
+tuna-thinking||TunaState.listening(); TunaState.heard = "instalá obs y dejalo en el dock"; TunaState.setPhase("thinking"); TunaState.tool = "instalando obs-studio con pacman";
+tuna-answer||TunaState.answer("Listo: instalé obs-studio y lo dejé en el dock. Antes guardé un punto de restauración, por si querés volver atrás.", 1);
+notch-install||Packages.job = "obs-studio"; Packages.phase = "running"; Packages.percent = 64; Packages.label = "Bajando obs-studio";
+notch-music||notchWin.mediaFlash = true;
 bar-bottom-panel||Config.bar = { position: "bottom" }; NotchState.open("calendar", null, 1000);
 osd-volume||OsdState.ready = true; OsdState.show("volume", 45, "45%");
 osd-brightness||OsdState.ready = true; OsdState.show("brightness", 80, "80%");

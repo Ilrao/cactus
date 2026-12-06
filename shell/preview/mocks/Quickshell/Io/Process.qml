@@ -1,7 +1,7 @@
 import QtQml
 // Simulación: en vez de ejecutar el comando, devuelve una respuesta guardada
 // en shell/preview/data según el comando (búsqueda de paquetes real de AUR,
-// brillo, monitores, coolers y RGB).
+// brillo, monitores, coolers, RGB y una respuesta de Tuna).
 QtObject {
     property var command
     property bool running
@@ -10,6 +10,7 @@ QtObject {
     signal exited(int exitCode)
     function fixture() {
         const c = (command ?? []).join(" ");
+        if (c.includes("tuna ask")) return "tuna-ask.jsonl";
         if (c.includes("/proc/stat")) return "proc.txt";
         if (c.includes("weather")) return "weather.json";
         if (c.includes("event-stream")) return "event-stream.jsonl";

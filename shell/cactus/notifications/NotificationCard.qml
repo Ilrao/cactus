@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs.theme
 import qs.common
+import qs.tuna
 
 // Una notificación: ícono (o la inicial de la app), app y hace cuánto,
 // título, texto, barra de avance (si la app la manda) y acciones a la
@@ -117,8 +118,19 @@ Item {
                 radius: Theme.radius(root.popup ? 14 : 12)
                 color: root.critical ? Theme.c.accent2 : tint[0]
 
+                // Los avisos de Tuna llevan su cara.
+                readonly property bool tuna: (root.notification.appName || "").toLowerCase() === "tuna"
+
+                TunaFace {
+                    visible: tile.tuna
+                    anchors.centerIn: parent
+                    width: parent.width - 12
+                    mood: "happy"
+                }
+
                 Image {
                     id: icon
+                    visible: !tile.tuna
                     anchors.centerIn: parent
                     width: parent.width - 14
                     height: width
@@ -133,7 +145,7 @@ Item {
                 }
 
                 Text {
-                    visible: icon.status !== Image.Ready && !root.critical
+                    visible: icon.status !== Image.Ready && !root.critical && !tile.tuna
                     anchors.centerIn: parent
                     text: (root.notification.appName || "?").charAt(0).toUpperCase()
                     color: tile.tint[1]

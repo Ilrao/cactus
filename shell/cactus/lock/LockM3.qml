@@ -275,15 +275,13 @@ Item {
                     font.weight: Font.Medium
                 }
 
-                Text {
-                    width: parent.width
-                    text: "Tuna solo responde preguntas y maneja la música."
-                    color: Theme.c.textDim
-                    font.family: Theme.fontBody
-                    font.pixelSize: 13
-                    elide: Text.ElideRight
-                }
             }
+        }
+
+        // Tuna dormida y lo que suena.
+        LockTuna {
+            visible: !root.greeter
+            width: parent.width
         }
     }
 

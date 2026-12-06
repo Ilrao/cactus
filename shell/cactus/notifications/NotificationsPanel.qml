@@ -20,14 +20,39 @@ Item {
             width: parent.width
             height: 36
 
-            Text {
+            Row {
                 anchors.verticalCenter: parent.verticalCenter
                 x: 4
-                text: "Notificaciones"
-                color: Theme.notchFg
-                font.family: Theme.pixel ? Theme.fontDisplay : Theme.fontBody
-                font.pixelSize: Theme.pixel ? 13 : 16
-                font.weight: Font.Medium
+                spacing: 8
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Notificaciones"
+                    color: Theme.notchFg
+                    font.family: Theme.pixel ? Theme.fontDisplay : Theme.fontBody
+                    font.pixelSize: Theme.pixel ? 13 : 16
+                    font.weight: Font.Medium
+                }
+
+                // Cuántas hay.
+                Rectangle {
+                    visible: Notifs.all.length > 0
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.max(height, countText.implicitWidth + 12)
+                    height: Theme.pixel ? 22 : 20
+                    radius: Theme.radius(10)
+                    color: Theme.c.accent2
+
+                    Text {
+                        id: countText
+                        anchors.centerIn: parent
+                        text: Notifs.all.length
+                        color: Qt.darker(Theme.c.accent2, 4)
+                        font.family: Theme.fontBody
+                        font.pixelSize: Theme.pixel ? 18 : 12
+                        font.weight: Font.Bold
+                    }
+                }
             }
 
             Row {
@@ -47,6 +72,43 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     checked: Notifs.dnd
                     onToggled: on => Notifs.dnd = on
+                }
+            }
+        }
+
+        // Con No molestar, los avisos no aparecen arriba: esperan acá.
+        Rectangle {
+            visible: Notifs.dnd
+            width: parent.width
+            height: dndRow.implicitHeight + 20
+            radius: Theme.radius(16)
+            color: Theme.notchRaised
+            border.width: Theme.pixel ? 3 : 0
+            border.color: Theme.c.accent
+
+            Row {
+                id: dndRow
+                x: 12
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width - 24
+                spacing: 10
+
+                Icon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "bedtime"
+                    size: 18
+                    filled: true
+                    color: Theme.c.accent
+                }
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - 28
+                    text: "No molestar: los avisos esperan acá y no aparecen arriba."
+                    color: Theme.notchFg
+                    font.family: Theme.fontBody
+                    font.pixelSize: Theme.pixel ? 18 : 13
+                    wrapMode: Text.Wrap
                 }
             }
         }

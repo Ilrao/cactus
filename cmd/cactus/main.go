@@ -57,6 +57,8 @@ Uso:
   cactus wallpaper set <img>  Pone una imagen de fondo
   cactus tuna [pedido]        Habla con Tuna; sin pedido abre una conversación (Mod+T)
   cactus tuna chat [pedido]   Responde el pedido y sigue la conversación
+  cactus tuna ask --json <p>  Responde un pedido en líneas JSON (lo usa el launcher)
+  cactus tuna undo            Deshace los cambios como root del último pedido de Tuna
   cactus tuna voice           Escucha un pedido por el micrófono y responde en voz alta (Ctrl+Espacio)
   cactus tuna say <texto>     Lee un texto con la voz de Tuna
   cactus tuna voice list|set|style  Elige la voz de Tuna y cómo habla
